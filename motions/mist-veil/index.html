@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mist Veil — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #13151f; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="mv" data-motion aria-label="Move the cursor to clear the mist">
+    <canvas class="mv-canvas"></canvas>
+    <div class="mv-ui">
+      <h1 class="mv-title"><b>HOLLOW PEAK</b><span>SOUND STUDIO</span></h1>
+      <div class="mv-gate">
+        <button type="button" class="mv-enter" data-mv-enter="sound">Enter with sound</button>
+        <button type="button" class="mv-quiet" data-mv-enter="quiet">Enter without sound</button>
+      </div>
+    </div>
+    <div class="mv-after">
+      <p>Scores for places that do not exist yet</p>
+      <button type="button" class="mv-enter" data-mv-reset>Back to the mist</button>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    (function () {
+      var root = document.querySelector("[data-motion]");
+      var mist = window.mist = MistVeil.mount(root);
+      root.querySelectorAll("[data-mv-enter]").forEach(function (b) {
+        b.addEventListener("click", function () { mist.enter(b.dataset.mvEnter === "sound"); });
+      });
+      root.querySelector("[data-mv-reset]").addEventListener("click", function () { mist.reset(); });
+    })();
+  </script>
+</body>
+</html>

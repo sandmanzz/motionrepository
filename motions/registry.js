@@ -6,6 +6,46 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "pack-rings",
+    frame: "viewport",
+    title: "Pack Rings",
+    summary: "Three rings of product pouches zoom out from the centre like an endless tunnel and turn as they go — small rings fast, big rings slow. The mouse wheel drives the tunnel forward or back, hovering the CTA spins it up, clicking gives one big breath.",
+    category: "Interaction",
+    tags: ["rings", "tunnel", "zoom", "orbit", "wheel", "packaging", "product", "loop", "parallax", "quiz"],
+    trigger: "Auto + wheel + hover",
+    stack: ["Vanilla JS", "CSS", "Canvas 2D"],
+    source: { name: "Delta Cafés", url: "https://deltacafes.com/en" },
+    added: "2026-12-08",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "packs.js"],
+    notes: [
+      "3 rings × 18 packs, slot i at i·20°, radius 36.75vw; each ring scale .85→2.05 linear over 12 s, repeating, phases 0/.33/.66; packs rise 2.5vw→−7.5vw and un-blur over the first 2 s.",
+      "Spin −360°/120 s × timeScale 1 + time·(1−p)²: small rings ~3× faster than big ones. Packs counter-rotate to stay upright and rock ±10° over 60 s.",
+      "Wheel: v += deltaY/innerHeight·.0075; progress += clamp(v·dt·120, ±.0225); v ×= .93 per 1/120 s; scrolling up reverses the tunnel.",
+      "Pouches drawn in code (packs.js); no GSAP; the loop pauses off-screen; touch drag added."
+    ]
+  },
+  {
+    id: "mist-veil",
+    frame: "viewport",
+    title: "Mist Veil",
+    summary: "A dark, grainy veil over a lit, foggy world. Moving the cursor leaves a smoky trail that eats holes in the veil and the thin line logo, so the fog shows through as drifting wisps of mist. Enter dissolves the veil with a noise edge.",
+    category: "Interaction",
+    tags: ["webgl2", "mist", "fog", "smoke", "trail", "cursor", "reveal", "veil", "intro", "gate", "grain", "webaudio"],
+    trigger: "Cursor + click",
+    stack: ["WebGL2", "GLSL", "Vanilla JS", "WebAudio", "CSS"],
+    source: { name: "Overworld Audio", url: "https://overworldaudio.com/" },
+    added: "2026-12-08",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "Trail = their mouse simulation, not a fluid: 1/10-res ping-pong buffer advected along 3-octave noise, two directional 5-tap blurs (diffusion .756, size .354·darkness), ×0.92^(dt·10).",
+      "Stamp: noise-eroded soft circle r = .0342 + speed·.3 at the previous pointer, weight .05·speedFactor; speedFactor = min(|v|/.3, 1), 12/s in, 3/s out; pointer lerp dt·7.5.",
+      "Veil (#13151f) and line logo alpha × (1 − clamp(trail·4)) reveal a procedural fog field (fog #3d415d, moss #38556d, light #d7d9ff); grain .079, vignette .108/.799.",
+      "Differs: the original's world is a lit 3D terrain with bloom; here a 2D fog field, no assets. Enter = noise dissolve over 2.5 s; WebAudio pad only after a click."
+    ]
+  },
+  {
     id: "ascii-morph",
     frame: "viewport",              // the Fashion variant is scroll-driven
     title: "ASCII Morph",

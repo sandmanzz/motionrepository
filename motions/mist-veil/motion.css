@@ -1,0 +1,47 @@
+/*
+ * Mist Veil — styles. Prefix .mv; theme with --mv-* properties.
+ */
+.mv {
+  --mv-bg: #13151f;
+  --mv-fg: #e8eaf2;
+  --mv-muted: rgba(232, 234, 242, 0.55);
+  --mv-line: rgba(160, 198, 206, 0.45);
+  --mv-font: "Jost", "Futura", "Helvetica Neue", Arial, sans-serif;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 100vh;
+  background: var(--mv-bg);
+  color: var(--mv-fg);
+  font-family: var(--mv-font);
+  cursor: crosshair;
+}
+.mv-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; }
+.mv-ui { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-rows: 1fr auto; pointer-events: none; }
+.mv-title { align-self: center; justify-self: center; margin: -6vh 0 0; text-align: center; font-weight: 400; transition: opacity 1.2s ease, filter 1.2s ease; }
+.mv-title b { display: block; font-weight: 400; font-size: 18px; letter-spacing: 0.42em; margin-right: -0.42em; }
+.mv-title span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.5em; margin-right: -0.5em; color: var(--mv-muted); }
+.mv-gate { position: relative; display: flex; justify-content: center; align-items: center; padding: 0 3vw 6vh; transition: opacity .9s ease; }
+.mv-enter, .mv-quiet { pointer-events: auto; font: inherit; cursor: pointer; }
+.mv-enter {
+  padding: 15px 34px; border: 1px dashed var(--mv-line); background: transparent; color: var(--mv-fg);
+  font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; transition: background-color .3s ease, border-color .3s ease;
+}
+.mv-enter:hover { background: rgba(160, 198, 206, 0.08); border-style: solid; }
+.mv-quiet {
+  position: absolute; right: 3vw; padding: 6px 0; border: 0; border-bottom: 1px dashed var(--mv-line);
+  background: none; color: var(--mv-muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.mv-quiet:hover { color: var(--mv-fg); }
+.mv-enter:focus-visible, .mv-quiet:focus-visible { outline: 1px solid var(--mv-fg); outline-offset: 4px; }
+.mv-after { position: absolute; inset: auto 0 8vh; z-index: 1; text-align: center; opacity: 0; transition: opacity 1.6s ease 1s; pointer-events: none; }
+.mv-after p { margin: 0 0 18px; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mv-muted); }
+.mv-after button { pointer-events: auto; }
+.mv.is-entered .mv-title { opacity: 0; filter: blur(6px); }
+.mv.is-entered .mv-gate { opacity: 0; pointer-events: none; }
+.mv.is-entered .mv-gate button { pointer-events: none; }
+.mv.is-entered .mv-after { opacity: 1; }
+.mv--nogl { background: radial-gradient(ellipse at 70% 25%, #3d415d, #13151f 70%); }
+@media (max-width: 640px) { .mv-quiet { position: static; margin-left: 18px; } .mv-gate { flex-wrap: wrap; gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .mv-title, .mv-gate, .mv-after { transition: none; } }

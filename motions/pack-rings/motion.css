@@ -1,0 +1,51 @@
+/*
+ * Pack Rings — styles
+ * .pr = the section. The field (rings) sits behind; the section's own content is lifted above it.
+ * Sizes come from JS: --pr-radius, --pr-pack-w, --pr-pack-h.
+ */
+.pr {
+  --pr-bg: #f5ebdd;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--pr-bg);
+}
+.pr > :not(.pr__field) { position: relative; z-index: 3; }
+
+.pr__field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  margin-top: clamp(45px, 36.069px + 2.29vw, 75px);     /* the original nudges the field down */
+  will-change: transform, opacity;
+}
+.pr__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.pr__slot {
+  position: absolute;
+  left: calc(var(--pr-pack-w) / -2);
+  top: calc(var(--pr-pack-h) / -2);
+  width: var(--pr-pack-w);
+  height: var(--pr-pack-h);
+  transform: rotate(var(--pr-deg)) translateY(calc(var(--pr-radius) * -1));
+}
+.pr__lift, .pr__spin, .pr__tilt { width: 100%; height: 100%; }
+.pr__lift { will-change: transform, opacity; }
+.pr__tilt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr__field { transform: scale(.92); }
+}

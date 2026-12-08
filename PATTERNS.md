@@ -35,6 +35,8 @@ The README in each folder holds per-motion detail; this file holds the *techniqu
 | [`hold-orb`](motions/hold-orb/) | Calm, cosmic, experimental (+ Food, Fashion variants) | A glowing point you press and hold: it brightens, then unfolds dimension by dimension (line → square → cube → tesseract; or simplex / orthoplex families) with a latching ratchet; 65k WebGL2 points from `gl_VertexID` + HDR bloom; segmented progress cursor; synthesized chord that tunes up as you hold | Press & hold / space |
 | [`pixel-paint`](motions/pixel-paint/) | Calm, generative, playful | Grayscale value-noise pixel field with a clear zone; the cursor drops short-lived coloured blocks, figure-8 autoplay on load | Load + cursor |
 | [`projects/arunika-park`](projects/arunika-park/) | Immersive, cinematic | Scroll scrubs `video.currentTime` + chapters + shake + WebAudio | Scroll + automatic |
+| [`mist-veil`](motions/mist-veil/) | Dark, atmospheric | Low-res noise-advected trail buffer eats a grainy veil + line logo to reveal a fog field; noise-dissolve enter gate | Cursor + click |
+| [`pack-rings`](motions/pack-rings/) | Product, playful | 3 rings of pouches zooming out like a tunnel (scale .85→2.05 / 12 s), spin speed falls with ring size, wheel-driven progress | Auto + wheel + hover |
 
 ---
 
@@ -153,6 +155,9 @@ render(t)   ← ONLY writes style.transform / opacity. No getBoundingClientRect.
 | **Pixel landscape** | 8px cells; density = 3 octaves of value noise (16/6/2.5 cells) + top bias − elliptic hole for the content; tone from a 4th noise; binary on/off at .52 | pixel-paint |
 | **Shimmering coastline** | Add `amp·sin(1.1t+φ)` to the density before thresholding: only near-threshold cells flip, cores stay still. Pre-render cells with `d−amp > thr` once, redraw only the edge list | pixel-paint |
 | **Colour only from the cursor** | Field stays grayscale; the cursor drops 2–5-cell blocks every .1 s (±3 cells jitter, life 3–8 s, 1.5 s fade). Autoplay a figure-8 virtual cursor for 5 s so it shows before hover; phones spawn at random spots outside the text rects | pixel-paint |
+
+| **Mist trail (not a fluid)** | 1/10-res ping-pong buffer: advect along 3-octave noise, two 5-tap blurs, ×persistance^(dt·10), stamp a noise-eroded circle at the pointer weighted by speed; use it as an alpha eraser ×4 on a veil | mist-veil |
+| **Product tunnel rings** | Items at i·20° on a circle, rings scale .85→2.05 linearly in a loop at phases 0/.33/.66, counter-rotate items to stay upright; spin timeScale 1+t·(1−p)² so inner rings turn faster | pack-rings |
 
 ### E. Transitions & reveals
 | Technique | How | Where |
