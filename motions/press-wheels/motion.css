@@ -1,6 +1,6 @@
 /*
  * Press Wheels — styles
- * Semua selector diawali .pw. Tema lewat custom property di .pw.
+ * All selectors are prefixed with .pw. Theming via custom properties on .pw.
  */
 .pw {
   --pw-paper: #161616;
@@ -28,7 +28,7 @@
 .pw__stage { position: absolute; inset: 0; perspective-origin: 50% 50%; }
 .pw__wheel { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
 
-/* ---------- kartu proyek ---------- */
+/* ---------- project cards ---------- */
 .pw__card {
   position: absolute;
   left: 0;
@@ -48,7 +48,7 @@
 }
 .pw__cardIn img, .pw__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
 .pw__video { z-index: 1; }
-/* kilau kaca yang mengikuti kursor */
+/* glass sheen that follows the cursor */
 .pw__sheen {
   position: absolute;
   inset: 0;
@@ -58,7 +58,7 @@
   mix-blend-mode: screen;
   opacity: var(--hov);
 }
-/* cincin cahaya: garis tepi + kilau yang mengorbit + kilau di dekat kursor (anatomi "PS5") */
+/* light ring: edge line + orbiting glint + glint near the cursor ("PS5" anatomy) */
 .pw__ring {
   position: absolute;
   inset: -7px;
@@ -76,7 +76,7 @@
   filter: drop-shadow(0 0 4px rgba(255, 255, 255, .35));
 }
 
-/* ---------- pelat logo (die): grafit + monogram chrome ---------- */
+/* ---------- logo plate (die): graphite + chrome monogram ---------- */
 .pw__plate {
   position: absolute;
   left: 0;
@@ -94,7 +94,7 @@
     0 0 0 1px rgba(255,255,255,.05);
   will-change: transform, filter, opacity;
 }
-.pw__plate::before {                                           /* tepi iridescent di dalam muka pelat */
+.pw__plate::before {                                           /* iridescent edge inside the plate face */
   content: "";
   position: absolute;
   inset: 6px;
@@ -119,7 +119,7 @@
   filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 -1px 0 rgba(255,255,255,.15));
 }
 
-/* ---------- kolom tengah ---------- */
+/* ---------- center column ---------- */
 .pw__mid {
   position: absolute;
   left: 50%;
@@ -151,12 +151,12 @@
 }
 .pw__cta:hover { background: rgba(255,255,255,.16); }
 
-/* teks drum: tiap baris dibingkai, huruf berputar keluar-masuk */
+/* drum text: each line is framed, letters roll in and out */
 .pw__eyebrow, .pw__title, .pw__chip { display: inline-grid; overflow: hidden; perspective: 400px; }
 .pw__dl { grid-area: 1 / 1; white-space: nowrap; display: inline-block; }
 .pw__dc { display: inline-block; opacity: 0; transform-origin: 50% 50% -0.4em; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
 
-/* ---------- mode buka ---------- */
+/* ---------- open mode ---------- */
 .pw__open { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
 .pw__close {
   position: absolute;

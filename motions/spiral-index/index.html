@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spiral Index — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #120d0c; overflow: hidden; }
+    .demo-head { position: fixed; z-index: 5; top: 26px; left: 50%; transform: translateX(-50%); width: min(560px, 80vw); color: #fff; font: 400 17px/1.4 "EB Garamond", serif; pointer-events: none; }
+    .demo-head div { display: flex; justify-content: space-between; }
+    .demo-head em { display: block; margin: 6px 0; }
+    .demo-head nav { display: flex; gap: 22px; }
+  </style>
+</head>
+<body>
+  <header class="demo-head"><div><span>Still</span><span>Frames</span></div><em>A quiet, cinematic studio for fashion and film</em><nav><span>Featured</span><span>Archive</span><span>People</span><span>Contact</span></nav></header>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="si" data-motion tabindex="0" aria-label="Project reel: scroll to browse">
+    <div class="si-bg" data-si-bg></div>
+    <canvas class="si-canvas" data-si-canvas aria-hidden="true"></canvas>
+    <div class="si-text" data-si-text>
+      <div>
+        <p><small data-si-counter></small><span data-si-client></span></p>
+        <h2 data-si-title></h2>
+        <p data-si-director></p>
+      </div>
+    </div>
+    <div class="si-hint">Scroll to browse</div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    window.si = SpiralIndex.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { src: "assets/s1.webp", counter: "I",    client: "Noir Atelier",  title: "After Midnight", director: "Mara Linde" },
+        { src: "assets/s2.webp", counter: "II",   client: "Velvet & Co",   title: "Red Hour",       director: "Ines Varga" },
+        { src: "assets/s3.webp", counter: "III",  client: "Halo Audio",    title: "Signal",         director: "Theo Brandt" },
+        { src: "assets/s4.webp", counter: "IV",   client: "Archive Wear",  title: "Present Tense",  director: "Jun Okada" },
+        { src: "assets/s5.webp", counter: "V",    client: "Pink Room",     title: "Soft Machines",  director: "Lou Ferris" },
+        { src: "assets/s6.webp", counter: "VI",   client: "Rust Tailors",  title: "Wool Season",    director: "Ana Costa" },
+        { src: "assets/s7.webp", counter: "VII",  client: "Lantern Week",  title: "Night Market",   director: "Sami Haddad" },
+        { src: "assets/s8.webp", counter: "VIII", client: "Sole Lab",      title: "Ember",          director: "Kit Moreau" }
+      ]
+    });
+  </script>
+</body>
+</html>

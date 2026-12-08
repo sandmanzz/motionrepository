@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" fill="none" stroke="#241f21" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-  <!-- meja piknik: daun meja + 2 bangku, gaya garis -->
+  <!-- picnic table: top + 2 benches, line style -->
   <rect x="110" y="10" width="200" height="14" rx="3"/>
   <path d="M130 24h160"/>
   <path d="M128 24 150 198h22L160 24"/><path d="M292 24 270 198h-22L260 24"/>

@@ -1,15 +1,15 @@
 /*
  * Drift Footer
- * Footer bergaris: ilustrasi garis bergeser horizontal mengikuti scroll sampai "mendarat" di posisinya
- * (scrub, linear), garis pemisah tumbuh dari kiri, teks muncul berurutan.
+ * Line-art footer: line illustrations shift horizontally with scroll until they "land" in place
+ * (scrub, linear), divider lines grow from the left, and text appears in sequence.
  *
- * Disalin dari footer Floema (GSAP ScrollTrigger) dan dibuat generik lewat atribut data:
- *   data-fd-drift="dari,ke"        mis. "-3vw,0vw" | "100%,0%" (% = lebar elemen itu sendiri) | "-40px,0px"
- *   data-fd-range="mulai,akhir"    opsional, default "1,0": mulai saat TOP pemicu di 100% tinggi layar,
- *                                  selesai saat BOTTOM pemicu di 0% (keluar atas). Floema kursi: "1,1".
- *   data-fd-trigger                pada elemen induk yang jadi pemicu (default: induk langsung)
- *   data-fd-line                   garis yang tumbuh 0 → 100% saat top-nya melewati 98% layar
- *   data-fd-reveal                 grup; anak-anaknya muncul (fade + naik) berurutan saat top grup di 80% layar
+ * Copied from the Floema footer (GSAP ScrollTrigger) and made generic via data attributes:
+ *   data-fd-drift="from,to"        e.g. "-3vw,0vw" | "100%,0%" (% = the element's own width) | "-40px,0px"
+ *   data-fd-range="start,end"      optional, default "1,0": starts when the trigger's TOP is at 100% of the viewport height,
+ *                                  ends when the trigger's BOTTOM is at 0% (exits at the top). Floema chair: "1,1".
+ *   data-fd-trigger                on the ancestor that acts as the trigger (default: the direct parent)
+ *   data-fd-line                   line that grows 0 → 100% when its top passes 98% of the viewport
+ *   data-fd-reveal                 group; its children appear (fade + rise) in sequence when the group top is at 80% of the viewport
  *
  * DriftFooter.mount(root, options) → { destroy }
  */
@@ -17,9 +17,9 @@
   "use strict";
 
   var DEFAULTS = {
-    lineAt: 0.98,     // garis mulai tumbuh saat top-nya di 98% tinggi layar
-    revealAt: 0.8,    // grup teks muncul saat top-nya di 80% tinggi layar
-    stagger: 0.07     // detik antar anak dalam satu grup
+    lineAt: 0.98,     // line starts growing when its top is at 98% of the viewport height
+    revealAt: 0.8,    // text group appears when its top is at 80% of the viewport height
+    stagger: 0.07     // seconds between children within a group
   };
 
   function parse(v) {
@@ -57,10 +57,10 @@
 
       drifts.forEach(function (d) {
         var r = d.trigger.getBoundingClientRect();
-        var a = vh * d.start;                 // top saat mulai
-        var b = vh * d.end - r.height;        // top saat selesai (bottom di vh*end)
+        var a = vh * d.start;                 // top at start
+        var b = vh * d.end - r.height;        // top at end (bottom at vh*end)
         var p = reduced ? 1 : clamp01((a - r.top) / (a - b || 1));
-        var u = d.to.u;                       // diasumsikan satuan dari & ke sama
+        var u = d.to.u;                       // assumes from & to use the same unit
         var x = d.from.n + (d.to.n - d.from.n) * p;
         d.el.style.transform = "translate3d(" + x.toFixed(3) + u + ",0,0)";
       });

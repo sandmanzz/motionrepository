@@ -1,8 +1,8 @@
 /*
  * C2 Lenses — styles
- * Semua selector diawali .c2. Ukuran mengikuti situs asli di lebar 1440 (1rem = 10px) dan dikonversi ke vw.
- * Catatan: .c2 sengaja TIDAK membuat stacking context (tanpa transform/opacity/isolation)
- * supaya mix-blend-mode judul & kanvas bisa melihat latar fixed.
+ * All selectors are prefixed with .c2. Sizes follow the original site at 1440 width (1rem = 10px), converted to vw.
+ * Note: .c2 deliberately does NOT create a stacking context (no transform/opacity/isolation)
+ * so the headline and canvas mix-blend-mode can see the fixed background.
  */
 .c2 {
   --c2-ink: #fff;
@@ -11,6 +11,9 @@
   --c2-peach: linear-gradient(90deg, #ed6339, #fa5ca6 42%, #eb7d2e);
   --c2-blue: linear-gradient(-40deg, #27249c -9.14%, #177aee 46.7%, #4a19d2 86.65%);
   --c2-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --c2-logo-blend: difference;   /* blend of the shape canvas over the fixed background */
+  --c2-fig: linear-gradient(137.82deg, #1974e8 3.56%, #2a28a5 98.56%);   /* CTA figure panel */
+  --c2-hl-ink: #999;             /* highlight text */
   --c2-big: 12.153vw;          /* 175px @1440 */
   --c2-ease: cubic-bezier(0.19, 1, 0.22, 1);
   --c2-ease-bg: cubic-bezier(0.22, 1, 0.36, 1);
@@ -23,7 +26,7 @@
 .c2 *, .c2 *::before, .c2 *::after { box-sizing: border-box; }
 .c2 h1, .c2 h2, .c2 p, .c2 ul { margin: 0; padding: 0; list-style: none; font-weight: inherit; }
 
-/* ---------- latar fixed ---------- */
+/* ---------- fixed background ---------- */
 .c2__bg { position: fixed; inset: 0; pointer-events: none; }
 .c2__bgBlue, .c2__bgPeach { position: absolute; top: 0; bottom: 0; left: 0; overflow: hidden; }
 .c2__bgBlue { width: 100%; }
@@ -35,13 +38,13 @@
 .c2--intro .c2__bgBlue span { transform: translateY(-100%); transition-delay: .1s; transition-duration: 1.49s; }
 .c2--bg .c2__bgPeach span, .c2--bg .c2__bgBlue span { transform: none; }
 
-/* ---------- kanvas lingkaran ---------- */
+/* ---------- circle canvas ---------- */
 .c2__logo {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  mix-blend-mode: difference;
+  mix-blend-mode: var(--c2-logo-blend);
   transition: transform 1.5s var(--c2-ease-bg);
 }
 .c2__logo canvas { display: block; transition: transform 1.5s var(--c2-ease-bg); }
@@ -49,7 +52,7 @@
 .c2--intro .c2__logo canvas { transform: translateY(100%); }
 .c2--logo .c2__logo, .c2--logo .c2__logo canvas { transform: none; }
 
-/* ---------- huruf (rotateX naik) ---------- */
+/* ---------- letters (rotateX rising) ---------- */
 .c2__char {
   display: inline-block;
   opacity: 0;
@@ -101,7 +104,7 @@
 }
 .c2--title .c2__black::before { transform: none; }
 
-/* tanggal + CTA + highlight + video: posisi diukur dari situs asli (px@1440 → vw) */
+/* date + CTA + highlight + video: positions measured from the original site (px@1440 → vw) */
 .c2__date {
   position: relative;
   margin-top: 27.78vw;
@@ -131,7 +134,7 @@
   width: 31.67vw;
   height: 43.26vw;
   padding: 0.97vw 0 1.39vw;
-  color: #999;
+  color: var(--c2-hl-ink);
   letter-spacing: -0.01em;
   display: flex;
   flex-direction: column;
@@ -156,7 +159,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 0 0 2.5vw;
-  background: linear-gradient(137.82deg, #1974e8 3.56%, #2a28a5 98.56%);
+  background: var(--c2-fig);
 }
 .c2__ctaFig img { width: 38.6vw; mix-blend-mode: overlay; display: block; }
 .c2__ctaBtn {
@@ -190,8 +193,12 @@
   will-change: transform;
 }
 .c2__video img { width: 100%; height: 115%; object-fit: cover; display: block; }
+/* code-drawn art in place of the photos (concept variants) */
+.c2__ctaFig > svg { width: 38.6vw; height: auto; display: block; }
+.c2__video > .c2__art { width: 100%; height: 115%; display: grid; place-items: center; }
+.c2__video > .c2__art > svg { width: 46%; height: auto; display: block; }
 
-/* ---------- carousel kata 3D ---------- */
+/* ---------- 3D word carousel ---------- */
 .c2__words { height: 400vh; }
 .c2__wordsInner { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 48.6vw; }
 .c2__wordsList { position: relative; width: 50vw; height: 50vw; transform-style: preserve-3d; }
@@ -206,12 +213,12 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* ---------- judul bertopeng ---------- */
+/* ---------- masked headline ---------- */
 .c2__masked {
   position: relative;
   background: var(--c2-light);
   color: var(--c2-dark);
-  mix-blend-mode: lighten;              /* teks gelap → memperlihatkan latar di belakangnya */
+  mix-blend-mode: lighten;              /* dark text → reveals the background behind it */
   padding-top: 3.89vw;
 }
 .c2__masked h2 {
@@ -227,7 +234,7 @@
 .c2__after h3 { grid-column: 1 / span 4; font-size: 2.083vw; font-weight: 500; margin: 0; }
 .c2__after p { grid-column: 9 / span 4; font-size: 1.25vw; line-height: 1.3; }
 
-/* ---------- layar kecil ---------- */
+/* ---------- small screens ---------- */
 @media (max-width: 1023px) {
   .c2 { --c2-big: 15vw; }
   .c2__bgPeach { width: 100%; height: 45vw; top: 0; bottom: auto; }

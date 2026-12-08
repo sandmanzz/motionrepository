@@ -1,17 +1,17 @@
 /*
  * Orbit Words — styles
- * Semua selector diawali .ow. Tema & posisi jangkar lewat custom property di .ow.
+ * All selectors are prefixed with .ow. Theme & anchor positions are set via custom properties on .ow.
  */
 .ow {
   --ow-bg: #ffffff;
   --ow-ink: #0d0d0d;
   --ow-muted: #5c5c5c;
-  --ow-height: 420vh;                 /* panjang scroll section */
-  --ow-object: min(38vw, 52vh);       /* tinggi objek tengah */
+  --ow-height: 420vh;                 /* section scroll length */
+  --ow-object: min(38vw, 52vh);       /* height of the center object */
   --ow-font: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ow-word-size: clamp(15px, 1.35vw, 19px);
 
-  /* posisi jangkar (desktop ≥1280, dari situs aslinya) */
+  /* anchor positions (desktop ≥1280, from the original site) */
   --ow-top-y: 15%;
   --ow-bottom-y: 78%;
   --ow-side-y: 41%;
@@ -61,6 +61,7 @@
   will-change: transform;
 }
 .ow__object > * { display: block; height: 100%; width: auto; }
+.ow__object > svg { aspect-ratio: 1; overflow: visible; }   /* inline SVG centrepieces (variants) */
 
 .ow__ring {
   position: absolute;
@@ -81,7 +82,7 @@
   opacity: 0;
   will-change: transform, opacity;
 }
-.ow__dot { width: 8px; height: 8px; border-radius: 2px; background: var(--ow-ink); flex-shrink: 0; }
+.ow__dot { width: 8px; height: 8px; border-radius: 2px; background: var(--ow-dot, var(--ow-ink)); flex-shrink: 0; }
 .ow__word { font-size: var(--ow-word-size); font-weight: 500; white-space: nowrap; }
 
 @media (max-width: 1279px) and (min-width: 1024px) {

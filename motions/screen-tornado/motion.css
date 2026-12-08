@@ -1,0 +1,14 @@
+/*
+ * Screen Tornado — styles. Prefix .st
+ */
+:root {
+  --st-bg: #000;
+  --st-paper: #ece6d8;
+  --st-ink: #fff;
+  --st-accent: #ff3b30;
+  --st-font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+.st { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 50% 70%, #1a0705 0%, var(--st-bg) 55%); touch-action: none; cursor: grab; user-select: none; }
+.st.is-dragging { cursor: grabbing; }
+.st-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st-noGL::after { content: "WebGL2 is not available"; position: absolute; inset: 0; display: grid; place-items: center; color: #888; font: 500 13px var(--st-font); }

@@ -6,37 +6,51 @@
   <title>Card Helix — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #fff; color: #111; font-family: Inter, Helvetica, Arial, sans-serif; }
+    :root {
+      --bg: #fff; --fg: #111; --muted: #777; --rule: #ddd; --btn-bg: #111; --btn-fg: #fff;
+      --display: "DM Serif Display", Georgia, serif; --display-style: normal; --body: Inter, Helvetica, Arial, sans-serif;
+    }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); transition: background-color .6s ease, color .6s ease; }
     .demo { display: grid; grid-template-columns: 1fr 581px 1fr; align-items: center; min-height: 100vh; gap: 24px; padding: 0 5vw; box-sizing: border-box; }
-    .demo-left small { display: block; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: #777; }
-    .demo-left h2 { font: 400 clamp(32px, 3.4vw, 52px)/1.02 "DM Serif Display", Georgia, serif; margin: 10px 0 14px; letter-spacing: -0.01em; }
-    .demo-left p { font-size: 17px; line-height: 1.4; color: #777; max-width: 30ch; margin: 0 0 24px; }
-    .demo-left a { display: inline-block; background: #111; color: #fff; padding: 16px 26px; font-size: 15px; text-decoration: none; }
+    .demo-copy { transition: opacity .25s ease, transform .25s ease; }
+    .is-swapping .demo-copy { opacity: 0; transform: translateY(8px); }
+    .demo-left small { display: block; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+    .demo-left h2 { font: 400 clamp(32px, 3.4vw, 52px)/1.02 var(--display); font-style: var(--display-style); margin: 10px 0 14px; letter-spacing: -0.01em; }
+    .demo-left p { font-size: 17px; line-height: 1.4; color: var(--muted); max-width: 30ch; margin: 0 0 24px; }
+    .demo-left a { display: inline-block; background: var(--btn-bg); color: var(--btn-fg); padding: 16px 26px; font-size: 15px; text-decoration: none; }
     .demo-helix { height: 100vh; }
     .demo-stats { list-style: none; margin: 0; padding: 0; justify-self: end; width: min(100%, 300px); }
-    .demo-stats li { display: flex; align-items: center; gap: 14px; padding: 22px 0; border-bottom: 1px dashed #ddd; }
-    .demo-stats b { font: 400 64px/0.9 "DM Serif Display", Georgia, serif; white-space: nowrap; }
-    .demo-stats span { color: #777; font-size: 16px; line-height: 1.2; }
-    @media (max-width: 1100px) { .demo { grid-template-columns: 1fr; padding: 40px 5vw; } .demo-helix { height: 80vh; } .demo-stats { justify-self: start; } }
+    .demo-stats li { display: flex; align-items: center; gap: 14px; padding: 22px 0; border-bottom: 1px dashed var(--rule); }
+    .demo-stats b { font: 400 64px/0.9 var(--display); font-style: var(--display-style); white-space: nowrap; }
+    .demo-stats span { color: var(--muted); font-size: 16px; line-height: 1.2; }
+    body[data-variant="food"] .demo-left h2, body[data-variant="food"] .demo-stats b { text-transform: uppercase; letter-spacing: -0.02em; line-height: .95; }
+    body[data-variant="food"] .demo-stats b { font-size: 48px; }
+    body[data-variant="food"] .demo-left p, body[data-variant="food"] .demo-stats span,
+    body[data-variant="fashion"] .demo-left p, body[data-variant="fashion"] .demo-stats span { font-size: 14px; }
+    body[data-variant="fashion"] .demo-left h2 { font-size: clamp(40px, 4.2vw, 64px); }
+    @media (max-width: 1100px) { .demo { grid-template-columns: 1fr; padding: 40px 5vw 120px; } .demo-helix { height: 80vh; } .demo-stats { justify-self: start; } }
+    @media (prefers-reduced-motion: reduce) { html, body, .demo-copy { transition: none; } }
   </style>
 </head>
 <body>
   <section class="demo">
-    <div class="demo-left">
-      <small>Trusted by incredible companies</small>
-      <h2>Making good brands great with motion</h2>
-      <p>The difference between good and great is in the details. Let us make your brand great together.</p>
-      <a href="#">Book a Call</a>
+    <div class="demo-left demo-copy">
+      <small data-copy="eyebrow">Trusted by incredible companies</small>
+      <h2 data-copy="title">Making good brands great with motion</h2>
+      <p data-copy="text">The difference between good and great is in the details. Let us make your brand great together.</p>
+      <a href="#" data-copy="cta">Book a Call</a>
     </div>
 
-    <!-- ====== MOTION: mulai salin dari sini ====== -->
+    <!-- ====== MOTION: start copying here ====== -->
     <div class="demo-helix" data-motion></div>
-    <!-- ====== MOTION: sampai sini ====== -->
+    <!-- ====== MOTION: end of copy ====== -->
 
-    <ul class="demo-stats">
+    <ul class="demo-stats demo-copy" data-copy="stats">
       <li><b>20+</b><span>Brands worked with</span></li>
       <li><b>3m+</b><span>New customers acquired</span></li>
       <li><b>9</b><span>Motions in this library</span></li>
@@ -44,14 +58,57 @@
   </section>
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    CardHelix.mount(document.querySelector("[data-motion]"), {
-      items: [
-        { label: "Arunika", suit: "♠" }, { label: "Stride Lab", suit: "♦" }, { label: "Terraco", suit: "♣" },
-        { label: "Miko", suit: "♥" }, { label: "Lens Pavilion", suit: "♠" }, { label: "Haute Vallée", suit: "♦" }
-      ],
-      viewHeight: 900, radius: 300, cardWidth: 200, cardHeight: 280
-    });
+    // Demo wiring: one helix, re-mounted with the chosen concept. The motion itself only sees options.
+    (function () {
+      var host = document.querySelector("[data-motion]");
+      var helix = null, timer = 0, first = true, cleanup = null;
+      var V = window.CardHelixVariants;
+
+      function apply(v) {
+        var t = v.theme, s = document.documentElement.style;
+        s.setProperty("--bg", t.bg); s.setProperty("--fg", t.fg); s.setProperty("--muted", t.muted); s.setProperty("--rule", t.rule);
+        s.setProperty("--btn-bg", t.btnBg); s.setProperty("--btn-fg", t.btnFg);
+        s.setProperty("--display", t.display); s.setProperty("--display-style", t.displayStyle); s.setProperty("--body", t.body);
+        var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", t.vsBg);
+        document.body.dataset.variant = v.id;
+        ["eyebrow", "title", "text", "cta"].forEach(function (k) { document.querySelector('[data-copy="' + k + '"]').textContent = v.copy[k]; });
+        var ul = document.querySelector('[data-copy="stats"]'); ul.textContent = "";
+        v.copy.stats.forEach(function (st) {
+          var li = document.createElement("li"), b = document.createElement("b"), sp = document.createElement("span");
+          b.textContent = st[0]; sp.textContent = st[1]; li.appendChild(b); li.appendChild(sp); ul.appendChild(li);
+        });
+        if (helix) helix.destroy();
+        if (cleanup) { cleanup(); cleanup = null; }
+        document.querySelectorAll("[data-extra]").forEach(function (n) { n.remove(); });
+        if (v.extra) {
+          var box = document.createElement("div"); box.setAttribute("data-extra", ""); box.className = "demo-extra";
+          box.innerHTML = v.extra;                                    // own markup, trusted
+          host.parentNode.insertBefore(box, host);
+        }
+        var api = { onFront: null };
+        var opts = Object.assign({}, v.options, { onFront: function (i) { if (api.onFront) api.onFront(i); } });
+        helix = CardHelix.mount(host, opts);
+        api.goto = helix.goto; api.setPosition = helix.setPosition;
+        if (v.after) cleanup = v.after(api, v.options.items);
+        window.helix = helix;
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:card-helix",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

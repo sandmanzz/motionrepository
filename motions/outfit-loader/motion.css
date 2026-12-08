@@ -1,19 +1,19 @@
 /*
  * Outfit Preloader — styles
- * Semua selector diawali .ol supaya aman ditempel ke project lain.
- * Tema lewat custom property di .ol.
+ * All selectors are prefixed with .ol so they are safe to paste into another project.
+ * Theming is via custom properties on .ol.
  */
 .ol {
   --ol-bg: #000000;
-  --ol-ink: #ede4dd;                          /* krem */
-  --ol-card: clamp(120px, 12vw, 260px);       /* lebar kartu foto (asli: 12vw, 30vw di mobile) */
-  --ol-word: min(7rem, 14vw);                 /* ukuran huruf wordmark */
+  --ol-ink: #ede4dd;                          /* cream */
+  --ol-card: clamp(120px, 12vw, 260px);       /* photo card width (original: 12vw, 30vw on mobile) */
+  --ol-word: min(7rem, 14vw);                 /* wordmark letter size */
   --ol-count: 1.5rem;
   --ol-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ol-word-font: var(--ol-font);
   --ol-word-weight: 800;
 
-  position: absolute;                         /* pakai .ol--fixed untuk menutup seluruh layar */
+  position: absolute;                         /* use .ol--fixed to cover the whole screen */
   inset: 0;
   z-index: 50;
   display: flex;
@@ -32,7 +32,7 @@
 .ol *::before,
 .ol *::after { box-sizing: border-box; }
 
-/* tumpukan kartu: semua di titik tengah, ditumpuk berurutan */
+/* card stack: all at the center point, stacked in order */
 .ol__stack {
   position: absolute;
   inset: 0;
@@ -50,7 +50,7 @@
   will-change: transform;
 }
 
-/* wordmark + counter (tanpa transform/opacity → tetap satu stacking context dengan kartu, supaya blend jalan) */
+/* wordmark + counter (no transform/opacity → stays in the same stacking context as the cards so the blend works) */
 .ol__center { position: relative; }
 
 .ol__word {
@@ -64,7 +64,7 @@
   line-height: 0.82;
   letter-spacing: -0.035em;
   color: var(--ol-ink);
-  mix-blend-mode: difference;                 /* huruf jadi gelap saat lewat di atas foto */
+  mix-blend-mode: difference;                 /* letters turn dark when passing over a photo */
   user-select: none;
 }
 .ol__letter {

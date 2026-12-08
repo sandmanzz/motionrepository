@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Paint — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    :root {
+      --bg: #0e0e0d; --fg: #f1f3f6; --muted: #9aa3ad; --pill-bg: rgba(24, 24, 22, .85); --pill-fg: #bfc4ca; --pill-border: #2e2d2a;
+      --arrow-bg: #2a2927; --cta-bg: #ffc2fd; --cta-fg: #111; --display: Geist, system-ui, sans-serif; --display-style: normal; --display-weight: 700;
+      --body: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); }
+    .demo-hero { --pp-bg: var(--bg); }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
+    .demo-hero { min-height: max(620px, 100vh); display: flex; flex-direction: column; }
+    .demo-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5.5rem 1.25rem 6rem; box-sizing: border-box; }
+    .demo-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border: 1px solid var(--pill-border); border-radius: 999px; background: var(--pill-bg); color: var(--pill-fg); font-size: 13px; font-weight: 500; text-decoration: none; backdrop-filter: blur(6px); margin-bottom: 20px; transition: background .2s, border-color .2s; }
+    .demo-pill:hover { border-color: var(--muted); }
+    .demo-pill i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--arrow-bg); color: var(--fg); font-style: normal; font-size: 13px; transition: background .2s, color .2s; }
+    .demo-pill:hover i { background: var(--cta-bg); color: var(--cta-fg); }
+    .demo-content h1 { margin: 0; font-family: var(--display); font-style: var(--display-style); font-weight: var(--display-weight); font-size: clamp(36px, 4.45vw, 64px); line-height: 1.08; letter-spacing: -0.025em; }
+    .demo-content p { margin: 20px auto 0; max-width: 620px; color: var(--muted); font-size: 18px; line-height: 1.6; text-shadow: 0 0 12px var(--bg), 0 0 24px var(--bg); }
+    .demo-cta { display: inline-block; margin-top: 32px; padding: 12px 22px; border-radius: 10px; background: var(--cta-bg); color: var(--cta-fg); font-size: 18px; font-weight: 500; text-decoration: none; }
+    @media (max-width: 767px) { .demo-content p br { display: none; } }
+  </style>
+</head>
+<body>
+
+  <main id="stage">
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="demo-hero" data-motion>
+    <div class="demo-content">
+      <a class="demo-pill" href="#"><span data-copy="pill">Field notes, updated every week</span><i aria-hidden="true">→</i></a>
+      <h1 data-copy="title">Colour only goes<br>where you have been.</h1>
+      <p data-copy="text">A quiet grayscale landscape that wakes up under the cursor. <br>Move through it and leave a trail of small coloured blocks.</p>
+      <a class="demo-cta" href="#" data-copy="cta">Start painting</a>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+  </main>
+
+  <!-- ====== Concept variants: same effect, different form (own markup per variant) ====== -->
+  <template id="tpl-food">
+    <section class="pf">
+      <header class="pf-top"><b>Patty Club</b><span>Grill open · 11:00–23:00</span><a href="#">Order now</a></header>
+      <div class="pf-main">
+        <div>
+          <h1 class="pf-title">Smash it<br><em>yourself.</em></h1>
+          <p class="pf-sub">Press the plate. Every patty spreads, sears and crusts on its own clock, then goes out to the ticket.</p>
+          <div class="pf-ticket">
+            <h2><span>ORDER #0412</span><span>DINE-IN</span></h2>
+            <small>Table: you · Server: the grill</small>
+            <ol>
+              <li data-line><span>Single smash</span><i>01</i></li>
+              <li data-line><span>Double, extra crust</span><i>02</i></li>
+              <li data-line><span>Pickle stack</span><i>03</i></li>
+              <li data-line><span>Hot honey smash</span><i>04</i></li>
+              <li data-line><span>Kid's slider</span><i>05</i></li>
+              <li data-line><span>Triple for the table</span><i>06</i></li>
+            </ol>
+            <div class="pf-count"><span>PATTIES SERVED</span><b data-count>00</b></div>
+            <div class="pf-up" data-orderup>ORDER UP!</div>
+          </div>
+        </div>
+        <div class="pf-station">
+          <div class="pf-plate"><div class="pf-grill" data-pp></div></div>
+          <div class="pf-panel"><div class="pf-knobs"><i></i><i></i><i></i></div><span>Hover = press · <em>raw → crust in 4–7 s</em></span></div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-fashion">
+    <section class="pk">
+      <div class="pk-stage">
+        <div class="pk-rail"></div><div class="pk-hook"></div>
+        <div class="pk-knit" data-pp></div>
+        <span class="pk-tag">Archive No. 014 · hand-darned</span>
+      </div>
+      <div class="pk-info">
+        <span class="pk-kicker">Second Seam · Knit archive</span>
+        <h1 class="pk-title">Fisherman knit,<br><i>1987.</i></h1>
+        <p class="pk-note">Moths found it first. Hover the holes to darn them with whatever yarn is in the basket. Darns wear thin, just like real ones, so keep mending.</p>
+        <dl class="pk-meta">
+          <dt>Wool</dt><dd>100% Shetland</dd>
+          <dt>Owners so far</dt><dd>4</dd>
+          <dt>Darns today</dt><dd><b data-count>0</b></dd>
+        </dl>
+        <div class="pk-yarn">Basket <span style="--c:#d9472b"></span><span style="--c:#2f5fb0"></span><span style="--c:#e3a21a"></span><span style="--c:#3c8c5a"></span><span style="--c:#c95d97"></span></div>
+        <a class="pk-buy" href="#">Adopt it <span>€140</span></a>
+      </div>
+    </section>
+  </template>
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: each variant swaps the WHOLE markup (its own layout) and mounts the same motion on its target.
+    (function () {
+      var stage = document.getElementById("stage"), original = stage.innerHTML;
+      var V = window.PixelPaintVariants, pixel = null, cleanup = null, timer = 0, first = true;
+
+      function apply(v) {
+        if (pixel) pixel.destroy();
+        if (cleanup) cleanup();
+        pixel = cleanup = null;
+        stage.innerHTML = v.template ? document.getElementById(v.template).innerHTML : original;
+        document.body.dataset.variant = v.id;
+        var hooks = {};
+        cleanup = v.setup ? v.setup(stage, hooks) : null;
+        var opts = Object.assign({}, v.options, {
+          onSpawn: hooks.onSpawn || null, onExpire: hooks.onExpire || null
+        });
+        var target = opts.target ? stage.querySelector(opts.target) : stage.querySelector("[data-motion]");
+        var vs = document.querySelector(".vs");
+        if (vs) vs.style.setProperty("--vs-bg", v.id === "food" ? "rgba(43,22,16,.9)" : v.id === "fashion" ? "rgba(31,29,27,.86)" : "rgba(18,18,18,.82)");
+        pixel = window.pixel = PixelPaint.mount(target, opts);
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:pixel-paint",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

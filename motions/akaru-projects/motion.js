@@ -1,15 +1,15 @@
 /*
  * Akaru Projects Scroll
- * Hero setengah layar + 3 panel proyek berwarna yang "mengintip" di kanan. Saat scroll:
- *   0–5    seluruh track bergeser ke kiri; panel 2 & 3 menyusul (seperti akordeon), foto membesar & naik ke atas panel.
- *   5–8    panel terakhir + daftar proyek mengecil 50% dari pojok kiri atas → jadi kolom kiri.
- *   5–13.5 kolom kiri bergulir ke atas (foto parallax), di kanan muncul judul + daftar keahlian yang garisnya tergambar.
+ * Half-screen hero + 3 colored project panels "peeking" in from the right. On scroll:
+ *   0–5    the whole track shifts left; panels 2 & 3 catch up (accordion-style), photos grow & rise to the top of the panel.
+ *   5–8    the last panel + project list shrink 50% from the top-left corner → become the left column.
+ *   5–13.5 the left column scrolls up (parallax photos), on the right the title + skills list appear with their lines drawing in.
  *
- * Timeline disalin dari GSAP aslinya. Di situs asli satu unit ≈ 0.79 tinggi layar scroll
- * (timeline 16.5 unit di section setinggi 14 layar), jadi tempo di sini disamakan lewat --ak-unit.
+ * Timeline copied from the original GSAP. On the original site one unit ≈ 0.79 screens of scroll
+ * (a 16.5-unit timeline in a 14-screen-tall section), so the pacing here is matched via --ak-unit.
  *
- * Performa: semua ukuran dibaca sekali di measure() (resize/font load). Loop per frame hanya
- * membaca scrollY lalu MENULIS transform — tidak ada baca layout di tengah frame (tanpa layout thrash).
+ * Performance: all measurements are read once in measure() (resize/font load). The per-frame loop only
+ * reads scrollY and then WRITES transforms — no layout reads mid-frame (no layout thrash).
  *
  * AkaruProjects.mount(root, options) → { destroy }
  */
@@ -28,10 +28,10 @@
   function px(v) { return Math.round(v * 10) / 10; }
 
   var DEFAULTS = {
-    units: 14,     // panjang timeline yang dipakai (0 → 14)
-    unit: 0.79,    // 1 unit = 0.79 × tinggi layar scroll (tempo situs asli)
-    smooth: 0.1,   // lerp progres per frame @60fps, meniru Lenis (lerp 0.1). 1 = tanpa smoothing
-    mobile: 900    // di bawah lebar ini: layout statis bertumpuk
+    units: 14,     // timeline length used (0 → 14)
+    unit: 0.79,    // 1 unit = 0.79 × screen height of scroll (original site pacing)
+    smooth: 0.1,   // progress lerp per frame @60fps, mimics Lenis (lerp 0.1). 1 = no smoothing
+    mobile: 900    // below this width: static stacked layout
   };
 
   function mount(root, options) {
@@ -65,42 +65,42 @@
     root.style.setProperty("--ak-units", o.units);
     root.style.setProperty("--ak-unit", o.unit * 100 + "vh");
 
-    /* ---------- ukuran: dibaca sekali ---------- */
+    /* ---------- measurements: read once ---------- */
     var M = {};
     function measure() {
       M.w = win.innerWidth;
       M.h = win.innerHeight;
       M.vw = M.w / 100;
-      M.rem = M.w / 144;   // situs asli: html font-size = 10px di lebar 1440 → 1rem = 1/144 lebar layar
+      M.rem = M.w / 144;   // original site: html font-size = 10px at 1440 width → 1rem = 1/144 of screen width
       M.mobile = M.w < o.mobile;
       root.classList.toggle("ak--static", M.mobile);
       if (M.mobile) return;
       M.top = root.getBoundingClientRect().top + win.scrollY;
       M.span = Math.max(1, root.offsetHeight - M.h);
-      M.trackEnd = track.offsetWidth - M.w;   // bukan scrollWidth: anak yang di-transform ikut menggelembungkannya
+      M.trackEnd = track.offsetWidth - M.w;   // not scrollWidth: transformed children would inflate it
       M.listH = list ? list.offsetHeight : 0;
       var c = $(".ak__featContent");
       M.u = c ? c.offsetHeight : M.h * 0.34;
       F.forEach(function (f) { f.left = f.el.offsetLeft; });
-      last = -1; // paksa render ulang
+      last = -1; // force re-render
     }
 
-    /* ---------- intro saat load ---------- */
+    /* ---------- intro on load ---------- */
     root.classList.add("ak--intro");
     requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add("ak--in"); }); });
 
-    /* ---------- render: hanya menulis ---------- */
+    /* ---------- render: write only ---------- */
     var appeared = false;
     function render(t) {
-      var a = seg(t, 0, 5, ease.p1Out);                                     // 0–5 track ke kiri
+      var a = seg(t, 0, 5, ease.p1Out);                                     // 0–5 track to the left
       var tx = -M.trackEnd * a;
-      var lift = seg(t, 5, 8.5, ease.p1InOut) * (M.h - M.listH * 0.5);       // 5–13.5 naik
+      var lift = seg(t, 5, 8.5, ease.p1InOut) * (M.h - M.listH * 0.5);       // 5–13.5 rise
       track.style.transform = "translate3d(" + px(tx) + "px," + px(lift) + "px,0)";
 
-      // akordeon 3 unit, linear di dalam — tapi progresnya berjalan dengan power3.out (diukur dari situs asli:
-      // panel sudah hampir selesai saat track baru 65% jalan)
+      // accordion 3 units, linear inside — but its progress runs with power3.out (measured from the original site:
+      // the panel is almost done when the track is only 65% through)
       var ft = ease.p3Out(clamp01(t / 5)) * 3;
-      var sc = lerp(1, 0.5, seg(t, 5, 3, ease.p1InOut));                     // 5–8 scale 0.5
+      var sc = lerp(1, 0.5, seg(t, 5, 3, ease.p1InOut));                     // 5–8 scale to 0.5
       for (var i = 0; i < F.length; i++) {
         var f = F[i];
         var x = i === 1 ? lerp(-31, 0, clamp01(ft)) * M.vw
@@ -116,7 +116,7 @@
           var sx = "translate3d(" + px(lerp(-70, 0, p) * M.rem) + "px,0,0)";
           for (var k = 0; k < f.slide.length; k++) f.slide[k].style.transform = sx;
         }
-        // judul panel muncul saat panel sudah melewati 45% layar (dihitung, bukan diukur)
+        // panel title appears once the panel has passed 45% of the screen (calculated, not measured)
         var show = f.left + tx + x < M.w * 0.45;
         if (show !== f.shown) { f.shown = show; f.el.classList.toggle("is-shown", show); }
       }
@@ -131,7 +131,7 @@
         }
       }
 
-      var w = seg(t, 3.5, 6, ease.p1InOut);                                  // garis keahlian
+      var w = seg(t, 3.5, 6, ease.p1InOut);                                  // skill lines
       var total = 1 + 0.15 * (lines.length - 1);
       for (var l = 0; l < lines.length; l++) {
         lines[l].style.transform = "scaleX(" + ease.p2Out(clamp01(w * total - l * 0.15)).toFixed(4) + ")";
@@ -140,7 +140,7 @@
       if (on !== appeared) { appeared = on; desc.classList.toggle("is-in", on); }
     }
 
-    /* ---------- loop: baca scrollY → lerp → tulis ---------- */
+    /* ---------- loop: read scrollY → lerp → write ---------- */
     var cur = 0, last = -1, prev = 0, raf = 0, alive = true;
     function target() { return clamp01((win.scrollY - M.top) / M.span) * o.units; }
     function frame(now) {
@@ -154,7 +154,7 @@
         cur += (tg - cur) * (1 - Math.pow(1 - o.smooth, dt / 16.7));
         if (Math.abs(tg - cur) < 0.0002) cur = tg;
       }
-      if (Math.abs(cur - last) < 0.00005) return; // diam → tidak menulis apa-apa
+      if (Math.abs(cur - last) < 0.00005) return; // idle → write nothing
       last = cur;
       render(cur);
     }
@@ -170,7 +170,7 @@
     raf = requestAnimationFrame(frame);
 
     return {
-      // render langsung di unit t (0..units) tanpa smoothing — untuk debug / kontrol dari luar
+      // render directly at unit t (0..units) without smoothing — for debugging / external control
       seek: function (t) { if (!M.mobile) { cur = last = t; render(t); } },
       destroy: function () {
         alive = false;

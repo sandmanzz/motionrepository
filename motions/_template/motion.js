@@ -1,7 +1,7 @@
 /*
  * MOTION NAME
- * Satu global, satu fungsi mount(root, options) yang mengembalikan { destroy }.
- * Konten (teks, gambar) masuk lewat options, bukan di-hardcode di sini.
+ * One global, one mount(root, options) function that returns { destroy }.
+ * Content (text, images) comes in through options, not hardcoded here.
  */
 (function (global) {
   "use strict";
@@ -11,7 +11,7 @@
     var reduced = global.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     return {
-      destroy: function () { /* lepas listener, observer, rAF */ }
+      destroy: function () { /* remove listeners, observers, rAF */ }
     };
   }
 

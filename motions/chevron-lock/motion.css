@@ -1,0 +1,68 @@
+/* Chevron Lock — all selectors prefixed .cl- */
+:root { --cl-red: #c40e25; --cl-black: #000; --cl-cream: #e2d6cc; --cl-quint: cubic-bezier(.23, 1, .32, 1); }
+
+/* ---- header logo + the flying copy ---- */
+.cl-logo { display: block; color: var(--cl-red); transition: color .3s; }
+.cl-logo svg { display: block; width: 100%; height: auto; }
+.cl-logo-dark .cl-logo[data-cl-header-logo] { color: var(--cl-black); }
+.cl-fly { position: fixed; left: 0; top: 0; z-index: 101; visibility: hidden; pointer-events: none; color: var(--cl-red); will-change: transform; }
+.cl-fly svg { transform: scale(1); transition: transform .45s var(--cl-quint); }
+.cl-fly.is-expanded svg { transform: scale(var(--cl-expand, 1.9)); }
+.cl-dock { position: absolute; width: 0; height: 0; z-index: 3; }
+.cl-dock .cl-fly { position: absolute; transform: translate(-50%, -50%); }
+.cl-dock .cl-fly.is-shaking { animation: cl-shake .5s ease-out; }
+@keyframes cl-shake {
+  0% { transform: translate(-50%, -50%) rotate(0); }
+  20% { transform: translate(-50%, -50%) rotate(-6deg); }
+  40% { transform: translate(-50%, -50%) rotate(4.5deg); }
+  60% { transform: translate(-50%, -50%) rotate(-2deg); }
+  80% { transform: translate(-50%, -50%) rotate(1deg); }
+  100% { transform: translate(-50%, -50%) rotate(0); }
+}
+
+/* ---- section ---- */
+.cl { --cl-flight-unit: clamp(.5rem, min(3.5vw, 1.2rem), 1.35rem); --cl-gap: clamp(1rem, 10vw, 6rem);
+  position: relative; padding: 12.5rem clamp(1rem, 4vw, 2rem) 0; background: var(--cl-cream); color: var(--cl-black); font-family: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif; }
+.cl-title-outer { overflow: clip; margin-bottom: clamp(1rem, 1vw, 2rem); }
+.cl-title { --cl-flight: 0; position: relative; display: flex; justify-content: center; align-items: center; margin: 0; white-space: nowrap; font-weight: 500; font-size: clamp(4.5rem, 15vw, 13.75rem); line-height: 1; letter-spacing: -.02em; }
+.cl-left, .cl-right { display: inline-block; transition: transform .45s var(--cl-quint); }
+.cl-left { transform: translate3d(calc(var(--cl-flight) * -1 * var(--cl-flight-unit)), 0, 0); }
+.cl-right { transform: translate3d(calc(var(--cl-flight) * var(--cl-flight-unit)), 0, 0); }
+.cl--attached .cl-left { transform: translate3d(calc(var(--cl-gap) * -1), 0, 0); }
+.cl--attached .cl-right { transform: translate3d(var(--cl-gap), 0, 0); }
+.cl-comp { position: relative; flex-shrink: 0; display: inline-flex; justify-content: center; align-items: center; width: clamp(3rem, min(11rem, 52vw), 12rem); height: 1em; overflow: hidden; }
+.cl-mid { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; transition: transform .4s var(--cl-quint); }
+.cl--attached .cl-mid { transform: translate3d(0, 1.1em, 0); }      /* the hidden letter drops away */
+.cl-sub { margin: .75rem auto 0; text-align: center; font-size: clamp(1.25rem, 3.8vw, 3.5rem); line-height: 1; text-transform: uppercase; }
+.cl-trigger { height: 4vh; pointer-events: none; }
+
+/* ---- folder cards ---- */
+.cl-cards { display: flex; flex-direction: column; }
+.cl-card { --cl-tx: 0rem; --cl-rot: 0deg; --cut: 2.5rem; --notch-w: 4.375rem; --notch-d: 3.125rem;
+  position: sticky; top: 1.25rem; min-height: 110vh; box-sizing: border-box; padding: calc(var(--notch-d) + 4rem) clamp(1.5rem, 4vw, 4rem) 4rem;
+  clip-path: polygon(var(--cut) 0, calc(50% - var(--notch-w)) 0, 50% var(--notch-d), calc(50% + var(--notch-w)) 0, calc(100% - var(--cut)) 0, 100% var(--notch-d), 100% 100%, 0 100%, 0 var(--notch-d));
+  transform: translate3d(var(--cl-tx), 0, 0) rotate(var(--cl-rot)); transition: transform .5s var(--cl-quint); will-change: transform; }
+.cl-card:nth-child(1) { z-index: 1; background: var(--cl-red); color: var(--cl-black); }
+.cl-card:nth-child(2) { z-index: 2; background: var(--cl-black); color: var(--cl-cream); }
+.cl-card:nth-child(3) { z-index: 3; background: #f4eee8; color: var(--cl-black); }
+.cl-card-in { display: grid; grid-template-columns: minmax(0, clamp(20rem, 36vw, 33rem)) minmax(0, 1fr); column-gap: clamp(3rem, 8vw, 9rem); max-height: calc(100vh - 12rem); }
+.cl-card img { width: 100%; height: 100%; max-height: calc(100vh - 12rem); object-fit: cover; display: block; }
+.cl-text { display: flex; flex-direction: column; gap: 2.5rem; }
+.cl-num { display: flex; justify-content: space-between; align-items: center; font-size: 1.25rem; }
+.cl-num svg { width: 2.5rem; height: auto; }
+.cl-text h3 { margin: auto 0; font-weight: 500; font-size: clamp(2rem, 3.5vw, 3.125rem); line-height: 1; letter-spacing: -.01em; }
+.cl-text p { margin: 0; font-size: 1rem; line-height: 1.5; max-width: 46ch; }
+.cl-text ul { margin: 0; padding: 0; list-style: none; font-size: .8125rem; line-height: 1.7; }
+.cl-text li::before { content: "· "; }
+.cl-buffer { height: 40vh; }
+
+@media (max-width: 768px) {
+  .cl { padding-top: 3rem; }
+  .cl-title { font-size: clamp(2.5rem, 15vw, 4.5rem); }
+  .cl-comp { width: 1.55em; }
+  .cl-card { position: static; min-height: 0; margin-bottom: 1.5rem; --cut: 1.25rem; --notch-w: 2.1875rem; --notch-d: 1.5625rem; padding: 5rem 1.5rem; transform: none; }
+  .cl-card-in { grid-template-columns: 1fr; row-gap: 2rem; max-height: none; }
+  .cl-card img { max-height: 60vh; }
+  .cl-buffer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-card, .cl-left, .cl-right, .cl-mid, .cl-fly svg { transition: none; } }

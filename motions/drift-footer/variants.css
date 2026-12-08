@@ -1,0 +1,62 @@
+/* Drift Footer — concept variant layouts (demo only). Same data attributes, new forms. */
+
+/* ================= FOOD — the kitchen pass ================= */
+.fdp { --fd-bg: #2b1610; --fd-ink: #fff3df; --fd-font: "Space Mono", ui-monospace, monospace; color: var(--fd-ink); padding-bottom: 20px; }
+.fdp-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 40px 0 10px; }
+.fdp-head h2 { margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(64px, 11vw, 200px); line-height: .85; color: #f2b705; }
+.fdp-head p { margin: 0 0 14px; max-width: 26ch; text-align: right; }
+.fdp-rail { position: relative; height: clamp(170px, 15vw, 240px); }
+.fdp-bar { top: 14px; bottom: auto; height: 6px !important; background: #8f8a86 !important; border-radius: 3px; }
+.fdp-ticket { position: absolute; top: 4px; width: clamp(70px, 7vw, 110px); color: #2b1610; will-change: transform; }
+.fdp-ticket svg { width: 100%; height: auto; display: block; transform: rotate(-2deg); }
+.fdp-ticket:nth-child(2) svg { transform: rotate(3deg); }
+.fdp-lamp { position: absolute; top: 18px; width: clamp(110px, 10vw, 170px); color: #fff3df; }
+.fdp-lamp svg { width: 100%; height: auto; display: block; }
+.fdp-shelf { position: relative; height: clamp(120px, 11vw, 170px); margin-top: 10px; }
+.fdp-steel { height: 10px !important; background: linear-gradient(#c9c4be, #77716b) !important; }
+.fdp-plate { position: absolute; bottom: 10px; width: clamp(150px, 15vw, 240px); color: #2b1610; will-change: transform; }
+.fdp-plate--fries { width: clamp(80px, 8vw, 120px); }
+.fdp-plate svg { width: 100%; height: auto; display: block; }
+.fdp-kitchen { position: absolute; right: 0; bottom: 22px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e9a447; }
+.fdp-info { padding: 48px 0 30px; }
+.fdp-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.fdp-card { padding: 16px 18px 20px; background: #fffaf0; color: #2b1610; font-size: 13px; line-height: 1.6;
+  -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100% repeat-x; mask: radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100% repeat-x; }
+.fdp-card:nth-child(odd) { transform: rotate(-1.2deg); } .fdp-card:nth-child(even) { transform: rotate(1deg); }
+.fdp-card h5 { margin: 0 0 8px; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: 14px; border-bottom: 1px dashed #c8ad8b; padding-bottom: 6px; }
+.fdp-card p { margin: 0; }
+.fdp-card a { color: #d7261e; font-weight: 700; }
+.fdp-card--cta { background: #f2b705; }
+.fdp-copy { border-top: 1px solid rgba(255, 243, 223, .2); }
+
+/* ================= FASHION — the clothesline ================= */
+.fdl { --fd-bg: #dfe6e2; --fd-ink: #1f1d1b; --fd-font: "IBM Plex Mono", ui-monospace, monospace; background: linear-gradient(#dfe6e2 0 70%, #cfd8c6 70%); }
+.fdl-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 50px 0 20px; }
+.fdl-head h2 { margin: 0; font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: clamp(54px, 8vw, 140px); line-height: .9; }
+.fdl-head p { margin: 0 0 14px; max-width: 26ch; text-align: right; }
+.fdl-yard { position: relative; height: clamp(260px, 22vw, 360px); }
+.fdl-rope { top: 30px; bottom: auto; height: 2px !important; }
+.fdl-post { position: absolute; top: 18px; bottom: -40px; width: 10px; background: #8a6a4a; border-radius: 4px; }
+.fdl-post--l { left: 0; } .fdl-post--r { right: 0; }
+.fdl-item { position: absolute; top: 26px; width: clamp(70px, 8vw, 130px); transform-origin: 50% 0; will-change: transform; }
+.fdl-item svg { width: 100%; height: auto; display: block; overflow: visible; animation: fdl-sway 4s ease-in-out infinite; transform-origin: 50% 0; }
+.fdl-item:nth-child(odd) svg { animation-delay: -1.6s; }
+@keyframes fdl-sway { 50% { transform: rotate(2.5deg); } }
+.fdl-ground { position: relative; padding: 60px 0 40px; display: flex; align-items: flex-end; gap: 4vw; }
+.fdl-basket { width: clamp(110px, 11vw, 170px); flex: none; will-change: transform; }
+.fdl-basket svg { width: 100%; height: auto; display: block; }
+.fdl-tags { display: flex; gap: 22px; flex-wrap: wrap; }
+.fdl-tag { position: relative; width: 180px; padding: 26px 16px 16px; background: #f3eee4; font-size: 13px; line-height: 1.55;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px); }
+.fdl-tag::before { content: ""; position: absolute; left: 50%; top: 9px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #dfe6e2; box-shadow: inset 0 0 0 2px #b5532f; }
+.fdl-tag h5 { margin: 0 0 6px; font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 22px; }
+.fdl-tag p { margin: 0; }
+.fdl-copy { border-top: 1px solid rgba(31, 29, 27, .2); }
+
+@media (max-width: 900px) {
+  .fdp-cards { grid-template-columns: 1fr 1fr; }
+  .fdp-head, .fdl-head { flex-direction: column; align-items: flex-start; }
+  .fdp-head p, .fdl-head p { text-align: left; }
+  .fdl-ground { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .fdl-item svg { animation: none; } }

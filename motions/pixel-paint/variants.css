@@ -1,0 +1,88 @@
+/* Pixel Paint — concept variant layouts (demo only). Each variant has its own markup and prefix. */
+
+/* ================= FOOD — Patty Club: the griddle ================= */
+.pf {
+  --pf-bg: #1a1411; --pf-ink: #f6ead6; --pf-mute: #a38f78; --pf-red: #d7261e; --pf-mustard: #f2b705; --pf-paper: #fbf3e4;
+  min-height: max(640px, 100vh); box-sizing: border-box;
+  display: grid; grid-template-rows: auto 1fr; background: var(--pf-bg); color: var(--pf-ink);
+  font-family: "Space Mono", ui-monospace, monospace;
+}
+.pf-top { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; border-bottom: 1px solid #2d2420; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.pf-top b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 18px; letter-spacing: 0; }
+.pf-top a { color: var(--pf-bg); background: var(--pf-mustard); padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 700; }
+.pf-main { display: grid; grid-template-columns: minmax(300px, 34%) 1fr; gap: 48px; padding: 40px 32px 40px; align-items: start; }
+.pf-title { margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: clamp(44px, 5.2vw, 84px); line-height: .9; letter-spacing: -.02em; }
+.pf-title em { font-style: normal; color: var(--pf-mustard); }
+.pf-sub { margin: 18px 0 28px; color: var(--pf-mute); font-size: 14px; line-height: 1.6; max-width: 34ch; }
+
+.pf-ticket { position: relative; background: var(--pf-paper); color: #2b1610; padding: 20px 22px 26px; max-width: 340px; transform: rotate(-1.5deg);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+  -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; }
+.pf-ticket::before { content: ""; position: absolute; top: -14px; left: 50%; width: 46px; height: 22px; margin-left: -23px; background: #8f8a86; border-radius: 3px; }
+.pf-ticket h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .1em; display: flex; justify-content: space-between; }
+.pf-ticket small { display: block; color: #8a6a52; font-size: 11px; border-bottom: 1px dashed #c8ad8b; padding-bottom: 10px; margin-bottom: 10px; }
+.pf-ticket ol { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 2; }
+.pf-ticket li { display: flex; justify-content: space-between; gap: 10px; }
+.pf-ticket li span { position: relative; }
+.pf-ticket li span::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: var(--pf-red); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.pf-ticket li.is-done span::after { transform: scaleX(1); }
+.pf-ticket li i { font-style: normal; color: #b49a7c; }
+.pf-ticket li.is-done i { color: var(--pf-red); }
+.pf-ticket li.is-done i::before { content: "✓ "; }
+.pf-count { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #c8ad8b; font-size: 12px; letter-spacing: .08em; }
+.pf-count b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 34px; letter-spacing: 0; color: var(--pf-red); }
+.pf-up { position: absolute; inset: auto 12px 64px; text-align: center; font-family: "Archivo Black", sans-serif; font-size: 30px; color: var(--pf-red); border: 3px solid var(--pf-red); padding: 4px; transform: rotate(-8deg) scale(1.4); opacity: 0; transition: opacity .2s, transform .35s cubic-bezier(.3, 1.6, .5, 1); pointer-events: none; }
+.pf-up.is-on { opacity: 1; transform: rotate(-8deg) scale(1); }
+
+.pf-station { display: flex; flex-direction: column; gap: 16px; height: 100%; min-height: 440px; }
+.pf-plate { position: relative; flex: 1; min-height: 380px; border-radius: 18px; padding: 14px; background: linear-gradient(#5a524d, #2f2926); box-shadow: inset 0 2px 0 #7a716b, 0 30px 60px rgba(0, 0, 0, .5); }
+.pf-grill { position: absolute; inset: 14px; border-radius: 8px; --pp-bg: #241e1b; cursor: crosshair; box-shadow: inset 0 0 40px rgba(0, 0, 0, .55); }
+.pf-grill::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 120%, rgba(255, 120, 40, .16), transparent 60%); }
+.pf-panel { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; color: var(--pf-mute); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.pf-knobs { display: flex; gap: 14px; }
+.pf-knobs i { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a423d, #15110f); box-shadow: 0 3px 6px rgba(0, 0, 0, .5); position: relative; }
+.pf-knobs i::after { content: ""; position: absolute; left: 50%; top: 4px; width: 3px; height: 10px; margin-left: -1.5px; background: var(--pf-mustard); border-radius: 2px; }
+.pf-knobs i:nth-child(1) { transform: rotate(40deg); } .pf-knobs i:nth-child(2) { transform: rotate(120deg); } .pf-knobs i:nth-child(3) { transform: rotate(-30deg); }
+.pf-panel em { font-style: normal; color: var(--pf-ink); }
+
+@media (max-width: 900px) {
+  .pf-main { grid-template-columns: 1fr; gap: 28px; padding: 28px 20px; }
+  .pf-ticket { max-width: none; }
+  .pf-station { order: -1; min-height: 360px; }
+}
+
+/* ================= FASHION — Second Seam: the darn ================= */
+.pk {
+  --pk-bg: #f3eee6; --pk-ink: #1f1d1b; --pk-mute: #7b7064; --pk-line: #d9cfbf;
+  min-height: max(640px, 100vh); box-sizing: border-box;
+  display: grid; grid-template-columns: 1.25fr 1fr; background: var(--pk-bg); color: var(--pk-ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+.pk-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 64px 40px 40px; border-right: 1px solid var(--pk-line); background: radial-gradient(70% 60% at 50% 45%, #fbf8f2, var(--pk-bg)); }
+.pk-rail { width: 70%; height: 2px; background: #8b7d6b; position: relative; }
+.pk-hook { width: 24px; height: 34px; border: 2px solid #8b7d6b; border-top: 0; border-radius: 0 0 14px 14px; margin: -2px auto 0; }
+.pk-knit { --pp-bg: transparent; width: min(100%, 620px); flex: 1; min-height: 440px; max-height: 76vh; margin-top: -6px; cursor: cell;
+  filter: drop-shadow(0 18px 18px rgba(80, 60, 30, .16)); background: transparent !important; }
+.pk-tag { position: absolute; left: 40px; bottom: 40px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--pk-mute); }
+
+.pk-info { display: flex; flex-direction: column; justify-content: center; padding: 64px 56px; gap: 22px; }
+.pk-kicker { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--pk-mute); }
+.pk-title { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(48px, 5.4vw, 88px); line-height: .95; letter-spacing: -.01em; }
+.pk-title i { color: #b5532f; }
+.pk-note { margin: 0; font-size: 14px; line-height: 1.7; color: #4d463e; max-width: 40ch; }
+.pk-meta { display: grid; grid-template-columns: auto 1fr; border-top: 1px solid var(--pk-line); font-size: 13px; }
+.pk-meta dt, .pk-meta dd { margin: 0; padding: 11px 0; border-bottom: 1px solid var(--pk-line); }
+.pk-meta dt { color: var(--pk-mute); padding-right: 24px; }
+.pk-meta dd { text-align: right; }
+.pk-meta dd b { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 26px; line-height: 0; color: #b5532f; }
+.pk-yarn { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--pk-mute); }
+.pk-yarn span { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .15), inset 2px 2px 0 rgba(255, 255, 255, .25); }
+.pk-buy { align-self: flex-start; display: inline-flex; gap: 18px; padding: 15px 22px; background: var(--pk-ink); color: var(--pk-bg); text-decoration: none; font-size: 14px; letter-spacing: .04em; }
+
+@media (max-width: 900px) {
+  .pk { grid-template-columns: 1fr; }
+  .pk-stage { border-right: 0; border-bottom: 1px solid var(--pk-line); padding: 40px 16px 24px; }
+  .pk-knit { min-height: 380px; }
+  .pk-info { padding: 36px 22px 120px; }
+}

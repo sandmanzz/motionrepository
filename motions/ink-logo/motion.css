@@ -1,0 +1,43 @@
+/*
+ * Ink Logo — styles. Prefix .ink
+ */
+:root {
+  --ink-paper: #f6f5f2;
+  --ink-black: #050505;
+  --ink-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ink-font: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+/* hero: tall track, sticky screen with the canvas; height is set in JS (screens of scroll) */
+.ink-hero { position: relative; }
+.ink-screen { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--ink-paper); }
+.ink-hero.is-dark .ink-screen, .ink-loop.is-dark .ink-screen { background: var(--ink-black); }
+.ink-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ink-hero.is-flooded .ink-canvas { visibility: hidden; }          /* fully black: stop drawing, the screen is just #050505 */
+.ink-hero.is-flooded .ink-screen { background: var(--ink-site-bg); }
+/* site colours = the colour the hero floods to (= the ink colour of the current theme) */
+[data-motion] { --ink-site-bg: var(--ink-black); --ink-site-fg: var(--ink-paper); background: var(--ink-site-bg); color: var(--ink-site-fg); }
+[data-motion].ink-site-cream { --ink-site-bg: var(--ink-paper); --ink-site-fg: var(--ink-black); }
+
+.ink-meta { position: absolute; margin: 0; font: 500 13px/1 var(--ink-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--ink-black); opacity: var(--ink-chrome, 1); pointer-events: none; }
+.is-dark .ink-meta { color: var(--ink-paper); }
+.ink-meta--top { top: 24px; left: 24px; }
+.ink-meta--bottom { right: 24px; bottom: 24px; }
+
+/* phrase arriving out of the black (depth via scale + blur) */
+.ink-phrase {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  opacity: var(--ink-pa, 0); color: var(--ink-site-fg);
+}
+.ink-phrase p {
+  margin: 0; text-align: center; font: 800 clamp(48px, 9vw, 150px)/.9 var(--ink-font); letter-spacing: -0.04em;
+  transform: scale(calc(1 + var(--ink-pz, 1) * 2.2)); filter: blur(calc(var(--ink-pz, 1) * 24px));
+}
+
+.ink-loop { position: relative; height: 200vh; }
+
+.ink-noGL .ink-canvas { display: none; }
+.ink-noGL .ink-screen::after { content: attr(data-fallback); position: absolute; inset: 0; display: grid; place-items: center; font: 900 22vw/1 var(--ink-font); color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-phrase p { transform: none; filter: none; }
+}

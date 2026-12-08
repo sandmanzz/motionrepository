@@ -1,6 +1,6 @@
 /*
- * RideSound — semua suara disintesis dengan WebAudio (tanpa file audio).
- * klik rantai saat menanjak, angin + gemuruh mengikuti kecepatan, desis rem di stasiun.
+ * RideSound — all sounds are synthesized with WebAudio (no audio files).
+ * chain clicks while climbing, wind + rumble following speed, brake hiss at the station.
  */
 (function (global) {
   "use strict";
@@ -85,7 +85,7 @@
   global.RideSound = {
     get enabled() { return enabled; },
     setEnabled: setEnabled,
-    /* satu "klik" rantai pengangkat */
+    /* a single lift chain "click" */
     click: function () {
       if (!enabled) return;
       var now = performance.now();
@@ -94,24 +94,24 @@
       burst(2100 + Math.random() * 500, "bandpass", 0.05, 0.22, 4);
       thump(150, 90, 0.06, 0.16);
     },
-    /* tuas pengaman terkunci */
+    /* safety bar locks */
     clunk: function () {
       if (!enabled) return;
       thump(120, 45, 0.22, 0.6);
       burst(900, "bandpass", 0.09, 0.3, 1.5);
     },
-    /* rem udara di stasiun */
+    /* air brake at the station */
     hiss: function () {
       if (!enabled) return;
       burst(3800, "highpass", 1.1, 0.22, 0.7);
     },
-    /* detak jantung di puncak: dua dentum rendah */
+    /* heartbeat at the crest: two low thumps */
     heartbeat: function () {
       if (!enabled) return;
       thump(62, 38, 0.16, 0.75);
       setTimeout(function () { if (enabled) thump(54, 34, 0.2, 0.55); }, 150);
     },
-    /* udara tersedot saat kereta jatuh dari bibir puncak */
+    /* air rushing past as the train drops off the crest lip */
     whoosh: function () {
       if (!enabled) return;
       var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
@@ -126,7 +126,7 @@
       src.start(t); src.stop(t + 2.7);
       thump(70, 28, 1.2, 0.5);
     },
-    /* guntur saat keluar gua */
+    /* thunder on leaving the cave */
     thunder: function () {
       if (!enabled) return;
       burst(1400, "lowpass", 0.25, 0.9, 0.5);

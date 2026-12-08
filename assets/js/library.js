@@ -1,4 +1,4 @@
-/* Stock Motion — gallery. Membaca window.STOCK_MOTIONS dari motions/registry.js */
+/* Stock Motion — gallery. Reads window.STOCK_MOTIONS from motions/registry.js */
 (function () {
   "use strict";
 
@@ -42,7 +42,7 @@
     render();
   });
 
-  /* ---------- live preview: iframe 1280x800 yang diskalakan ke lebar kartu ---------- */
+  /* ---------- live preview: 1280x800 iframe scaled to the card width ---------- */
   var scaler = new ResizeObserver(function (entries) {
     entries.forEach(function (e) {
       var f = e.target.querySelector("iframe");
@@ -53,7 +53,7 @@
     entries.forEach(function (e) {
       var box = e.target;
       if (e.isIntersecting && !box.firstElementChild.src) {
-        box.firstElementChild.src = box.dataset.src;   // muat hanya saat terlihat
+        box.firstElementChild.src = box.dataset.src;   // load only when visible
       }
     });
   }, { rootMargin: "200px" });

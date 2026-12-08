@@ -1,44 +1,47 @@
 /*
  * Particle Relief Hero
  * ---------------------------------------------------------------
- * Satu gambar relief (subjek terang di atas hitam) di-sampling jadi puluhan ribu
- * partikel WebGL. Partikel "lahir" dari badai acak, lalu bernapas & berkelip.
- * HOVER: kursor meninggalkan jejak kuas yang memudar; partikel yang tersentuh
- * dipoles jadi warna highlight + kilau, lalu pulih sendiri. Posisi tidak digeser.
+ * A single relief image (bright subject on black) is sampled into tens of thousands of
+ * WebGL particles. Particles are "born" from a random storm, then breathe & twinkle.
+ * HOVER: the cursor leaves a fading brush trail; touched particles are polished
+ * to the highlight color + sparkle, then recover on their own. Positions are not displaced.
  *
- * Pemakaian:
+ * Usage:
  *   const hero = ParticleHero.mount(document.querySelector('[data-particle-hero]'), {
  *     image: 'assets/relief.webp'
  *   });
  *   hero.replay(); hero.destroy();
  *
- * Tanpa dependency (WebGL1 murni). Butuh markup dari index.html + motion.css.
+ * No dependencies (plain WebGL1). Needs the markup from index.html + motion.css.
  */
 (function (global) {
   "use strict";
 
   var DEFAULTS = {
-    image: "",                 // subjek terang di atas hitam; area merah murni = warna aksen
-    count: 90000,              // jumlah partikel desktop
+    image: "",                 // bright subject on black; pure red areas = accent color
+    source: null,              // alternative to image: a canvas (or a function returning one) drawn the same way —
+                               // bright relief on black, pure red = accent. Lets a subject be drawn in code.
+    count: 90000,              // desktop particle count
     countMobile: 42000,        // < 768px
-    sampleWidth: 460,          // gambar diperkecil ke lebar ini sebelum di-sampling
-    threshold: 0.085,          // luminance minimum agar piksel ikut jadi partikel
-    gamma: 0.55,               // < 1 = area gelap tetap dapat partikel
-    fitWidth: 0.86,            // lebar maksimum subjek (fraksi lebar hero)
-    fitHeight: 0.74,           // tinggi maksimum gambar (fraksi tinggi hero)
-    offsetY: 0.02,             // geser vertikal (fraksi tinggi hero, + = naik)
-    size: 2.6,                 // ukuran titik (px CSS) pada tinggi gambar 600px
+    sampleWidth: 460,          // image is downscaled to this width before sampling
+    threshold: 0.085,          // minimum luminance for a pixel to become a particle
+    gamma: 0.55,               // < 1 = dark areas still get particles
+    fitWidth: 0.86,            // maximum subject width (fraction of hero width)
+    fitHeight: 0.74,           // maximum image height (fraction of hero height)
+    offsetY: 0.02,             // vertical offset (fraction of hero height, + = up)
+    offsetX: 0,                // horizontal offset (fraction of hero width, + = right)
+    size: 2.6,                 // dot size (CSS px) at an image height of 600px
     colors: { base: "#d2a23c", highlight: "#f6d27e", accent: "#d3222f" },
-    birth: 2.8,                // detik animasi pembentukan
-    brush: 0.14,               // radius kuas hover (fraksi tinggi gambar)
-    trailDecay: 0.7,           // detik; makin besar makin lama jejak bertahan
-    titleDim: 0.5,             // 0..1 peredupan partikel di belakang judul
+    birth: 2.8,                // formation animation, seconds
+    brush: 0.14,               // hover brush radius (fraction of image height)
+    trailDecay: 0.7,           // seconds; larger = trail lasts longer
+    titleDim: 0.5,             // 0..1 dimming of particles behind the title
     onFormed: null
   };
 
   var VERT = [
     "attribute vec2 aPos;",
-    "attribute vec2 aMat;",    // x = luminance, y = kind (0 base, 1 aksen)
+    "attribute vec2 aMat;",    // x = luminance, y = kind (0 base, 1 accent)
     "attribute vec4 aRand;",
     "uniform float uTime, uBirth, uSize, uMotion, uTrailOn, uTitleDim;",
     "uniform vec2 uScale, uOffset, uTitleC, uTitleR;",
@@ -56,14 +59,14 @@
     "void main(){",
     "  float r1 = aRand.x, r2 = aRand.y, r3 = aRand.z, r4 = aRand.w;",
     "  vec2 P = aPos;",
-    // napas: seluruh bentuk mengembang halus, paling terasa di tengah
+    // breath: the whole shape swells gently, strongest at the center
     "  float breath = sin(uTime * .85) * .012 * uMotion;",
     "  P *= 1. + breath * (.3 + .7 * exp(-dot(P, P) * 3.));",
-    // hanyut: dua lapis gelombang murah sebagai pengganti curl noise
+    // drift: two cheap wave layers standing in for curl noise
     "  vec2 flow = vec2(sin(P.y * 9. + uTime * .55 + r1 * 6.283), cos(P.x * 8. - uTime * .47 + r2 * 6.283));",
     "  flow += .6 * vec2(sin(P.x * 17. + uTime * .9 + r3 * 6.283), cos(P.y * 15. + uTime * .8 + r4 * 6.283));",
     "  P += flow * .0055 * uMotion;",
-    // lahir: tiap partikel punya jeda sendiri, datang berputar dari awan acak
+    // birth: each particle has its own delay, spiraling in from a random cloud
     "  float stag = r1 * .45;",
     "  float bb = ease(clamp((uBirth - stag) / (1. - stag), 0., 1.));",
     "  vec2 chaos = normalize(vec2(r2 - .5, r3 - .5) + 1e-4) * (1.1 + r1 * 1.9);",
@@ -72,25 +75,25 @@
     "  chaos = mat2(ca, -sa, sa, ca) * chaos;",
     "  chaos += vec2(sin(uTime * .7 + r4 * 20.), cos(uTime * .6 + r1 * 20.)) * .16 * (1. - bb);",
     "  P = mix(chaos, P, bb);",
-    // hover: baca jejak kuas di posisi ASLI partikel, tepi dibuat organik dengan noise
+    // hover: read the brush trail at the particle's ORIGINAL position, edge made organic with noise
     "  float touched = texture2D(uTrail, (aPos - uBounds.xy) / uBounds.zw).r * uTrailOn;",
     "  float edge = (vnoise(aPos * 14. + uTime * .18) - .5) * .2;",
     "  float finish = smoothstep(.10, .60, touched - edge) * bb;",
-    // warna
+    // color
     "  float lum = aMat.x;",
     "  float isBase = 1. - step(.5, aMat.y);",
     "  vec3 col = mix(mix(uBase, uHi, lum * lum * lum) * 1.22, uAccent * 1.5, 1. - isBase);",
-    "  float polish = finish * isBase;",                    // aksen mempertahankan warnanya
+    "  float polish = finish * isBase;",                    // accent keeps its color
     "  col = mix(col, uHi * (1.02 + .3 * lum), polish);",
     "  float twinkle = .88 + .18 * sin(uTime * (1.4 + r2 * 2.6) + r1 * 6.2831);",
-    "  float density = mix(1.25, .95, lum * lum);",        // area terang punya lebih banyak partikel -> sedikit diredupkan
+    "  float density = mix(1.25, .95, lum * lum);",        // bright areas have more particles -> dimmed slightly
     "  float sparkle = pow(max(0., sin(uTime * 1.5 + r4 * 240.)), 24.) * step(mix(.994, .93, finish), r2);",
     "  col += vec3(1., .96, .84) * sparkle * 1.5;",
     "  vColor = col * twinkle * density * (1. + (1. - bb) * .25 + polish * .12);",
     "  vAlpha = .15 + .85 * bb;",
     "  vec2 clip = P * uScale + uOffset;",
     "  gl_Position = vec4(clip, 0., 1.);",
-    // zona judul: debu menipis di belakang wordmark supaya teks terbaca tanpa scrim
+    // title zone: dust thins out behind the wordmark so the text reads without a scrim
     "  float tz = 1. - smoothstep(.35, 1., length((clip - uTitleC) * uTitleR));",
     "  vAlpha *= 1. - tz * uTitleDim * bb;",
     "  gl_PointSize = max(1., uSize * (.5 + r3 * .95) * (1. + sparkle * .9 + polish * .3));",
@@ -115,7 +118,26 @@
     return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
   }
 
-  function loadPixels(src, maxW) {
+  function readPixels(el, srcW, srcH, maxW) {
+    var s = Math.min(1, maxW / srcW);
+    var w = Math.max(2, Math.round(srcW * s));
+    var h = Math.max(2, Math.round(srcH * s));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(el, 0, 0, w, h);
+    return { data: ctx.getImageData(0, 0, w, h).data, w: w, h: h };
+  }
+
+  function loadPixels(src, maxW, source) {
+    if (source) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var cv = typeof source === "function" ? source() : source;
+          resolve(readPixels(cv, cv.width, cv.height, maxW));
+        } catch (e) { reject(e); }
+      });
+    }
     return new Promise(function (resolve, reject) {
       var img = new Image();
       img.onload = function () {
@@ -127,14 +149,14 @@
         var ctx = c.getContext("2d", { willReadFrequently: true });
         ctx.drawImage(img, 0, 0, w, h);
         try { resolve({ data: ctx.getImageData(0, 0, w, h).data, w: w, h: h }); }
-        catch (e) { reject(e); }   // file:// men-taint canvas -> butuh http
+        catch (e) { reject(e); }   // file:// taints the canvas -> needs http
       };
       img.onerror = reject;
       img.src = src;
     });
   }
 
-  /* gambar -> buffer partikel. Ruang gambar: y ∈ [-0.5, 0.5], x ∈ [-A/2, A/2] */
+  /* image -> particle buffer. Image space: y ∈ [-0.5, 0.5], x ∈ [-A/2, A/2] */
   function sample(px, n, o) {
     var d = px.data, w = px.w, h = px.h, pool = [];
     for (var y = 0; y < h; y++) {
@@ -147,14 +169,14 @@
       }
     }
     var m = pool.length / 4;
-    if (!m) throw new Error("ParticleHero: gambar tidak punya piksel terang");
+    if (!m) throw new Error("ParticleHero: image has no bright pixels");
     var aspect = w / h;
     var buf = new Float32Array(n * 8);   // pos(2) mat(2) rand(4)
     var minX = Infinity, maxX = -Infinity;
     for (var p = 0; p < n; p++) {
       var k = (Math.random() * m | 0) * 4;
       for (var t = 0; t < 4 && Math.random() > Math.pow(pool[k + 2], o.gamma); t++) {
-        k = (Math.random() * m | 0) * 4;   // rejection sampling: terang = lebih padat
+        k = (Math.random() * m | 0) * 4;   // rejection sampling: bright = denser
       }
       var u = (pool[k] + Math.random()) / w;
       var v = (pool[k + 1] + Math.random()) / h;
@@ -171,7 +193,7 @@
     return { buffer: buf, aspect: aspect, minX: minX, maxX: maxX };
   }
 
-  /* jejak kuas: grid kecil yang meluruh, dilukis elips searah gerak kursor */
+  /* brush trail: a small decaying grid, painted with an ellipse aligned to cursor motion */
   function createTrail(bounds, o) {
     var W = 192, H = 128;
     var f = new Float32Array(W * H), bytes = new Uint8Array(W * H);
@@ -184,7 +206,7 @@
       var decay = Math.exp(-dt / o.trailDecay), i;
       for (i = 0; i < f.length; i++) f[i] *= decay;
       if (inside) {
-        var a = o.brush * (1 + flow.speed * 0.35);   // memanjang saat kursor cepat
+        var a = o.brush * (1 + flow.speed * 0.35);   // stretches when the cursor is fast
         var b = o.brush * 0.85, reach = a * 1.65;
         var c0 = Math.max(0, Math.floor((mouse.x - reach - bounds[0]) / bounds[2] * W));
         var c1 = Math.min(W - 1, Math.ceil((mouse.x + reach - bounds[0]) / bounds[2] * W));
@@ -236,7 +258,7 @@
       return s;
     }
 
-    loadPixels(o.image, o.sampleWidth).then(function (px) {
+    loadPixels(o.image, o.sampleWidth, o.source).then(function (px) {
       if (destroyed) return;
       var n = global.innerWidth < 768 ? o.countMobile : o.count;
       var geo = sample(px, n, o);
@@ -291,7 +313,7 @@
       gl.clearColor(0, 0, 0, 0);
 
       /* ---------- layout ---------- */
-      var W = 1, H = 1, sx = 1, sy = 1, oy = 0, dpr = 1;
+      var W = 1, H = 1, sx = 1, sy = 1, oy = 0, ox = 0, dpr = 1;
       function resize() {
         W = root.clientWidth || 1;
         H = root.clientHeight || 1;
@@ -300,10 +322,10 @@
         canvas.height = Math.round(H * dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
         var subjectW = Math.max(0.2, geo.maxX - geo.minX);
-        var hpx = Math.min(H * o.fitHeight, W * o.fitWidth / subjectW);   // tinggi gambar di layar (px)
-        sx = 2 * hpx / W; sy = 2 * hpx / H; oy = o.offsetY * 2;
+        var hpx = Math.min(H * o.fitHeight, W * o.fitWidth / subjectW);   // image height on screen (px)
+        sx = 2 * hpx / W; sy = 2 * hpx / H; oy = o.offsetY * 2; ox = o.offsetX * 2;
         gl.uniform2f(U.uScale, sx, sy);
-        gl.uniform2f(U.uOffset, -((geo.minX + geo.maxX) / 2) * sx, oy);
+        gl.uniform2f(U.uOffset, -((geo.minX + geo.maxX) / 2) * sx + ox, oy);
         gl.uniform1f(U.uSize, o.size * dpr * Math.min(1.25, Math.max(0.6, hpx / 600)));
         if (titleEl) {
           var a = root.getBoundingClientRect(), t = titleEl.getBoundingClientRect();
@@ -322,7 +344,7 @@
         var r = root.getBoundingClientRect();
         var cx = ((e.clientX - r.left) / r.width) * 2 - 1;
         var cy = 1 - ((e.clientY - r.top) / r.height) * 2;
-        ptr.x = (cx + ((geo.minX + geo.maxX) / 2) * sx) / sx;   // clip -> ruang gambar
+        ptr.x = (cx - ox + ((geo.minX + geo.maxX) / 2) * sx) / sx;   // clip -> image space
         ptr.y = (cy - oy) / sy;
         ptr.on = true;
         start();
@@ -371,7 +393,7 @@
         gl.drawArrays(gl.POINTS, 0, n);
         dirty = false;
 
-        // reduced motion: hanya render saat ada yang berubah (jejak hover)
+        // reduced motion: only render when something changes (hover trail)
         if (!reduced || painted || ptr.on) start();
       }
       function start() {

@@ -1,6 +1,6 @@
 /*
  * Ink Comic — styles
- * Semua selector diawali .ic. Section setinggi 280vh dengan stage sticky layar penuh.
+ * All selectors are prefixed with .ic. A 280vh-tall section with a full-screen sticky stage.
  */
 .ic {
   --ic-ink: #141414;
@@ -16,7 +16,7 @@
 .ic__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .ic__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* kotak narasi gaya komik */
+/* comic-style caption box */
 .ic__caption {
   position: absolute;
   left: 7vw;

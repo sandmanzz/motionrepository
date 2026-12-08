@@ -1,6 +1,6 @@
 /*
  * Card Helix — styles
- * .ch = kontainer kanvas. Pudar atas-bawah memakai mask-image seperti aslinya.
+ * .ch = canvas container. The top/bottom fade uses mask-image, like the original.
  */
 .ch {
   position: relative;

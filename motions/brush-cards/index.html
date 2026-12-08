@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brush Cards — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #f8eee8; }
+    .demo-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 72px 32px 40px; font-family: "Inter Tight", Arial, sans-serif; }
+    .demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
+    .demo-head span { font-size: 18px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="demo-head"><span>Selected work</span><h2>Things we<br>made lately</h2></div>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="bc" data-motion>
+    <div class="bc-grid">
+      <a class="bc-card" href="#" style="--bc-ink:#fde1fd">
+        <div class="bc-media">
+          <img class="bc-base" src="assets/p12.webp" alt="Cream knit sweater on a model">
+          <img class="bc-hover" src="assets/p09.webp" alt="">
+        </div>
+        <div class="bc-detail">
+          <span class="bc-logo">N</span>
+          <span class="bc-name"><b>Northwool</b><small>Apparel</small></span>
+          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </a>
+      <a class="bc-card" href="#" style="--bc-ink:#1a54e4">
+        <div class="bc-media">
+          <img class="bc-base" src="assets/p04.webp" alt="Black running shoe with orange glow">
+          <img class="bc-hover" src="assets/p05.webp" alt="">
+        </div>
+        <div class="bc-detail">
+          <span class="bc-logo" style="color:#fff">S</span>
+          <span class="bc-name"><b>Sole Lab</b><small>Sport &amp; Tech</small></span>
+          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </a>
+      <a class="bc-card" href="#" style="--bc-ink:#f25525">
+        <div class="bc-media">
+          <img class="bc-base" src="assets/p07.webp" alt="Crowd under paper lanterns at a festival">
+          <img class="bc-hover" src="assets/p08.webp" alt="">
+        </div>
+        <div class="bc-detail">
+          <span class="bc-logo" style="color:#fff">L</span>
+          <span class="bc-name"><b>Lantern Week</b><small>Events &amp; Culture</small></span>
+          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <div style="height:80px"></div>
+  <script src="motion.js"></script>
+  <script>
+    window.bc = BrushCards.mount(document.querySelector("[data-motion]"));
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* Arunika — landing page wahana. Semua konten hidup di .stage (fixed); .track hanya memberi panjang scroll. */
+/* Arunika — ride landing page. All content lives in .stage (fixed); .track only provides the scroll length. */
 :root {
   --red: #d8321f;
   --red-deep: #a81f12;
@@ -29,7 +29,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
 
-.track { width: 1px; }               /* tinggi diatur JS */
+.track { width: 1px; }               /* height set by JS */
 
 /* ================= stage ================= */
 .stage {
@@ -45,8 +45,8 @@ a { color: inherit; }
   pointer-events: none;
 }
 .media video.is-active { opacity: 1; }
-.media { transform-origin: 50% 62%; will-change: transform; }   /* digetarkan & di-zoom oleh JS mengikuti kecepatan */
-.tunnel {                                  /* pandangan menyempit saat kencang */
+.media { transform-origin: 50% 62%; will-change: transform; }   /* shaken and zoomed by JS in proportion to speed */
+.tunnel {                                  /* vision narrows at high speed */
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -54,8 +54,8 @@ a { color: inherit; }
   background: radial-gradient(ellipse 62% 58% at 50% 46%, transparent 38%, rgba(8, 4, 12, 0.55) 72%, rgba(8, 4, 12, 0.94) 100%);
   will-change: opacity;
 }
-.flash { opacity: 0; background: #120a1a; pointer-events: none; will-change: opacity; }   /* hanya untuk lompatan lewat rail */
-.shade {                                   /* menjaga teks terbaca di atas video terang */
+.flash { opacity: 0; background: #120a1a; pointer-events: none; will-change: opacity; }   /* only used for jumps via the rail */
+.shade {                                   /* keeps text readable over bright video */
   pointer-events: none;
   background:
     linear-gradient(to bottom, rgba(20, 12, 24, 0.5) 0%, transparent 22%),
@@ -135,11 +135,11 @@ a { color: inherit; }
 .hud__speed small { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .hud__speed span { transition: color 0.3s ease; }
 .is-fast .hud__speed span { color: #ff5a3c; }
-.is-riding .top, .is-riding .rail { opacity: 0; pointer-events: none; }      /* saat jatuh, tidak ada yang lain di layar */
+.is-riding .top, .is-riding .rail { opacity: 0; pointer-events: none; }      /* during the drop, nothing else is on screen */
 .top { transition: opacity 0.4s ease; }
 .hud__zone { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--sun); }
 
-/* ================= rail (peta lintasan) ================= */
+/* ================= rail (track map) ================= */
 .rail {
   position: absolute;
   right: var(--pad);
@@ -170,7 +170,7 @@ a { color: inherit; }
   border: 0;
   background: none;
 }
-.rail button::before {           /* area sentuh 44px */
+.rail button::before {           /* 44px touch target */
   content: "";
   position: absolute;
   right: -16px;
@@ -216,7 +216,7 @@ a { color: inherit; }
   pointer-events: none;
 }
 
-/* ================= gerbang ================= */
+/* ================= gate ================= */
 .gate {
   position: absolute;
   inset: 0;
@@ -271,8 +271,8 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
 .start:disabled { background: rgba(27, 20, 32, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 244, 223, 0.3); font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; cursor: progress; }
 .gate__note { margin: 0; font-size: 14px; opacity: 0.85; }
 
-/* ================= kalimat tanjakan ================= */
-.line, .crest, .sign, .end { opacity: 0; visibility: hidden; }     /* JS mengatur opacity & --t */
+/* ================= climb lines ================= */
+.line, .crest, .sign, .end { opacity: 0; visibility: hidden; }     /* JS controls opacity and --t */
 .line {
   position: absolute;
   left: 50%;
@@ -327,7 +327,7 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
 }
 @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 80%, 100% { transform: translateY(12px); opacity: 0; } }
 
-/* ================= puncak ================= */
+/* ================= crest ================= */
 .crest { position: absolute; inset: 0; z-index: 10; }
 .crest__hold {
   position: absolute;
@@ -388,7 +388,7 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
   white-space: nowrap;
 }
 
-/* ================= papan area ================= */
+/* ================= zone signs ================= */
 .sign {
   position: absolute;
   left: var(--pad);
@@ -403,7 +403,7 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
   transform: translateY(calc(-50% + (0.5 - var(--t, 0.5)) * 10vh)) rotate(calc((var(--t, 0.5) - 0.5) * -3deg));
   transform-origin: 50% -40px;
 }
-.sign::before {                    /* tenda bergaris seperti atap stasiun */
+.sign::before {                    /* striped awning like a station roof */
   content: "";
   position: absolute;
   inset: -14px -6px auto -6px;
@@ -427,7 +427,7 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
   font-weight: 700;
 }
 
-/* ================= stasiun akhir ================= */
+/* ================= final station ================= */
 .end {
   position: absolute;
   inset: 0;
@@ -487,9 +487,9 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
 .end__facts dt { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sun); align-self: center; }
 .end__facts dd { margin: 0; }
 
-/* ================= responsif ================= */
+/* ================= responsive ================= */
 @media (max-width: 760px) {
-  .top__actions .pill--ghost[data-jump] { display: none; }      /* "Lewati wahana" pindah ke rail */
+  .top__actions .pill--ghost[data-jump] { display: none; }      /* "Skip the ride" moves to the rail */
   .pill { height: 40px; padding: 0 13px; font-size: 13px; }
   .rail { gap: 14px; }
   .rail span { display: none; }
@@ -504,7 +504,7 @@ body:not(.is-gated) .gate { opacity: 0; transform: translateY(-6vh) scale(1.04);
     transform: translateY(calc((0.5 - var(--t, 0.5)) * 6vh));
   }
   .sign p { font-size: 15px; margin-bottom: 10px; }
-  /* di layar tegak video terpotong, jadi label tidak bisa menempel ke pemandangan: jadikan daftar */
+  /* in portrait the video is cropped, so labels cannot stick to the scenery: turn them into a list */
   .crest__map {
     position: absolute;
     left: var(--pad);

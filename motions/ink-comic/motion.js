@@ -1,12 +1,12 @@
 /*
  * Ink Comic
- * Versi 2D ringan dari adegan komik Santioni Spirits. Satu canvas WebGL, satu fragment shader layar penuh:
- *   - foto (PNG/WebP transparan) → ukiran tinta: tone datar 3 warna + arsir garis miring + kontur Sobel
- *   - langit gelap dengan noda awan tinta prosedural (fbm × fbm, di-threshold), bisa diaduk kursor
- *   - panel komik bertepi pena yang bergetar (sudut digoyang noise tiap 1/8 detik)
- *   - garis angin putus-putus di tanah
- *   - "boil": semua tekstur tinta bergerak di 8 fps (waktu dibulatkan), tapi scroll & kursor tetap 60 fps
- * Kotak narasi adalah DOM (teks diketik per huruf).
+ * A lightweight 2D version of the Santioni Spirits comic scene. One WebGL canvas, one full-screen fragment shader:
+ *   - photo (transparent PNG/WebP) → ink engraving: flat 3-color tone + diagonal hatching + Sobel outline
+ *   - dark sky with procedural ink-cloud stains (fbm × fbm, thresholded), stirred by the cursor
+ *   - pen-edged comic panel that jitters (corners shaken by noise every 1/8 s)
+ *   - dashed wind lines on the ground
+ *   - "boil": all ink textures move at 8 fps (time is quantized), while scroll & cursor stay at 60 fps
+ * The caption box is DOM (text typed letter by letter).
  *
  * InkComic.mount(root, { image, caption }) → { destroy }
  */
@@ -19,8 +19,8 @@
     "#extension GL_OES_standard_derivatives : enable",
     "precision highp float;",
     "uniform vec2 uRes; uniform float uDpr; uniform float uTime; uniform vec2 uMouse;",
-    "uniform sampler2D uImg; uniform vec4 uFig;",                    // figur: x,y,w,h (px CSS)
-    "uniform vec2 uA0, uA1, uA2, uA3;",                               // panel utama (TL,TR,BR,BL)
+    "uniform sampler2D uImg; uniform vec4 uFig;",                    // figure: x,y,w,h (CSS px)
+    "uniform vec2 uA0, uA1, uA2, uA3;",                               // main panel (TL,TR,BR,BL)
     "uniform vec2 uB0, uB1, uB2, uB3; uniform vec4 uBCrop; uniform float uBT;",
     "uniform vec2 uC0, uC1, uC2, uC3; uniform vec4 uCCrop; uniform float uCT;",
     "uniform float uClouds; uniform float uHorizon;",
@@ -32,29 +32,29 @@
     "float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }",
     "float aastep(float t, float v){ float w = length(vec2(dFdx(v), dFdy(v))) * 0.7071; return smoothstep(t - w, t + w, v); }",
 
-    // jarak bertanda ke segi empat (negatif = di dalam), dalam px
+    // signed distance to a quad (negative = inside), in px
     "float edge(vec2 a, vec2 b, vec2 p){ vec2 e = b - a; vec2 n = normalize(vec2(e.y, -e.x)); return dot(p - a, n); }",
     "float quad(vec2 p, vec2 a, vec2 b, vec2 c, vec2 d){ return max(max(edge(a,b,p), edge(b,c,p)), max(edge(c,d,p), edge(d,a,p))); }",
 
-    // ukiran: tone 3 warna + arsir + kontur. return rgba (a = alpha figur)
+    // engraving: 3-color tone + hatching + outline. returns rgba (a = figure alpha)
     "vec4 engrave(vec2 uv, vec2 px, float s8, float scale){",
     "  vec4 t = texture2D(uImg, uv);",
     "  if (t.a < 0.5) return vec4(0.0);",
     "  float lum = clamp((dot(t.rgb, vec3(0.299, 0.587, 0.114)) - uLevels.x) / (uLevels.y - uLevels.x), 0.0, 1.0);",
-    "  vec2 boil = vec2(hash(vec2(s8, 1.3)), hash(vec2(s8, 7.1))) * 3.0;",       // garis bergeser tiap 1/8 dtk
+    "  vec2 boil = vec2(hash(vec2(s8, 1.3)), hash(vec2(s8, 7.1))) * 3.0;",       // lines shift every 1/8 s
     "  float wob = (noise(px * 0.02 + s8 * 3.0) - 0.5) * 2.5;",
     "  float sp = 5.0 * scale;",
     "  float h1 = abs(fract((dot(px + boil, normalize(vec2(1.0, -0.55))) + wob) / sp) - 0.5) * 2.0;",
     "  float h2 = abs(fract((dot(px - boil, normalize(vec2(1.0, 0.9))) - wob) / (sp * 1.2)) - 0.5) * 2.0;",
     "  float dark = 1.0 - lum;",
-    "  float tone = aastep(0.62, lum + (noise(px * 0.05 + s8) - 0.5) * 0.08);",   // 0 = bayangan, 1 = terang
+    "  float tone = aastep(0.62, lum + (noise(px * 0.05 + s8) - 0.5) * 0.08);",   // 0 = shadow, 1 = light
     "  vec3 col = mix(uTan, uPaper, tone);",
     "  float lines1 = 1.0 - aastep(clamp(dark * 0.95 - 0.3, 0.0, 0.9), h1);",
     "  float lines2 = 1.0 - aastep(clamp(dark * 1.3 - 0.75, 0.0, 0.9), h2);",
     "  col = mix(col, uInk, max(lines1 * (1.0 - tone * 0.6), lines2));",
     "  float solid = 1.0 - aastep(0.1, lum);",
     "  col = mix(col, uInk, solid);",
-    // kontur: gradien luminance (Sobel kecil), digoyang boil
+    // outline: luminance gradient (small Sobel), shaken by boil
     "  vec2 o = uTexel * 1.5 * (1.0 + 0.3 * hash(vec2(s8, 3.0)));",
     "  float l1 = dot(texture2D(uImg, uv + vec2(o.x, 0.0)).rgb, vec3(0.333));",
     "  float l2 = dot(texture2D(uImg, uv - vec2(o.x, 0.0)).rgb, vec3(0.333));",
@@ -67,7 +67,7 @@
     "  return vec4(col, 1.0);",
     "}",
 
-    // langit: noda awan tinta
+    // sky: ink cloud stains
     "vec3 sky(vec2 px, vec2 lo, vec2 size, float s24, float s8){",
     "  vec2 uv = (px - lo) / size.y;",
     "  vec2 q = uv * 3.0 + vec2(s24 * 0.06, -s24 * 0.02);",
@@ -76,13 +76,13 @@
     "  float rough = noise(q * 6.0 + s8);",
     "  vec2 c = (px - (lo + vec2(size.x * 0.5, size.y * 0.62))) / size.y;",
     "  float halo = pow(smoothstep(0.55, 0.05, length(c * vec2(0.8, 1.4))), 2.0);",
-    "  float m = exp(-pow(length(px - uMouse) / (size.y * 0.12), 2.0));",          // kursor mendorong awan
+    "  float m = exp(-pow(length(px - uMouse) / (size.y * 0.12), 2.0));",          // cursor pushes the clouds
     "  float v = halo * 0.85 + n * 1.05 - rough * 0.18 + m * 0.25;",
     "  float k = aastep(mix(1.6, 0.74, uClouds), v);",
     "  return mix(uSky, uPaper, k);",
     "}",
 
-    // garis angin
+    // wind lines
     "float wind(vec2 px, vec2 lo, vec2 size, float s8){",
     "  float ink = 0.0;",
     "  for (int i = 0; i < 6; i++){",
@@ -95,7 +95,7 @@
     "  return ink;",
     "}",
 
-    // panel kecil: crop foto yang diukir, latar gelap, garis tepi 3px
+    // small panel: engraved photo crop, dark background, 3px outline
     "vec4 frame(vec2 px, vec2 a, vec2 b, vec2 c, vec2 d, vec4 crop, float tr, float s8){",
     "  if (tr <= 0.001) return vec4(0.0);",
     "  vec2 ctr = (a + b + c + d) * 0.25;",
@@ -117,8 +117,8 @@
     "  vec2 px = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;",
     "  float s8 = floor(uTime * 8.0) / 8.0;",
     "  float s24 = floor(uTime * 24.0) / 24.0;",
-    "  vec3 col = uPaper * (1.0 - 0.035 * hash(floor(px) + s24));",               // butiran kertas
-    // panel utama (sudut ikut bergetar)
+    "  vec3 col = uPaper * (1.0 - 0.035 * hash(floor(px) + s24));",               // paper grain
+    // main panel (corners jitter too)
     "  vec2 j = (vec2(hash(vec2(s8, 2.0)), hash(vec2(s8, 5.0))) - 0.5) * 2.5;",
     "  vec2 A0 = uA0 + j, A1 = uA1 - j.yx, A2 = uA2 + j.yx, A3 = uA3 - j;",
     "  float sd = quad(px, A0, A1, A2, A3);",
@@ -133,7 +133,7 @@
     "      col = mix(col, e.rgb, e.a);",
     "    }",
     "  }",
-    "  col = mix(col, uInk, 1.0 - smoothstep(1.5, 2.5, abs(sd)));",               // tepi pena panel utama
+    "  col = mix(col, uInk, 1.0 - smoothstep(1.5, 2.5, abs(sd)));",               // pen edge of the main panel
     "  vec4 fb = frame(px, uB0, uB1, uB2, uB3, uBCrop, uBT, s8);",
     "  col = mix(col, fb.rgb, fb.a);",
     "  vec4 fc = frame(px, uC0, uC1, uC2, uC3, uCCrop, uCT, s8 + 0.37);",
@@ -145,10 +145,10 @@
   var DEFAULTS = {
     image: "assets/wanderer.webp",
     caption: ["IN AN IMMENSE LAND OF NOTHINGNESS.", "A LONELY FIGURE WANDERS THROUGH THE MIST."],
-    faceCrop: [0.62, 0.1, 0.26, 0.095], // area wajah di foto (x, y, w, h dalam 0..1) untuk panel kiri — rasio = rasio panel
-    handCrop: [0.40, 0.435, 0.36, 0.131],  // area tangan untuk panel kanan
+    faceCrop: [0.62, 0.1, 0.26, 0.095], // face area in the photo (x, y, w, h in 0..1) for the left panel — ratio = panel ratio
+    handCrop: [0.40, 0.435, 0.36, 0.131],  // hand area for the right panel
     colors: { ink: "#141414", tan: "#a8915f", paper: "#f2f1ee", sky: "#2c2c2e" },
-    levels: [0.03, 0.48], // hitam/putih luminance foto → 0/1 (normalisasi tone sebelum diukir)
+    levels: [0.03, 0.48], // photo luminance black/white points → 0/1 (tone normalization before engraving)
     maxDpr: 1.5,
     smooth: 0.1
   };
@@ -196,7 +196,7 @@
     gl.uniform1i(U.uImg, 0);
     gl.uniform2fv(U.uLevels, o.levels);
 
-    // tekstur foto
+    // photo texture
     var tex = gl.createTexture(), ready = false;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
@@ -213,7 +213,7 @@
     };
     img.src = o.image;
 
-    // teks narasi: per huruf, diketik saat panel siap
+    // caption text: per letter, typed once the panel is ready
     box.innerHTML = "";
     var chars = [];
     o.caption.forEach(function (line) {
@@ -224,7 +224,7 @@
       box.appendChild(p);
     });
 
-    /* ---------- ukuran ---------- */
+    /* ---------- sizing ---------- */
     var M = { imgAspect: 688 / 1024 };
     function measure() {
       M.w = stage.clientWidth; M.h = stage.clientHeight;
@@ -255,19 +255,19 @@
       sp = reduced ? target : sp + (target - sp) * k;
       mouse.cx += (mouse.x - mouse.cx) * k; mouse.cy += (mouse.y - mouse.cy) * k;
 
-      // progres adegan: intro otomatis 0 → 0.42 (3 dtk), lalu scroll membawa 0.42 → 1
+      // scene progress: automatic intro 0 → 0.42 (3 s), then scroll carries 0.42 → 1
       var intro = reduced ? 1 : clamp01(time / 3);
       var P = intro * 0.42 + sp * 0.58;
 
       var W = M.w, H = M.h;
-      // panel utama: dari full-bleed menyusut ke bingkai miring (seperti panel komik)
+      // main panel: shrinks from full-bleed to a tilted frame (like a comic panel)
       var e = expoOut(clamp01(P / 0.35));
       var padX = (M.mobile ? 0.04 : 0.08) * W * e, padT = 0.05 * H * e, padB = 0.06 * H * e;
       var A0 = [-6 + padX, -6 + padT], A1 = [W + 6 - padX * 0.9, -6 + padT * 1.6], A2 = [W + 6 - padX * 0.95, H + 6 - padB * 1.1], A3 = [-6 + padX * 0.85, H + 6 - padB * 0.8];
       gl.uniform2fv(U.uA0, A0); gl.uniform2fv(U.uA1, A1); gl.uniform2fv(U.uA2, A2); gl.uniform2fv(U.uA3, A3);
       var pl = Math.min(A0[0], A3[0]), pr = Math.max(A1[0], A2[0]), pt = Math.min(A0[1], A1[1]), pb = Math.max(A2[1], A3[1]);
 
-      // figur: berdiri di tanah, sedikit parallax kursor & scroll
+      // figure: stands on the ground, slight cursor & scroll parallax
       var fh = (pb - pt) * (M.mobile ? 0.62 : 0.86), fw = fh * M.imgAspect;
       var mx = mouse.cx > -999 ? (mouse.cx / W - 0.5) : 0, my = mouse.cy > -999 ? (mouse.cy / H - 0.5) : 0;
       var fx = (pl + pr) / 2 - fw / 2 - mx * 14, fy = pb - fh + 8 - my * 8 - sp * 30;
@@ -275,7 +275,7 @@
       gl.uniform1f(U.uHorizon, 0.52);
       gl.uniform1f(U.uClouds, expoOut(clamp01((P - 0.08) / 0.4)));
 
-      // panel kecil: wajah (kiri) dan tangan (kanan), masuk dari titik tengah
+      // small panels: face (left) and hand (right), entering from their center point
       var tb = expoOut(clamp01((P - 0.45) / 0.15)), tc = expoOut(clamp01((P - 0.56) / 0.15));
       var bw = W * (M.mobile ? 0.42 : 0.22), bh = bw * 0.55, bx = W * 0.005 + mx * -10, by = H * 0.38 + my * -6 - sp * 60;
       gl.uniform2f(U.uB0, bx, by); gl.uniform2f(U.uB1, bx + bw, by + 4); gl.uniform2f(U.uB2, bx + bw - 3, by + bh); gl.uniform2f(U.uB3, bx, by + bh - 2);
@@ -284,7 +284,7 @@
       gl.uniform2f(U.uC0, cx, cy + 2); gl.uniform2f(U.uC1, cx + cw, cy); gl.uniform2f(U.uC2, cx + cw + 4, cy + ch + 4); gl.uniform2f(U.uC3, cx + 2, cy + ch);
       gl.uniform1f(U.uCT, tc);
 
-      // kotak narasi: muncul lalu huruf diketik (18 ms/huruf)
+      // caption box: appears, then letters are typed (18 ms/letter)
       var tcap = clamp01((P - 0.62) / 0.06);
       box.style.opacity = tcap > 0 ? 1 : 0;
       box.style.transform = "translate3d(0," + (-sp * 40) + "px,0) rotate(-0.6deg) scale(" + (0.96 + 0.04 * expoOut(tcap)) + ")";

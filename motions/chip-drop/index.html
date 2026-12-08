@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chip Drop — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Nata+Sans:wght@100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="variants.css">
+  <link rel="stylesheet" href="switcher.css">
+  <style>html, body { margin: 0; min-height: 100%; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="cd" data-motion>
+    <header class="cd-header" data-cd-chrome>
+      <a href="#">Mono Atelier</a>
+      <nav><a href="#">Work</a><a href="#">Studio</a></nav>
+    </header>
+
+    <div class="cd-hero">
+      <div class="cd-text">
+        <h1 class="cd-title" data-cd-words>
+          <span class="cd-line"><span class="cd-word">Quiet</span></span>
+          <span class="cd-line"><span class="cd-word">Craft</span> <span class="cd-word">Studio</span></span>
+        </h1>
+        <p class="cd-sub" data-cd-sub>Small team, slow pixels<br>made to be held</p>
+
+        <div class="cd-pile" data-cd-pile>
+          <span class="cd-chip" style="--cd-chip-bg:#fff0f0"><img src="assets/icon-motion.webp" alt="">Motion</span>
+          <span class="cd-chip" style="--cd-chip-bg:#f0fff4"><img src="assets/icon-type.webp" alt="">Type</span>
+          <span class="cd-chip" style="--cd-chip-bg:#f0f4ff"><img src="assets/icon-sound.webp" alt="">Sound</span>
+          <span class="cd-chip" style="--cd-chip-bg:#fffedf"><img src="assets/icon-packaging.webp" alt="">Packaging</span>
+          <span class="cd-chip" style="--cd-chip-bg:#ffe4ff"><img src="assets/icon-photo.webp" alt="">Photo</span>
+          <span class="cd-chip" style="--cd-chip-bg:#f0ffff"><img src="assets/icon-interface.webp" alt="">Interface</span>
+          <span class="cd-chip" style="--cd-chip-bg:#ffecda"><img src="assets/icon-editorial.webp" alt="">Editorial</span>
+          <span class="cd-chip" style="--cd-chip-bg:#f5f0ff"><img src="assets/icon-direction.webp" alt="">Direction</span>
+        </div>
+      </div>
+
+      <div class="cd-media">
+        <figure class="cd-card" data-cd-card style="margin:0">
+          <img src="assets/still.webp" alt="Ceramic vase with dried flowers and art books">
+          <figcaption><small>01</small>Still Room</figcaption>
+        </figure>
+        <figure class="cd-card" data-cd-card style="margin:0">
+          <img src="assets/field.webp" alt="Architectural photograph">
+          <figcaption><small>02</small>Field Studies</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <footer class="cd-footer" data-cd-chrome>
+      <span>©2026</span>
+      <nav><a href="#">Email</a><a href="#">Journal</a><a href="#">Privacy</a></nav>
+    </footer>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <!-- ====== Concept variants: same structure and hooks, new chips, icons (inline SVG), card art and copy ====== -->
+  <template data-variant="food">
+    <section class="cd cdf" data-motion>
+      <header class="cd-header" data-cd-chrome><a href="#">Patty Club</a><nav><a href="#">Menu</a><a href="#">Burger Club</a></nav></header>
+      <div class="cdf-stage">
+        <div class="cdf-head">
+          <h1 class="cd-title" data-cd-words><span class="cd-line"><span class="cd-word">Build</span> <span class="cd-word">your</span></span><span class="cd-line"><span class="cd-word">smash.</span></span></h1>
+          <p class="cd-sub" data-cd-sub>Nine layers fall into the box.<br>Drag them straight, then stack it high.</p>
+        </div>
+        <div class="cdf-box">
+          <div class="cd-pile" data-cd-pile>
+            <span class="cd-chip" data-ing="bun-b">Bottom bun</span>
+            <span class="cd-chip" data-ing="patty">Patty</span>
+            <span class="cd-chip" data-ing="cheese">Cheese</span>
+            <span class="cd-chip" data-ing="patty">Patty</span>
+            <span class="cd-chip" data-ing="cheese">Cheese</span>
+            <span class="cd-chip" data-ing="pickle">Pickles</span>
+            <span class="cd-chip" data-ing="tomato">Tomato</span>
+            <span class="cd-chip" data-ing="lettuce">Lettuce</span>
+            <span class="cd-chip" data-ing="bun-t">Top bun</span>
+          </div>
+          <div class="cdf-box-front" aria-hidden="true"><b>PC</b><span>Smashed to order</span></div>
+        </div>
+        <aside class="cdf-ticket" data-cd-card>
+          <h2><span>Order #0412</span><span>Dine in</span></h2>
+          <ol><li>Double smash</li><li>Cheese ×2</li><li>Pickles, tomato, lettuce</li></ol>
+          <p class="cdf-meter">Stack height <b data-height>0</b> cm</p>
+          <p class="cdf-verdict" data-verdict>Waiting for the bun…</p>
+        </aside>
+      </div>
+      <footer class="cd-footer" data-cd-chrome><span>©2026</span><nav><a href="#">Order</a><a href="#">Allergens</a></nav></footer>
+    </section>
+  </template>
+
+  <template data-variant="fashion">
+    <section class="cd cdk" data-motion>
+      <header class="cd-header" data-cd-chrome><a href="#"><i>Second Seam</i></a><nav><a href="#">Shop</a><a href="#">Sell with us</a></nav></header>
+      <div class="cdk-head">
+        <h1 class="cd-title" data-cd-words><span class="cd-line"><span class="cd-word">What</span> <span class="cd-word">stays,</span></span><span class="cd-line"><span class="cd-word">what</span> <span class="cd-word">goes.</span></span></h1>
+        <p class="cd-sub" data-cd-sub>Today's intake just landed on the shelf.<br>Drag each piece into a cubby.</p>
+      </div>
+      <div class="cdk-shelf">
+        <div class="cd-pile" data-cd-pile>
+          <span class="cd-chip" data-cloth="trench"><b>Trench</b><small>M · 1994</small></span>
+          <span class="cd-chip" data-cloth="denim"><b>Denim</b><small>32 · selvedge</small></span>
+          <span class="cd-chip" data-cloth="knit"><b>Knit</b><small>L · wool</small></span>
+          <span class="cd-chip" data-cloth="silk"><b>Silk slip</b><small>S</small></span>
+          <span class="cd-chip" data-cloth="shirt"><b>Oxford</b><small>M · elbow hole</small></span>
+          <span class="cd-chip" data-cloth="tweed"><b>Tweed</b><small>L · missing button</small></span>
+          <span class="cd-chip" data-cloth="cord"><b>Cords</b><small>30</small></span>
+          <span class="cd-chip" data-cloth="linen"><b>Linen</b><small>M · stain</small></span>
+        </div>
+        <div class="cdk-cubbies" aria-hidden="true"><span>Keep <b data-count="0">0</b></span><span>Mend <b data-count="1">0</b></span><span>Resell <b data-count="2">0</b></span></div>
+      </div>
+      <p class="cdk-status" data-cd-card data-status>8 pieces waiting to be sorted.</p>
+      <footer class="cd-footer" data-cd-chrome><span>©2026</span><nav><a href="#">Repairs</a><a href="#">Journal</a></nav></footer>
+    </section>
+  </template>
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: swap the section for the chosen concept, wait for its fonts (chip size feeds the physics),
+    // then mount again — the preloader replays on every switch.
+    (function () {
+      var original = document.querySelector("[data-motion]").cloneNode(true);
+      var V = window.ChipDropVariants, cd = null, token = 0, cleanup = null;
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:chip-drop",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0], my = ++token;
+          var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+          var fonts = document.fonts && document.fonts.load
+            ? Promise.all(v.fonts.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+            : Promise.resolve();
+          fonts.then(function () {
+            if (my !== token) return;                 // a newer switch won
+            var next = id === "original" ? original.cloneNode(true)
+              : document.querySelector('template[data-variant="' + id + '"]').content.firstElementChild.cloneNode(true);
+            if (cd) cd.destroy();
+            document.querySelector("[data-motion]").replaceWith(next);
+            document.body.dataset.variant = id;
+            window.scrollTo(0, 0);
+            if (cleanup) cleanup();
+            cd = window.cd = ChipDrop.mount(next, Object.assign({ preloader: true }, v.options || {}));
+            cleanup = v.setup ? v.setup(next, cd) : null;
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

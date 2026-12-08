@@ -1,10 +1,10 @@
 /*
  * Orbit Words
- * Section sticky setinggi beberapa layar. Saat di-scroll, kata-kata muncul satu per satu di posisi atas
- * lalu berputar searah jarum jam mengelilingi objek di tengah, berhenti sejenak di tiap titik (atas → kanan → bawah → kiri).
+ * A sticky section several screens tall. While scrolling, words appear one by one at the top position
+ * then rotate clockwise around the center object, pausing briefly at each point (top → right → bottom → left).
  *
- * Algoritma disalin dari Switchblade: posisi dihitung dalam koordinat polar (radius + sudut) antar 4 jangkar,
- * progres scroll dihaluskan (lerp 0.045/frame) lalu "ditangga" dengan smoothstep supaya ada jeda di tiap titik.
+ * Algorithm copied from Switchblade: positions are computed in polar coordinates (radius + angle) between 4 anchors,
+ * scroll progress is smoothed (lerp 0.045/frame) then "stair-stepped" with smoothstep so there is a pause at each point.
  *
  * OrbitWords.mount(root, options) → { destroy }
  */
@@ -12,12 +12,15 @@
   "use strict";
 
   var DEFAULTS = {
-    words: ["Clarity", "Conviction", "Collaboration", "Care"], // urutan jangkar: atas, kanan, bawah, kiri
-    order: [0, 3, 2, 1],   // giliran muncul tiap kata (indeks sama dengan words)
-    orbitEnd: 0.72,        // bagian progres section yang dipakai untuk orbit (sisanya: diam lalu pudar)
-    fadeStart: 0.86,       // mulai pudar di progres ini
-    smooth: 0.045,         // faktor lerp per frame (60fps) — makin kecil makin "berat"
-    spin: 24               // derajat goyang objek tengah (rotateY) sepanjang scroll; 0 = diam
+    words: ["Clarity", "Conviction", "Collaboration", "Care"], // anchor order: top, right, bottom, left
+    order: [0, 3, 2, 1],   // turn in which each word appears (same indices as words)
+    orbitEnd: 0.72,        // portion of section progress used for the orbit (the rest: hold, then fade)
+    fadeStart: 0.86,       // start fading at this progress
+    smooth: 0.045,         // lerp factor per frame (60fps) — smaller = "heavier"
+    spin: 24,              // sway of the center object in degrees (rotateY) over the scroll; 0 = still
+    html: false,           // true = words are trusted HTML (icons, prices…) instead of plain text
+    objectRotate: 0,       // deg of in-plane rotation of the center object per orbit step (a turntable: 90)
+    onUpdate: null         // function({ p, n, s }) each frame: p = section progress, n = 0..3.5 appear, s = stepped 0..3
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -32,7 +35,7 @@
     var eyebrow = root.querySelector(".ow__eyebrow");
     var POS = ["top", "right", "bottom", "left"];
 
-    // bangun 4 jangkar + item (titik + kata)
+    // build 4 anchors + items (dot + word)
     ring.innerHTML = "";
     var anchors = [], items = [];
     o.words.slice(0, 4).forEach(function (w, i) {
@@ -41,12 +44,12 @@
       var it = document.createElement("div");
       it.className = "ow__item";
       it.innerHTML = '<span class="ow__dot"></span><span class="ow__word"></span>';
-      it.lastChild.textContent = w;
+      if (o.html) it.lastChild.innerHTML = w; else it.lastChild.textContent = w;
       a.appendChild(it); ring.appendChild(a);
       anchors.push(a); items.push(it);
     });
 
-    /* ---------- geometri: pusat jangkar → polar terhadap centroid ---------- */
+    /* ---------- geometry: anchor centers → polar around the centroid ---------- */
     var home = null, polar = [], centre = { x: 0, y: 0 };
     function measure() {
       var rb = ring.getBoundingClientRect();
@@ -60,7 +63,7 @@
         return { r: Math.hypot(p.x - centre.x, p.y - centre.y), a: Math.atan2(p.y - centre.y, p.x - centre.x) };
       });
     }
-    // titik di orbit untuk nilai e (0 = atas, 1 = kanan, 2 = bawah, 3 = kiri), sudut selalu maju searah jarum jam
+    // point on the orbit for value e (0 = top, 1 = right, 2 = bottom, 3 = left), angle always advances clockwise
     function orbit(e) {
       var k = ((Math.floor(e) % 4) + 4) % 4, f = e - Math.floor(e);
       var A = polar[k], B = polar[(k + 1) % 4];
@@ -70,7 +73,7 @@
       return { x: centre.x + Math.cos(ang) * rad, y: centre.y + Math.sin(ang) * rad };
     }
 
-    /* ---------- render per frame ---------- */
+    /* ---------- per-frame render ---------- */
     var V = 0, raf = 0, last = 0, alive = true;
 
     function progress() {
@@ -84,7 +87,7 @@
       var n = 3.5 * clamp01(v / 0.9);
       var a = Math.min(n, 3), fl = Math.floor(a);
       var t = clamp01((a - fl - 0.2) / 0.6);
-      var s = Math.min(fl + t * t * (3 - 2 * t), 3);   // tangga: jeda di tiap jangkar, pindah dengan smoothstep
+      var s = Math.min(fl + t * t * (3 - 2 * t), 3);   // staircase: pause at each anchor, move with smoothstep
 
       items.forEach(function (it, i) {
         var turn = o.order[i];
@@ -96,7 +99,7 @@
         it.style.transform = "translate(" + (pt.x - home[i].x).toFixed(1) + "px," + (pt.y - home[i].y).toFixed(1) + "px)";
       });
 
-      // pudar di akhir section
+      // fade at the end of the section
       var f = clamp01((p - o.fadeStart) / (1 - o.fadeStart));
       ring.style.opacity = 1 - f;
       ring.style.filter = f > 0 ? "blur(" + (f * 3).toFixed(2) + "px)" : "";
@@ -105,9 +108,11 @@
         eyebrow.style.opacity = e;
         eyebrow.style.transform = "translate(-50%," + ((1 - clamp01(p / 0.04)) * -14) + "px)";
       }
-      if (object && o.spin) {
-        object.style.transform = "translate(-50%,-50%) rotateY(" + (Math.sin(p * Math.PI * 2) * o.spin).toFixed(2) + "deg)";
+      if (object && (o.spin || o.objectRotate)) {
+        object.style.transform = "translate(-50%,-50%) rotateY(" + (Math.sin(p * Math.PI * 2) * o.spin).toFixed(2) + "deg)" +
+          (o.objectRotate ? " rotate(" + (s * o.objectRotate).toFixed(2) + "deg)" : "");
       }
+      if (o.onUpdate) o.onUpdate({ p: p, n: n, s: s });
     }
 
     function frame(now) {

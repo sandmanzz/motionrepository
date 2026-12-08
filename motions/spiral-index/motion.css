@@ -1,0 +1,35 @@
+/* Spiral Index — all selectors prefixed .si- */
+.si {
+  --si-text: #fff;
+  --si-serif: "EB Garamond", Georgia, serif;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #120d0c;
+  color: var(--si-text);
+  font-family: var(--si-serif);
+  outline: none;
+  overscroll-behavior: contain;
+}
+/* the "visor": current project full-bleed; while scrolling it becomes a blurred colour field */
+.si-bg { --si-blur: 0px; --si-scale: 1; --si-overlay: .14;
+  position: absolute; inset: 0; background-size: cover; background-position: center;
+  filter: blur(var(--si-blur)); transform: scale(var(--si-scale));
+  transition: filter .2s ease-in .2s, transform .2s ease-in .2s, background-image .3s; }
+.si-bg::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--si-overlay)); transition: background .2s ease-in .2s; }
+.si--open .si-bg { --si-blur: 100px; --si-scale: 2; transition-delay: 0s; }
+.si--open .si-bg::after { --si-overlay: .25; transition-delay: 0s; }
+.si-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* resting title, centred like the original */
+.si-text { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; transition: opacity .2s ease-in .2s; }
+.si--open .si-text { opacity: 0; transition-delay: 0s; }
+.si-text p { margin: 0; font-size: clamp(12px, 1.11vw, 48px); line-height: 1.375; }
+.si-text h2 { margin: .2em 0; font-weight: 400; font-style: italic; font-size: clamp(32px, 4.4vw, 72px); line-height: 1; }
+.si-text small { opacity: .6; margin-right: .75em; }
+.si-progress { position: absolute; left: 40px; top: 50%; bottom: 40px; width: 1px; background: rgba(255, 255, 255, .4); }
+.si-hint { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 13px; letter-spacing: .02em; opacity: .7; transition: opacity .2s; }
+.si--open .si-hint { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .si-bg, .si-bg::after, .si-text { transition: none; } }

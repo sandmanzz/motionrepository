@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 520" fill="none" stroke="#241f21" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-  <!-- tiang lampu taman dengan lengan ke kiri -->
+  <!-- park lamp post with an arm to the left -->
   <rect x="96" y="8" width="40" height="510" rx="4"/>
   <path d="M104 8v510"/>
   <path d="M96 40H18a10 10 0 0 0-10 10v14h88"/>

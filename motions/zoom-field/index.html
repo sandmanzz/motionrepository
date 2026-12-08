@@ -19,11 +19,11 @@
 <body>
   <nav class="demo-nav"><a href="#">Projects</a><a href="#">Team</a><a href="#">Stories</a><a href="#">About</a><a href="#">Contact</a></nav>
 
-  <!-- ====== MOTION: mulai salin dari sini ====== -->
+  <!-- ====== MOTION: start copying here ====== -->
   <div data-motion></div>
-  <!-- ====== MOTION: sampai sini ====== -->
+  <!-- ====== MOTION: end here ====== -->
 
-  <div class="demo-hint">Scroll / pinch untuk zoom · drag untuk geser</div>
+  <div class="demo-hint">Scroll / pinch to zoom · drag to pan</div>
 
   <script src="motion.js"></script>
   <script>
@@ -31,12 +31,12 @@
       ["p01", "Altavilla", "landscape"], ["p09", "Lookbook 01", "portrait"], ["p15", "Arunika Station", "landscape"],
       ["p02", "Terraco Studio", "square"], ["p10", "Lookbook 02", "portrait"], ["p04", "Stride Lab", "square"],
       ["p16", "The Crest", "landscape"], ["p05", "Datafield", "landscape"], ["p11", "Lookbook 03", "portrait"],
-      ["p06", "Haute Vallée", "landscape"], ["p17", "Tirta", "square"], ["p07", "Lens Pavilion", "landscape"],
-      ["p12", "Lookbook 04", "portrait"], ["p03", "Miko", "square"], ["p18", "Dongeng Cave", "landscape"],
-      ["p08", "Keynote Hall", "landscape"], ["p13", "Lookbook 05", "portrait"], ["p19", "Guntur", "square"],
+      ["p06", "Haute Vallée", "landscape"], ["p17", "Tide", "square"], ["p07", "Lens Pavilion", "landscape"],
+      ["p12", "Lookbook 04", "portrait"], ["p03", "Miko", "square"], ["p18", "Fable Cave", "landscape"],
+      ["p08", "Keynote Hall", "landscape"], ["p13", "Lookbook 05", "portrait"], ["p19", "Thunder", "square"],
       ["p20", "Night Market", "landscape"], ["p14", "Lookbook 06", "portrait"]
     ];
-    // 40 tile: daftar diulang dengan urutan digeser supaya duplikat tidak bersebelahan
+    // 40 tiles: the list is repeated with a shifted order so duplicates aren't adjacent
     var items = src.concat(src.slice(7), src.slice(0, 7)).map(function (s) {
       return { src: "assets/" + s[0] + ".webp", title: s[1], orientation: s[2] };
     });

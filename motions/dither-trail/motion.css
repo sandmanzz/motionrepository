@@ -1,0 +1,40 @@
+/* Dither Trail — all selectors prefixed .dt- */
+.dt {
+  --dt-bg: #1a1c1c;
+  --dt-text: #f9f4eb;
+  --dt-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --dt-sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--dt-bg);
+  color: var(--dt-text);
+  font-family: var(--dt-sans);
+}
+.dt-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.dt [data-dt-media] { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.dt--live [data-dt-media] { visibility: hidden; }
+
+/* content sits above; like the original hero, it blends with exclusion so it reads on any frame */
+.dt-content { position: relative; z-index: 1; min-height: inherit; display: flex; flex-direction: column; justify-content: flex-end; padding: 110px 40px 0; box-sizing: border-box; mix-blend-mode: exclusion; pointer-events: none; }
+.dt-content a, .dt-content button { pointer-events: auto; }
+
+.dt-nav { position: absolute; z-index: 2; top: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: space-between; width: min(580px, 70vw); height: 64px; padding: 0 22px; box-sizing: border-box; border-radius: 4px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(8px); font: 12px/1 var(--dt-mono); text-transform: uppercase; letter-spacing: .04em; }
+.dt-logo { width: 32px; height: 32px; }
+.dt-burger { width: 22px; height: 14px; border-block: 2px solid currentColor; position: relative; }
+.dt-burger::after { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: currentColor; }
+
+.dt-label { font: 12px/1 var(--dt-mono); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 26px; }
+.dt-row { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: end; }
+.dt-title { margin: 0; font-weight: 600; font-size: clamp(40px, 4.7vw, 76px); line-height: .92; letter-spacing: -.04em; text-transform: uppercase; }
+.dt-copy { margin: 0 0 6px auto; max-width: 31ch; font-size: clamp(16px, 1.45vw, 21px); line-height: 1.4; }
+.dt-foot { display: flex; justify-content: space-between; margin-top: 64px; padding: 22px 0; border-top: 1px solid currentColor; font: 12px/1 var(--dt-mono); text-transform: uppercase; letter-spacing: .04em; }
+
+@media (max-width: 767px) {
+  .dt-content { padding: 100px 16px 0; }
+  .dt-row { grid-template-columns: 1fr; }
+  .dt-copy { margin: 0; }
+  .dt-foot { flex-wrap: wrap; gap: 12px; }
+}

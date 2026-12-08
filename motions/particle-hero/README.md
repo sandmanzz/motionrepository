@@ -1,55 +1,70 @@
 # Particle Relief Hero
 
-Sumber inspirasi: https://tigris.lorolabs.ai/ (hero section + hover)
-Ditulis ulang dari nol dengan WebGL1 murni (aslinya three.js). Subjek, wordmark, palet, dan gambar sumber dibuat sendiri.
+Inspiration: https://tigris.lorolabs.ai/ (hero section + hover)
+Rewritten from scratch in plain WebGL1 (the original uses three.js). The subject, wordmark, palette, and source image are all original.
 
-## Cara kerja
-1. **Sampling.** `assets/relief.webp` diperkecil ke lebar 460px lalu dibaca pikselnya. Piksel dengan luminance > `threshold` masuk pool; partikel dipilih dengan rejection sampling (`lum^gamma`) sehingga area terang lebih padat. Piksel merah murni ditandai sebagai `kind = 1` (warna aksen).
-2. **Lahir.** Tiap partikel mulai dari awan acak dan berputar masuk ke posisinya, masing-masing dengan jeda acak (`uBirth` 0→1 selama `birth` detik). Di ±72% class `is-formed` dipasang dan teks masuk bertahap.
-3. **Hidup.** Napas (skala halus dari tengah), hanyut (dua lapis gelombang), kelip per partikel, dan kilau acak.
-4. **Hover.** Posisi kursor dihaluskan lalu melukis elips ke grid 192×128 yang meluruh (`trailDecay`). Elips memanjang searah gerak saat kursor cepat. Vertex shader membaca grid itu di posisi asli partikel: partikel dasar dicampur ke warna highlight dan peluang kilaunya naik; partikel aksen tetap. **Posisi tidak digeser.** Tepi sapuan dibuat organik dengan noise.
-5. **Zona judul.** Partikel di belakang `[data-ph-title]` diredupkan (`titleDim`) supaya wordmark terbaca tanpa scrim.
-6. Nav: garis emas menyapu masuk dari kiri saat hover dan keluar ke kanan.
+## How it works
+1. **Sampling.** `assets/relief.webp` is downscaled to 460px wide and its pixels are read. Pixels with luminance > `threshold` enter a pool; particles are picked by rejection sampling (`lum^gamma`) so bright areas are denser. Pure red pixels are flagged as `kind = 1` (the accent color).
+2. **Birth.** Each particle starts in a random cloud and spirals into place, each with a random delay (`uBirth` 0→1 over `birth` seconds). At about 72% the `is-formed` class is added and the text enters in stages.
+3. **Life.** Breathing (a subtle scale from the center), drift (two wave layers), per-particle twinkle, and random sparkle.
+4. **Hover.** The cursor position is smoothed, then paints an ellipse into a decaying 192×128 grid (`trailDecay`). The ellipse stretches along the direction of motion when the cursor moves fast. The vertex shader reads that grid at each particle's original position: base particles blend toward the highlight color and their sparkle chance rises; accent particles stay as they are. **Positions are not displaced.** The edge of the sweep is made organic with noise.
+5. **Title zone.** Particles behind `[data-ph-title]` are dimmed (`titleDim`) so the wordmark stays readable without a scrim.
+6. Nav: a gold line sweeps in from the left on hover and out to the right.
 
-Loop berhenti saat hero di luar viewport / tab tersembunyi. `prefers-reduced-motion`: bentuk langsung jadi, tanpa hanyut, hover tetap bekerja.
+The loop stops when the hero is outside the viewport or the tab is hidden. `prefers-reduced-motion`: the shape forms instantly, with no drift; hover still works.
 
-## Cara pakai di project
-1. Salin folder `particle-hero/`.
-2. Tempel blok markup di antara komentar `MOTION` dari `index.html`.
-3. Muat `motion.css` + `motion.js`, lalu:
+## Using it in a project
+1. Copy the `particle-hero/` folder.
+2. Paste the markup block between the `MOTION` comments from `index.html`.
+3. Load `motion.css` + `motion.js`, then:
 
 ```js
 const hero = ParticleHero.mount(document.querySelector("[data-particle-hero]"), {
   image: "assets/relief.webp",
   colors: { base: "#d2a23c", highlight: "#f6d27e", accent: "#d3222f" }
 });
-hero.replay();   // ulangi animasi pembentukan
-hero.destroy();  // wajib saat unmount
+hero.replay();   // replay the formation animation
+hero.destroy();  // required on unmount
 ```
 
-Harus lewat http(s). Gambar dari domain lain butuh header CORS.
+Must be served over http(s). Images from another domain need CORS headers.
 
-## Opsi
-| Opsi | Default | Fungsi |
+## Options
+| Option | Default | Purpose |
 | --- | --- | --- |
-| `count` / `countMobile` | `90000` / `42000` | Jumlah partikel (mobile = lebar < 768px) |
-| `threshold` | `0.085` | Luminance minimum piksel |
-| `gamma` | `0.55` | Sebaran kepadatan; lebih kecil = lebih rata |
-| `fitWidth` / `fitHeight` | `0.86` / `0.74` | Ukuran maksimum subjek terhadap hero |
-| `offsetY` | `0.02` | Geser vertikal |
-| `size` | `2.6` | Ukuran titik |
-| `colors` | emas / emas terang / merah | `base`, `highlight` (warna saat di-hover), `accent` |
-| `birth` | `2.8` | Durasi pembentukan (detik) |
-| `brush` | `0.14` | Radius kuas hover (fraksi tinggi gambar) |
-| `trailDecay` | `0.7` | Lama jejak bertahan (detik) |
-| `titleDim` | `0.5` | Peredupan di belakang judul |
+| `count` / `countMobile` | `90000` / `42000` | Particle count (mobile = width < 768px) |
+| `threshold` | `0.085` | Minimum pixel luminance |
+| `gamma` | `0.55` | Density distribution; lower = more even |
+| `fitWidth` / `fitHeight` | `0.86` / `0.74` | Maximum subject size relative to the hero |
+| `offsetY` | `0.02` | Vertical offset |
+| `size` | `2.6` | Dot size |
+| `colors` | gold / light gold / red | `base`, `highlight` (color on hover), `accent` |
+| `birth` | `2.8` | Formation duration (seconds) |
+| `brush` | `0.14` | Hover brush radius (fraction of image height) |
+| `trailDecay` | `0.7` | How long the trail lasts (seconds) |
+| `titleDim` | `0.5` | Dimming behind the title |
+| `source` | `null` | Instead of `image`: a canvas, or a function returning one, drawn by the same rules (bright relief on black, pure `#ff0000` = accent). Lets the subject be drawn in code |
 
-Tema CSS di `.ph`: `--ph-bg`, `--ph-bg-glow`, `--ph-ink`, `--ph-gold`, `--ph-serif`, `--ph-sans`.
-Font demo (Bodoni Moda, Space Grotesk) dimuat dari Google Fonts di `index.html`; opsional.
+CSS theme on `.ph`: `--ph-bg`, `--ph-bg-glow`, `--ph-ink`, `--ph-gold`, `--ph-serif`, `--ph-sans`.
+The demo fonts (Bodoni Moda, Space Grotesk) are loaded from Google Fonts in `index.html`; they are optional.
 
-## Aset
-- `assets/relief.webp` (920×515) — dipakai untuk sampling dan sebagai fallback tanpa WebGL.
-- PNG asli: `/_raw/particle-hero/relief.png`.
+## Assets
+- `assets/relief.webp` (920×515) — used for sampling and as the fallback when WebGL is unavailable.
+- Original PNG: `/_raw/particle-hero/relief.png`.
 
-### Membuat gambar sumber sendiri (Higgsfield, GPT Image 2.6, 16:9, `background: opaque`)
-Prompt inti: subjek profil samping, "rendered as a luminous bas-relief sculpture in bright polished gold with strong tonal modelling", bagian aksen "painted in pure saturated red (#ff0000), flat", "background perfectly flat pure black, no glow, no shadow", dengan margin hitam di semua sisi.
+### Making your own source image (Higgsfield, GPT Image 2.6, 16:9, `background: opaque`)
+Core prompt: a side-profile subject, "rendered as a luminous bas-relief sculpture in bright polished gold with strong tonal modelling", the accent part "painted in pure saturated red (#ff0000), flat", "background perfectly flat pure black, no glow, no shadow", with a black margin on all sides.
+
+## Concept variants
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Variants live in `variants.js` (code-drawn sources, theme, copy, options) and `variants.css` (layout). Sampling, birth, drift and hover are unchanged; there are no image assets.
+
+Same silk, different garment: an image becomes ~90k particles, a pure-red accent, a hover brush that leaves a trail. What the particles *depict* and what the page is for change.
+
+| | Original | Food — "Delivery check" | Fashion — "Pattern sheet" |
+| --- | --- | --- | --- |
+| The particles form | a gold bird relief, centred behind a huge title | a **city map**: blocks, main roads, river, park, a dashed delivery radius | a **sewing pattern sheet**: five pattern pieces (back, front, sleeve, collar, pocket) with grain arrows |
+| The red accent is | the crest and wing tips | the **delivery route** from the kitchen pin to your door pin | the **dashed cut lines** around every piece |
+| Layout | centred title over the subject | map on the right (`offsetX .2`), the answer on the left: "25 MIN", "you are inside the zone", rider ETA | pattern on the right (`offsetX .19`), the pattern name and piece list on the left |
+| The hover brush means | polishing the gold | lighting up the streets | tracing the pieces |
+
+Engine addition (default keeps the original): `offsetX`, a horizontal offset as a fraction of the hero width (the pointer mapping follows it).

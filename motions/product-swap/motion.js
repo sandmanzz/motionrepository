@@ -1,31 +1,31 @@
 /*
  * Product Swap Conveyor
  * ---------------------------------------------------------------
- * Kartu produk mengalir dari kanan ke kiri mengikuti kurva cosinus.
- * Mode AUTO  : kartu yang paling dekat titik fokus menentukan apa yang dipakai model.
- * Mode LOCK  : klik kartu / chip mengunci produk itu; klik lagi (atau Esc / chip Auto) melepas.
+ * Product cards flow from right to left along a cosine curve.
+ * AUTO mode : the card closest to the focus point decides what the model wears.
+ * LOCK mode : clicking a card / chip locks that product; click again (or Esc / Auto chip) to release.
  *
- * Pemakaian:
+ * Usage:
  *   const swap = ProductSwap.mount(document.querySelector('[data-product-swap]'), {
  *     base: 'assets/model/base.webp',
  *     products: [{ key, label, image, worn }, ...]
  *   });
  *   swap.select('cap'); swap.auto(); swap.destroy();
  *
- * Tanpa dependency. Butuh markup dari index.html dan style dari motion.css.
+ * No dependencies. Needs the markup from index.html and the styles from motion.css.
  */
 (function (global) {
   "use strict";
 
   var DEFAULTS = {
-    base: "",            // foto model tanpa produk (tampil sebelum ada pilihan)
-    products: [],        // { key, label, image (cutout kartu), worn (model memakai produk) }
-    speed: 1 / 2.9,      // kecepatan alir, dalam "lebar kartu per detik"
-    focusOffset: 0.9,    // titik fokus = tengah stage + focusOffset * lebar kartu
-    waveTop: 0.03,       // posisi puncak gelombang (fraksi tinggi stage)
-    waveDepth: 0.55,     // kedalaman gelombang (fraksi tinggi stage)
-    waveLength: 1.2,     // panjang gelombang (fraksi lebar stage)
-    fade: 250,           // ms, samakan dengan --ps-fade di CSS
+    base: "",            // model photo without a product (shown before any selection)
+    products: [],        // { key, label, image (card cutout), worn (model wearing the product) }
+    speed: 1 / 2.9,      // flow speed, in "card widths per second"
+    focusOffset: 0.9,    // focus point = stage center + focusOffset * card width
+    waveTop: 0.03,       // wave peak position (fraction of stage height)
+    waveDepth: 0.55,     // wave depth (fraction of stage height)
+    waveLength: 1.2,     // wave length (fraction of stage width)
+    fade: 250,           // ms, keep in sync with --ps-fade in CSS
     onChange: null       // function (key, mode) {}
   };
 
@@ -40,7 +40,7 @@
     var controls = root.querySelector("[data-ps-controls]");
     var reduced = global.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ---------- model layers (semua dimuat di awal agar swap instan) ---------- */
+    /* ---------- model layers (all preloaded so the swap is instant) ---------- */
     var layers = {};
     function addLayer(key, src) {
       var img = new Image();
@@ -66,19 +66,19 @@
         if (layers[k] !== next && layers[k] !== prev) layers[k].classList.remove("is-on", "is-top");
       });
       prev.classList.remove("is-top");
-      next.classList.add("is-on", "is-top");       // fade-in di atas layer lama
+      next.classList.add("is-on", "is-top");       // fade in above the old layer
       clearTimeout(fadeTimer);
       fadeTimer = setTimeout(function () { prev.classList.remove("is-on"); }, o.fade);
       shown = key;
     }
 
     /* ---------- state ---------- */
-    var cards = [];          // elemen kartu (produk diulang sampai memenuhi lebar)
+    var cards = [];          // card elements (products repeated to fill the width)
     var zCache = [];
     var W = 0, H = 0, cardW = 0;
-    var offsetTime = 0;      // detik "aktif" (berhenti saat tidak terlihat)
+    var offsetTime = 0;      // "active" seconds (stops while not visible)
     var last = 0, raf = 0, visible = true, destroyed = false;
-    var locked = null;       // key produk yang dikunci, null = auto
+    var locked = null;       // key of the locked product, null = auto
     var focusIndex = -1;
     var activeKey = null;
 
@@ -91,7 +91,7 @@
       if (key === activeKey) return;
       activeKey = key;
       show(key);
-      model.setAttribute("aria-label", "Model memakai: " + label(key));
+      model.setAttribute("aria-label", "Model wearing: " + label(key));
       if (typeof o.onChange === "function") o.onChange(key, locked ? "lock" : "auto");
     }
 
@@ -112,7 +112,7 @@
     }
 
     function select(key) {
-      locked = locked === key ? null : key;   // klik produk yang sama = lepas kunci
+      locked = locked === key ? null : key;   // clicking the same product = release the lock
       if (locked) setActive(locked);
       else if (focusIndex > -1) setActive(cards[focusIndex].dataset.key);
       paintCards();
@@ -131,7 +131,7 @@
         b.type = "button";
         b.className = "ps__card";
         b.dataset.key = p.key;
-        b.tabIndex = -1;                       // keyboard memakai chip di bawah stage
+        b.tabIndex = -1;                       // keyboard users use the chips below the stage
         b.setAttribute("aria-hidden", "true");
         var img = new Image();
         img.className = "ps__card-img";
@@ -170,7 +170,7 @@
       cardW = probe.offsetWidth;
       var gap = parseFloat(getComputedStyle(root).getPropertyValue("--ps-gap")) ||
         Math.min(Math.max(16, 0.016 * global.innerWidth), 32);
-      // getPropertyValue pada clamp() mengembalikan string mentah -> hitung manual bila NaN/kecil
+      // getPropertyValue on clamp() returns the raw string -> compute manually if NaN/small
       if (!(gap >= 1) || /clamp|vw/.test(getComputedStyle(root).getPropertyValue("--ps-gap"))) {
         gap = Math.min(Math.max(16, 0.016 * global.innerWidth), 32);
       }
@@ -196,7 +196,7 @@
         var y = o.waveTop * H +
           o.waveDepth * H * (0.5 - 0.5 * Math.cos((x / (o.waveLength * W)) * Math.PI * 2));
         cards[i].style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
-        var z = String(Math.round((x + cardW) / 20));   // kartu di kanan menumpuk di atas
+        var z = String(Math.round((x + cardW) / 20));   // cards on the right stack on top
         if (zCache[i] !== z) { zCache[i] = z; cards[i].style.zIndex = z; }
         var d = Math.abs(x + cardW / 2 - focusX);
         if (d < bestD) { bestD = d; best = i; }
@@ -211,7 +211,7 @@
 
     function tick(now) {
       if (destroyed) return;
-      var dt = Math.min((now - last) / 1000, 0.1);   // clamp: tab yang baru aktif tidak melompat
+      var dt = Math.min((now - last) / 1000, 0.1);   // clamp: a tab that just became active doesn't jump
       last = now;
       offsetTime += dt;
       render();

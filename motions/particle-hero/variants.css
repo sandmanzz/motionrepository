@@ -1,0 +1,10 @@
+/* Particle Hero — concept variant layouts (demo only). The subject moves to the right (offsetX),
+ * the copy becomes a left column that explains what you are looking at. */
+.ph[data-variant="food"] .ph__copy, .ph[data-variant="fashion"] .ph__copy {
+  justify-items: start; text-align: left; width: 38vw; max-width: 560px; padding-left: 6vw; justify-self: start; }
+.ph[data-variant="food"] .ph__title, .ph[data-variant="fashion"] .ph__title { font-size: clamp(52px, 5.6vw, 104px); }
+.ph[data-variant="food"] .ph__eyebrow, .ph[data-variant="fashion"] .ph__eyebrow { text-indent: 0; letter-spacing: .2em; }
+.ph[data-variant="food"] .ph__sub, .ph[data-variant="fashion"] .ph__sub { font-style: normal; font-family: var(--ph-sans); font-size: 16px; line-height: 1.6; max-width: 34ch; }
+.ph[data-variant="food"] .ph__copy::after { content: "Kitchen · Kemang  ●  Rider 6 min away  ●  Free over $20"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; }
+.ph[data-variant="fashion"] .ph__copy::after { content: "A · Back   B · Front   C · Sleeve ×2   D · Collar   E · Pocket"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; white-space: pre-wrap; }
+.ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { justify-self: end; margin-right: 6vw; }

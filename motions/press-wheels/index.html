@@ -11,7 +11,7 @@
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #161616; }
     [data-motion] { position: fixed; inset: 0; }
-    /* hiasan demo: HUD, nav pill, kursor "tamu" — bukan bagian motion */
+    /* demo decoration: HUD, nav pill, "guest" cursors — not part of the motion */
     .demo-hud { position: fixed; top: 10px; left: 14px; z-index: 90; display: flex; gap: 6px; font: 500 9px/1 "JetBrains Mono", monospace; color: #777; pointer-events: none; }
     .demo-hud span { background: rgba(255,255,255,.05); padding: 4px 6px; border-radius: 4px; }
     .demo-hud b { color: #bbb; font-weight: 500; }
@@ -29,9 +29,9 @@
   <div class="demo-hud"><span>UT::<b data-clock></b></span><span>FPS::<b data-fps>0</b></span><span>PRESENCE::<b>ON</b></span></div>
   <nav class="demo-nav"><a href="#">About</a><a href="#">Lab</a><a href="#">Writing</a><a href="#">Studio</a><a href="#">Contact</a></nav>
 
-  <!-- ====== MOTION: mulai salin dari sini ====== -->
+  <!-- ====== MOTION: start copying here ====== -->
   <div data-motion></div>
-  <!-- ====== MOTION: sampai sini ====== -->
+  <!-- ====== MOTION: end here ====== -->
 
   <div class="demo-joined">2 people joined<small>scroll · drag · ← → · click</small></div>
 
@@ -40,9 +40,9 @@
     var P = [
       ["Altavilla", "w/altavilla", 2026, "AV"], ["Terraco", "w/terraco", 2026, "TE"], ["Miko", "w/miko", 2025, "MK"],
       ["Stride Lab", "w/stride", 2025, "SL"], ["Datafield", "w/datafield", 2025, "DF"], ["Haute Vallée", "w/hv", 2024, "HV"],
-      ["Lens Pavilion", "w/c2", 2024, "LP"], ["Keynote Hall", "w/summit", 2024, "KH"], ["Arunika", "w/arunika", 2024, "AR"],
-      ["The Crest", "w/arunika", 2023, "CR"], ["Tirta", "w/tirta", 2023, "TI"], ["Dongeng", "w/dongeng", 2023, "DG"],
-      ["Guntur", "w/guntur", 2022, "GU"], ["Pasar Malam", "w/pasar", 2022, "PM"]
+      ["Lens Pavilion", "w/c2", 2024, "LP"], ["Keynote Hall", "w/summit", 2024, "KH"], ["Daybreak", "w/daybreak", 2024, "DB"],
+      ["The Crest", "w/daybreak", 2023, "CR"], ["Tidewater", "w/tidewater", 2023, "TW"], ["Fable", "w/fable", 2023, "FB"],
+      ["Thunder", "w/thunder", 2022, "TH"], ["Night Market", "w/nightmarket", 2022, "NM"]
     ];
     var wheels = PressWheels.mount(document.querySelector("[data-motion]"), {
       items: P.map(function (p, i) {
@@ -50,7 +50,7 @@
       })
     });
 
-    // HUD: jam & FPS nyata
+    // HUD: real clock & FPS
     (function () {
       var clock = document.querySelector("[data-clock]"), fpsEl = document.querySelector("[data-fps]"), n = 0, t = performance.now();
       (function loop(now) {
@@ -59,7 +59,7 @@
       })(t);
     })();
 
-    // kursor "tamu": dua bot yang berkeliaran pelan (meniru presence multiplayer)
+    // "guest" cursors: two bots drifting slowly (mimics multiplayer presence)
     [["quiet heron", "#9db4ff"], ["bright lux", "#ffb38a"]].forEach(function (g, gi) {
       var d = document.createElement("div"); d.className = "demo-guest";
       d.innerHTML = '<svg viewBox="0 0 14 14"><path d="M1 1l11 5-5 1.5L5.5 13z" fill="' + g[1] + '" stroke="#111" stroke-width="1"/></svg><span style="background:' + g[1] + '">' + g[0] + "</span>";

@@ -1,15 +1,15 @@
 /*
  * Outfit Preloader
- * Kartu foto "dilempar" bertumpuk dengan rotasi acak, huruf wordmark naik dari mask,
- * counter 000 → 100, lalu semuanya keluar dan overlay tersingkap ke atas (clip-path).
+ * Photo cards are "thrown" in a stack with random rotation, wordmark letters rise from a mask,
+ * a counter runs 000 → 100, then everything exits and the overlay wipes away upward (clip-path).
  *
- * Timeline disalin dari GSAP aslinya, dijalankan dengan mesin tween kecil tanpa dependency.
+ * The timeline is copied from the original GSAP code, run with a tiny dependency-free tween engine.
  * OutfitLoader.mount(root, options) → { destroy, replay }
  */
 (function (global) {
   "use strict";
 
-  /* ---------- easing (setara GSAP) ---------- */
+  /* ---------- easing (GSAP equivalents) ---------- */
   var E = {
     power3Out: function (p) { return 1 - Math.pow(1 - p, 3); },
     power2InOut: function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; },
@@ -34,14 +34,14 @@
 
   var DEFAULTS = {
     word: "OUTFIT",
-    mark: "®",              // tanda kecil di kanan bawah wordmark ("" untuk menghilangkan)
-    images: [],             // path gambar; kosong → kartu warna polos
+    mark: "®",              // small mark at the bottom right of the wordmark ("" to remove it)
+    images: [],             // image paths; empty → plain color cards
     colors: ["#d9d4cf", "#a8281c", "#ede4dd", "#2b2b2b", "#c7c1ba", "#b9311f"],
-    delay: 0.4,             // detik sebelum mulai
-    count: 3,               // durasi counter 000 → 100 (detik)
-    loop: false,            // putar ulang otomatis (untuk demo/galeri)
-    loopGap: 1.6,           // jeda halaman terlihat sebelum loop
-    onComplete: null        // dipanggil saat overlay mulai tersingkap (halaman boleh di-unlock)
+    delay: 0.4,             // seconds before starting
+    count: 3,               // counter 000 → 100 duration (seconds)
+    loop: false,            // replay automatically (for demos/galleries)
+    loopGap: 1.6,           // pause with the page visible before looping
+    onComplete: null        // called when the overlay starts to wipe away (the page may be unlocked)
   };
 
   function mount(root, options) {
@@ -102,7 +102,7 @@
       var rotOut = cards.map(function () { return rand(-20, 20); });
       var orderIn = shuffle(L), orderOut = shuffle(L);
 
-      // intro: kartu muncul satu per satu (stagger .2 dari awal), huruf naik (stagger .2 acak)
+      // intro: cards appear one by one (stagger .2 from the start), letters rise (stagger .2 random)
       cards.forEach(function (c, i) {
         add(d + i * 0.2, 0.6, E.power3Out, function (p) { card(c, lerp(0, 1, p), lerp(0, rotIn[i], p)); });
       });
@@ -117,7 +117,7 @@
         root.setAttribute("aria-valuenow", v);
       });
 
-      // outro dimulai di 90% counter
+      // outro starts at 90% of the counter
       var out = d + o.count * 0.9;
       add(out, 1, E.circInOut, function (p) {
         count.style.transform = "translateY(" + lerp(0, -100, p) + "%)";
@@ -127,11 +127,11 @@
         add(out + orderOut[i] * 0.08, 1.2, E.expoInOut, function (p) { lift(l, lerp(0, -120, p)); });
       });
       cards.forEach(function (c, i) {
-        var k = C - 1 - i; // stagger dari belakang
+        var k = C - 1 - i; // stagger from the back
         add(out + k * 0.1, 0.6, E.expoInOut, function (p) { card(c, lerp(1, 0, p), lerp(rotIn[i], rotOut[i], p)); });
       });
 
-      // overlay tersingkap ke atas, mulai di 30% tween kartu terakhir
+      // overlay wipes away upward, starting at 30% of the last card tween
       var cardsTotal = 0.6 + (C - 1) * 0.1;
       var reveal = out + cardsTotal * 0.3;
       add(reveal, 1.4, E.power2InOut, function (p) {
@@ -145,8 +145,8 @@
     function card(c, s, r) { c.style.transform = "translate(-50%,-50%) rotate(" + r + "deg) scale(" + s + ")"; }
     function lift(l, y) { l.style.transform = "translateY(" + y + "%)"; }
 
-    // Render: tiap tween yang sudah mulai menimpa yang sebelumnya (urutan = urutan add),
-    // tween pertama per properti juga merender nilai awalnya sebelum mulai (seperti immediateRender GSAP).
+    // Render: each tween that has started overrides the previous one (order = add order),
+    // the first tween per property also renders its initial value before starting (like GSAP immediateRender).
     function render(t) {
       for (var i = 0; i < tweens.length; i++) {
         var w = tweens[i];
@@ -158,7 +158,7 @@
         if (typeof o.onComplete === "function") o.onComplete();
       }
     }
-    // tween "pembuka" = yang dibuat di fase intro (sebelum outro). Ditandai saat play().
+    // "opening" tweens = those created in the intro phase (before the outro). Marked in play().
     var firsts;
     function isFirstFor(w) { return firsts.has(w); }
 
@@ -181,11 +181,11 @@
       root.style.clipPath = "inset(0% 0% 0% 0%)";
       count.style.transform = ""; count.style.opacity = "";
       build();
-      // tween intro + counter = 1 + C + L pertama
+      // intro tweens + counter = the first 1 + C + L
       firsts = new Set(tweens.slice(0, cards.length + letters.length + 1));
 
       if (reduced) {
-        // tanpa gerak: tampilkan state akhir intro, hitung cepat, lalu pudar
+        // no motion: show the final intro state, count instantly, then fade
         cards.forEach(function (c) { card(c, 1, 0); });
         letters.forEach(function (l) { lift(l, 0); });
         count.textContent = "100";
@@ -206,7 +206,7 @@
       raf = requestAnimationFrame(frame);
     }
 
-    // tunggu gambar siap supaya tidak ada kartu kosong saat masuk
+    // wait for images to be ready so no card is empty when entering
     var imgs = cards.filter(function (c) { return c.tagName === "IMG"; });
     Promise.all(imgs.map(function (im) {
       return im.decode ? im.decode().catch(function () {}) : Promise.resolve();

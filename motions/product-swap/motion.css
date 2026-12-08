@@ -1,7 +1,7 @@
 /*
  * Product Swap Conveyor — styles
- * Semua selector diawali .ps supaya aman ditempel ke project lain.
- * Tema diatur lewat custom property di .ps.
+ * All selectors are prefixed with .ps so it is safe to paste into other projects.
+ * Theme is controlled via custom properties on .ps.
  */
 .ps {
   --ps-bg: #ffffff;
@@ -10,9 +10,9 @@
   --ps-line: rgba(13, 13, 13, 0.14);
   --ps-accent: #1f3fff;
   --ps-card-bg: #ffffff;
-  --ps-card: clamp(104px, 11.4vw, 168px);   /* lebar kartu, dibaca juga oleh JS */
-  --ps-gap: clamp(16px, 1.6vw, 32px);       /* jarak minimum antar kartu */
-  --ps-fade: 250ms;                         /* durasi crossfade model */
+  --ps-card: clamp(104px, 11.4vw, 168px);   /* card width, also read by JS */
+  --ps-gap: clamp(16px, 1.6vw, 32px);       /* minimum gap between cards */
+  --ps-fade: 250ms;                         /* model crossfade duration */
   --ps-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --ps-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -107,7 +107,7 @@
   height: 104%;
   aspect-ratio: var(--ps-model-ratio, 688 / 1024);
   transform: translateX(-50%);
-  z-index: 500;              /* selalu di depan kartu */
+  z-index: 500;              /* always in front of the cards */
   pointer-events: none;
 }
 .ps__layer {

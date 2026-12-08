@@ -1,0 +1,42 @@
+/* Flight Path — all selectors prefixed .fp- */
+.fp {
+  --fp-bg: #ffd24d;
+  --fp-route: #f4a804;
+  --fp-dark: #e79a00;
+  --fp-red: #e3262b;
+  --fp-display: "Mouse Memoirs", "Arial Narrow", sans-serif;
+  --fp-label: "Modak", "Arial Black", sans-serif;
+  position: relative;
+  overflow: hidden;
+  background: var(--fp-bg);
+  font-family: var(--fp-display);
+}
+.fp-track { position: relative; height: 163vw; }
+.fp-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fp-route path { fill: none; stroke: var(--fp-route); stroke-opacity: .5; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 42 42; }
+
+.fp-plane { position: absolute; left: 0; top: 0; z-index: 2; width: 15vw; pointer-events: none; will-change: transform; backface-visibility: hidden; }
+.fp-plane svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 .4vw .6vw rgba(120, 70, 0, .25)); }
+
+.fp-copy { position: relative; z-index: 1; margin-top: 20vw; padding-left: 3vw; }
+.fp-kicker { margin: 0 0 0 1vw; transform: translateY(-1vw) rotate(-7deg); transform-origin: left; display: inline-block; font-family: var(--fp-label); font-size: 2.8vw; line-height: .9; text-transform: uppercase; color: var(--fp-dark); -webkit-text-stroke: .5vw #fff3c4; paint-order: stroke fill; }
+.fp-title { margin: 0; width: 80vw; font-weight: 400; font-size: 13.5vw; line-height: .85; text-transform: uppercase; color: #fff; -webkit-text-stroke: 1.2vw var(--fp-bg); paint-order: stroke fill; text-shadow: 0 0 0 var(--fp-route); }
+.fp-text { width: 30vw; margin: 2vw 0 0 1vw; font-size: 2.2vw; line-height: 1.1; color: #000; }
+
+/* postcards */
+.fp-card { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 1.5vw; cursor: grab; opacity: 0; will-change: transform, opacity; transform-origin: 50% 60%; }
+.fp-card--r { align-items: flex-end; }
+.fp-card--l { align-items: flex-start; }
+.fp-label { margin: 0; font-family: var(--fp-label); font-size: 2.5vw; line-height: .9; color: var(--fp-red); text-transform: uppercase; -webkit-text-stroke: .35vw #fff; paint-order: stroke fill; }
+.fp-photo { width: 14vw; height: 17vw; border-radius: 1vw; overflow: hidden; box-shadow: 0 1vw 2vw rgba(110, 60, 0, .2); }
+.fp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+
+@media (max-width: 767px) {
+  .fp-track { height: 260vw; }
+  .fp-title { font-size: 18vw; width: 94vw; }
+  .fp-text { width: 70vw; font-size: 5vw; }
+  .fp-kicker { font-size: 6vw; }
+  .fp-plane { width: 24vw; }
+  .fp-photo { width: 30vw; height: 36vw; }
+  .fp-label { font-size: 5.5vw; }
+}

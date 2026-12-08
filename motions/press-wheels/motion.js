@@ -1,13 +1,13 @@
 /*
  * Press Wheels
- * Beranda Carter Ogunsola: dua "roller" mesin cetak yang bersentuhan di tengah (nip).
- *   kiri  = roda kartu proyek  (sudut θ, kartu ikut berputar)
- *   kanan = roda pelat logo    (sudut π − θ, dicerminkan) → keduanya naik-turun bersamaan seperti roda gigi
- * Scroll / drag / panah memutar roda satu takik (9 slot per putaran) dan selalu berhenti di detent.
- * Kartu aktif membesar 1.6×; hover = kilau + cincin cahaya mengorbit; klik kartu aktif = buka (video/gambar besar),
- * klik item lain = putar ke item itu. Teks tengah berganti dengan efek "drum" per huruf.
+ * Carter Ogunsola's homepage: two printing-press "rollers" that touch in the middle (the nip).
+ *   left  = project card wheel  (angle θ, cards rotate with it)
+ *   right = logo plate wheel    (angle π − θ, mirrored) → both move up and down together like gears
+ * Scroll / drag / arrows turn the wheel one notch (9 slots per turn) and it always settles on a detent.
+ * The active card grows 1.6×; hover = sheen + orbiting light ring; click the active card = open (large video/image),
+ * click another item = rotate to it. The center text swaps with a per-letter "drum" effect.
  *
- * Angka dari kode asli: kamera fov 30° z 3.2 · radius 1.14 · overlap .42 · cardW .7 (16:9) · focus 1.6 · plateW .3
+ * Numbers from the original code: kamera fov 30° z 3.2 · radius 1.14 · overlap .42 · cardW .7 (16:9) · focus 1.6 · plateW .3
  * · tilt X −5° Y 14° · wheel .0011 rad/px · drag .0034 · damp .08 · drift .15 · dim .22
  *
  * PressWheels.mount(root, { items }) → { go, open, close, destroy }
@@ -17,16 +17,16 @@
 
   var DEFAULTS = {
     items: [],              // [{ title, collab, year, img, mono, video?, href? }]
-    slots: 9,               // item per putaran
+    slots: 9,               // items per turn
     fov: 30, camZ: 3.2,
     radius: 1.14, overlap: 0.42,
     cardW: 0.7, focusS: 1.6, plateW: 0.24, plateScale: 1.45,
     tiltX: -5, tiltY: 14,
     drift: 0.15, dim: 0.22,
     wheel: 0.0011, drag: 0.0034,
-    damp: 0.08,             // lerp per frame @60fps untuk sudut yang dirender
-    calm: 260,              // ms tanpa input sebelum berlabuh ke detent
-    shear: 9,               // derajat skew per rad/frame kecepatan (pengganti "kain" shader)
+    damp: 0.08,             // per-frame lerp @60fps for the rendered angle
+    calm: 260,              // ms without input before settling on a detent
+    shear: 9,               // skew degrees per rad/frame of velocity (stand-in for the shader "cloth")
     onOpen: null
   };
 
@@ -37,7 +37,7 @@
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-  /* ---------- teks "drum": tiap huruf berputar keluar/masuk ---------- */
+  /* ---------- "drum" text: each letter rolls out/in ---------- */
   function drum(node) {
     var cur = null;
     return function set(text, dir) {
@@ -51,7 +51,7 @@
         line.appendChild(s);
       });
       node.appendChild(line);
-      line.getBoundingClientRect();                                   // reflow sekali agar transisi jalan
+      line.getBoundingClientRect();                                   // reflow once so the transition runs
       Array.from(line.children).forEach(function (s) { s.style.transform = ""; s.style.opacity = 1; });
       if (old) {
         old.classList.add("is-out");
@@ -71,7 +71,7 @@
     var items = o.items, K = items.length;
     var reduced = global.matchMedia("(prefers-reduced-motion: reduce)");
     var win = root.ownerDocument.defaultView || global;
-    var Z = Math.PI * 2 / o.slots;                                    // sudut per takik
+    var Z = Math.PI * 2 / o.slots;                                    // angle per notch
 
     root.classList.add("pw");
     root.tabIndex = 0;
@@ -81,7 +81,7 @@
     var wl = el("div", "pw__wheel pw__wheel--l"), wr = el("div", "pw__wheel pw__wheel--r");
     stage.appendChild(wl); stage.appendChild(wr);
 
-    // kartu & pelat
+    // cards & plates
     var cards = items.map(function (it, i) {
       var c = el("div", "pw__card");
       c.innerHTML = '<div class="pw__cardIn"><img alt="" draggable="false"><span class="pw__sheen"></span></div><span class="pw__ring"></span>';
@@ -94,7 +94,7 @@
       return { c: c, p: p, img: c.querySelector("img"), ring: c.querySelector(".pw__ring"), hov: 0, hovT: 0 };
     });
 
-    // kolom tengah
+    // center column
     var mid = el("div", "pw__mid");
     mid.innerHTML = '<div class="pw__eyebrow"></div><div class="pw__title"></div><div class="pw__chips"><span class="pw__chip pw__c1"></span><span class="pw__chip pw__c2"></span></div><a class="pw__cta" href="#">View project</a>';
     root.appendChild(mid);
@@ -103,23 +103,23 @@
     var cta = mid.querySelector(".pw__cta");
     var live = el("div", "pw__sr"); live.setAttribute("aria-live", "polite"); root.appendChild(live);
 
-    // panel buka
+    // open panel
     var openBox = el("div", "pw__open");
     openBox.innerHTML = '<button class="pw__close" type="button" aria-label="Tutup">Close</button>';
     root.appendChild(openBox);
 
-    /* ---------- ukuran ---------- */
+    /* ---------- measurements ---------- */
     var M = {};
     function measure() {
       M.w = root.clientWidth; M.h = root.clientHeight;
-      var visH = 2 * Math.tan(o.fov / 2 * D2R) * o.camZ;           // tinggi terlihat di z=0 (unit dunia)
+      var visH = 2 * Math.tan(o.fov / 2 * D2R) * o.camZ;           // visible height at z=0 (world units)
       M.U = M.h / visH;                                             // px per unit
       M.mobile = M.w < 820;
       stage.style.perspective = (o.camZ * M.U) + "px";
       var visW = visH * M.w / M.h;
       var R = o.radius;
       M.R = R;
-      M.Mt = visW / 2 - R * o.overlap;                              // jarak nip → tepi roda
+      M.Mt = visW / 2 - R * o.overlap;                              // distance nip → wheel edge
       if (M.mobile) M.Mt = visW / 2 - R * 0.15;
       M.cardW = o.cardW * M.U; M.cardH = M.cardW * 9 / 16;
       M.plate = o.plateW * M.U;
@@ -134,11 +134,11 @@
       wr.style.transform = "translate3d(" + (cx + (M.Mt + R) * M.U) + "px," + cy + "px,0) rotateX(" + (-o.tiltX) + "deg) rotateY(" + (-o.tiltY) + "deg)";
     }
 
-    /* ---------- status putaran ---------- */
+    /* ---------- rotation state ---------- */
     var V = 0, B = 0, Bprev = 0, vel = 0, lastInput = -1e9, active = -1, dragging = false;
     var openState = 0, openT = 0, openIdx = -1;
     function indexOf(angle) { return mod(Math.round(-angle / Z), K); }
-    function go(i) {                                                 // putar ke item i lewat jalur terpendek
+    function go(i) {                                                 // rotate to item i via the shortest path
       var cur = Math.round(-V / Z), d = mod(i - cur + K / 2, K) - K / 2;
       V = -(cur + Math.round(d)) * Z; lastInput = performance.now() - o.calm;
     }
@@ -151,9 +151,9 @@
       if (openState) { close(); return; }
       var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? M.h : 1);
       var now = performance.now(), gap = now - lastWheel; lastWheel = now;
-      if (gap > 40 && Math.abs(dy) >= 60) {                         // roda mouse bertakik → tepat satu item
+      if (gap > 40 && Math.abs(dy) >= 60) {                         // notched mouse wheel → exactly one item
         V = (Math.round(V / Z) - Math.sign(dy)) * Z;
-      } else {                                                       // trackpad → kontinu
+      } else {                                                       // trackpad → continuous
         var step = -dy * o.wheel, lim = gap > 40 ? Z * 0.5 : Infinity;
         V += clamp(step, -lim, lim);
       }
@@ -181,7 +181,7 @@
       dragging = false; root.classList.remove("is-grab");
       try { root.releasePointerCapture(e.pointerId); } catch (_) {}
       if (!moved) { click(downTarget); return; }
-      V += flickV * 90 * o.drag * 0.02; lastInput = performance.now();   // = Wt·flick(90)·drag·0.02 seperti aslinya
+      V += flickV * 90 * o.drag * 0.02; lastInput = performance.now();   // = Wt·flick(90)·drag·0.02 as in the original
     }
     function click(t) {
       if (openState) { close(); return; }
@@ -199,7 +199,7 @@
     }
     var mouse = { x: -1e4, y: -1e4 };
 
-    /* ---------- buka / tutup ---------- */
+    /* ---------- open / close ---------- */
     var vid = null;
     function open(i) {
       if (i < 0) return;
@@ -226,7 +226,7 @@
       var dt = Math.min(now - prev, 64) / 1000; prev = now;
       var k60 = dt * 60;
 
-      // berlabuh ke detent setelah tenang
+      // settle on a detent once calm
       if (!dragging && now - lastInput > o.calm) V += (Math.round(V / Z) * Z - V) * (1 - Math.pow(1 - 0.24, k60));
       Bprev = B;
       B += (V - B) * (reduced.matches ? 1 : 1 - Math.pow(1 - o.damp * 1.6, k60));
@@ -246,7 +246,7 @@
         cards.forEach(function (c, j) { c.c.setAttribute("aria-selected", j === idx); });
       }
 
-      // kilau & cincin di kartu aktif — dibaca SEBELUM menulis transform frame ini (tanpa layout thrash)
+      // sheen & ring on the active card — read BEFORE writing this frame's transforms (no layout thrash)
       var a = cards[active];
       if (a) {
         var rc = a.c.getBoundingClientRect();
@@ -267,19 +267,19 @@
       var speed = Math.min(Math.abs(vel) * 40, 1);
       for (var i = 0; i < K; i++) {
         var k = cards[i];
-        var n = mod(i + B / Z + K / 2, K) - K / 2;                 // posisi relatif terhadap slot aktif
+        var n = mod(i + B / Z + K / 2, K) - K / 2;                 // position relative to the active slot
         var vis = 1 - sstep(Math.abs(n) - (half - 1));
-        var f = 1 - sstep(Math.abs(n));                             // 1 = aktif
+        var f = 1 - sstep(Math.abs(n));                             // 1 = active
         var th = n * Z;
         var isOpen = openT > 0.001 && i === openIdx;
 
-        // kartu (roda kiri): pusat di tepi lingkaran, ikut berputar
+        // card (left wheel): centered on the circle edge, rotates with it
         var sc = (0.9 + (o.focusS - 0.9) * f) * (1 / 0.9 * 0.9);
         var drift = o.drift * o.focusS * f * U * o.cardW;
         k.hov += (k.hovT - k.hov) * (1 - Math.pow(1 - 0.14, k60));
         var x = Math.cos(th) * R + drift, y = -Math.sin(th) * R, z = (f * 0.06 + k.hov * 0.025) * U;
         var rot = -th / D2R, extra = "";
-        if (isOpen) {                                              // kartu terbuka: ke tengah layar, lebih besar, tegak
+        if (isOpen) {                                              // open card: to screen center, larger, upright
           var e = openT, cxw = (M.Mt + M.R) * U;
           x = x + (cxw - x) * e; y = y * (1 - e); z = z + (0.4 * U - z) * e; rot *= (1 - e);
           sc = sc + (Math.min(M.w * 0.62 / M.cardW, M.h * 0.66 / M.cardH) - sc) * e;
@@ -294,7 +294,7 @@
         k.c.style.visibility = vis < 0.01 ? "hidden" : "visible";
         k.c.classList.toggle("is-active", f > 0.5);
 
-        // pelat (roda kanan): sudut π − θ → bergerak bersama di nip
+        // plate (right wheel): angle π − θ → moves together at the nip
         var pf = f, psc = 0.85 + (o.plateScale - 0.85) * pf;
         var px = -Math.cos(th) * R, py = -Math.sin(th) * R;
         k.p.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px," + (pf * 0.05 * U).toFixed(1) + "px) rotate(" + (th / D2R).toFixed(2) + "deg) scale(" + psc.toFixed(4) + ")";

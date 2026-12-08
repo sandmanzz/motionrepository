@@ -4,44 +4,78 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Particle Relief Hero — Stock Motion</title>
-  <!-- font opsional: tanpa ini motion tetap jalan dengan serif sistem -->
+  <!-- optional font: without it the motion still runs with the system serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    /* hanya untuk halaman demo ini, bukan bagian dari motion */
-    html, body { margin: 0; background: #070a1a; }
+    /* for this demo page only, not part of the motion */
+    html, body { margin: 0; background: #070a1a; transition: background-color .5s ease; }
+    /* variant type tweaks (demo) */
+    .ph[data-variant="food"] .ph__title { letter-spacing: -0.04em; font-size: clamp(72px, 17vw, 280px); }
+    .ph[data-variant="food"] .ph__sub { font-family: var(--ph-sans); font-style: normal; font-size: clamp(14px, 1.3vw, 20px); letter-spacing: .04em; }
+    .ph[data-variant="fashion"] .ph__title { font-style: italic; font-size: clamp(96px, 22vw, 360px); }
   </style>
 </head>
 <body>
 
-  <!-- ====== MOTION: mulai salin dari sini ====== -->
+  <!-- ====== MOTION: start copying here ====== -->
   <section class="ph" data-particle-hero>
     <canvas class="ph__canvas" data-ph-canvas aria-hidden="true"></canvas>
     <img class="ph__fallback" src="assets/relief.webp" alt="" aria-hidden="true">
 
-    <nav class="ph__nav" aria-label="Primary">
+    <nav class="ph__nav" aria-label="Primary" data-copy="nav">
       <a href="#collection">Collection</a>
       <a href="#atelier">Atelier</a>
       <a href="#enquire">Enquire</a>
     </nav>
 
     <div class="ph__copy">
-      <p class="ph__eyebrow">Lacquer &amp; Gold</p>
-      <h1 class="ph__title" data-ph-title>GRUS</h1>
-      <p class="ph__sub">Stillness, in full flight.</p>
+      <p class="ph__eyebrow" data-copy="eyebrow">Lacquer &amp; Gold</p>
+      <h1 class="ph__title" data-ph-title data-copy="title">GRUS</h1>
+      <p class="ph__sub" data-copy="sub">Stillness, in full flight.</p>
     </div>
 
-    <p class="ph__hint">Move to polish the gold</p>
+    <p class="ph__hint" data-copy="hint">Move to polish the gold</p>
   </section>
-  <!-- ====== MOTION: sampai sini ====== -->
+  <!-- ====== MOTION: end copying here ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    ParticleHero.mount(document.querySelector("[data-particle-hero]"), {
-      image: "assets/relief.webp"
-    });
+    // Demo wiring: a fresh copy of the hero per concept (new canvas = new WebGL context), then mount.
+    (function () {
+      var V = window.ParticleHeroVariants;
+      var blank = document.querySelector("[data-particle-hero]").cloneNode(true);
+      var hero = null;
+
+      function apply(v) {
+        var old = document.querySelector("[data-particle-hero]");
+        var el = blank.cloneNode(true);
+        el.dataset.variant = v.id;
+        Object.keys(v.theme).forEach(function (k) { el.style.setProperty(k, v.theme[k]); });
+        var c = v.copy;
+        el.querySelector('[data-copy="nav"]').innerHTML = c.nav.map(function (n) { return '<a href="#">' + n + "</a>"; }).join("");
+        ["eyebrow", "title", "sub", "hint"].forEach(function (k) { el.querySelector('[data-copy="' + k + '"]').innerHTML = c[k]; });   // own copy, trusted
+        if (v.options.source) el.querySelector(".ph__fallback").src = v.options.source().toDataURL("image/png");
+        if (hero) hero.destroy();
+        old.replaceWith(el);
+        document.body.style.background = v.theme["--ph-bg"];
+        var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+        hero = window.hero = ParticleHero.mount(el, v.options);
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:particle-hero",
+        onChange: function (id) { apply(V.filter(function (x) { return x.id === id; })[0]); }
+      });
+    })();
   </script>
 </body>
 </html>

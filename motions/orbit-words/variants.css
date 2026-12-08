@@ -1,0 +1,55 @@
+/* Orbit Words — concept variant layouts (demo only). Same orbit engine, new forms. */
+
+/* ================= FOOD — lazy Susan, seen from above ================= */
+.ow--food { --ow-bg: #2b1610; --ow-ink: #fff3df; --ow-muted: #e9a447; --ow-font: "Space Mono", monospace;
+  --ow-object: min(56vh, 40vw); --ow-top-y: 12%; --ow-bottom-y: 82%; --ow-side-y: 47%; --ow-right-x: calc(50% + 31vh); --ow-left-x: calc(50% - 31vh); }
+.ow--food .ow__stage { background: radial-gradient(60vh 60vh at 50% 47%, #3d2016, #2b1610); }
+/* centre every anchor on its point so the sides sit on the table rim */
+.ow--food .ow__anchor { transform: translate(-50%, -50%) !important; }
+.ow--food .ow__anchor--left { transform: translate(-50%, -50%) !important; }
+.ow--food .ow__dot { display: none; }
+.owf-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.owf-side svg { width: clamp(64px, 9vh, 96px); height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
+.owf-tag { display: flex; gap: 8px; align-items: baseline; padding: 4px 10px; border-radius: 999px; background: #fff3df; color: #2b1610; font-size: 13px; }
+.owf-tag b { font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; }
+.owf-tag i { font-style: normal; color: #d7261e; font-weight: 700; }
+.ow--food .ow__pill { border-color: rgba(233, 164, 71, .5); }
+.owf-seat { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e9a447; }
+.owf-seat::before { content: "▲ "; }
+.owf-receipt { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%) rotate(2deg); width: 240px; padding: 18px 20px; background: #fff8ec; color: #2b1610; font-size: 13px; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); }
+.owf-receipt h3 { margin: 0 0 10px; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: 15px; border-bottom: 1px dashed #c8ad8b; padding-bottom: 8px; }
+.owf-receipt ol { list-style: none; margin: 0; padding: 0; min-height: 88px; line-height: 1.75; }
+.owf-receipt ol::before { content: "Double smash  $12"; display: block; white-space: pre; }
+.owf-receipt li { display: flex; justify-content: space-between; animation: owf-in .35s ease-out; }
+@keyframes owf-in { from { opacity: 0; transform: translateX(-8px); } }
+.owf-total { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed #c8ad8b; }
+.owf-total b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 28px; color: #d7261e; }
+.owf-hint { margin: 6px 0 0; color: #8a5a3c; font-size: 12px; }
+
+/* ================= FASHION — repair tracker ================= */
+.ow--fashion { --ow-bg: #e4dccd; --ow-ink: #1f1d1b; --ow-muted: #6f675c; --ow-font: "IBM Plex Mono", monospace;
+  --ow-object: min(52vh, 34vw); --ow-top-y: 13%; --ow-bottom-y: 80%; --ow-side-y: 46%; --ow-right-x: 92%; --ow-left-x: 52%; }
+.ow--fashion .ow__object { left: 72%; }
+.ow--fashion .ow__anchor--top, .ow--fashion .ow__anchor--bottom { left: 72%; }
+.ow--fashion .ow__eyebrow { left: 72%; }
+.ow--fashion .ow__dot { display: none; }
+.owk-mend { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--mend, 0)); }
+.owk-mend + .owk-mend { stroke-dasharray: none; opacity: var(--mend, 0); }
+.owk-stage { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid #1f1d1b; border-radius: 999px; background: #f3eee4; }
+.owk-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #1f1d1b; color: #f3eee4; font-size: 15px; }
+.owk-stage b { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 22px; }
+.owk-panel { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); width: 36vw; }
+.owk-kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6f675c; }
+.owk-panel h2 { margin: .25em 0 .2em; font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: clamp(56px, 6.5vw, 112px); line-height: .95; }
+.owk-panel p { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.6; }
+.owk-eta { margin-top: 14px !important; color: #b5532f; font-weight: 500; }
+.owk-bar { margin-top: 28px; height: 3px; background: rgba(31, 29, 27, .15); }
+.owk-bar i { display: block; height: 100%; background: #b5532f; transform-origin: left; transform: scaleX(0); }
+
+@media (max-width: 1023px) {
+  .owf-receipt { top: auto; bottom: 2%; right: 50%; transform: translateX(50%); width: 260px; }
+  .ow--fashion .ow__object, .ow--fashion .ow__anchor--top, .ow--fashion .ow__anchor--bottom, .ow--fashion .ow__eyebrow { left: 50%; }
+  .ow--fashion { --ow-left-x: 25%; --ow-right-x: 75%; }
+  .owk-panel { left: 50%; top: auto; bottom: 3%; transform: translateX(-50%); width: 90vw; text-align: center; }
+  .owk-panel h2 { font-size: 40px; }
+}

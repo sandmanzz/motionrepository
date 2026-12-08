@@ -1,0 +1,38 @@
+/* Brush Cards — all selectors prefixed .bc- */
+.bc {
+  --bc-bg: #f8eee8;
+  --bc-text: #000;
+  --bc-accent: #ff5400;
+  --bc-display: "Anton", "Arial Narrow", sans-serif;
+  --bc-body: "Inter Tight", Arial, sans-serif;
+  background: var(--bc-bg);
+  color: var(--bc-text);
+  font-family: var(--bc-body);
+  padding: 32px;
+}
+.bc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+
+.bc-card { display: flex; flex-direction: column; height: 43em; min-width: 0; color: inherit; text-decoration: none; outline: none; }
+.bc-card:focus-visible .bc-media { box-shadow: 0 0 0 3px var(--bc-accent); }
+
+.bc-media { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 16px; color: var(--bc-ink, #fde1fd); background: #ddd; isolation: isolate; }
+.bc-base { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; display: block; }
+.bc-brush, .bc-reveal { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
+.bc-brush { z-index: 2; }
+.bc-reveal { z-index: 3; }
+.bc-brush path, .bc-reveal path { will-change: stroke-dashoffset, stroke-width; }
+
+.bc-detail { display: flex; align-items: center; padding: 1em 1em 1em 0; }
+.bc-logo { display: grid; place-items: center; flex: none; width: 3em; height: 3em; margin-right: 1em; border-radius: 50%; background: var(--bc-ink, #fde1fd); color: var(--bc-text); font-family: var(--bc-display); font-size: 1.1rem; }
+.bc-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.bc-name b { font-family: var(--bc-display); font-weight: 400; font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.bc-name small { font-size: 14px; color: var(--bc-accent); text-transform: uppercase; }
+.bc-arrow { display: flex; align-items: center; justify-content: center; flex: none; width: 2.5em; height: 2.5em; padding: .75em; box-sizing: border-box; border-radius: 100px; background: var(--bc-accent); color: #fff; font-size: .8em; }
+.bc-arrow svg { width: 100%; height: auto; transform-origin: center; will-change: transform; }
+
+@media (max-width: 1024px) { .bc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .bc { padding: 16px; }
+  .bc-grid { grid-template-columns: 1fr; gap: 24px; }
+  .bc-card { height: 34em; }
+}

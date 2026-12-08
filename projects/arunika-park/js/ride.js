@@ -1,11 +1,11 @@
 /*
- * Arunika — mesin wahana (v3: satu file video dari puncak sampai stasiun).
- * Scroll (dalam vh) dipetakan ke waktu video per babak.
- *   lift.mp4 : tanjakan, di-scrub pelan. Frame akhirnya = frame awal ride.mp4.
- *   ride.mp4 : SATU rekaman 20,6 dtk tanpa potongan:
- *              0–1,9 merayap di puncak (di-scrub) → terjun → laguna → gua lava → badai &
- *              putaran → pasar malam (semua OTOMATIS, scroll dikunci) → rem masuk stasiun (di-scrub).
- * Tidak ada pergantian klip setelah puncak, jadi tidak ada yang bisa terlihat terpotong.
+ * Arunika — ride engine (v3: a single video file from the crest to the station).
+ * Scroll (in vh) is mapped to video time per act.
+ *   lift.mp4 : the climb, scrubbed slowly. Its last frame = the first frame of ride.mp4.
+ *   ride.mp4 : ONE 20.6 s recording with no cuts:
+ *              0–1.9 creeping at the crest (scrubbed) → drop → lagoon → lava cave → storm &
+ *              loop → night market (all AUTOMATIC, scroll locked) → braking into the station (scrubbed).
+ * There is no clip switch after the crest, so nothing can look cut.
  */
 (function () {
   "use strict";
@@ -13,22 +13,22 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PI = Math.PI;
 
-  /* ---------- angka yang disetel dari isi klip ---------- */
-  var CREEP = 1.9;                       // dtk: kereta masih merayap di puncak
-  var BRAKE_T = 14.6;                    // dtk: otomatis berakhir di sini (sudah datar di atas pasar malam)
-  var ZONE_T = {                         // jendela waktu (dtk) tiap dunia terlihat
+  /* ---------- numbers tuned to the clip content ---------- */
+  var CREEP = 1.9;                       // s: the train is still creeping at the crest
+  var BRAKE_T = 14.6;                    // s: automatic part ends here (already level above the night market)
+  var ZONE_T = {                         // time window (s) in which each world is visible
     tirta: [4.4, 6.9],
     guntur: [8.2, 12.6]
   };
-  /* kejadian di dalam rekaman: sentakan layar + suara */
+  /* events within the recording: screen punch + sound */
   var EVENTS = [
-    { t: 2.3, punch: 1.0, sound: "whoosh" },     // jatuh dari bibir puncak
-    { t: 5.0, punch: 0.6 },                      // menghantam cipratan laguna
-    { t: 7.9, punch: 0.7, sound: "whoosh" },     // ditelan gua
-    { t: 10.5, punch: 0.9, sound: "thunder" },   // keluar gua ke badai
-    { t: 12.1, punch: 0.8, sound: "thunder" }    // cakrawala terbalik
+    { t: 2.3, punch: 1.0, sound: "whoosh" },     // dropping off the crest lip
+    { t: 5.0, punch: 0.6 },                      // hitting the lagoon splash
+    { t: 7.9, punch: 0.7, sound: "whoosh" },     // swallowed by the cave
+    { t: 10.5, punch: 0.9, sound: "thunder" },   // out of the cave into the storm
+    { t: 12.1, punch: 0.8, sound: "thunder" }    // horizon flips upside down
   ];
-  /* profil kecepatan sepanjang bagian otomatis: [progres 0..1, km/jam] */
+  /* speed profile across the automatic section: [progress 0..1, km/h] */
   var RIDE_SPEED = [[0, 16], [0.05, 84], [0.1, 121], [0.3, 108], [0.45, 99], [0.6, 116], [0.8, 104], [0.92, 76], [1, 56]];
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -42,21 +42,21 @@
     return pts[pts.length - 1][1];
   }
 
-  /* ---------- naskah wahana (from/to dalam vh) ---------- */
+  /* ---------- ride script (from/to in vh) ---------- */
   var BEATS = [
-    { id: "lift",  clip: "lift", from: 0,   to: 300, t0: 0,       t1: null,    ease: lin,     zone: "Tanjakan", speed: function () { return 9; } },
-    { id: "crest", clip: "ride", from: 300, to: 400, t0: 0,       t1: CREEP,   ease: lin,     zone: "Puncak",   speed: function () { return 3; } },
-    { id: "ride",  clip: "ride", from: 400, to: 640, t0: CREEP,   t1: BRAKE_T, ease: lin,     zone: "Turunan",  speed: function (p) { return curve(RIDE_SPEED, clamp(p, 0, 1)); } },
-    { id: "brake", clip: "ride", from: 640, to: 900, t0: BRAKE_T, t1: null,    ease: easeOut, zone: "03 Pasar Malam", speed: function (p) { return 56 * Math.pow(1 - p, 1.25); } },
-    { id: "end",   clip: "ride", from: 900, to: 960, t0: null,    t1: null,    ease: lin,     zone: "Stasiun",  speed: function () { return 0; } }
+    { id: "lift",  clip: "lift", from: 0,   to: 300, t0: 0,       t1: null,    ease: lin,     zone: "Climb", speed: function () { return 9; } },
+    { id: "crest", clip: "ride", from: 300, to: 400, t0: 0,       t1: CREEP,   ease: lin,     zone: "Crest",   speed: function () { return 3; } },
+    { id: "ride",  clip: "ride", from: 400, to: 640, t0: CREEP,   t1: BRAKE_T, ease: lin,     zone: "Descent",  speed: function (p) { return curve(RIDE_SPEED, clamp(p, 0, 1)); } },
+    { id: "brake", clip: "ride", from: 640, to: 900, t0: BRAKE_T, t1: null,    ease: easeOut, zone: "03 Night Market", speed: function (p) { return 56 * Math.pow(1 - p, 1.25); } },
+    { id: "end",   clip: "ride", from: 900, to: 960, t0: null,    t1: null,    ease: lin,     zone: "Station",  speed: function () { return 0; } }
   ];
   var TOTAL = 960, END_AT = 902;
   var RIDE = BEATS[2];
-  var GLIDE = 16;                        // vh: setelah klip habis, kereta masih meluncur sendiri sejauh ini
+  var GLIDE = 16;                        // vh: after the clip ends, the train keeps gliding on its own this far
   var JUMPS = { "0": 0, crest: 332, tirta: 470, guntur: 560, pasar: 700, end: TOTAL };
   var RAIL_AT = [0, 300, 450, 540, 640, END_AT];
 
-  /* ---------- elemen ---------- */
+  /* ---------- elements ---------- */
   var body = document.body;
   var track = document.getElementById("track");
   var media = document.getElementById("media");
@@ -78,11 +78,11 @@
   });
 
   function dur(v) { return v && isFinite(v.duration) && v.duration > 0 ? v.duration - 0.04 : 5; }
-  /* detik klip "ride" -> posisi scroll (vh) */
+  /* "ride" clip seconds -> scroll position (vh) */
   function rideAt(t) {
     return lerp(RIDE.from, RIDE.to, clamp((t - CREEP) / (BRAKE_T - CREEP), 0, 1));
   }
-  /* papan dunia & rail mengikuti isi rekaman */
+  /* world signs & rail follow the recording content */
   function layoutZones() {
     var win = {
       tirta: [rideAt(ZONE_T.tirta[0]), rideAt(ZONE_T.tirta[1])],
@@ -100,10 +100,10 @@
   }
   layoutZones();
 
-  /* ---------- ukuran ---------- */
+  /* ---------- sizing ---------- */
   var vh = window.innerHeight / 100, lastW = 0, railY = [];
   function measure(force) {
-    // di mobile tinggi berubah saat bilah alamat muncul/hilang: abaikan, hanya ikuti perubahan lebar
+    // on mobile the height changes as the address bar shows/hides: ignore it, only follow width changes
     if (!force && window.innerWidth === lastW) return;
     var keep = window.scrollY / vh;
     lastW = window.innerWidth;
@@ -140,7 +140,7 @@
     if (Math.abs(v.currentTime - t) > 0.021) v.currentTime = t;
   }
 
-  /* ---------- wahana otomatis ---------- */
+  /* ---------- automatic ride ---------- */
   function lockEvt(e) { if (auto) e.preventDefault(); }
   function lockKey(e) {
     if (auto && [" ", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].indexOf(e.key) > -1) e.preventDefault();
@@ -151,7 +151,7 @@
 
   function startRide(now) {
     var v = clips.ride;
-    if (v.readyState < 2) return;                 // belum siap: biarkan di-scrub biasa
+    if (v.readyState < 2) return;                 // not ready: let it scrub as usual
     auto = { phase: 1, t0: now };
     evt = 0;
     body.classList.add("is-riding");
@@ -182,14 +182,14 @@
         auto = { phase: 2, t0: now };
       }
     } else {
-      // otomatis selesai: kereta masih meluncur sendiri sambil melambat, lalu kendali kembali ke scroll
+      // automatic part done: the train keeps gliding on its own while slowing, then control returns to scroll
       var k = clamp((now - auto.t0) / 1500, 0, 1);
       window.scrollTo(0, lerp(RIDE.to, RIDE.to + GLIDE, 1 - Math.pow(1 - k, 2.4)) * vh);
       if (k >= 1) endRide();
     }
   }
 
-  /* ---------- lompat (rail, lewati, naik lagi) ---------- */
+  /* ---------- jump (rail, skip, ride again) ---------- */
   function jumpTo(key) {
     if (auto) return;
     if (body.classList.contains("is-gated")) openGate(false);
@@ -207,11 +207,11 @@
     return clamp(o, 0, 1);
   }
 
-  /* ---------- gerbang ---------- */
+  /* ---------- gate ---------- */
   function openGate(withSound) {
     body.classList.remove("is-gated");
     hint.classList.add("is-on");
-    for (var k in clips) {                       // iOS: video baru bisa di-seek setelah pernah diputar oleh gestur
+    for (var k in clips) {                       // iOS: a video can only be seeked after a gesture has played it once
       (function (v) {
         var p = v.play();
         if (p && p.then) p.then(function () { if (!auto) v.pause(); }).catch(function () {});
@@ -224,16 +224,16 @@
   }
   function setSound(on) {
     soundBtn.setAttribute("aria-pressed", String(!!on));
-    soundBtn.textContent = on ? "Suara: nyala" : "Suara: mati";
+    soundBtn.textContent = on ? "Sound: on" : "Sound: off";
   }
   function ready() {
     if (!startBtn.disabled) return;
     startBtn.disabled = false;
-    startBtn.querySelector(".start__label").textContent = "Mulai";
+    startBtn.querySelector(".start__label").textContent = "Start";
   }
   if (clips.lift.readyState >= 2) ready();
   clips.lift.addEventListener("loadeddata", ready);
-  setTimeout(ready, 7000);                       // jaringan lambat: tetap boleh mulai, poster jadi cadangan
+  setTimeout(ready, 7000);                       // slow network: starting is still allowed, the poster is the fallback
 
   startBtn.addEventListener("click", function () { openGate(true); });
   soundBtn.addEventListener("click", function () {
@@ -242,7 +242,7 @@
   });
   againBtn.addEventListener("click", function () {
     jumpTo("0");
-    setTimeout(function () { hint.classList.add("is-on"); }, 700);   // ajak scroll lagi dari stasiun
+    setTimeout(function () { hint.classList.add("is-on"); }, 700);   // invite scrolling again from the station
   });
   document.addEventListener("click", function (e) {
     var j = e.target.closest("[data-jump]");
@@ -263,7 +263,7 @@
     var ds = s - prevS;
     vel += (Math.abs(ds) / dt - vel) * (1 - Math.exp(-dt * 8));
 
-    // lewat bibir puncak sambil turun -> lepas kendali
+    // past the crest lip while going down -> release control
     if (!reduced && !auto && !jump && ds > 0 && prevS < RIDE.from && s >= RIDE.from && s < RIDE.from + 30 && prevS >= 300) {
       startRide(now);
     }
@@ -280,7 +280,7 @@
       seek(v, curT);
     }
 
-    /* overlay teks */
+    /* text overlays */
     for (var i = 0; i < overlays.length; i++) {
       var o = overlays[i];
       var op = clamp((s - o.a) / o.fade, 0, 1) * clamp((o.b - s) / o.fade, 0, 1);
@@ -293,21 +293,21 @@
       }
     }
 
-    /* kilatan hanya dipakai saat melompat lewat rail */
+    /* flash is only used when jumping via the rail */
     flash.style.opacity = jumpFlash.toFixed(3);
 
-    /* HUD: kereta hanya "melaju" selama kamu menggerakkannya (kecuali saat otomatis) */
+    /* HUD: the train only "moves" while you move it (except during the automatic part) */
     var moving = auto ? 1 : clamp(vel / 26, 0, 1);
     shownSpeed += (b.speed(p) * moving - shownSpeed) * (1 - Math.exp(-dt * 6));
     speedEl.textContent = Math.round(shownSpeed);
     var zone = b.zone;
     if (b.id === "ride") {
-      if (s >= RAIL_AT[3]) zone = "02 Guntur";
-      else if (s >= RAIL_AT[2]) zone = "01 Tirta";
+      if (s >= RAIL_AT[3]) zone = "02 Thunder";
+      else if (s >= RAIL_AT[2]) zone = "01 Tide";
     }
     if (zoneEl.textContent !== zone) zoneEl.textContent = zone;
 
-    /* sensasi: getar, zoom, dan pandangan menyempit mengikuti kecepatan */
+    /* sensation: shake, zoom, and narrowing vision following speed */
     var k = reduced ? 0 : clamp((shownSpeed - 14) / 100, 0, 1);
     punch *= Math.exp(-dt * 2.2);
     if (k > 0.004 || punch > 0.004) {
@@ -346,14 +346,14 @@
       wasEnded = ended;
     }
 
-    /* suara */
+    /* sound */
     if (window.RideSound) {
       if (b.id === "lift") {
         var n = Math.floor(p * 78);
-        if (n !== liftTick) { if (liftTick !== -1 && !jump) { RideSound.click(); punch = Math.max(punch, 0.045); } liftTick = n; }   // tiap klik rantai = sentakan kecil
+        if (n !== liftTick) { if (liftTick !== -1 && !jump) { RideSound.click(); punch = Math.max(punch, 0.045); } liftTick = n; }   // each chain click = a small jolt
       }
       if (b.id === "crest" && !body.classList.contains("is-gated")) {
-        // rantai berhenti; yang terdengar tinggal detak jantung yang makin cepat menjelang bibir puncak
+        // the chain stops; all that remains is a heartbeat that quickens toward the crest lip
         if (now >= nextBeat) { RideSound.heartbeat(); nextBeat = now + lerp(980, 430, clamp(p, 0, 1)); }
       }
       RideSound.update(shownSpeed / 110);
@@ -363,7 +363,7 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- mulai ---------- */
+  /* ---------- start ---------- */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
   measure(true);

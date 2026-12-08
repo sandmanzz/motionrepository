@@ -1,32 +1,32 @@
 # Press Wheels
 
-Beranda [Carter Ogunsola](https://carterogunsola.com/) sebagai **mesin cetak**. Roda kiri membawa kartu proyek ("proof"), roda kanan membawa pelat logo ("die"). Keduanya bersentuhan di tengah (nip, tempat judul) dan berputar bersamaan seperti roda gigi.
-Aslinya three.js dengan shader sangat detail. Di sini CSS 3D tanpa library, dengan angka tata letak dan input dari kodenya.
+The [Carter Ogunsola](https://carterogunsola.com/) homepage as a **printing press**. The left wheel carries project cards ("proofs"), the right wheel carries logo plates ("dies"). They touch in the middle (the nip, where the headline sits) and turn together like gears.
+The original is three.js with very detailed shaders. This is CSS 3D with no libraries, using the layout and input numbers from its code.
 
-## Cara kerja
-1. **Ruang**: kamera fov 30° di z 3.2, jadi tinggi terlihat 1.715 unit dan `1 unit = tinggi layar / 1.715` px. CSS `perspective = 3.2 × unit`.
-2. **Roda**: radius 1.14. Pusat roda kiri di `−(lebarTerlihat/2 − 0.42·R + R)`, roda kanan dicerminkan. Kedua roda dimiringkan (X −5°, Y ±14°).
-3. **Item di roda**:
-   - **Kiri**: kartu di `(cos θ, sin θ)·R` dengan rotasi θ (ikut berputar).
-   - **Kanan**: pelat di sudut `π − θ`. Karena `sin(π − θ) = sin θ`, posisi vertikal kiri dan kanan **selalu sama**. Itulah rasa roda gigi.
-4. **Slot**: 9 per putaran (40°). Posisi relatif `n = wrap(i + B/Z)`. Item di luar ±4 slot memudar. Item aktif (n≈0) membesar 1.6×, sedikit maju ke tengah (drift 0.15), dan tidak diredupkan (yang lain −22%).
+## How it works
+1. **Space**: camera fov 30° at z 3.2, so the visible height is 1.715 units and `1 unit = screen height / 1.715` px. CSS `perspective = 3.2 × unit`.
+2. **Wheels**: radius 1.14. The left wheel center is at `−(visibleWidth/2 − 0.42·R + R)`, the right wheel is mirrored. Both wheels are tilted (X −5°, Y ±14°).
+3. **Items on the wheel**:
+   - **Left**: cards at `(cos θ, sin θ)·R` with rotation θ (they turn with the wheel).
+   - **Right**: plates at angle `π − θ`. Because `sin(π − θ) = sin θ`, the left and right vertical positions are **always equal**. That is the gear feel.
+4. **Slots**: 9 per turn (40°). Relative position `n = wrap(i + B/Z)`. Items beyond ±4 slots fade out. The active item (n≈0) grows 1.6×, moves slightly toward the center (drift 0.15), and is not dimmed (the others are −22%).
 5. **Input**:
-   - Roda mouse bertakik (|deltaY| ≥ 60, jeda > 40 ms) → tepat satu item.
-   - Trackpad → kontinu `0.0011 rad/px` (dibatasi setengah takik di awal gesture).
-   - Drag (vertikal + horizontal) → `0.0034 rad/px`, plus flick `Wt·90·0.0034·0.02` saat dilepas.
-   - Panah ↑↓←→ untuk satu item, Enter untuk membuka, Esc untuk menutup.
-6. **Labuh**: setelah 260 ms tanpa input, sudut target melerp ke detent terdekat (0.24/frame). Sudut yang dirender melerp lagi ke target, jadi berhentinya lembut dan selalu tepat.
-7. **Kecepatan terasa**: kartu non-aktif di-skew sesuai kecepatan putar dan diredupkan saat melaju (pengganti shader "kain" asli yang melengkung dan berkibar).
-8. **Hover kartu aktif**:
-   - Kilau radial mengikuti kursor (`mix-blend: screen`).
-   - Foto bergeser parallax ±5px.
-   - **Cincin cahaya**: tepi tipis + satu kilau yang mengorbit (conic-gradient berputar) + kilau lebar di sudut terdekat kursor. Ini anatomi "PS5" dari situs asli.
-9. **Klik**:
-   - Kartu aktif → **terbuka**: kartu ke tengah, tegak, ±62% lebar layar; video diputar jika `item.video` ada; item lain memudar.
-   - Item lain (kartu atau pelat) → roda berputar ke item itu lewat jalur terpendek.
-10. **Teks tengah "drum"**: nomor, judul, dan chip berganti per huruf. Baris baru berputar masuk (rotateX + translateY) dan baris lama keluar ke arah berlawanan, mengikuti arah putaran. Ada juga live region untuk pembaca layar.
+   - Notched mouse wheel (|deltaY| ≥ 60, gap > 40 ms) → exactly one item.
+   - Trackpad → continuous `0.0011 rad/px` (capped at half a notch at the start of a gesture).
+   - Drag (vertical + horizontal) → `0.0034 rad/px`, plus a flick `Wt·90·0.0034·0.02` on release.
+   - Arrow keys ↑↓←→ move one item, Enter opens, Esc closes.
+6. **Settling**: after 260 ms without input, the target angle lerps to the nearest detent (0.24/frame). The rendered angle lerps again toward the target, so the stop is soft and always exact.
+7. **Sense of speed**: inactive cards are skewed by rotation speed and dimmed while moving fast (a stand-in for the original "cloth" shader that bends and flutters).
+8. **Active card hover**:
+   - A radial sheen follows the cursor (`mix-blend: screen`).
+   - The photo shifts with parallax ±5px.
+   - **Light ring**: a thin edge + one orbiting glint (rotating conic-gradient) + a wide glint at the corner nearest the cursor. This is the "PS5" anatomy from the original site.
+9. **Click**:
+   - Active card → **opens**: the card moves to the center, upright, ±62% of screen width; video plays if `item.video` exists; other items fade out.
+   - Any other item (card or plate) → the wheel rotates to that item via the shortest path.
+10. **Center "drum" text**: number, title, and chips swap letter by letter. The new line rolls in (rotateX + translateY) and the old line exits in the opposite direction, following the rotation direction. There is also a live region for screen readers.
 
-## Pakai
+## Usage
 ```html
 <link rel="stylesheet" href="motion.css">
 <div id="wheels" style="position:fixed; inset:0"></div>
@@ -40,21 +40,21 @@ Aslinya three.js dengan shader sangat detail. Di sini CSS 3D tanpa library, deng
 </script>
 ```
 
-## Opsi utama
-| Opsi | Default | Arti |
+## Main options
+| Option | Default | Meaning |
 | --- | --- | --- |
-| `slots` | `9` | Item per putaran |
-| `radius` / `overlap` | `1.14` / `0.42` | Ukuran roda dan seberapa jauh roda masuk layar |
-| `cardW` / `focusS` | `0.7` / `1.6` | Lebar kartu (unit) dan skala kartu aktif |
-| `plateW` / `plateScale` | `0.24` / `1.45` | Ukuran pelat dan skala pelat aktif |
-| `tiltX` / `tiltY` | `-5` / `14` | Kemiringan roda (derajat) |
+| `slots` | `9` | Items per turn |
+| `radius` / `overlap` | `1.14` / `0.42` | Wheel size and how far the wheels reach into the screen |
+| `cardW` / `focusS` | `0.7` / `1.6` | Card width (units) and active card scale |
+| `plateW` / `plateScale` | `0.24` / `1.45` | Plate size and active plate scale |
+| `tiltX` / `tiltY` | `-5` / `14` | Wheel tilt (degrees) |
 | `wheel` / `drag` | `0.0011` / `0.0034` | rad per px |
-| `damp` / `calm` | `0.08` / `260` | Kehalusan putar, jeda sebelum berlabuh (ms) |
-| `drift` / `dim` / `shear` | `0.15` / `0.22` / `9` | Geser kartu aktif, redup item lain, skew per kecepatan |
+| `damp` / `calm` | `0.08` / `260` | Rotation smoothness, pause before settling (ms) |
+| `drift` / `dim` / `shear` | `0.15` / `0.22` / `9` | Active card shift, dimming of other items, skew per velocity |
 
-Tema: `--pw-paper`, `--pw-ink`, `--pw-muted`, `--pw-font`, `--pw-mono`.
+Theme: `--pw-paper`, `--pw-ink`, `--pw-muted`, `--pw-font`, `--pw-mono`.
 
-## Catatan
-- Demo memakai 14 foto library. HUD, nav, dan kursor "tamu" di `index.html` hanya hiasan (meniru presence multiplayer situs asli) dan bukan bagian motion.
-- Wheel di dalam kontainer memanggil `preventDefault`, jadi motion ini dimaksudkan sebagai layar penuh seperti aslinya.
-- `prefers-reduced-motion`: tanpa smoothing, teks langsung berganti; input tetap berfungsi.
+## Notes
+- The demo uses 14 library photos. The HUD, nav, and "guest" cursors in `index.html` are decoration only (mimicking the original site's multiplayer presence) and are not part of the motion.
+- Wheel events inside the container call `preventDefault`, so this motion is meant to be full-screen like the original.
+- `prefers-reduced-motion`: no smoothing, text swaps instantly; input still works.

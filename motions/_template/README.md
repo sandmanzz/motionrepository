@@ -1,18 +1,18 @@
 # MOTION NAME
 
-Sumber: <url>
+Source: <url>
 
-## Cara kerja
+## How it works
 -
 
-## Cara pakai di project
-1. Salin folder ini.
-2. Tempel blok markup di antara komentar `MOTION` dari `index.html`.
-3. Muat `motion.css` + `motion.js`, lalu panggil `MotionName.mount(el, options)`.
+## Using it in a project
+1. Copy this folder.
+2. Paste the markup block between the `MOTION` comments from `index.html`.
+3. Load `motion.css` + `motion.js`, then call `MotionName.mount(el, options)`.
 
-## Opsi
-| Opsi | Default | Fungsi |
+## Options
+| Option | Default | Purpose |
 | --- | --- | --- |
 
-## Aset
+## Assets
 -

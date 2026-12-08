@@ -1,22 +1,22 @@
 # Product Swap Conveyor
 
-Sumber inspirasi: https://switchblade-awwwards.vercel.app/ (section "One Standard. Every Part Of Life.")
-Kode ditulis ulang dari nol (vanilla JS), aset di-generate sendiri — tidak ada file dari situs aslinya.
+Inspiration: https://switchblade-awwwards.vercel.app/ (section "One Standard. Every Part Of Life.")
+Code rewritten from scratch (vanilla JS), assets generated in-house — no files from the original site.
 
-## Cara kerja
-- Daftar produk diulang sampai memenuhi lebar stage, lalu tiap kartu diposisikan per frame:
-  `x` bergerak linear ke kiri dan di-wrap, `y = top + depth * (0.5 - 0.5 * cos(x / wavelength * 2π))`.
-- `z-index` kartu mengikuti `x`, jadi kartu di kanan menumpuk di atas kartu di kirinya.
-- Model ada di tengah dengan `z-index` di atas semua kartu, sehingga kartu "lewat di belakang" model.
-- **Auto:** kartu yang paling dekat titik fokus (sedikit di kanan model) jadi aktif.
-- **Lock:** klik kartu atau chip mengunci produk itu. Klik lagi, chip `Auto`, atau `Esc` untuk melepas.
-- Swap model = crossfade 250 ms antar foto utuh yang ditumpuk (semua dimuat di awal).
-- Loop berhenti saat stage di luar viewport / tab tersembunyi. `prefers-reduced-motion` mematikan aliran, klik tetap jalan.
+## How it works
+- The product list is repeated until it fills the stage width, then each card is positioned every frame:
+  `x` moves linearly to the left and wraps around, `y = top + depth * (0.5 - 0.5 * cos(x / wavelength * 2π))`.
+- Card `z-index` follows `x`, so cards on the right stack above cards on their left.
+- The model sits in the center with a `z-index` above all cards, so cards "pass behind" the model.
+- **Auto:** the card closest to the focus point (slightly right of the model) becomes active.
+- **Lock:** clicking a card or chip locks that product. Click again, use the `Auto` chip, or press `Esc` to release.
+- Model swap = 250 ms crossfade between stacked full photos (all preloaded).
+- The loop pauses when the stage is outside the viewport or the tab is hidden. `prefers-reduced-motion` disables the flow; clicking still works.
 
-## Cara pakai di project
-1. Salin folder `product-swap/` (tanpa `README.md` kalau tidak perlu).
-2. Tempel blok markup di antara komentar `MOTION` dari `index.html`.
-3. Muat `motion.css` dan `motion.js`, lalu:
+## Usage in a project
+1. Copy the `product-swap/` folder (without `README.md` if not needed).
+2. Paste the markup block between the `MOTION` comments from `index.html`.
+3. Load `motion.css` and `motion.js`, then:
 
 ```js
 const swap = ProductSwap.mount(document.querySelector("[data-product-swap]"), {
@@ -27,31 +27,31 @@ const swap = ProductSwap.mount(document.querySelector("[data-product-swap]"), {
   ],
   onChange: (key, mode) => {}
 });
-swap.select("cap");  // kunci produk
-swap.auto();         // kembali ke auto
-swap.destroy();      // wajib saat unmount (React/Vue/SPA)
+swap.select("cap");  // lock a product
+swap.auto();         // back to auto
+swap.destroy();      // required on unmount (React/Vue/SPA)
 ```
 
-## Opsi
-| Opsi | Default | Fungsi |
+## Options
+| Option | Default | Description |
 | --- | --- | --- |
-| `speed` | `1/2.9` | Kecepatan alir, dalam lebar kartu per detik |
-| `focusOffset` | `0.9` | Titik fokus = tengah stage + n × lebar kartu |
-| `waveTop` | `0.03` | Posisi puncak gelombang (fraksi tinggi stage) |
-| `waveDepth` | `0.55` | Kedalaman gelombang (fraksi tinggi stage) |
-| `waveLength` | `1.2` | Panjang gelombang (fraksi lebar stage) |
-| `fade` | `250` | Durasi crossfade (ms), samakan dengan `--ps-fade` |
+| `speed` | `1/2.9` | Flow speed, in card widths per second |
+| `focusOffset` | `0.9` | Focus point = stage center + n × card width |
+| `waveTop` | `0.03` | Wave peak position (fraction of stage height) |
+| `waveDepth` | `0.55` | Wave depth (fraction of stage height) |
+| `waveLength` | `1.2` | Wave length (fraction of stage width) |
+| `fade` | `250` | Crossfade duration (ms), keep in sync with `--ps-fade` |
 
-Tema lewat custom property di `.ps`: `--ps-bg`, `--ps-ink`, `--ps-accent`, `--ps-card`, `--ps-gap`, `--ps-model-ratio`.
+Theme via custom properties on `.ps`: `--ps-bg`, `--ps-ink`, `--ps-accent`, `--ps-card`, `--ps-gap`, `--ps-model-ratio`.
 
-## Aset
-- `assets/products/*.webp` — cutout produk transparan (kartu).
-- `assets/model/base.webp` + satu file per produk — model yang sama, framing identik (688×1024), background transparan.
-- File PNG asli dari Higgsfield ada di `/_raw/product-swap/`.
+## Assets
+- `assets/products/*.webp` — transparent product cutouts (cards).
+- `assets/model/base.webp` + one file per product — same model, identical framing (688×1024), transparent background.
+- Original PNG files from Higgsfield are in `/_raw/product-swap/`.
 
-### Mengganti dengan produk/model sendiri (Higgsfield, GPT Image 2.6, `background: transparent`)
-1. Generate model dasar 2:3 tanpa aksesori, subjek hanya mengisi ±½ lebar gambar.
-2. Generate tiap produk 1:1 sebagai packshot transparan.
-3. Untuk tiap produk: edit dengan referensi `[model dasar, produk]` dan prompt
+### Replacing with your own products/model (Higgsfield, GPT Image 2.6, `background: transparent`)
+1. Generate a 2:3 base model with no accessories; the subject should fill only about half the image width.
+2. Generate each product 1:1 as a transparent packshot.
+3. For each product: edit using references `[base model, product]` and the prompt
    "the same woman now wears the exact … from the second image. Keep everything else exactly identical …".
-4. Semua foto model harus berukuran sama; kalau rasionya berubah, set `--ps-model-ratio`.
+4. All model photos must be the same size; if the ratio changes, set `--ps-model-ratio`.

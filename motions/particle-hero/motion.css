@@ -1,11 +1,11 @@
 /*
  * Particle Relief Hero — styles
- * Semua selector diawali .ph. Tema lewat custom property di .ph.
+ * All selectors are prefixed with .ph. Theming is via custom properties on .ph.
  */
 .ph {
   --ph-bg: #070a1a;
-  --ph-bg-glow: #171c3d;                 /* tengah gradien */
-  --ph-ink: #f4eadb;                     /* wordmark & teks */
+  --ph-bg-glow: #171c3d;                 /* gradient center */
+  --ph-ink: #f4eadb;                     /* wordmark & text */
   --ph-gold: #e2bd6e;
   --ph-serif: "Bodoni Moda", "Bodoni 72", Didot, "Playfair Display", Georgia, serif;
   --ph-sans: "Space Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -38,7 +38,7 @@
 }
 .ph__canvas { display: block; opacity: 0; transition: opacity 0.6s ease; }
 .ph.is-ready .ph__canvas { opacity: 1; }
-.ph__fallback {            /* tampil hanya jika WebGL / pembacaan gambar gagal */
+.ph__fallback {            /* shown only if WebGL / image reading fails */
   display: none;
   object-fit: contain;
   padding: 12vh 6vw;
@@ -48,7 +48,7 @@
 .ph.is-fallback .ph__fallback { display: block; }
 .ph.is-fallback .ph__canvas { display: none; }
 
-/* vignette di atas partikel, di bawah teks */
+/* vignette above the particles, below the text */
 .ph::after {
   content: "";
   position: absolute;
@@ -75,7 +75,7 @@
   text-decoration: none;
   transition: color 0.3s ease, letter-spacing 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ph__nav a::after {            /* garis emas menyapu dari kiri, keluar ke kanan */
+.ph__nav a::after {            /* gold line sweeps in from the left, out to the right */
   content: "";
   position: absolute;
   left: 0;
@@ -101,7 +101,7 @@
   gap: clamp(10px, 2.2vw, 30px);
   padding: 0 var(--ph-pad);
   text-align: center;
-  pointer-events: none;          /* hover tetap sampai ke partikel di belakang teks */
+  pointer-events: none;          /* hover still reaches the particles behind the text */
 }
 .ph__eyebrow,
 .ph__hint {
@@ -133,7 +133,7 @@
   opacity: 0.7;
 }
 
-/* masuk bertahap setelah partikel terbentuk (.is-formed dipasang oleh JS) */
+/* staged entrance once the particles have formed (.is-formed is set by JS) */
 .ph__nav, .ph__eyebrow, .ph__title, .ph__sub, .ph__hint {
   opacity: 0;
   transform: translateY(14px);

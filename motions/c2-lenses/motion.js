@@ -1,22 +1,23 @@
 /*
  * C2 Lenses
- * Pembuka c2mtl.koki-kiko.com sampai judul bertopeng:
- *   - Latar fixed: panel gradasi peach (kiri) + biru (penuh), masuk dari bawah/atas saat load.
- *   - Kanvas lingkaran membentuk logo "C2" (26 lingkaran bergradasi ungu→pink→oranye, additive),
- *     di-blend `difference` ke latar. Awalnya zoom 2× di lengkung "C", zoom keluar ke 1× sepanjang hero.
- *     Lingkaran menghindar dari kursor dan berdenyut saat masuk carousel kata.
- *   - Hero: huruf berputar naik (rotateX), kotak hitam & highlight parallax.
- *   - Carousel kata 3D (rotateX) setinggi 400vh.
- *   - Judul bertopeng: latar terang + teks gelap dengan `mix-blend-mode: lighten` →
- *     huruf jadi jendela ke latar gradasi + lingkaran di belakangnya.
+ * Opening of c2mtl.koki-kiko.com through the masked headline:
+ *   - Fixed background: peach gradient panel (left) + blue (full), sliding in from bottom/top on load.
+ *   - A circle canvas forms the "C2" logo (26 circles with a purple→pink→orange gradient, additive),
+ *     blended onto the background with `difference`. Starts at 2× zoom on the curve of the "C", zooming out to 1× across the hero.
+ *     Circles dodge the cursor and pulse when the word carousel begins.
+ *   - Hero: letters rotate up (rotateX), black box and highlight with parallax.
+ *   - 3D word carousel (rotateX), 400vh tall.
+ *   - Masked headline: light background + dark text with `mix-blend-mode: lighten` →
+ *     the letters become windows onto the gradient background + circles behind them.
  *
- * Angka (posisi lingkaran, warna, zoom kamera, timeline carousel) disalin dari kode situs aslinya.
+ * Numbers (circle positions, colors, camera zoom, carousel timeline) are copied from the original site's code.
+ * options.logo / drawShape / composite let a concept variant swap the circles for its own shapes and mark.
  * C2Lenses.mount(root, options) → { destroy }
  */
 (function (global) {
   "use strict";
 
-  // posisi 26 lingkaran logo (unit dunia, y ke atas) — 13 pertama huruf C, sisanya angka 2
+  // positions of the 26 logo circles (world units, y up) — the first 13 are the letter C, the rest the digit 2
   var LOGO = [
     [-69.27, 130.55], [-120, 212.87], [-216.65, 257], [-321.41, 248.78], [-406, 194.4], [-463, 105], [-483, -10],
     [-463, -105], [-406, -199.22], [-320.65, -251], [-216.65, -260.62], [-120, -215.72], [-69.27, -133.4],
@@ -26,14 +27,18 @@
   ];
 
   var DEFAULTS = {
-    radius: 125,          // jari-jari lingkaran (unit dunia @1440px)
-    zoomFrom: 2,          // kamera awal: zoom 2× …
-    camFrom: [-400, 200], // … diarahkan ke lengkung kiri huruf C
-    lerp: 0.1,            // lerp kamera terhadap progres hero
-    repelMin: 50,         // kekuatan dorong kursor (naik sesuai progres hero)
+    radius: 125,          // circle radius (world units @1440px)
+    zoomFrom: 2,          // initial camera: 2× zoom …
+    camFrom: [-400, 200], // … aimed at the left curve of the letter C
+    lerp: 0.1,            // camera lerp toward hero progress
+    repelMin: 50,         // cursor push strength (rises with hero progress)
     repelMax: 150,
     alpha: 0.91,
-    colors: ["#7022E2", "#EC53C9", "#FA6104"]  // bawah → atas
+    colors: ["#7022E2", "#EC53C9", "#FA6104"], // bottom → top
+    logo: null,           // [[x, y], …] world positions of the shapes (y up); null = the C2 logo (26 circles)
+    drawShape: null,      // custom shape: function (ctx, R, index, gradient, options), drawn centred at 0,0
+                          // inside the camera/pulse transform; null = gradient circle
+    composite: "lighter"  // canvas compositing between shapes ("lighter" = additive, like the original)
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -42,7 +47,7 @@
   var p2Out = function (p) { return 1 - (1 - p) * (1 - p); };
   var p4InOut = function (p) { return p < 0.5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2; };
 
-  /* ---------- pecah teks jadi karakter ---------- */
+  /* ---------- split text into characters ---------- */
   function split(el, baseDelay) {
     var text = el.textContent;
     el.textContent = "";
@@ -80,7 +85,7 @@
     var canvas = $(".c2__logo canvas");
     var ctx = canvas.getContext("2d");
 
-    // split teks: judul hero, tanggal, kata carousel
+    // split text: hero title, date, carousel words
     $$("[data-split]").forEach(function (el) { split(el, parseFloat(el.getAttribute("data-split")) || 0); });
     var words = wcItems.map(function (w) { return Array.from(w.querySelectorAll(".c2__char")); });
     words.forEach(function (cs) { cs.forEach(function (c) { c.style.transitionDelay = ""; }); });
@@ -89,13 +94,14 @@
     var timers = [];
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     root.classList.add("c2--intro");
-    later(function () { root.classList.add("c2--bg"); }, 50);        // latar masuk (1.6s)
+    later(function () { root.classList.add("c2--bg"); }, 50);        // background enters (1.6s)
     later(function () { root.classList.add("c2--logo"); revealStart = performance.now(); }, 500);
-    later(function () { root.classList.add("c2--title"); }, 900);    // huruf hero + kotak hitam
+    later(function () { root.classList.add("c2--title"); }, 900);    // hero letters + black box
 
-    /* ---------- ukuran ---------- */
+    /* ---------- sizing ---------- */
     var M = {};
-    var circles = LOGO.map(function (p) { return { x: 0, y: 0, hx: 0, hy: 0, s: 0 }; });
+    var PTS = o.logo || LOGO;
+    var circles = PTS.map(function (p) { return { x: 0, y: 0, hx: 0, hy: 0, s: 0 }; });
     function measure() {
       M.w = win.innerWidth; M.h = win.innerHeight;
       M.dpr = Math.min(win.devicePixelRatio || 1, 2);
@@ -108,12 +114,12 @@
       M.dateTop = date.getBoundingClientRect().top + sy; M.dateH = date.offsetHeight;
       M.wcTop = wc.getBoundingClientRect().top + sy; M.wcH = wc.offsetHeight;
       M.r = o.radius * (M.mobile ? M.w / 375 * 0.42 : M.sf);
-      LOGO.forEach(function (p, i) {
+      PTS.forEach(function (p, i) {
         var c = circles[i];
         c.hx = p[0] * (M.mobile ? M.w / 375 * 0.42 : M.sf); c.hy = p[1] * (M.mobile ? M.w / 375 * 0.42 : M.sf);
         if (!c.init) { c.x = c.hx; c.y = c.hy; c.init = true; }
       });
-      // gradasi lingkaran (bawah → atas), dibuat sekali per ukuran
+      // circle gradient (bottom → top), built once per size
       var g = ctx.createLinearGradient(0, M.r, 0, -M.r);
       g.addColorStop(0, o.colors[0]); g.addColorStop(0.05, o.colors[0]);
       g.addColorStop(0.27, mixHex(o.colors[0], o.colors[1], 0.6));
@@ -121,7 +127,7 @@
       g.addColorStop(0.78, mixHex(o.colors[1], o.colors[2], 0.6));
       g.addColorStop(1, o.colors[2]);
       M.grad = g;
-      M.camOff = 0.35 * 0; // situs asli: 0.35 × lebar sidebar kanan; demo ini tanpa sidebar
+      M.camOff = 0.35 * 0; // original site: 0.35 × right sidebar width; this demo has no sidebar
     }
     function mixHex(a, b, t) {
       var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -129,12 +135,12 @@
       return "rgb(" + r + "," + g + "," + bl + ")";
     }
 
-    /* ---------- kursor ---------- */
+    /* ---------- cursor ---------- */
     var mouse = { x: -9999, y: -9999 };
     function onMove(e) { mouse.x = e.clientX; mouse.y = e.clientY; }
     function onLeave() { mouse.x = mouse.y = -9999; }
 
-    /* ---------- denyut saat masuk carousel ---------- */
+    /* ---------- pulse on entering the carousel ---------- */
     var pulseStart = -1, revealStart = -1, inWords = false;
     var dateLines = $$(".c2__date .c2__line"), dateShown = false;
 
@@ -145,7 +151,7 @@
       raf = requestAnimationFrame(frame);
       var sy = win.scrollY;
 
-      // progres hero (top top → bottom top), kamera di-lerp seperti aslinya
+      // hero progress (top top → bottom top), camera lerped like the original
       var hp = clamp01((sy - M.heroTop) / M.heroH);
       camP += (hp - camP) * (reduced ? 1 : o.lerp);
       var zoom = lerp(o.zoomFrom, 1, camP);
@@ -163,7 +169,7 @@
       var pp = clamp01((sy - M.dateTop) / Math.max(1, M.dateH - M.h));       // date: top top → bottom bottom
       peach.style.transform = "translate3d(0," + (-100 * pp) + "%,0)";
 
-      // carousel kata: rotasi (top top → bottom bottom), karakter (top bottom → bottom bottom)
+      // word carousel: rotation (top top → bottom bottom), characters (top bottom → bottom bottom)
       var n = wcItems.length, step = 360 / (n + 5);
       var rp = clamp01((sy - M.wcTop) / Math.max(1, M.wcH - M.h));
       var cp = clamp01((sy - (M.wcTop - M.h)) / M.wcH);
@@ -172,18 +178,18 @@
         it.style.transformOrigin = "50% 50% -" + rad + "px";
         it.style.transform = "translate(-50%,-50%) translateZ(" + rad + "px) rotateX(" + (-step * (i + 1) + rp * (n + 1) * step) + "deg)";
       });
-      var T = cp * 44.5;                                       // timeline karakter (unit GSAP asli)
+      var T = cp * 44.5;                                       // character timeline (original GSAP units)
       var IN = [15, 25, 34.5], OUT = [23.5, 32, 40];
       words.forEach(function (cs, w) {
         cs.forEach(function (c, k) {
-          var a = clamp01((T - IN[w] - k * 0.3) / 2);          // masuk: stagger .3, durasi 2
-          var b = clamp01((T - OUT[w] - k * 0.5) / 2);         // keluar: stagger .5, durasi 2
+          var a = clamp01((T - IN[w] - k * 0.3) / 2);          // in: stagger .3, duration 2
+          var b = clamp01((T - OUT[w] - k * 0.5) / 2);         // out: stagger .5, duration 2
           var y = lerp(100, 0, a), rx = lerp(-90, 0, a) + 90 * b;
           c.style.opacity = (a * (1 - b)).toFixed(3);
           c.style.transform = "translateY(" + y.toFixed(1) + "px) rotateX(" + rx.toFixed(1) + "deg)";
         });
       });
-      // baris tanggal muncul saat masuk layar (InViewTracker di aslinya)
+      // date lines appear when entering the viewport (InViewTracker in the original)
       if (!dateShown && M.dateTop - sy < M.h * 0.8) {
         dateShown = true;
         dateLines.forEach(function (l) { l.classList.add("is-in"); });
@@ -201,15 +207,15 @@
       ctx.setTransform(d, 0, 0, d, 0, 0);
       ctx.globalCompositeOperation = "source-over";
       ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";              // additive seperti material aslinya
+      ctx.globalCompositeOperation = o.composite;            // "lighter" = additive, like the original material
       ctx.globalAlpha = o.alpha;
       var strength = lerp(o.repelMin, o.repelMax, hp) * (M.mobile ? 0 : 1);
-      // kursor → koordinat dunia
+      // cursor → world coordinates
       var mx = (mouse.x - W / 2) / zoom + camX, my = -(mouse.y - H / 2) / zoom + camY;
       var R = M.r;
       for (var i = 0; i < circles.length; i++) {
         var c = circles[i];
-        // dorong menjauh dari kursor, lalu kembali pelan (lerp .05)
+        // push away from the cursor, then ease back (lerp .05)
         var dx = c.x - mx, dy = c.y - my, dist = Math.sqrt(dx * dx + dy * dy) || 1;
         if (dist < strength * 2) {
           var f = (1 - dist / (strength * 2)) * strength * 0.12;
@@ -217,7 +223,7 @@
         }
         c.x += (c.hx - c.x) * 0.05; c.y += (c.hy - c.y) * 0.05;
 
-        // skala: reveal saat load (stagger .1, power2.out 1.2s) dan denyut di carousel
+        // scale: reveal on load (stagger .1, power2.out 1.2s) and pulse in the carousel
         var sx = 1;
         if (revealStart < 0) sx = 0;
         else if (!reduced) sx = p2Out(clamp01((now - revealStart) / 1000 / 1.2 - i * 0.1 / 1.2));
@@ -233,8 +239,8 @@
         ctx.save();
         ctx.translate(px, py);
         ctx.scale(zoom * sx, zoom);
-        ctx.fillStyle = M.grad;
-        ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+        if (o.drawShape) o.drawShape(ctx, R, i, M.grad, o);
+        else { ctx.fillStyle = M.grad; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
       ctx.globalAlpha = 1;

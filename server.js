@@ -1,7 +1,7 @@
 /*
- * Dev server statis tanpa dependency, dengan dukungan HTTP Range.
- * Range wajib untuk video yang di-scrub (python -m http.server tidak mendukungnya,
- * sehingga video.currentTime selalu kembali ke 0).
+ * Static dev server with no dependencies, with HTTP Range support.
+ * Range is required for scrubbed video (python -m http.server does not support it,
+ * so video.currentTime always snaps back to 0).
  *
  *   node server.js [port]
  */

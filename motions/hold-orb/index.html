@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hold Orb — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Geist:wght@300..500&family=Geist+Mono:wght@400&family=IBM+Plex+Mono:wght@400&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>html, body { margin: 0; background: var(--page, #121214); transition: background-color .5s ease; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="ho" data-motion aria-label="A point of light. Press and hold, or hold the space bar, to unfold it.">
+    <canvas class="ho-canvas" tabindex="0" aria-hidden="true"></canvas>
+
+    <div class="ho-stage">
+      <div class="ho-block">
+        <div class="ho-threshold">
+          <p class="ho-welcome" data-text="welcome">A single point, waiting in the dark.</p>
+          <p class="ho-prompt"><span data-text="prompt">Press and hold</span></p>
+          <p class="ho-sub"><span class="ho-fine" data-text="fine">or hold the space bar</span><span data-text="sub">best with sound on</span></p>
+        </div>
+        <div class="ho-stanza" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="ho-controls">
+      <button type="button" class="ho-btn ho-skip" data-ho-skip tabindex="-1">skip intro</button>
+      <button type="button" class="ho-btn" data-ho-replay hidden>fold it back</button>
+      <button type="button" class="ho-btn" data-ho-sound aria-pressed="false"><span class="ho-eq" aria-hidden="true"><i></i><i></i><i></i></span>sound</button>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: one orb; the switcher (or ?v=<id>) picks the polytope family — or a brand object
+    // (Food / Fashion, from variants.js) — plus its copy and look.
+    (function () {
+      var SHAPES = [
+        {
+          id: "tesseract", label: "Tesseract", concept: "Hypercube", business: "point → line → square → cube → tesseract",
+          copy: {
+            stanza: ["A point, pulled, becomes a line.", "A line, pulled, becomes a square.", "A square, pulled, becomes a cube.", "A cube, pulled where you cannot point,"],
+            finale: "becomes a tesseract.",
+            labels: ["line", "square", "cube", "tesseract"]
+          }
+        },
+        {
+          id: "simplex", label: "Simplex", concept: "5-cell", business: "point → line → triangle → tetrahedron → 5-cell",
+          copy: {
+            stanza: ["A point reaches out and becomes a line.", "A line reaches for a third point: a triangle.", "A triangle lifts a fourth: a tetrahedron.", "A tetrahedron reaches somewhere new,"],
+            finale: "and closes into a 5-cell.",
+            labels: ["line", "triangle", "tetrahedron", "5-cell"]
+          }
+        },
+        {
+          id: "orthoplex", label: "Orthoplex", concept: "16-cell", business: "point → line → diamond → octahedron → 16-cell",
+          copy: {
+            stanza: ["A point opens both ways into a line.", "Open it crosswise: a diamond.", "Open it up and down: an octahedron.", "Open it one way further,"],
+            finale: "and it becomes a 16-cell.",
+            labels: ["line", "diamond", "octahedron", "16-cell"]
+          }
+        }
+      ];
+      var B = window.HoldOrbVariants;
+      SHAPES.forEach(function (v) { v.theme = "polytope"; v.shape = v.id; });
+      SHAPES = SHAPES.concat(B.entries);
+      var host = document.querySelector("[data-motion]");
+      var orb = null, current = null;
+      // variant panels react to the ratchet: one step per latched stage, a stamp when it is complete
+      function onLatch(d) {
+        var list = host.querySelector("[data-lines]"); if (!list || !current) return;
+        if (current.lines) {                                  // food: print the next ticket line
+          while (list.children.length < Math.min(d, current.lines.length)) {
+            var li = document.createElement("li"); li.textContent = current.lines[list.children.length]; list.appendChild(li);
+          }
+        } else {                                              // fashion: tick the steps
+          Array.prototype.forEach.call(list.children, function (li, k) { li.classList.toggle("is-done", k < d); });
+        }
+      }
+      function onComplete() { var p = host.querySelector("[data-panel]"); if (p) p.classList.add("is-complete"); }
+      // folding back resets the panel
+      host.addEventListener("click", function (e) {
+        if (!e.target.closest("[data-ho-replay]")) return;
+        var p = host.querySelector("[data-panel]"); if (!p) return;
+        p.classList.remove("is-complete");
+        var list = p.querySelector("[data-lines]");
+        if (current && current.lines) list.textContent = ""; else Array.prototype.forEach.call(list.children, function (li) { li.classList.remove("is-done"); });
+      });
+
+      // page colours + text + engine look for a variant
+      function theme(v) {
+        var T = B.themes[v.theme];
+        Object.keys(T.css).forEach(function (k) { host.style.setProperty(k, T.css[k]); });
+        document.documentElement.style.setProperty("--page", T.css["--ho-ink"]);
+        Object.keys(T.text).forEach(function (k) { var el = host.querySelector('[data-text="' + k + '"]'); if (el) el.textContent = T.text[k]; });
+        var pill = document.querySelector(".vs"); if (pill) pill.style.setProperty("--vs-bg", T.vsBg);
+        return Object.assign({}, T.look, v.copy);
+      }
+
+      VariantSwitcher.mount({
+        variants: SHAPES,
+        value: "tesseract",
+        storageKey: "vs:hold-orb",
+        onChange: function (id) {
+          var v = SHAPES.filter(function (x) { return x.id === id; })[0];
+          var look = theme(v);
+          current = v;
+          host.dataset.variant = v.theme;
+          var old = host.querySelector("[data-panel]"); if (old) old.remove();
+          if (v.panel) { var wrap = document.createElement("div"); wrap.setAttribute("data-panel", ""); wrap.innerHTML = v.panel; host.appendChild(wrap); }   // own markup, trusted
+          look.onLatch = onLatch; look.onComplete = onComplete;
+          if (!orb) {
+            orb = window.holdOrb = HoldOrb.mount(host, Object.assign({ shape: v.shape, shapes: B.shapes }, look));
+          } else {
+            orb.setShape(v.shape, look);   // folds back to a point first if something is unfolded
+          }
+        }
+      });
+      var pill = document.querySelector(".vs");
+      if (pill) pill.setAttribute("data-ho-ui", "");   // hide the custom cursor over the switcher
+    })();
+  </script>
+</body>
+</html>

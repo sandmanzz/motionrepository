@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Morph — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
+  </style>
+</head>
+<body>
+  <!-- ====== MOTION: the engine needs only a sized <pre> (and, for decode, an <img> + <pre> in a box) ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: each concept brings its own markup and mounts the same engine on it.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.AsciiMorphVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:ascii-morph",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

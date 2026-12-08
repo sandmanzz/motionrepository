@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ink Logo — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@500;800;900&family=JetBrains+Mono:wght@500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; background: #050505; color: #f6f5f2; font-family: Inter, sans-serif; }
+    .demo-content { min-height: 120vh; padding: 20vh 8vw; display: grid; gap: 24px; align-content: start; background: var(--ink-site-bg); }
+    .demo-content h2 { margin: 0; font: 800 clamp(32px, 5vw, 72px)/1 var(--ink-font); letter-spacing: -0.03em; max-width: 14ch; }
+    .demo-content p { margin: 0; max-width: 42ch; line-height: 1.6; color: var(--ink-site-fg); opacity: .6; font-family: var(--demo-body, Inter, sans-serif); }
+    .demo-foot { padding: 64px 8vw; display: flex; justify-content: space-between; border-top: 1px solid color-mix(in srgb, var(--ink-site-fg) 15%, transparent); font: 500 12px var(--ink-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-site-fg); background: var(--ink-site-bg); }
+    /* concept variants: type treatment of the phrase and headline */
+    [data-variant="food"] .ink-phrase p, [data-variant="food"] .demo-content h2 { font-weight: 400; text-transform: uppercase; letter-spacing: -0.03em; }
+    [data-variant="fashion"] .ink-phrase p, [data-variant="fashion"] .demo-content h2 { font-weight: 400; font-style: italic; letter-spacing: -0.02em; }
+    [data-variant="fashion"] .demo-content h2 { font-size: clamp(40px, 6vw, 88px); }
+    [data-variant="food"] .demo-foot span:first-child, [data-variant="fashion"] .demo-foot span:first-child { color: var(--demo-accent); }
+  </style>
+</head>
+<body>
+  <!-- ====== MOTION: start copying here ====== -->
+  <div data-motion>
+    <section class="ink-hero" data-ink-hero aria-label="Stockmotion">
+      <div class="ink-screen" data-fallback="sm">
+        <canvas class="ink-canvas" aria-hidden="true"></canvas>
+        <p class="ink-meta ink-meta--top">Scroll top</p>
+        <p class="ink-meta ink-meta--bottom">Scroll down</p>
+        <div class="ink-phrase" data-ink-phrase aria-hidden="true"><p>Radical<br>art direction.</p></div>
+      </div>
+    </section>
+
+    <!-- page content goes here -->
+    <main class="demo-content">
+      <h2>Radical art direction.</h2>
+      <p>Move the cursor over the logo to push the ink: it swirls like ink in water, then pulls itself back together. Scroll to flood the screen. At the very bottom the logo returns in the other colour and the page loops back to the top.</p>
+    </main>
+    <footer class="demo-foot"><span>Stockmotion — ink logo</span><span>Keep scrolling ↓</span></footer>
+
+    <section class="ink-loop" data-ink-loop aria-hidden="true">
+      <div class="ink-screen" data-fallback="sm">
+        <canvas class="ink-canvas"></canvas>
+        <p class="ink-meta ink-meta--top">Scroll top</p>
+        <p class="ink-meta ink-meta--bottom">Scroll down</p>
+      </div>
+    </section>
+  </div>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: each concept gets a fresh copy of the markup (fresh canvases = fresh WebGL contexts),
+    // its copy and colours, then InkLogo is mounted with that concept's options.
+    (function () {
+      var V = window.InkLogoVariants;
+      var pristine = document.querySelector("[data-motion]").cloneNode(true);
+      var ink = null, token = 0;
+
+      function build(v) {
+        var node = pristine.cloneNode(true), c = v.copy, t = v.theme;
+        node.dataset.variant = v.id;
+        node.style.setProperty("--ink-paper", t.paper);
+        node.style.setProperty("--ink-black", t.ink);
+        node.style.setProperty("--ink-font", t.display);
+        node.style.setProperty("--ink-mono", t.mono);
+        node.style.setProperty("--demo-body", t.body);
+        node.style.setProperty("--demo-accent", t.accent);
+        node.querySelector("[data-ink-hero]").setAttribute("aria-label", c.label);
+        node.querySelectorAll(".ink-screen").forEach(function (s) { s.dataset.fallback = c.fallback; });
+        node.querySelectorAll(".ink-meta--top").forEach(function (m) { m.textContent = c.metaTop; });
+        node.querySelectorAll(".ink-meta--bottom").forEach(function (m) { m.textContent = c.metaBottom; });
+        node.querySelector("[data-ink-phrase] p").innerHTML = c.phrase;
+        node.querySelector(".demo-content h2").textContent = c.title;
+        node.querySelector(".demo-content p").textContent = c.text;
+        var f = node.querySelectorAll(".demo-foot span"); f[0].textContent = c.footL; f[1].textContent = c.footR;
+        return node;
+      }
+
+      function apply(v) {
+        var my = ++token;
+        var font = v.options.logo && v.options.logo.text && v.options.logo.font;
+        var ready = font && document.fonts ? document.fonts.load(font).catch(function () {}) : Promise.resolve();
+        ready.then(function () {
+          if (my !== token) return;                       // a newer switch won
+          if (ink) ink.destroy();
+          var node = build(v);
+          document.querySelector("[data-motion]").replaceWith(node);
+          document.body.style.background = v.theme.ink;
+          var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.theme.vsBg);
+          window.scrollTo(0, 0);
+          ink = InkLogo.mount(node, v.options);
+          window.ink = ink;
+        });
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:ink-logo",
+        onChange: function (id) { apply(V.filter(function (x) { return x.id === id; })[0]); }
+      });
+    })();
+  </script>
+</body>
+</html>

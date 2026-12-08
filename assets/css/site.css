@@ -1,4 +1,4 @@
-/* Stock Motion — library shell. Motion punya style sendiri di /motions/<id>/ dan tidak bergantung pada file ini. */
+/* Stock Motion — library shell. Each motion has its own styles in /motions/<id>/ and does not depend on this file. */
 :root {
   --bg: #f1efe9;
   --surface: #faf9f5;
@@ -163,7 +163,7 @@ button, input { font: inherit; color: inherit; }
   height: 800px;
   border: 0;
   transform-origin: 0 0;
-  pointer-events: none;      /* preview saja; interaksi ada di halaman viewer */
+  pointer-events: none;      /* preview only; interaction happens on the viewer page */
 }
 .card__status {
   position: absolute;
@@ -208,7 +208,7 @@ code {
 .viewer__frame {
   background: #fff;
   border-bottom: 1px solid var(--line);
-  height: min(86vh, 1000px);   /* fallback; viewer.js menyamakan dengan tinggi demo */
+  height: min(86vh, 1000px);   /* fallback; viewer.js matches the demo height */
   min-height: 480px;
   max-height: none;
 }
@@ -266,3 +266,5 @@ code {
   .bar__mark { animation: none; }
   .card, .chip { transition: none; }
 }
+.meta .variants { display: grid; gap: 8px; }
+.meta .variants a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

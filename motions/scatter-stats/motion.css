@@ -1,0 +1,73 @@
+/*
+ * Scatter Stats — styles. Prefix .ss
+ */
+/* optional theme hooks (defaults inline): --ss-card (card behind the digits, must be the lightest colour for
+   lighten), --ss-digit, --ss-digit-font, --ss-digit-style, --ss-digit-weight, --ss-btn-fg, --ss-panel */
+:root {
+  --ss-bg: #fff;
+  --ss-ink: #000;
+  --ss-muted: #4d4d4d;
+  --ss-font: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ss-margin: 40px;
+}
+.ss *, .ss *::before, .ss *::after { box-sizing: border-box; }
+.ss { font-family: var(--ss-font); color: var(--ss-ink); background: var(--ss-bg); overflow-x: clip; }
+
+/* ================= Scatter heading ================= */
+.ss-scatterSec { padding: 0 var(--ss-margin); min-height: 100vh; display: flex; align-items: flex-start; padding-top: 30vh; padding-bottom: 30vh; }
+.ss-scatter {
+  display: flex; flex-wrap: wrap; align-items: flex-start; width: 100%; margin: 0;
+  font-size: clamp(44px, 5.56vw, 80px); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em;
+}
+.ss-sw { display: inline-block; margin-right: .25em; will-change: transform; }
+.ss-sw:last-child { margin-right: 0; }
+
+/* ================= Counter ================= */
+.ss-counter { position: relative; }
+.ss-stick { position: sticky; top: 0; height: 100vh; pointer-events: none; }
+.ss-card {
+  position: absolute; right: 0; bottom: 0; width: 60%; aspect-ratio: 864 / 640; max-height: 100%;
+  background: var(--ss-card, #fff); overflow: hidden; isolation: isolate;
+}
+/* two digit windows: positions measured from the original card (864×640) */
+.ss-win { position: absolute; width: 53%; height: 83.7%; overflow: hidden; }
+.ss-win:nth-of-type(1) { left: 0; top: 16.15%; }
+.ss-win:nth-of-type(2) { left: 47%; top: 1.15%; }
+.ss-strip { position: absolute; inset: 0 0 auto; will-change: transform; }
+/* font-size = window height × 1.25 (set in JS) with line-height .8 → each digit cell = window height */
+.ss-strip span { display: block; text-align: center; font-family: var(--ss-digit-font, inherit); font-style: var(--ss-digit-style, normal); font-weight: var(--ss-digit-weight, 900); line-height: .8; letter-spacing: -0.03em; color: var(--ss-digit, #000); }
+/* photos above the digits: lighten keeps white white and replaces black with the photo */
+.ss-photo {
+  position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); object-fit: cover;
+  mix-blend-mode: lighten; opacity: 0; transition: opacity 1.6s cubic-bezier(.16, 1, .3, 1);
+}
+.ss-photo.is-active { opacity: 1; }
+
+.ss-blocks { margin-top: -100vh; position: relative; }
+.ss-block { height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--ss-margin); }
+.ss-block__inner { width: min(36%, 560px); display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+.ss-h { margin: 0; font-size: clamp(36px, 3.9vw, 56px); line-height: 1.15; font-weight: 700; letter-spacing: -0.04em; }
+.ss-p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ss-muted); }
+.ss-btn {
+  display: inline-flex; align-items: center; gap: 14px; margin-top: 20px; padding: 16px 26px; border-radius: 99px;
+  background: var(--ss-ink); color: var(--ss-btn-fg, #fff); text-decoration: none; font-size: 20px; letter-spacing: -0.01em;
+  opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s cubic-bezier(.16, 1, .3, 1);
+}
+.ss-btn span { transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
+.ss-btn:hover span { transform: translateX(4px); }
+.ss-block.is-active .ss-btn { opacity: 1; transform: none; transition-delay: .35s; }
+
+/* line reveal: each word rises inside its own mask, delay set per line in JS */
+.ss-lm { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.ss-li { display: inline-block; transform: translateY(105%); transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.ss-block.is-active .ss-li { transform: none; }
+.ss-block:not(.is-active) .ss-li { transition-delay: 0s !important; transition-duration: .35s; }
+
+@media (max-width: 1023px) {
+  .ss-card { width: 100%; bottom: auto; top: 12vh; }
+  .ss-block { justify-content: flex-end; padding-bottom: 8vh; }
+  .ss-block__inner { width: 100%; background: var(--ss-panel, rgba(255, 255, 255, .86)); padding: 16px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-li, .ss-btn, .ss-photo { transition: none !important; }
+}

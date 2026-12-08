@@ -6,17 +6,22 @@
   <title>Drift Footer — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Figtree:wght@400;500;900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="variants.css">
+  <link rel="stylesheet" href="switcher.css">
   <style>
-    html, body { margin: 0; background: #f4f2e6; font-family: "Figtree", Helvetica, Arial, sans-serif; color: #241f21; }
+    html, body { margin: 0; background: #f4f2e6; font-family: "Figtree", Helvetica, Arial, sans-serif; color: #241f21; transition: background-color .5s ease, color .5s ease; }
+    body[data-variant="food"] { background: #fff3df; color: #2b1610; font-family: "Space Mono", ui-monospace, monospace; }
+    body[data-variant="fashion"] { background: #f3eee4; color: #1f1d1b; font-family: "IBM Plex Mono", ui-monospace, monospace; }
     .demo-pad { height: 45vh; display: grid; place-items: center; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .5; }
+    @media (prefers-reduced-motion: reduce) { html, body { transition: none; } }
   </style>
 </head>
 <body>
-  <div class="demo-pad">Scroll ke footer ↓</div>
+  <div class="demo-pad">Scroll to the footer ↓</div>
 
-  <!-- ====== MOTION: mulai salin dari sini ====== -->
+  <!-- ====== MOTION: start copying here ====== -->
   <footer class="fd" data-motion>
     <div class="fd__grid">
       <div class="fd__brand" aria-hidden="true">
@@ -32,15 +37,15 @@
 
         <div class="fd__row fd__row--info" data-fd-trigger>
           <div class="fd__cols" data-fd-reveal>
-            <div><h5>Studio</h5><p>Jl. Contoh No. 12
-Kemang, Jakarta Selatan
+            <div><h5>Studio</h5><p>12 Example Street
+Kemang, South Jakarta
 hello@stockmotion.dev</p></div>
-            <div><h5>Workshop</h5><p>Kawasan Industri Blok B
+            <div><h5>Workshop</h5><p>Industrial Estate Block B
 Lot 41
-Bekasi, Jawa Barat</p></div>
-            <div><h5>Showroom</h5><p>Jl. Braga 88
+Bekasi, West Java</p></div>
+            <div><h5>Showroom</h5><p>88 Braga Street
 Bandung
-Jawa Barat</p></div>
+West Java</p></div>
           </div>
           <img class="fd__art fd__art--lamp" src="assets/lamp.svg" alt="" data-fd-drift="2vw,0vw" data-fd-range="1,0.55">
           <span class="fd__line" data-fd-line></span>
@@ -69,11 +74,101 @@ Jawa Barat</p></div>
       </div>
     </div>
   </footer>
-  <!-- ====== MOTION: sampai sini ====== -->
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <!-- ====== Concept variants: same structure and data attributes, new illustrations + copy ====== -->
+  <template data-variant="food">
+    <footer class="fd fdp" data-motion>
+      <div class="fdp-head" data-fd-reveal><h2>Order up.</h2><p>Every plate crosses this pass before it reaches you.</p></div>
+
+      <div class="fdp-rail" data-fd-trigger>
+        <span class="fdp-ticket" style="left:6%" data-fd-drift="-40vw,0vw" data-fd-range="1,0.62"><svg viewBox="0 0 90 130" aria-hidden="true"><path d="M5 8h80v104l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z" fill="#fffaf0" stroke="currentColor" stroke-width="2.5"/><rect x="36" y="0" width="18" height="14" rx="2" fill="currentColor"/><path d="M16 34h58M16 48h40M16 62h52M16 76h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="16" y="28" font-family="Menlo,monospace" font-size="11" font-weight="700" fill="#d7261e">#412</text></svg></span>
+        <span class="fdp-ticket" style="left:20%" data-fd-drift="-55vw,0vw" data-fd-range="1,0.58"><svg viewBox="0 0 90 130" aria-hidden="true"><path d="M5 8h80v104l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z" fill="#fffaf0" stroke="currentColor" stroke-width="2.5"/><rect x="36" y="0" width="18" height="14" rx="2" fill="currentColor"/><path d="M16 34h58M16 48h40M16 62h52M16 76h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="16" y="28" font-family="Menlo,monospace" font-size="11" font-weight="700" fill="#d7261e">#413</text></svg></span>
+        <span class="fdp-ticket" style="left:34%" data-fd-drift="-70vw,0vw" data-fd-range="1,0.54"><svg viewBox="0 0 90 130" aria-hidden="true"><path d="M5 8h80v104l-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6z" fill="#fffaf0" stroke="currentColor" stroke-width="2.5"/><rect x="36" y="0" width="18" height="14" rx="2" fill="currentColor"/><path d="M16 34h58M16 48h40M16 62h52M16 76h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="16" y="28" font-family="Menlo,monospace" font-size="11" font-weight="700" fill="#d7261e">#414</text></svg></span>
+        <span class="fdp-lamp" style="right:12%" data-fd-drift="0vw,0vw"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M80 0v30" stroke="currentColor" stroke-width="3"/><path d="M30 70c0-26 22-40 50-40s50 14 50 40z" fill="#d7261e" stroke="currentColor" stroke-width="2.5"/><path d="M40 78l-14 30M80 78v32M120 78l14 30" stroke="#f2b705" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/></svg></span>
+        <span class="fd__line fdp-bar" data-fd-line></span>
+      </div>
+
+      <div class="fdp-shelf" data-fd-trigger>
+        <span class="fdp-plate" style="left:8%" data-fd-drift="100vw,0vw" data-fd-range="1,0.82"><svg viewBox="0 0 220 90" aria-hidden="true"><ellipse cx="110" cy="78" rx="104" ry="11" fill="#fffaf0" stroke="currentColor" stroke-width="2.5"/><path d="M52 66h116c0 8-6 12-14 12H66c-8 0-14-4-14-12z" fill="#e9a447" stroke="currentColor" stroke-width="2.5"/><rect x="46" y="50" width="128" height="18" rx="9" fill="#5a2e1a" stroke="currentColor" stroke-width="2.5"/><path d="M48 50h124l-6 8-8 10-10-10-22 2-8 12-10-12-30-2-8 10-8-10z" fill="#f6c431" stroke="currentColor" stroke-width="2"/><path d="M50 48C46 16 80 6 110 6s64 10 60 42z" fill="#e9a447" stroke="currentColor" stroke-width="2.5"/></svg></span>
+        <span class="fdp-plate fdp-plate--fries" style="left:30%" data-fd-drift="90vw,0vw" data-fd-range="1,0.78"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="#f2b705" stroke="currentColor" stroke-width="2"><rect x="30" y="10" width="11" height="56" rx="3" transform="rotate(-10 35 38)"/><rect x="46" y="4" width="11" height="62" rx="3"/><rect x="62" y="8" width="11" height="58" rx="3" transform="rotate(8 67 37)"/><rect x="76" y="14" width="11" height="52" rx="3" transform="rotate(14 81 40)"/></g><path d="M24 50h72l-10 66H34z" fill="#d7261e" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="84" r="14" fill="#fff3df" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdp-plate" style="left:46%" data-fd-drift="80vw,0vw" data-fd-range="1,0.74"><svg viewBox="0 0 220 90" aria-hidden="true"><ellipse cx="110" cy="78" rx="104" ry="11" fill="#fffaf0" stroke="currentColor" stroke-width="2.5"/><path d="M52 66h116c0 8-6 12-14 12H66c-8 0-14-4-14-12z" fill="#e9a447" stroke="currentColor" stroke-width="2.5"/><rect x="46" y="50" width="128" height="18" rx="9" fill="#5a2e1a" stroke="currentColor" stroke-width="2.5"/><path d="M48 50h124l-6 8-8 10-10-10-22 2-8 12-10-12-30-2-8 10-8-10z" fill="#f6c431" stroke="currentColor" stroke-width="2"/><path d="M50 48C46 16 80 6 110 6s64 10 60 42z" fill="#e9a447" stroke="currentColor" stroke-width="2.5"/></svg></span>
+        <span class="fdp-kitchen">Kitchen →</span>
+        <span class="fd__line fdp-steel" data-fd-line></span>
+      </div>
+
+      <div class="fdp-info" data-fd-trigger>
+        <div class="fdp-cards" data-fd-reveal>
+          <div class="fdp-card"><h5>Kitchen</h5><p>12 Example Street<br>Kemang, South Jakarta</p></div>
+          <div class="fdp-card"><h5>Hours</h5><p>Mon–Thu 11–23<br>Fri–Sat 11–02 · Sun 12–22</p></div>
+          <div class="fdp-card"><h5>Burger Club</h5><p>Four burgers a week<br>from $29 a month</p></div>
+          <div class="fdp-card fdp-card--cta"><h5>Order</h5><p>Delivery in 25 min<br><a href="#">Start an order →</a></p></div>
+        </div>
+      </div>
+      <div class="fd__row--copy fdp-copy" data-fd-reveal><span>© 2026 Patty Club</span><span>Allergens · Privacy · Terms</span></div>
+    </footer>
+  </template>
+
+  <template data-variant="fashion">
+    <footer class="fd fdl" data-motion>
+      <div class="fdl-head" data-fd-reveal><h2>Hung out<br>to dry, again.</h2><p>Washed, mended and ready for a second owner.</p></div>
+
+      <div class="fdl-yard" data-fd-trigger>
+        <span class="fd__line fdl-rope" data-fd-line></span>
+        <span class="fdl-item" style="left:4%" data-fd-drift="0vw,0vw"><svg viewBox="0 0 130 120" aria-hidden="true"><path d="M34 6l-30 24 12 18 14-8v74h70V40l14 8 12-18-30-24c-6 6-16 10-28 10S40 12 34 6z" fill="#c9b79a" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 60h70M30 72h70M30 84h70M30 96h70" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><circle cx="84" cy="34" r="6" fill="#b5532f"/><rect x="30" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/><rect x="92" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-item" style="left:20%" data-fd-drift="-14vw,0vw" data-fd-range="1,0.7"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M30 6l-26 22 14 18 12-8v86h60V38l12 8 14-18-26-22c-6 8-16 12-30 12S36 14 30 6z" fill="#e8edf5" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 18v104" stroke="currentColor" stroke-width="2"/><rect x="26" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/><rect x="86" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-item" style="left:36%" data-fd-drift="-28vw,0vw" data-fd-range="1,0.7"><svg viewBox="0 0 60 110" aria-hidden="true"><path d="M14 6h28v60l12 18c6 10-2 22-14 20L14 96C6 94 4 86 8 80l6-10z" fill="#c95d97" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 18h28M14 26h28" stroke="#fff" stroke-width="3"/><rect x="24" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-item" style="left:48%" data-fd-drift="-40vw,0vw" data-fd-range="1,0.7"><svg viewBox="0 0 100 160" aria-hidden="true"><path d="M10 6h80l6 150H60L50 50 40 156H4z" fill="#2f4a78" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 18h80" stroke="currentColor" stroke-width="2"/><path d="M66 120l14 0" stroke="#b5532f" stroke-width="4" stroke-dasharray="3 4"/><rect x="14" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/><rect x="78" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-item" style="left:64%" data-fd-drift="-54vw,0vw" data-fd-range="1,0.7"><svg viewBox="0 0 120 170" aria-hidden="true"><path d="M44 6l-4 30-22 128h84L80 36 76 6c-6 8-10 10-16 10S50 14 44 6z" fill="#b23a48" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 40h40" stroke="currentColor" stroke-width="2"/><rect x="40" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/><rect x="72" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-item" style="left:80%" data-fd-drift="-68vw,0vw" data-fd-range="1,0.7"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M30 6l-26 22 14 18 12-8v86h60V38l12 8 14-18-26-22c-6 8-16 12-30 12S36 14 30 6z" fill="#e8edf5" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 18v104" stroke="currentColor" stroke-width="2"/><rect x="26" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/><rect x="86" y="-6" width="8" height="18" rx="2" fill="#b5532f" stroke="currentColor" stroke-width="2"/></svg></span>
+        <span class="fdl-post fdl-post--l"></span><span class="fdl-post fdl-post--r"></span>
+      </div>
+
+      <div class="fdl-ground" data-fd-trigger>
+        <span class="fdl-basket" data-fd-drift="60vw,0vw" data-fd-range="1,0.95"><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M10 30h140l-14 76H24z" fill="#d8b98a" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 50h120M24 70h112M28 90h104" stroke="currentColor" stroke-opacity=".4" stroke-width="2"/><path d="M40 30c0-26 80-26 80 0" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M30 30c10-14 40-16 50-6 12-12 40-10 52 6" fill="#e8edf5" stroke="currentColor" stroke-width="2"/></svg></span>
+        <div class="fdl-tags" data-fd-reveal>
+          <div class="fdl-tag"><h5>Atelier</h5><p>Weavers Lane 4<br>open Tue–Sat</p></div>
+          <div class="fdl-tag"><h5>Repairs</h5><p>Mail-in or drop-off<br>from $12</p></div>
+          <div class="fdl-tag"><h5>Sell with us</h5><p>You keep 60%<br>of every resale</p></div>
+        </div>
+        <span class="fd__line" data-fd-line></span>
+      </div>
+      <div class="fd__row--copy fdl-copy" data-fd-reveal><span>© 2026 Second Seam</span><span>Care guide · Privacy · Terms</span></div>
+    </footer>
+  </template>
 
   <script src="motion.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    DriftFooter.mount(document.querySelector("[data-motion]"));
+    // Demo wiring: swap the footer for the chosen concept and re-mount. The motion only reads data attributes.
+    (function () {
+      var original = document.querySelector("[data-motion]").cloneNode(true);
+      var footer = null;
+
+      var variants = [
+        { id: "original", label: "Original", concept: "Outdoor furniture line art", business: "Furniture brand — studio, workshop, showroom", vsBg: "rgba(36,31,33,.84)" },
+        { id: "food", label: "Food", concept: "Kitchen pass: tickets slide along the rail, plates arrive from the kitchen", business: "Patty Club — smash-burger bar", vsBg: "rgba(43,22,16,.88)" },
+        { id: "fashion", label: "Fashion", concept: "Clothesline: garments are pulled out along the line as you scroll", business: "Second Seam — washed, mended, resold", vsBg: "rgba(31,29,27,.86)" }
+      ];
+
+      VariantSwitcher.mount({
+        variants: variants,
+        value: "original",
+        storageKey: "vs:drift-footer",
+        onChange: function (id) {
+          var v = variants.filter(function (x) { return x.id === id; })[0];
+          var current = document.querySelector("[data-motion]");
+          var next = id === "original" ? original.cloneNode(true)
+            : document.querySelector('template[data-variant="' + id + '"]').content.firstElementChild.cloneNode(true);
+          if (footer) footer.destroy();
+          current.replaceWith(next);
+          document.body.dataset.variant = id;
+          var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+          footer = DriftFooter.mount(next);
+          window.footer = footer;
+        }
+      });
+    })();
   </script>
 </body>
 </html>

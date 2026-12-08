@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scatter Stats — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@1,900&family=Inter:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; background: var(--ss-bg); transition: background-color .5s ease; }
+    body[data-variant="food"] .ss-scatter, body[data-variant="food"] .ss-h { font-family: "Archivo Black", "Arial Black", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: -0.02em; }
+    body[data-variant="food"] .ss-scatter { font-size: clamp(40px, 5vw, 72px); line-height: 1.05; }
+    body[data-variant="fashion"] .ss-scatter, body[data-variant="fashion"] .ss-h { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+    body[data-variant="fashion"] .ss-scatter { font-size: clamp(52px, 6.4vw, 96px); line-height: 1.02; }
+    body[data-variant="food"] .ss-btn, body[data-variant="fashion"] .ss-btn { font-size: 16px; }
+    body[data-variant] .demo-nav b { font-family: inherit; }
+    .demo-nav, .demo-hint, .demo-end { font-family: var(--ss-font) !important; }
+    .demo-nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; padding: 24px 40px; font: 600 15px Inter, sans-serif; letter-spacing: .01em; mix-blend-mode: difference; color: #fff; pointer-events: none; }
+    .demo-nav nav { display: flex; gap: 72px; }
+    .demo-hint { height: 70vh; display: grid; place-items: end start; padding: 40px; font: 500 13px Inter, sans-serif; color: #888; letter-spacing: .06em; text-transform: uppercase; }
+    .demo-end { height: 60vh; display: grid; place-items: center; font: 500 12px Inter, sans-serif; color: #999; letter-spacing: .08em; }
+  </style>
+</head>
+<body class="ss">
+  <header class="demo-nav"><b data-nav-brand>Stockmotion®</b><nav data-nav-links><span>WORK</span><span>STUDIO</span><span>FEED</span><span>CONTACT</span></nav></header>
+  <div class="demo-hint">Scroll ↓</div>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <div data-motion>
+    <section class="ss-scatterSec">
+      <h3 class="ss-scatter" data-scatter data-spread="1000" data-seed="117" data-indent="0.17">Stockmotion® brings ideas and design together, turning imagination into clarity and connection into beauty.</h3>
+    </section>
+
+    <section class="ss-counter" data-counter>
+      <div class="ss-stick">
+        <div class="ss-card">
+          <div class="ss-win"></div>
+          <div class="ss-win"></div>
+          <img class="ss-photo" src="assets/team-1.webp" alt="">
+          <img class="ss-photo" src="assets/team-2.webp" alt="">
+          <img class="ss-photo" src="assets/team-3.webp" alt="">
+        </div>
+      </div>
+      <div class="ss-blocks">
+        <article class="ss-block" data-stat="25">
+          <div class="ss-block__inner">
+            <h2 class="ss-h" data-lines>25 International Awards</h2>
+            <p class="ss-p" data-lines>Recognized by juries around the world for clarity, craft and concept. Every award reflects the same commitment: work made with intention, design with purpose, and ideas that last well beyond launch.</p>
+            <a class="ss-btn" href="#">Our Awards <span>→</span></a>
+          </div>
+        </article>
+        <article class="ss-block" data-stat="42">
+          <div class="ss-block__inner">
+            <h2 class="ss-h" data-lines>42 Clients Worldwide</h2>
+            <p class="ss-p" data-lines>Built on relationships, not transactions. We partner with teams who value dialogue, trust and shared ambition, and build brands and digital experiences that feel true to who they are.</p>
+            <a class="ss-btn" href="#">Our Clients <span>→</span></a>
+          </div>
+        </article>
+        <article class="ss-block" data-stat="83">
+          <div class="ss-block__inner">
+            <h2 class="ss-h" data-lines>83 Completed Projects</h2>
+            <p class="ss-p" data-lines>Each project becomes part of the studio's rhythm: ideas shaped, stories refined and systems brought to life. Every collaboration sharpens the work that follows.</p>
+            <a class="ss-btn" href="#">Our Work <span>→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <!-- ====== Concept variants: same structure; data-texture images are painted in variants.js ====== -->
+  <template data-variant="food">
+    <div data-motion class="ssf">
+      <section class="ss-scatterSec ssf-receiptSec">
+        <div class="ssf-paper">
+          <p class="ssf-paper__head">PATTY CLUB · TICKET #0412 · 19:42</p>
+          <h3 class="ss-scatter" data-scatter data-spread="900" data-seed="41" data-indent="0">1× Double smash · 1× Fries · 1× Pickles · extra cheese · no onion · pressed thin · crust you can hear · out the door in twelve minutes.</h3>
+          <p class="ssf-paper__foot">Scroll: the kitchen is calling numbers ↓</p>
+        </div>
+      </section>
+      <section class="ss-counter ssf-board" data-counter>
+        <div class="ss-stick">
+          <div class="ssf-screen">
+            <span class="ssf-screen__label">Now serving</span>
+            <div class="ss-card">
+              <div class="ss-win"></div>
+              <div class="ss-win"></div>
+              <div class="ss-win"></div>
+              <img class="ss-photo" data-texture="0" alt="">
+              <img class="ss-photo" data-texture="1" alt="">
+              <img class="ss-photo" data-texture="2" alt="">
+            </div>
+          </div>
+        </div>
+        <div class="ss-blocks">
+          <article class="ss-block" data-stat="042">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>042 · Double smash</h2>
+              <p class="ss-p" data-lines>Extra pickles, cheese on both patties. Bagged with the vent open so the crust stays loud.</p>
+              <a class="ss-btn" href="#">Track it <span>→</span></a>
+            </div>
+          </article>
+          <article class="ss-block" data-stat="118">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>118 · Club box for four</h2>
+              <p class="ss-p" data-lines>Four smashes, two fries, two shakes. Burger Club members skip the line on Fridays.</p>
+              <a class="ss-btn" href="#">Join the club <span>→</span></a>
+            </div>
+          </article>
+          <article class="ss-block" data-stat="207">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>207 · Last call</h2>
+              <p class="ss-p" data-lines>The griddle goes cold at two. Number 207 gets the final smash of the night.</p>
+              <a class="ss-btn" href="#">Order now <span>→</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <template data-variant="fashion">
+    <div data-motion class="ssk">
+      <section class="ss-scatterSec ssk-labelSec">
+        <div class="ssk-ribbon">
+          <h3 class="ss-scatter" data-scatter data-spread="1100" data-seed="7" data-indent="0">Made in a small mill, worn by four owners, mended twice, washed cold, dried flat, and still ready for a fifth.</h3>
+        </div>
+        <p class="ssk-note">The care label tells the life of a garment. Scroll to try one on.</p>
+      </section>
+      <section class="ss-counter ssk-fitting" data-counter>
+        <div class="ss-stick">
+          <div class="ssk-tag">
+            <span class="ssk-tag__size">Size</span>
+            <div class="ss-card">
+              <div class="ss-win"></div>
+              <div class="ss-win"></div>
+              <img class="ss-photo" data-texture="0" alt="">
+              <img class="ss-photo" data-texture="1" alt="">
+              <img class="ss-photo" data-texture="2" alt="">
+            </div>
+            <span class="ssk-tag__foot">EU · Second Seam</span>
+          </div>
+        </div>
+        <div class="ss-blocks">
+          <article class="ss-block" data-stat="38">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>The houndstooth jacket</h2>
+              <p class="ss-p" data-lines>Size 38, cut in 1987. One new lining, original buttons. Fits narrow in the shoulder, generous in the sleeve.</p>
+              <a class="ss-btn" href="#">Try it on <span>→</span></a>
+            </div>
+          </article>
+          <article class="ss-block" data-stat="40">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>The selvedge jeans</h2>
+              <p class="ss-p" data-lines>Size 40, darned at both knees in terracotta. Faded by three owners, broken in for a fourth.</p>
+              <a class="ss-btn" href="#">Try them on <span>→</span></a>
+            </div>
+          </article>
+          <article class="ss-block" data-stat="42">
+            <div class="ss-block__inner">
+              <h2 class="ss-h" data-lines>The tartan coat</h2>
+              <p class="ss-p" data-lines>Size 42, hem let down, collar turned. Heavy wool for long winters and a second life.</p>
+              <a class="ss-btn" href="#">Try it on <span>→</span></a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <div class="demo-end">— END OF DEMO —</div>
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: swap the markup for the chosen concept, paint its textures, re-mount. The motion only reads markup.
+    (function () {
+      var V = window.ScatterStatsVariants;
+      var original = document.querySelector("[data-motion]").cloneNode(true);
+      var cache = {};
+      var THEME_KEYS = ["--ss-bg", "--ss-ink", "--ss-muted", "--ss-font", "--ss-card", "--ss-digit", "--ss-digit-font",
+        "--ss-digit-style", "--ss-digit-weight", "--ss-btn-fg", "--ss-panel"];
+
+      function apply(v) {
+        if (window.ss) window.ss.destroy();
+        var next = v.id === "original" ? original.cloneNode(true)
+          : document.querySelector('template[data-variant="' + v.id + '"]').content.firstElementChild.cloneNode(true);
+        if (v.textures) {
+          cache[v.id] = cache[v.id] || v.textures.map(function (fn) { return fn(v.card); });
+          next.querySelectorAll("[data-texture]").forEach(function (img) { img.src = cache[v.id][+img.dataset.texture]; });
+        }
+        document.querySelector("[data-motion]").replaceWith(next);
+        THEME_KEYS.forEach(function (k) { document.documentElement.style.removeProperty(k); });
+        Object.keys(v.theme).forEach(function (k) { document.documentElement.style.setProperty(k, v.theme[k]); });
+        document.body.dataset.variant = v.id;
+        document.querySelector("[data-nav-brand]").textContent = v.nav.brand;
+        var links = document.querySelector("[data-nav-links]"); links.textContent = "";
+        v.nav.links.forEach(function (l) { var sp = document.createElement("span"); sp.textContent = l; links.appendChild(sp); });
+        var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+        window.scrollTo(0, 0);
+        window.ss = ScatterStats.mount(next);
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:scatter-stats",
+        onChange: function (id) { apply(V.filter(function (x) { return x.id === id; })[0]); }
+      });
+    })();
+  </script>
+</body>
+</html>

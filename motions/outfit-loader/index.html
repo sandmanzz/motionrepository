@@ -8,7 +8,7 @@
   <style>
     html, body { margin: 0; height: 100%; }
     body { background: #ede4dd; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    /* "halaman" di balik loader, hanya untuk demo */
+    /* "page" behind the loader, demo only */
     .demo-page {
       position: relative; height: 100vh; min-height: 480px; overflow: hidden;
       display: grid; place-items: center; color: #0d0d0d;
@@ -25,12 +25,12 @@
 <body>
   <main class="demo-page">
     <h1>OUTFIT®</h1>
-    <p>Halaman terlihat setelah loader tersingkap.</p>
+    <p>The page is visible once the loader wipes away.</p>
     <button class="demo-replay" type="button">Replay</button>
 
-    <!-- ====== MOTION: mulai salin dari sini ====== -->
+    <!-- ====== MOTION: start copying here ====== -->
     <div class="ol" data-motion></div>
-    <!-- ====== MOTION: sampai sini ====== -->
+    <!-- ====== MOTION: end copying here ====== -->
   </main>
 
   <script src="motion.js"></script>

@@ -6,13 +6,19 @@
   <title>C2 Lenses — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
-  <style>html, body { margin: 0; background: #141414; overflow-x: hidden; }</style>
+  <link rel="stylesheet" href="variants.css">
+  <link rel="stylesheet" href="switcher.css">
+  <style>
+    html, body { margin: 0; background: #141414; overflow-x: hidden; }
+    body[data-variant="food"] { background: #2b1610; }
+    body[data-variant="fashion"] { background: #1f1d1b; }
+  </style>
 </head>
 <body>
 
-  <!-- ====== MOTION: mulai salin dari sini ====== -->
+  <!-- ====== MOTION: start copying here ====== -->
   <div class="c2" data-motion>
     <div class="c2__bg" aria-hidden="true">
       <div class="c2__bgBlue"><span></span></div>
@@ -63,11 +69,186 @@
       <p>Talks open the door to deeper exploration of topics and themes, and are an invitation to find inspiration.</p>
     </section>
   </div>
-  <!-- ====== MOTION: sampai sini ====== -->
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <!-- ====== Concept variants: same structure, new copy + code-drawn art in place of the photos ====== -->
+  <template data-variant="food">
+    <div class="c2 c2--food" data-motion>
+      <div class="c2__bg" aria-hidden="true">
+        <div class="c2__bgBlue"><span></span></div>
+        <div class="c2__bgPeach"><span></span></div>
+      </div>
+      <div class="c2__logo" aria-hidden="true"><canvas></canvas></div>
+
+      <section class="c2__hero">
+        <h1 class="c2__title">
+          <span class="c2__line"><span data-split="0.15">SMASH</span><div class="c2__black" aria-hidden="true"></div></span>
+          <span class="c2__line"><span data-split="0.3">06</span><sup><span data-split="0.4">th</span></sup></span>
+          <span class="c2__line"><span data-split="0.45">drop</span></span>
+        </h1>
+        <div class="c2__date">
+          <span class="c2__line"><span data-split="0">Nov</span></span>
+          <span class="c2__line"><span data-split="0.15">27-29</span></span>
+          <span class="c2__line"><span data-split="0.3">2026</span></span>
+          <div class="c2__grad" aria-hidden="true"></div>
+          <div class="c2__hl">
+            <h2>A weekly burger drop</h2>
+            <p>Patty Club opens the grill every Friday with six new smashes. Members order first; everyone else queues at the counter with a ticket.</p>
+          </div>
+          <div class="c2__cta">
+            <div class="c2__ctaFig">
+              <svg viewBox="0 0 400 300" aria-hidden="true" stroke="#2b1610" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="58" y="236" width="284" height="50" rx="22" fill="#e9a447"/>
+                <rect x="46" y="196" width="308" height="46" rx="23" fill="#5a2e1a"/>
+                <path d="M48 192h304l-10 14q-3 30-15 30t-12-24l-30-6q-3 18-14 18t-13-18h-62q-3 34-16 34t-16-34h-42q-3 18-14 18t-14-18z" fill="#f6c431"/>
+                <path d="M40 190q14-18 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0 14-6v-10H40z" fill="#6dbb3f"/>
+                <path d="M54 172c-6-98 76-134 146-134s152 36 146 134z" fill="#e9a447"/>
+                <path d="M104 96l14-5M170 74l14 2M232 82l13 6M282 112l10 8M140 126l14-3M206 118l13 4M120 150l11-6M262 150l12 3" stroke="#fff6e5" stroke-width="7"/>
+              </svg>
+            </div>
+            <button class="c2__ctaBtn" type="button"><span>Join the club</span></button>
+          </div>
+          <div class="c2__video">
+            <div class="c2__art c2__art--gingham">
+              <svg viewBox="0 0 130 200" aria-hidden="true" stroke="#2b1610" stroke-width="3.5" stroke-linejoin="round">
+                <rect x="22" y="14" width="11" height="110" rx="2" fill="#f6c431" transform="rotate(-8 27 124)"/>
+                <rect x="36" y="4" width="11" height="120" rx="2" fill="#f6c431" transform="rotate(-3 41 124)"/>
+                <rect x="50" y="20" width="11" height="104" rx="2" fill="#f6c431" transform="rotate(2 55 124)"/>
+                <rect x="62" y="0" width="11" height="124" rx="2" fill="#f6c431"/>
+                <rect x="76" y="12" width="11" height="112" rx="2" fill="#f6c431" transform="rotate(5 81 124)"/>
+                <rect x="90" y="24" width="11" height="100" rx="2" fill="#f6c431" transform="rotate(9 95 124)"/>
+                <path d="M10 92q55 34 110 0l-10 104H20z" fill="#d7261e"/>
+                <circle cx="65" cy="150" r="20" fill="#fff3df"/>
+                <text x="65" y="157" fill="#d7261e" stroke="none" font-family="'Archivo Black', 'Arial Black', sans-serif" font-size="17" text-anchor="middle">PC</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="c2__words">
+        <div class="c2__wordsInner">
+          <ul class="c2__wordsList">
+            <li class="c2__word" data-split>Bun.</li>
+            <li class="c2__word" data-split>Patty.</li>
+            <li class="c2__word" data-split>Cheese.</li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="c2__masked">
+        <h2>Forty-four pieces become one burger, built in front of you</h2>
+      </section>
+      <section class="c2__after">
+        <h3>Last drop — The menu</h3>
+        <p>Classic, Double Down, Hot Honey, Garden, Bacon Stack and the Little Slider. Every one smashed to order.</p>
+      </section>
+    </div>
+  </template>
+
+  <template data-variant="fashion">
+    <div class="c2 c2--fashion" data-motion>
+      <div class="c2__bg" aria-hidden="true">
+        <div class="c2__bgBlue"><span></span></div>
+        <div class="c2__bgPeach"><span></span></div>
+      </div>
+      <div class="c2__logo" aria-hidden="true"><canvas></canvas></div>
+
+      <section class="c2__hero">
+        <h1 class="c2__title">
+          <span class="c2__line"><span data-split="0.15">Seam</span><div class="c2__black" aria-hidden="true"></div></span>
+          <span class="c2__line"><span data-split="0.3">02</span><sup><span data-split="0.4">nd</span></sup></span>
+          <span class="c2__line"><span data-split="0.45">life</span></span>
+        </h1>
+        <div class="c2__date">
+          <span class="c2__line"><span data-split="0">Sep</span></span>
+          <span class="c2__line"><span data-split="0.15">12-14</span></span>
+          <span class="c2__line"><span data-split="0.3">2026</span></span>
+          <div class="c2__grad" aria-hidden="true"></div>
+          <div class="c2__hl">
+            <h2>A weekend of repair</h2>
+            <p>Second Seam opens the atelier for three days of mending, swapping and resale. Bring one piece you love; leave with it fixed.</p>
+          </div>
+          <div class="c2__cta">
+            <div class="c2__ctaFig">
+              <svg viewBox="0 0 400 320" aria-hidden="true" stroke="#1f1d1b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M200 30V14q0-12 12-12 10 0 10 10" fill="none" stroke="#e4dccd"/>
+                <path d="M110 64q90-40 180 0" fill="none" stroke="#e4dccd" stroke-width="6"/>
+                <path d="M150 48l-44 20-20 200 46 8 10-120v170h116V156l10 120 46-8-20-200-44-20z" fill="#e4dccd"/>
+                <path d="M168 44l32 96 32-96M168 44l-20 56 30 10M232 44l20 56-30 10" fill="#d3c7b0"/>
+                <path d="M200 140v178M142 220h116M142 234h116" fill="none"/>
+                <circle cx="182" cy="176" r="6" fill="#b5532f"/><circle cx="218" cy="176" r="6" fill="#b5532f"/>
+                <circle cx="182" cy="270" r="6" fill="#b5532f"/><circle cx="218" cy="270" r="6" fill="#b5532f"/>
+                <path d="M96 250l40 6" fill="none" stroke="#b5532f" stroke-width="5" stroke-dasharray="7 7"/>
+              </svg>
+            </div>
+            <button class="c2__ctaBtn" type="button"><span>Book a seat</span></button>
+          </div>
+          <div class="c2__video">
+            <div class="c2__art c2__art--tweed">
+              <svg viewBox="0 0 160 200" aria-hidden="true" stroke="#1f1d1b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="30" y="20" width="100" height="18" rx="4" fill="#c79a64"/>
+                <rect x="30" y="162" width="100" height="18" rx="4" fill="#c79a64"/>
+                <rect x="42" y="38" width="76" height="124" fill="#b5532f"/>
+                <path d="M42 54h76M42 70h76M42 86h76M42 102h76M42 118h76M42 134h76M42 150h76" stroke="rgba(31,29,27,.35)" stroke-width="2"/>
+                <path d="M118 96q30 10 26 50t-20 52" fill="none" stroke="#b5532f" stroke-width="4"/>
+                <path d="M100 6l40 190" fill="none" stroke="#e4dccd" stroke-width="5"/>
+                <ellipse cx="103" cy="20" rx="3" ry="7" fill="#1f1d1b" transform="rotate(-12 103 20)"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="c2__words">
+        <div class="c2__wordsInner">
+          <ul class="c2__wordsList">
+            <li class="c2__word" data-split>Collar.</li>
+            <li class="c2__word" data-split>Cuff.</li>
+            <li class="c2__word" data-split>Hem.</li>
+          </ul>
+        </div>
+      </div>
+
+      <section class="c2__masked">
+        <h2>Thirty-six buttons become one shirt, sewn back to life</h2>
+      </section>
+      <section class="c2__after">
+        <h3>Last weekend — The menders</h3>
+        <p>Tailors, darners and denim doctors sharing how they keep good clothes in use for longer.</p>
+      </section>
+    </div>
+  </template>
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.c2 = C2Lenses.mount(document.querySelector("[data-motion]"));
+    // Demo wiring: swap the whole .c2 block for the chosen concept, then re-mount with its canvas options.
+    (function () {
+      var V = window.C2LensesVariants;
+      var original = document.querySelector("[data-motion]").cloneNode(true);
+      var c2 = null, token = 0;
+
+      function apply(id) {
+        var v = V.filter(function (x) { return x.id === id; })[0], my = ++token;
+        var next = id === "original" ? original.cloneNode(true)
+          : document.querySelector('template[data-variant="' + id + '"]').content.firstElementChild.cloneNode(true);
+        if (c2) { c2.destroy(); c2 = null; }
+        document.querySelector("[data-motion]").replaceWith(next);
+        document.body.dataset.variant = id;
+        var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+        window.scrollTo(0, 0);
+        // the letters are split and measured on mount, so wait for this concept's fonts first
+        var fonts = (v.fonts || []).map(function (f) { return document.fonts ? document.fonts.load(f).catch(function () {}) : null; });
+        Promise.all(fonts).then(function () {
+          if (my !== token) return;
+          c2 = window.c2 = C2Lenses.mount(next, v.options);
+        });
+      }
+
+      VariantSwitcher.mount({ variants: V, value: "original", storageKey: "vs:c2-lenses", onChange: apply });
+    })();
   </script>
 </body>
 </html>

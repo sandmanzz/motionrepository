@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dither Trail — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #1a1c1c; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="dt" data-motion>
+    <img data-dt-media src="assets/hero.webp" alt="">
+    <nav class="dt-nav" data-labels="Nice to see you|Pixels on duty|Mind the trail|Looking sharp today">
+      <svg class="dt-logo" viewBox="0 0 16 16" fill="currentColor" aria-label="Studio logo"><rect x="1" y="1" width="3" height="11"/><rect x="6" y="4" width="3" height="8"/><rect x="1" y="12" width="14" height="3"/><rect x="11" y="9" width="3" height="3"/></svg>
+      <span data-label>Looking sharp today</span>
+      <span class="dt-burger" aria-hidden="true"></span>
+    </nav>
+    <div class="dt-content">
+      <div class="dt-label">[ We are Field Office ]</div>
+      <div class="dt-row">
+        <h1 class="dt-title">A digital studio that<br>works in the details<br>or not at all.</h1>
+        <p class="dt-copy">We design brands, products and sites that move people, built by a small team that cares about every pixel.</p>
+      </div>
+      <div class="dt-foot"><span>Digital makers</span><span>Rotterdam based</span><span data-clock>[ 00 : 00 : 00 ]</span><span>Instagram +</span><span>LinkedIn +</span></div>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    window.dt = DitherTrail.mount(document.querySelector("[data-motion]"));
+
+    // demo chrome: rotating nav label + live clock (not part of the motion)
+    (function () {
+      var nav = document.querySelector(".dt-nav"), lab = nav.querySelector("[data-label]"), list = nav.dataset.labels.split("|"), i = 0;
+      setInterval(function () { i = (i + 1) % list.length; lab.textContent = list[i]; }, 3200);
+      var clock = document.querySelector("[data-clock]");
+      function tick() { var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); }; clock.textContent = "[ " + p(d.getHours()) + " : " + p(d.getMinutes()) + " : " + p(d.getSeconds()) + " ]"; }
+      tick(); setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>

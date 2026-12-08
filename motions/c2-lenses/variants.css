@@ -1,0 +1,57 @@
+/*
+ * C2 Lenses — concept variant themes (custom properties only + type). The blend layers still share
+ * one stacking context: nothing here adds transform / opacity / filter / isolation to .c2.
+ *   .c2--food     Patty Club: ketchup + mustard backgrounds, cream ink, buns drawn as real objects
+ *   .c2--fashion  Second Seam: indigo + terracotta backgrounds, linen ink, buttons and spools
+ */
+.c2--food {
+  --c2-ink: #fff3df;
+  --c2-dark: #2b1610;
+  --c2-light: #fff3df;
+  --c2-blue: linear-gradient(-40deg, #9e1912 -9%, #d7261e 47%, #ec4a28 87%);
+  --c2-peach: linear-gradient(90deg, #f2b705, #ffd23f 42%, #f29a05);
+  --c2-fig: linear-gradient(137.8deg, #ffd23f 3.5%, #f2b705 98.5%);
+  --c2-hl-ink: #e8b48a;
+  --c2-font: "Archivo Black", "Arial Black", sans-serif;
+  --c2-logo-blend: normal;           /* the buns are objects on the table, not light */
+}
+.c2--food .c2__hl, .c2--food .c2__after p { font-family: "Space Mono", ui-monospace, monospace; font-weight: 400; }
+.c2--food .c2__hl h2 { font-family: "Archivo Black", sans-serif; text-transform: uppercase; }
+.c2--food .c2__title, .c2--food .c2__date, .c2--food .c2__word { letter-spacing: -0.04em; }
+.c2--food .c2__masked h2 { letter-spacing: -0.05em; line-height: 0.86; }
+.c2--food .c2__ctaBtn { font-family: "Archivo Black", sans-serif; background: #fff3df; }
+.c2--food .c2__art--gingham {
+  background:
+    repeating-linear-gradient(90deg, rgba(215, 38, 30, .55) 0 2.5vw, transparent 2.5vw 5vw),
+    repeating-linear-gradient(0deg, rgba(215, 38, 30, .55) 0 2.5vw, transparent 2.5vw 5vw),
+    #fff6e5;
+}
+
+.c2--fashion {
+  --c2-ink: #f3eee4;
+  --c2-dark: #1f1d1b;
+  --c2-light: #f3eee4;               /* lighten card: must be ≥ every shape colour per channel */
+  --c2-blue: linear-gradient(-40deg, #172036 -9%, #2f3e5c 47%, #1f2a44 87%);
+  --c2-peach: linear-gradient(90deg, #b5532f, #cf7148 42%, #9e4426);
+  --c2-fig: linear-gradient(137.8deg, #3d4f73 3.5%, #1f2a44 98.5%);
+  --c2-hl-ink: #a99a7e;
+  --c2-font: "Instrument Serif", Georgia, serif;
+  --c2-logo-blend: normal;
+}
+.c2--fashion .c2__title, .c2--fashion .c2__date, .c2--fashion .c2__word, .c2--fashion .c2__masked h2 { font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+.c2--fashion .c2__masked h2 { text-transform: none; line-height: 0.86; }
+.c2--fashion .c2__hl, .c2--fashion .c2__after p { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
+.c2--fashion .c2__hl h2 { font-family: "Instrument Serif", serif; font-style: italic; font-size: 2.6vw; }
+.c2--fashion .c2__after h3 { font-style: italic; font-weight: 400; font-size: 2.6vw; }
+.c2--fashion .c2__ctaBtn { font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; background: #e4dccd; }
+.c2--fashion .c2__art--tweed {
+  background:
+    repeating-linear-gradient(45deg, rgba(31, 29, 27, .5) 0 .35vw, transparent .35vw .9vw),
+    repeating-linear-gradient(-45deg, rgba(181, 83, 47, .45) 0 .35vw, transparent .35vw .9vw),
+    #c9bda6;
+}
+
+@media (max-width: 1023px) {
+  .c2__ctaFig > svg { width: 70vw; }
+  .c2--fashion .c2__hl h2, .c2--fashion .c2__after h3 { font-size: 6vw; }
+}

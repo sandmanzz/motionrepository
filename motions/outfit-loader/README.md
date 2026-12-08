@@ -1,20 +1,20 @@
 # Outfit Preloader
 
-Preloader dari [OUTFIT® by ++hellohello](https://outfit.hellohello.is/), ditulis ulang tanpa GSAP.
+Preloader from [OUTFIT® by ++hellohello](https://outfit.hellohello.is/), rewritten without GSAP.
 
-## Urutan (detik, setelah `delay` 0.4)
-| Waktu | Yang terjadi | Easing |
+## Sequence (seconds, after the 0.4 `delay`)
+| Time | What happens | Easing |
 | --- | --- | --- |
-| 0 – 1.6 | 6 kartu foto scale 0 → 1 + rotasi acak ±20°, stagger 0.2 | power3.out, 0.6s |
-| 0 – 1.6 | Huruf wordmark naik dari mask (110% → 0), stagger 0.2 urutan acak | power3.out, 0.6s |
+| 0 – 1.6 | 6 photo cards scale 0 → 1 + random rotation ±20°, stagger 0.2 | power3.out, 0.6s |
+| 0 – 1.6 | Wordmark letters rise out of the mask (110% → 0), stagger 0.2 in random order | power3.out, 0.6s |
 | 0 – 3.0 | Counter `000` → `100` | circ.inOut |
-| 2.7 | Counter naik keluar + pudar | circ.inOut, 1s |
-| 2.7 | Huruf naik keluar (0 → −120%), stagger 0.08 acak | expo.inOut, 1.2s |
-| 2.7 | Kartu mengecil ke 0, stagger 0.1 dari kartu teratas | expo.inOut, 0.6s |
-| ±3.0 | Overlay `clip-path: inset(0 0 100% 0)` → tersingkap ke atas | power2.inOut, 1.4s |
-| ±3.7 | `onComplete()` (di aslinya: buka scroll + class `loaded`) | |
+| 2.7 | Counter rises out + fades | circ.inOut, 1s |
+| 2.7 | Letters rise out (0 → −120%), stagger 0.08 random | expo.inOut, 1.2s |
+| 2.7 | Cards shrink to 0, stagger 0.1 starting from the top card | expo.inOut, 0.6s |
+| ~3.0 | Overlay `clip-path: inset(0 0 100% 0)` → wipes away upward | power2.inOut, 1.4s |
+| ~3.7 | `onComplete()` (in the original: unlock scroll + `loaded` class) | |
 
-## Pakai
+## Usage
 ```html
 <link rel="stylesheet" href="motion.css">
 <div class="ol ol--fixed" id="preloader"></div>
@@ -30,25 +30,25 @@ Preloader dari [OUTFIT® by ++hellohello](https://outfit.hellohello.is/), dituli
 </script>
 ```
 
-## Opsi
-| Opsi | Default | Arti |
+## Options
+| Option | Default | Meaning |
 | --- | --- | --- |
-| `word` | `"OUTFIT"` | Teks wordmark, dipecah per huruf |
-| `mark` | `"®"` | Tanda kecil di ujung, `""` untuk menghilangkan |
-| `images` | `[]` | Path foto (rasio 9:12). Kosong → 6 blok warna dari `colors` |
-| `colors` | 6 warna | Warna kartu polos |
-| `delay` | `0.4` | Jeda sebelum mulai |
-| `count` | `3` | Durasi counter; seluruh outro ikut bergeser |
-| `loop` | `false` | Putar ulang otomatis (demo/galeri) |
-| `loopGap` | `1.6` | Jeda sebelum loop |
-| `onComplete` | `null` | Dipanggil saat overlay setengah tersingkap |
+| `word` | `"OUTFIT"` | Wordmark text, split per letter |
+| `mark` | `"®"` | Small mark at the end, `""` to remove it |
+| `images` | `[]` | Photo paths (9:12 ratio). Empty → 6 color blocks from `colors` |
+| `colors` | 6 colors | Plain card colors |
+| `delay` | `0.4` | Delay before starting |
+| `count` | `3` | Counter duration; the whole outro shifts with it |
+| `loop` | `false` | Replay automatically (demo/gallery) |
+| `loopGap` | `1.6` | Pause before the loop |
+| `onComplete` | `null` | Called when the overlay is half revealed |
 
-Mengembalikan `{ replay(), destroy() }`.
+Returns `{ replay(), destroy() }`.
 
-## Tema (custom property di `.ol`)
+## Theme (custom properties on `.ol`)
 `--ol-bg`, `--ol-ink`, `--ol-card`, `--ol-word`, `--ol-count`, `--ol-font`, `--ol-word-font`, `--ol-word-weight`.
 
-## Catatan
-- Wordmark asli adalah SVG per huruf; di sini teks per huruf. Untuk logo SVG, ganti isi `.ol__word` dengan `<svg>` dan beri tiap `<path>` class `ol__letter` (perlu sedikit ubah di `motion.js`).
-- `mix-blend-mode: difference` di wordmark membuat huruf jadi gelap saat lewat di atas foto. Jangan beri `transform`/`opacity` pada `.ol__center`, nanti blend-nya terputus.
-- `prefers-reduced-motion`: kartu & huruf langsung tampil, counter langsung 100, overlay hanya pudar.
+## Notes
+- The original wordmark is one SVG per letter; here it is text per letter. For an SVG logo, replace the contents of `.ol__word` with an `<svg>` and give each `<path>` the class `ol__letter` (needs a small change in `motion.js`).
+- `mix-blend-mode: difference` on the wordmark turns the letters dark when they pass over a photo. Don't put `transform`/`opacity` on `.ol__center`, or the blend breaks.
+- `prefers-reduced-motion`: cards and letters appear immediately, the counter jumps to 100, and the overlay only fades.

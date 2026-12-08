@@ -1,0 +1,90 @@
+/* Chip Drop — all selectors prefixed .cd- */
+.cd {
+  --cd-bg: #fdf8ee;
+  --cd-text: #1c1712;
+  --cd-line: rgba(28, 23, 18, .1);
+  --cd-line-soft: rgba(28, 23, 18, .06);
+  --cd-font: "Nata Sans", "Helvetica Neue", Arial, sans-serif;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  font-family: var(--cd-font);
+  font-weight: 300;
+  overflow: hidden;
+}
+
+/* ---- chrome (header / footer) ---- */
+.cd-header, .cd-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 24px; font-size: 1.125rem; letter-spacing: -.01em;
+}
+.cd-header { position: absolute; inset: 0 0 auto; z-index: 5; border-bottom: 1px solid var(--cd-line); background: var(--cd-bg); }
+.cd-header nav, .cd-footer nav { display: flex; gap: 32px; }
+.cd a { color: inherit; text-decoration: none; }
+.cd-footer { font-size: 1rem; text-transform: uppercase; }
+
+/* ---- hero ---- */
+.cd-hero { flex: 1; display: flex; gap: 4rem; padding: 96px 24px 0; min-height: 0; }
+.cd-text { flex: 0 0 30%; max-width: 30%; min-width: 200px; display: flex; flex-direction: column; }
+.cd-title {
+  margin: 0; font-weight: 300; text-transform: uppercase;
+  font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .9; letter-spacing: -.05em;
+}
+.cd-line { display: block; overflow: hidden; padding-bottom: .04em; }
+.cd-word { display: inline-block; will-change: transform; }
+.cd-sub { margin: 1.4rem 0 0; font-size: 1.375rem; line-height: 1.45; }
+
+/* ---- physics pile ---- */
+.cd-pile { position: relative; flex: 1; min-height: 280px; margin-top: 4px; overflow: hidden; touch-action: none; }
+.cd-chip {
+  --cd-chip-bg: #f3ece0;
+  position: absolute; top: 0; left: 0;
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .25rem 1rem;
+  font-size: clamp(2rem, 1.9vw, 2.75rem); font-weight: 300; text-transform: uppercase; letter-spacing: -.03em;
+  background: var(--cd-chip-bg); color: var(--cd-chip-fg, var(--cd-text));
+  border: 1px solid var(--cd-line-soft);
+  white-space: nowrap; user-select: none; -webkit-user-select: none;
+  will-change: transform; cursor: grab; opacity: 0;
+  transition: background-color .25s, color .25s;
+}
+.cd--ready .cd-chip { opacity: 1; }
+.cd-chip img, .cd-chip svg { width: 1.15em; height: 1.15em; object-fit: contain; pointer-events: none; -webkit-user-drag: none; flex: none; }
+.cd-chip:hover { background: var(--cd-text); color: var(--cd-bg); }
+.cd-chip.is-grabbed { cursor: grabbing; }
+
+/* ---- media cards ---- */
+.cd-media { flex: 1; display: flex; gap: 24px; padding: 36px 0 24px; min-width: 0; }
+.cd-card { position: relative; flex: 1; overflow: hidden; background: #e9e1d2; will-change: transform; }
+.cd-card:first-child { flex: 1.33; }
+.cd-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cd-card figcaption {
+  position: absolute; inset: auto 0 0; padding: 60px 44px 28px; color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .45)); font-size: 1.9rem; letter-spacing: -.02em;
+}
+.cd-card figcaption small { display: block; font-size: .9rem; margin-bottom: .2rem; }
+
+/* ---- preloader (created by JS) ---- */
+.cd-overlay { position: fixed; inset: 0; z-index: 300; background: var(--cd-bg); pointer-events: none; }
+.cd-fall { position: fixed; inset: 0; z-index: 301; pointer-events: none; overflow: hidden; }
+.cd-fall__chip {
+  position: absolute; display: inline-flex; align-items: center; gap: 1rem;
+  padding: .5rem 2rem;
+  font-size: clamp(3rem, 5vw, 5rem); font-weight: 300; text-transform: uppercase; letter-spacing: -.03em;
+  background: var(--cd-chip-bg, #f3ece0); color: var(--cd-chip-fg, var(--cd-text)); white-space: nowrap; will-change: transform;
+}
+.cd-fall__chip img, .cd-fall__chip svg { width: 1.15em; height: 1.15em; object-fit: contain; flex: none; }
+
+/* ---- static path (reduced motion / small screens) ---- */
+.cd--static .cd-pile { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .25rem; overflow: visible; min-height: 0; }
+.cd--static .cd-chip { position: static; transform: none !important; opacity: 1; font-size: 1.5rem; cursor: default; }
+
+@media (max-width: 1024px) {
+  .cd-hero { flex-direction: column; gap: 2rem; padding-top: 84px; }
+  .cd-text { flex: none; max-width: 100%; }
+  .cd-media { min-height: 60vh; padding-top: 0; }
+}
+@media (max-width: 1024px) and (min-width: 769px) { .cd-pile { min-height: 360px; } }

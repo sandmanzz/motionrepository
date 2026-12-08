@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iso Studio — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="variants.css">
+  <link rel="stylesheet" href="switcher.css">
+  <style>
+    html, body { margin: 0; background: #e4e3de; }
+    .demo-nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 20px var(--iso-margin); font: 500 16px Inter, sans-serif; mix-blend-mode: difference; color: #f0efe9; pointer-events: none; }
+    .demo-nav b { font-weight: 800; letter-spacing: -0.02em; font-size: 20px; }
+    .demo-nav nav { display: flex; gap: 18px; }
+    .demo-end { height: 60vh; display: grid; place-items: center; background: #121211; color: #555; font: 500 12px "JetBrains Mono", monospace; letter-spacing: .08em; }
+  </style>
+</head>
+<body class="iso">
+  <!-- SVG filter for the melting word: alpha × 255 − 140 → blurred edges turn sharp & "liquid" -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0"><filter id="iso-threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter><filter id="iso-threshold-soft"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 60 -22"/></filter></svg>
+  <div class="iso-grain" aria-hidden="true"></div>
+  <header class="demo-nav"><b data-nav="brand">STOCKMOTION</b><nav data-nav="links"><span>About</span><span>Work</span><span>Services</span><span>Process</span></nav><span data-nav="cta">Contact ↗</span></header>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <div data-motion>
+    <section class="iso-hero" data-iso-hero>
+      <canvas class="iso-trail" aria-hidden="true"></canvas>
+      <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas></div></div>
+
+      <aside class="iso-aside">
+        <div class="iso-aside__top">
+          <p class="iso-intro iso-fade" style="--i:0">We design and build brands, websites, and apps. We handle everything ourselves, from UI and frontend to backend and AI engineering. We work on every project hands-on.</p>
+          <a class="iso-btn iso-fade" style="--i:1" href="#">Book a call <span>↗</span></a>
+        </div>
+        <p class="iso-tagline iso-fade" style="--i:2">(Design &amp; AI tooling studio)</p>
+      </aside>
+
+      <div class="iso-main">
+        <h1 class="iso-h1">
+          <span class="iso-wordMask"><span class="iso-word" style="--i:0"><span data-morph="Brands,|Websites,|Apps,|Automations,|AI tools,"></span></span></span><br>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:1"><span class="iso-thr">that</span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:2"><span class="iso-thr">don't</span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:3"><span data-morph="look|look|feel|work|work" data-fit></span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:4"><span class="iso-thr">like</span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:5"><span class="iso-thr">everyone</span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:6"><span class="iso-thr">else's</span></span></span>
+        </h1>
+        <div class="iso-media" data-hero-media>
+          <img src="assets/hero.webp" alt="">
+          <div class="iso-cards">
+            <a class="iso-card" style="--i:0" href="#"><img src="assets/card-1.webp" alt=""><span><strong>Terraco — online shop for ceramic artists</strong><small>Case study · 2026</small></span></a>
+            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img src="assets/card-2.webp" alt=""><span><strong>Datafield — immersive data installation</strong><small>Case study · 2026</small></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="iso-stats" data-iso-stats>
+      <div class="iso-stats__grid">
+        <div class="iso-statement" data-statement>
+          <p data-reveal>A two-person studio that blends design and technology. From strategy to launch, with no middlemen and no unnecessary overhead. We work efficiently while protecting quality, architecture, and application security.</p>
+          <p data-reveal>Instead of promises, we show results: brands we've worked with, numbers, and selected projects.</p>
+        </div>
+        <div class="iso-statAside">
+          <div class="iso-statSticky">
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">15</span><span class="iso-stat__l">Brands that trust us</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">40+</span><span class="iso-stat__l">Projects completed</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">6 yrs</span><span class="iso-stat__l">Years in the industry</span><canvas aria-hidden="true"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <!-- ====== MOTION: end here ====== -->
+
+  <!-- ====== Concept variants: same structure, new copy; images are drawn in code (variants.js) ====== -->
+  <template data-variant="food">
+  <div data-motion>
+    <section class="iso-hero" data-iso-hero>
+      <canvas class="iso-trail" aria-hidden="true"></canvas>
+      <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas></div></div>
+
+      <aside class="iso-aside">
+        <div class="iso-aside__top">
+          <p class="iso-kds-label iso-fade" style="--i:0">KDS · Line 1 · 19:42</p>
+          <p class="iso-intro iso-fade" style="--i:0">Order 0412 · Double smash, fries, pickles. Table 7.</p>
+          <a class="iso-btn iso-fade" style="--i:1" href="#">Bump order <span>→</span></a>
+        </div>
+        <p class="iso-tagline iso-fade" style="--i:2">● Griddle 230°C · 4 tickets open</p>
+      </aside>
+
+      <div class="iso-main">
+        <h1 class="iso-h1">
+          <span class="iso-wordMask"><span class="iso-word" style="--i:0"><span class="iso-thr">0412</span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:1"><span class="iso-thr">is</span></span></span><br>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:2"><span data-morph="grilling|smashing|cheesing|bagging|ready" data-fit></span></span></span><br>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:3"><span data-morph="now.|now.|now.|now.|go!"></span></span></span>
+        </h1>
+        <div class="iso-media" data-hero-media>
+          <img data-img="hero" alt="">
+          <div class="iso-cards">
+            <a class="iso-card" style="--i:0" href="#"><img data-img="card1" alt=""><span><strong>0413 · Hot Honey, no onion</strong><small>Waiting · 2 min</small></span></a>
+            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img data-img="card2" alt=""><span><strong>0414 · Club box ×4</strong><small>Rider in 6 min</small></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="iso-stats" data-iso-stats>
+      <div class="iso-stats__grid">
+        <div class="iso-statement" data-statement>
+          <p data-reveal>A small kitchen with one flat-top grill. Every patty is pressed by hand the moment the ticket prints, never before. We keep the menu short so every burger leaves the pass hot.</p>
+          <p data-reveal>No promises on the box: just numbers from the kitchen.</p>
+        </div>
+        <div class="iso-statAside">
+          <div class="iso-statSticky">
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">6</span><span class="iso-stat__l">Smashes on the menu</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">48k</span><span class="iso-stat__l">Burgers smashed this year</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">12'</span><span class="iso-stat__l">Minutes per ticket, on average</span><canvas aria-hidden="true"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </template>
+  <template data-variant="fashion">
+  <div data-motion>
+    <section class="iso-hero" data-iso-hero>
+      <canvas class="iso-trail" aria-hidden="true"></canvas>
+      <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas></div></div>
+
+      <aside class="iso-aside">
+        <div class="iso-aside__top">
+          <p class="iso-intro iso-fade iso-note" style="--i:0">We buy well-made clothes, mend them by hand in our Bandung atelier and sell them again. Sellers earn 60% of every resale.</p>
+          <a class="iso-btn iso-fade" style="--i:1" href="#">Add an entry <span>✎</span></a>
+        </div>
+        <p class="iso-tagline iso-fade" style="--i:2">Repair ledger · vol. III · p. 47</p>
+      </aside>
+
+      <div class="iso-main">
+        <h1 class="iso-h1">
+          <span class="iso-wordMask"><span class="iso-word" style="--i:0"><span class="iso-thr">Nº 214 —</span></span></span><br>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:1"><span data-morph="trench,|denim,|knit,|shirt,|tweed," data-fit></span></span></span>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:2"><span data-morph="darned|patched|let out|re-cuffed|relined"></span></span></span><br>
+          <span class="iso-wordMask"><span class="iso-word" style="--i:3"><span class="iso-thr">by hand.</span></span></span>
+        </h1>
+        <div class="iso-media" data-hero-media>
+          <img data-img="hero" alt="">
+          <div class="iso-cards">
+            <a class="iso-card" style="--i:0" href="#"><img data-img="card1" alt=""><span><strong>Field Trench — mended hem, second life</strong><small>Resale · €140</small></span></a>
+            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img data-img="card2" alt=""><span><strong>Repair Room — your first mend is free</strong><small>Atelier · Tue–Sat</small></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="iso-stats" data-iso-stats>
+      <div class="iso-stats__grid">
+        <div class="iso-statement" data-statement>
+          <p data-reveal>A two-room atelier: one for mending, one for the rail. Every garment is checked, repaired by hand and tagged with its story before it goes back out.</p>
+          <p data-reveal>Instead of a new collection, we show what came back to life.</p>
+        </div>
+        <div class="iso-statAside">
+          <div class="iso-statSticky">
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">4.2k</span><span class="iso-stat__l">Garments mended</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">60%</span><span class="iso-stat__l">Paid back to sellers</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">2nd</span><span class="iso-stat__l">Life, at the very least</span><canvas aria-hidden="true"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  </template>
+
+  <div class="demo-end">— END OF DEMO —</div>
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: swap the markup + body theme for the chosen concept and re-mount. The motion only sees options.
+    (function () {
+      var V = window.IsoStudioVariants, original = document.querySelector("[data-motion]").cloneNode(true), iso = null, cache = {}, seq = 0;
+
+      function apply(v) {
+        if (iso) { iso.destroy(); iso = null; }
+        var my = ++seq;
+        var next = v.id === "original" ? original.cloneNode(true)
+          : document.querySelector('template[data-variant="' + v.id + '"]').content.firstElementChild.cloneNode(true);
+        if (v.images) {
+          var imgs = cache[v.id] || (cache[v.id] = v.images());
+          next.querySelectorAll("[data-img]").forEach(function (im) { im.src = imgs[im.getAttribute("data-img")]; });
+        }
+        document.querySelector("[data-motion]").replaceWith(next);
+        document.body.classList.remove("iso--food", "iso--fashion");
+        if (v.id !== "original") document.body.classList.add("iso--" + v.id);
+        var nav = document.querySelector(".demo-nav");
+        nav.querySelector('[data-nav="brand"]').textContent = v.nav.brand;
+        nav.querySelector('[data-nav="cta"]').textContent = v.nav.cta;
+        var links = nav.querySelector('[data-nav="links"]'); links.textContent = "";
+        v.nav.links.forEach(function (l) { var s = document.createElement("span"); s.textContent = l; links.appendChild(s); });
+        var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
+        window.scrollTo(0, 0);
+        var go = function () { if (my === seq) iso = window.iso = IsoStudio.mount(next, v.options); };   // ignore stale switches
+        if (document.fonts && document.fonts.load && v.id !== "original") {           // morph widths & rays measure the font
+          var fam = v.id === "food" ? ["116px 'Archivo Black'", "11px 'Space Mono'"] : ["italic 156px 'Instrument Serif'", "11px 'IBM Plex Mono'"];
+          Promise.all(fam.map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(go);
+        } else go();
+      }
+
+      VariantSwitcher.mount({
+        variants: V,
+        value: "original",
+        storageKey: "vs:iso-studio",
+        onChange: function (id) { apply(V.filter(function (x) { return x.id === id; })[0]); }
+      });
+    })();
+  </script>
+</body>
+</html>

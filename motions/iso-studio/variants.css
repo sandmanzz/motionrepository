@@ -1,0 +1,90 @@
+/*
+ * Iso Studio — concept variant themes (body class). The engine reads colours from these custom properties
+ * and from the canvases' `color` / `--iso-fill`, so a theme is pure CSS.
+ *   .iso--food     Patty Club: cream page, ink-brown stats, ketchup accents, Archivo Black + Space Mono
+ *   .iso--fashion  Second Seam: linen page, indigo stats, terracotta accents, Instrument Serif + IBM Plex Mono
+ */
+.iso--food {
+  --iso-bg: #fff3df;
+  --iso-ink: #2b1610;
+  --iso-dark: #2b1610;
+  --iso-light: #fff3df;
+  --iso-font: "Space Mono", ui-monospace, monospace;
+  --iso-mono: "Space Mono", ui-monospace, monospace;
+  --iso-display: "Archivo Black", "Arial Black", sans-serif;
+  background: #fff3df;
+}
+.iso--food .iso-h1, .iso--food .iso-statement, .iso--food .iso-stat__v { font-family: var(--iso-display); font-weight: 400; }
+.iso--food .iso-h1 { text-transform: uppercase; font-size: clamp(48px, 6.4vw, 116px); letter-spacing: -0.03em; }
+.iso--food .iso-statement { font-size: clamp(20px, 1.8vw, 30px); line-height: 1.05; letter-spacing: -0.02em; }
+.iso--food .iso-btn { background: #d7261e; color: #fff3df; }
+.iso--food .iso-rays { color: rgba(215, 38, 30, .32); }
+.iso--food .iso-card--muted { background: rgba(215, 38, 30, .9); color: #fff3df; }
+.iso--food .iso-stat canvas { --iso-fill: #2b1610; color: rgba(242, 183, 5, .75); }
+.iso--food .demo-end { background: #d7261e; color: #fff3df; }
+
+.iso--fashion {
+  --iso-bg: #e4dccd;
+  --iso-ink: #1f1d1b;
+  --iso-dark: #1f2a44;
+  --iso-light: #ece6da;
+  --iso-font: "IBM Plex Mono", ui-monospace, monospace;
+  --iso-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --iso-display: "Instrument Serif", Georgia, serif;
+  background: #e4dccd;
+}
+.iso--fashion .iso-h1, .iso--fashion .iso-statement, .iso--fashion .iso-stat__v { font-family: var(--iso-display); font-style: italic; font-weight: 400; }
+.iso--fashion .iso-h1 { font-size: clamp(64px, 8.6vw, 156px); line-height: .9; letter-spacing: -0.02em; }
+.iso--fashion .iso-statement { font-size: clamp(26px, 2.4vw, 40px); line-height: 1.02; letter-spacing: -0.01em; }
+.iso--fashion .iso-stat__v { font-size: clamp(64px, 2rem + 4.5vw, 120px); }
+/* Instrument Serif has hairlines: a softer threshold keeps them through the melt */
+.iso--fashion .iso-thr, .iso--fashion .iso-morph { filter: url(#iso-threshold-soft) blur(.4px); }
+.iso--fashion .iso-btn { background: #1f1d1b; color: #ece6da; }
+.iso--fashion .iso-rays { color: rgba(181, 83, 47, .34); }
+.iso--fashion .iso-card--muted { background: rgba(31, 42, 68, .9); color: #ece6da; }
+.iso--fashion .iso-stat canvas { --iso-fill: #1f2a44; color: rgba(236, 230, 218, .62); }
+.iso--fashion .demo-end { background: #1f2a44; color: #b5532f; }
+
+/* ===================================================================================================
+ * New forms (same engine): Food = a kitchen display screen, Fashion = a tailor's repair ledger.
+ * =================================================================================================== */
+
+/* ---------- FOOD: the KDS ---------- */
+.iso--food .iso-hero { --iso-bg: #120a07; --iso-ink: #fff3df; background: radial-gradient(60vw 60vw at 82% 70%, #3a160c, #120a07 60%); color: #fff3df; min-height: 100svh; }
+.iso--food .iso-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 243, 223, .035) 0 1px, transparent 1px 4px); }
+/* the rays become the griddle: a big glowing disc on the right */
+.iso--food .iso-raysWrap { inset: 0 0 0 auto; width: 52%; }
+.iso--food .iso-rays { top: auto; bottom: -12%; left: auto; right: -8%; width: min(64vw, 56rem); color: rgba(242, 120, 30, .55); }
+.iso--food .iso-main { grid-column: 1 / span 7; grid-row: 1; padding-top: calc(80px + 4rem); z-index: 1; }
+.iso--food .iso-aside { grid-column: 9 / span 4; grid-row: 1; z-index: 1; }
+.iso--food .iso-h1 { max-width: none; color: #f2b705; font-size: clamp(56px, 8vw, 150px); }
+.iso--food .iso-h1 .iso-wordMask:first-child .iso-thr { color: #fff3df; }
+.iso--food .iso-media { aspect-ratio: auto; overflow: visible; }
+.iso--food .iso-media > img { display: none; }
+.iso--food .iso-cards { position: relative; top: 0; left: 0; flex-direction: row; gap: 12px; }
+.iso--food .iso-card, .iso--food .iso-card--muted { width: 16rem; background: #fff3df; color: #2b1610; border-top: 6px solid #d7261e; }
+.iso--food .iso-card--muted { border-top-color: #f2b705; }
+.iso-kds-label { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #f2b705; }
+.iso--food .iso-intro { color: #fff3df; font-size: 18px; }
+.iso--food .iso-tagline { color: #f27a1e; }
+.iso--food .iso-btn { background: #f2b705; color: #2b1610; }
+.iso--food .iso-trail { mix-blend-mode: screen; }
+/* stats: the figure goes big on the left, the text becomes the recipe on the right */
+.iso--food .iso-stats__grid { direction: rtl; }
+.iso--food .iso-stats__grid > * { direction: ltr; }
+
+/* ---------- FASHION: the ledger ---------- */
+.iso--fashion .iso-hero { background: repeating-linear-gradient(0deg, transparent 0 39px, rgba(31, 42, 68, .16) 39px 40px), linear-gradient(90deg, transparent 0 calc(var(--iso-margin) + 7.5%), rgba(181, 83, 47, .45) calc(var(--iso-margin) + 7.5%) calc(var(--iso-margin) + 7.5% + 1px), transparent 0), #f1ebdf; min-height: 100svh; }
+/* the rays become a pin cushion dial in the top-right corner */
+.iso--fashion .iso-raysWrap { inset: 0 0 auto auto; width: 34%; height: 100svh; }
+.iso--fashion .iso-rays { top: 9%; left: auto; right: 6%; width: min(30vw, 26rem); color: rgba(181, 83, 47, .5); }
+.iso--fashion .iso-main { grid-column: 2 / span 7; grid-row: 1; padding-top: calc(80px + 3rem); }
+.iso--fashion .iso-aside { grid-column: 9 / span 4; grid-row: 1; padding-top: 52vh; }
+.iso--fashion .iso-h1 { max-width: none; color: #1f2a44; }
+.iso-note { font-family: "Instrument Serif", serif; font-style: italic; font-size: 22px !important; line-height: 1.35 !important; color: #b5532f; transform: rotate(-2deg); }
+.iso--fashion .iso-media { aspect-ratio: 1.8; width: 70%; transform: rotate(-2.5deg); box-shadow: 0 18px 30px rgba(31, 29, 27, .18); }
+.iso--fashion .iso-media::before { content: ""; position: absolute; z-index: 3; left: 50%; top: -10px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #b5532f; box-shadow: 0 4px 6px rgba(0, 0, 0, .3); }
+.iso--fashion .iso-cards { top: auto; bottom: 16px; }
+/* stats: mirrored, the figure on the left */
+.iso--fashion .iso-stats__grid { direction: rtl; }
+.iso--fashion .iso-stats__grid > * { direction: ltr; }

@@ -1,40 +1,63 @@
 # C2 Lenses
 
-Pembuka [C2 Montréal](https://c2mtl.koki-kiko.com/) (oleh Koki-Kiko) sampai judul besar bertopeng "Combined lenses bring the world into sharper focus".
+The opening of [C2 Montréal](https://c2mtl.koki-kiko.com/) (by Koki-Kiko), through to the large masked headline "Combined lenses bring the world into sharper focus".
 
-## Lapisan (dari belakang ke depan)
-1. **Latar fixed**: panel gradasi biru penuh layar + panel peach di separuh kiri. Saat load peach masuk dari bawah, biru dari atas (1.6s). Peach naik keluar (−100%) selama blok tanggal di-scroll.
-2. **Kanvas lingkaran** (fixed, `mix-blend-mode: difference`): 26 lingkaran membentuk logo "C2".
-   - Gradasi vertikal ungu `#7022E2` → pink `#EC53C9` → oranye `#FA6104`, alpha 0.91, composite `lighter` (additive) supaya tumpukan lebih terang.
-   - Kamera mulai zoom 2× di lengkung kiri huruf C, lalu zoom keluar ke 1× sepanjang hero (lerp 0.1).
-   - Lingkaran terdorong menjauh dari kursor (kekuatan 50 → 150 mengikuti progres hero) dan kembali pelan.
-   - Saat load muncul satu per satu (stagger 0.1). Saat masuk carousel kata, tiap lingkaran "berdenyut" pipih lalu kembali.
-3. **Konten**:
-   - Hero: huruf berputar naik (`rotateX(-90deg)` → 0, 1.2s). Kotak hitam di belakang judul naik −90% sepanjang hero.
-   - Blok tanggal: CTA naik (50% → 0), highlight & slot video bergeser −50 → 100px.
-   - Carousel kata 3D setinggi 400vh: tiga kata di cincin `rotateX` (45° per kata) yang berputar 180°. Karakter masuk dan keluar dengan jadwal asli (15/25/34.5 dan 23.5/32/40 dari 44.5).
-4. **Judul bertopeng**: section `#f2f2f2` dengan teks `#141414` dan `mix-blend-mode: lighten`. Bagian terang tetap terang, sedangkan huruf gelap memperlihatkan latar gradasi + lingkaran di belakangnya. Tanpa JS.
+## Layers (back to front)
+1. **Fixed background**: a full-screen blue gradient panel plus a peach panel on the left half. On load the peach slides in from the bottom and the blue from the top (1.6s). The peach moves up and out (−100%) while the date block scrolls.
+2. **Circle canvas** (fixed, `mix-blend-mode: difference`): 26 circles forming the "C2" logo.
+   - Vertical gradient from purple `#7022E2` to pink `#EC53C9` to orange `#FA6104`, alpha 0.91, `lighter` (additive) compositing so overlaps get brighter.
+   - The camera starts at 2× zoom on the left curve of the C, then zooms out to 1× across the hero (lerp 0.1).
+   - Circles are pushed away from the cursor (strength 50 → 150 following hero progress) and slowly ease back.
+   - On load they appear one by one (stagger 0.1). When the word carousel begins, each circle "pulses" flat and then recovers.
+3. **Content**:
+   - Hero: letters rotate up (`rotateX(-90deg)` → 0, 1.2s). The black box behind the title moves up −90% across the hero.
+   - Date block: the CTA rises (50% → 0), the highlight and video slot shift from −50 to 100px.
+   - A 3D word carousel 400vh tall: three words on a `rotateX` ring (45° per word) that rotates 180°. Characters enter and exit on the original schedule (15/25/34.5 and 23.5/32/40 out of 44.5).
+4. **Masked headline**: a `#f2f2f2` section with `#141414` text and `mix-blend-mode: lighten`. Light areas stay light, while the dark letters reveal the gradient background and circles behind them. No JS.
 
-## Pakai
-Salin blok `.c2` dari `index.html` (latar dan kanvas fixed ada di dalamnya), lalu:
+## Usage
+Copy the `.c2` block from `index.html` (the fixed background and canvas are inside it), then:
 ```js
 C2Lenses.mount(document.querySelector(".c2"), { radius: 125, zoomFrom: 2, camFrom: [-400, 200] });
 ```
-| Opsi | Default | Arti |
+| Option | Default | Meaning |
 | --- | --- | --- |
-| `radius` | `125` | Jari-jari lingkaran (unit dunia di lebar 1440) |
-| `zoomFrom` | `2` | Zoom kamera di awal hero |
-| `camFrom` | `[-400, 200]` | Titik fokus kamera di awal |
-| `lerp` | `0.1` | Kelembaman kamera |
-| `repelMin` / `repelMax` | `50` / `150` | Kekuatan dorong kursor |
-| `alpha` | `0.91` | Opasitas lingkaran |
-| `colors` | 3 warna | Gradasi lingkaran, bawah → atas |
+| `radius` | `125` | Circle radius (world units at 1440 width) |
+| `zoomFrom` | `2` | Camera zoom at the start of the hero |
+| `camFrom` | `[-400, 200]` | Camera focus point at the start |
+| `lerp` | `0.1` | Camera inertia |
+| `repelMin` / `repelMax` | `50` / `150` | Cursor push strength |
+| `alpha` | `0.91` | Circle opacity |
+| `colors` | 3 colors | Circle gradient, bottom → top |
+| `logo` | `null` | `[[x, y], …]` world positions of the shapes (y up, same scale as the C2 logo); `null` = the 26-circle C2 logo |
+| `drawShape` | `null` | Custom shape `function (ctx, R, index, gradient, options)`, drawn centred at 0,0 inside the camera/pulse transform |
+| `composite` | `"lighter"` | Canvas compositing between shapes (`"source-over"` for solid objects) |
 
-Teks yang diberi `data-split` dipecah per huruf otomatis. Nilainya adalah delay dasar dalam detik.
+CSS hooks on `.c2` (defaults = original): `--c2-logo-blend` (`difference`), `--c2-fig` (CTA figure gradient), `--c2-hl-ink` (highlight text).
 
-## Catatan
-- `.c2` dan induknya **tidak boleh** membuat stacking context (`transform`, `opacity < 1`, `isolation`, `filter`). Kalau ada, `difference` dan `lighten` tidak bisa melihat latar fixed.
-- Aslinya three.js (cylinder ter-instance + shader). Di sini Canvas 2D tanpa dependency. Hasilnya sama untuk lingkaran datar.
-- Font asli Neue Montreal diganti Inter 500.
-- Kedua foto (CTA dan slot video) di-generate dengan Higgsfield; sumbernya ada di `_raw/c2-lenses/`.
-- `prefers-reduced-motion`: tanpa intro dan denyut, kamera langsung mengikuti scroll.
+Text with `data-split` is split into letters automatically. The value is the base delay in seconds.
+
+## Notes
+- `.c2` and its ancestors **must not** create a stacking context (`transform`, `opacity < 1`, `isolation`, `filter`). If they do, `difference` and `lighten` can't see the fixed background.
+- The original uses three.js (instanced cylinders plus a shader). This version uses Canvas 2D with no dependencies. The result is identical for flat circles.
+- The original Neue Montreal font is replaced with Inter 500.
+- Both photos (the CTA and the video slot) were generated with Higgsfield; the sources are in `_raw/c2-lenses/`.
+- `prefers-reduced-motion`: no intro or pulse, and the camera follows scroll directly.
+
+## Concept variants
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (copy, code-drawn art) plus a theme class in `variants.css` and canvas options in `variants.js`. Camera zoom, cursor push, reveal stagger, pulse, 3D word ring and the lighten mask are unchanged.
+
+Same silk, different garment: in the original the shapes form a **monogram**. In the variants they build an **object**, and the camera's opening close-up is one of its parts.
+
+| | Original | Food | Fashion |
+| --- | --- | --- | --- |
+| The shapes build | the "C2" logo (26 gradient lenses) | a **giant burger cross-section**, layer by layer (44 pieces): sesame-bun dome, cheese, patties, lettuce, bottom bun | a **shirt** (36 pieces): buttons and spools along the collar, shoulders, sleeves and hem, plus a row of buttons down the placket |
+| The opening close-up | the curve of the C (2×) | **one sesame seed** (3.2×, aimed at the top of the bun) | **one button** at the collar (3×) |
+| The cursor | pushes lenses apart | scatters the ingredients, which fall back into the stack | spills the buttons, which sew themselves back |
+| Word ring | Share. Connect. Learn. | the build order: **Bun. Patty. Cheese.** | the garment parts: **Collar. Cuff. Hem.** |
+| Masked headline | "Combined lenses bring the world into sharper focus" | "Forty-four pieces become one burger, built in front of you" | "Thirty-six buttons become one shirt, sewn back to life" |
+
+Notes:
+- **Lighten rule**: with `mix-blend-mode: lighten`, any shape colour lighter than the masked card (`--c2-light`) would show on the card itself. Every variant colour is kept at or below the card colour per channel (sesame seeds = the cream card colour; bone buttons `#e4dccd` under a `#f3eee4` card).
+- The buns and buttons are drawn as objects (`composite: "source-over"`, `--c2-logo-blend: normal`); additive light and `difference` made them read as glows instead of things.
+- The switcher clones a fresh `.c2` block, scrolls to the top, waits for the variant's fonts (letters are split and measured on mount), then mounts.

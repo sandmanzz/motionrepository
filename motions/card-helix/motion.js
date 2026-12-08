@@ -1,11 +1,14 @@
 /*
  * Card Helix
- * Kartu remi yang melengkung mengikuti silinder, tersusun di jalur heliks dan berputar terus (ebuka.marketing).
- *   posisi kartu ke-n dari tengah:  sudut = −n · 2π/kartuPerPutaran,  y = n · jarakVertikal
- *   x = sin(sudut)·R,  z = cos(sudut)·R,  rotY = sudut
- *   a = (1 − cos sudut)/2  (0 = paling depan, 1 = paling belakang) → miring (shear), blur (mip bias), redup
- * Ditulis ulang dengan WebGL2 mentah (aslinya three.js). Muka kartu digambar sendiri di canvas 2D,
- * atau pakai gambar (opsi items[].src). Sisi belakang kartu = gambar/ornamen terpisah.
+ * Playing cards bent around a cylinder, arranged along a helix path and rotating continuously (ebuka.marketing).
+ *   position of the n-th card from the center:  angle = −n · 2π/cardsPerTurn,  y = n · verticalSpacing
+ *   x = sin(angle)·R,  z = cos(angle)·R,  rotY = angle
+ *   a = (1 − cos angle)/2  (0 = frontmost, 1 = backmost) → shear, blur (mip bias), dim
+ * Rewritten with raw WebGL2 (the original uses three.js). Card faces are drawn on a 2D canvas,
+ * or use an image (items[].src option). The card back = a separate image/ornament.
+ *
+ * options.face / options.backFace replace the built-in playing-card drawing, so one engine can carry any
+ * card language (receipts, hang tags, tickets…) — see variants.js.
  *
  * CardHelix.mount(root, options) → { destroy }
  */
@@ -29,17 +32,17 @@
     "  vec4 c = gl_FrontFacing ? texture(uFront, vUv, uBlur) : texture(uBack, vec2(1.0 - vUv.x, vUv.y), uBlur);",
     "  float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));",
     "  c.rgb = mix(c.rgb, vec3(l), uGray) * uDim;",
-    "  o = c * uOpacity;",                                   // tekstur premultiplied
+    "  o = c * uOpacity;",                                   // premultiplied texture
     "}"
   ].join("\n");
 
-  var TEX_W = 400, PAD = 64;                     // lebar muka kartu di tekstur + margin transparan (ruang untuk blur)
+  var TEX_W = 400, PAD = 64;                     // card face width in the texture + transparent margin (room for blur)
 
   var DEFAULTS = {
     items: [],              // [{ label, suit, src? }]
-    back: null,             // url gambar sisi belakang; null = ornamen digambar sendiri
-    repeat: 4,              // daftar diulang supaya heliks penuh
-    speed: 0.5,             // kartu per detik
+    back: null,             // back-side image url; null = ornament drawn in code
+    repeat: 4,              // list repeated so the helix is full
+    speed: 0.5,             // cards per second
     direction: "down",
     radius: 300,
     cardWidth: 200,
@@ -48,23 +51,28 @@
     perspective: 4000,
     cardsPerTurn: 9,
     rotation: 0,
-    cardTilt: 25,           // derajat kemiringan di belakang
+    cardTilt: 25,           // tilt in degrees at the back
     centerScale: 0.9,
     edgeFade: 0.5,
     edgeBlur: 10,
     depthDim: 0.5,
     grayscale: 0,
-    viewHeight: null,       // null = tinggi kontainer
-    drag: true,             // tarik untuk memutar (tambahan; aslinya otomatis saja)
+    viewHeight: null,       // null = container height
+    drag: true,             // drag to rotate (extra; the original is automatic only)
     colors: { card: "#141414", gold: "#c9a64b", ink: "#e7cf8a" },
-    font: "'DM Serif Display', Georgia, serif"
+    font: "'DM Serif Display', Georgia, serif",
+    fonts: null,            // extra font strings to wait for before drawing, e.g. ["700 40px 'Space Mono'"]
+    face: null,             // custom face drawer: function (ctx, w, h, item, options); w×h = texture px, PAD margin outside
+    backFace: null,         // custom back drawer: function (ctx, w, h, options)
+    snap: false,            // when the helix is at rest (speed 0, not dragged) it settles on the nearest card
+    onFront: null           // function(itemIndex) when the card at the front changes
   };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function wrap(v, m) { return ((v % m) + m) % m; }
   function smooth(a, b, v) { var t = clamp((v - a) / (b - a || 1), 0, 1); return t * t * (3 - 2 * t); }
 
-  /* ---------- matriks kecil (kolom-mayor) ---------- */
+  /* ---------- small matrices (column-major) ---------- */
   function perspective(fovy, asp, n, f) {
     var t = 1 / Math.tan(fovy / 2), nf = 1 / (n - f);
     return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]);
@@ -74,7 +82,7 @@
     return new Float32Array([c * s, 0, -sn * s, 0, 0, s, 0, 0, sn * s, 0, c * s, 0, x, y, z, 1]);
   }
 
-  /* ---------- muka & punggung kartu digambar di canvas ---------- */
+  /* ---------- card faces & backs drawn on canvas ---------- */
   function cardCanvas(h, draw) {
     var cv = document.createElement("canvas");
     cv.width = TEX_W + PAD * 2; cv.height = h + PAD * 2;
@@ -86,13 +94,14 @@
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
 
   function drawFace(o, item) {
+    if (typeof o.face === "function") return function (g, w, h) { o.face(g, w, h, item, o); };
     return function (g, w, h) {
       var C = o.colors;
       roundRect(g, 0, 0, w, h, 10); g.fillStyle = C.card; g.fill();
       g.lineWidth = 7; g.strokeStyle = C.gold; roundRect(g, 3.5, 3.5, w - 7, h - 7, 8); g.stroke();
       g.fillStyle = C.gold; g.textAlign = "center"; g.textBaseline = "middle";
       var suit = item.suit || "♠";
-      // indeks pojok
+      // corner index
       g.font = "34px " + o.font; g.fillText("A", 34, 44); g.font = "26px serif"; g.fillText(suit, 34, 78);
       g.save(); g.translate(w - 34, h - 44); g.rotate(Math.PI);
       g.font = "34px " + o.font; g.fillText("A", 0, 0); g.font = "26px serif"; g.fillText(suit, 0, -34); g.restore();
@@ -100,7 +109,7 @@
         var iw = w * 0.62, ih = iw * item.image.height / item.image.width;
         g.drawImage(item.image, (w - iw) / 2, (h - ih) / 2, iw, ih);
       } else {
-        // label merek di tengah, dipecah per kata
+        // brand label in the center, split per word
         var words = String(item.label || "").split(" ");
         var size = words.length > 1 ? 46 : 54;
         g.font = size + "px " + o.font; g.fillStyle = C.ink;
@@ -110,12 +119,13 @@
     };
   }
   function drawBack(o) {
+    if (typeof o.backFace === "function") return function (g, w, h) { o.backFace(g, w, h, o); };
     return function (g, w, h) {
       var C = o.colors;
       roundRect(g, 0, 0, w, h, 10); g.fillStyle = C.card; g.fill();
       g.save(); roundRect(g, 18, 18, w - 36, h - 36, 6); g.clip();
       g.strokeStyle = C.gold; g.globalAlpha = 0.55; g.lineWidth = 1.5;
-      for (var i = -h; i < w + h; i += 22) {                 // kisi berlian
+      for (var i = -h; i < w + h; i += 22) {                 // diamond lattice
         g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke();
         g.beginPath(); g.moveTo(i, h); g.lineTo(i + h, 0); g.stroke();
       }
@@ -127,7 +137,7 @@
     };
   }
 
-  /* ---------- geometri: bidang 64 segmen dibengkokkan ke silinder ---------- */
+  /* ---------- geometry: 64-segment plane bent onto a cylinder ---------- */
   function bentPlane(w, h, R) {
     var seg = 64, pos = [], uv = [], idx = [];
     for (var i = 0; i <= seg; i++) {
@@ -137,7 +147,7 @@
         uv.push(u, j);
       });
     }
-    for (i = 0; i < seg; i++) { var a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }   // CCW dari depan → muka depan menghadap kamera
+    for (i = 0; i < seg; i++) { var a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }   // CCW from the front → front face points at the camera
     return { pos: new Float32Array(pos), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
   }
 
@@ -149,7 +159,7 @@
 
     root.classList.add("ch");
     var canvas = document.createElement("canvas"); canvas.className = "ch__canvas"; root.appendChild(canvas);
-    var sr = document.createElement("ul"); sr.className = "ch__sr"; sr.setAttribute("aria-label", "Galeri kartu berputar");
+    var sr = document.createElement("ul"); sr.className = "ch__sr"; sr.setAttribute("aria-label", "Rotating card gallery");
     o.items.forEach(function (it) { var li = document.createElement("li"); li.textContent = it.alt || it.label || ""; sr.appendChild(li); });
     root.appendChild(sr);
 
@@ -164,7 +174,7 @@
     ["uProj", "uView", "uModel", "uShear", "uFront", "uBack", "uBlur", "uDim", "uOpacity", "uGray"].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
     gl.uniform1i(U.uFront, 0); gl.uniform1i(U.uBack, 1);
 
-    // geometri dengan ukuran termasuk margin tekstur
+    // geometry sized to include the texture margin
     var F = o.cardWidth / TEX_W;
     var geo = bentPlane(o.cardWidth + PAD * 2 * F, o.cardHeight + PAD * 2 * F, o.radius);
     var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -183,7 +193,7 @@
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
-      gl.generateMipmap(gl.TEXTURE_2D);                       // mipmap = sumber blur (bias)
+      gl.generateMipmap(gl.TEXTURE_2D);                       // mipmap = blur source (bias)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -194,23 +204,27 @@
     function load(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
 
     var texH = Math.round(TEX_W * o.cardHeight / o.cardWidth);
-    var backTex = null, faces = [];
-    var fontsReady = (document.fonts && document.fonts.load) ? document.fonts.load("54px " + o.font).catch(function () {}) : Promise.resolve();
+    var backTex = null, faces = [], dead = false;
+    var fontList = ["54px " + o.font].concat(o.fonts || []);
+    var fontsReady = (document.fonts && document.fonts.load)
+      ? Promise.all(fontList.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
+      : Promise.resolve();
     fontsReady.then(function () {
+      if (dead) return;
       var backP = o.back ? load(o.back).then(function (img) {
         return texture(cardCanvas(texH, function (g, w, h) { roundRect(g, 0, 0, w, h, 10); g.save(); g.clip(); g.drawImage(img, 0, 0, w, h); g.restore(); }));
       }) : Promise.resolve(texture(cardCanvas(texH, drawBack(o))));
-      backP.then(function (t) { backTex = t; });
+      backP.then(function (t) { if (!dead) backTex = t; });
       o.items.forEach(function (it, i) {
         (it.src ? load(it.src).then(function (img) { return Object.assign({}, it, { image: img }); }) : Promise.resolve(it))
-          .then(function (item) { faces[i] = texture(cardCanvas(texH, drawFace(o, item))); });
+          .then(function (item) { if (!dead) faces[i] = texture(cardCanvas(texH, drawFace(o, item))); });
       });
     });
 
     var cards = [];
     for (var r = 0; r < Math.max(o.repeat, 1); r++) o.items.forEach(function (_, i) { cards.push({ face: i }); });
 
-    /* ---------- ukuran ---------- */
+    /* ---------- sizing ---------- */
     var M = {};
     function resize() {
       var rc = root.getBoundingClientRect();
@@ -223,7 +237,7 @@
       M.view = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -o.perspective, 1]);
     }
 
-    /* ---------- tarik untuk memutar ---------- */
+    /* ---------- drag to rotate ---------- */
     var dragV = 0, down = false, lastY = 0, lastT = 0;
     function onDown(e) { if (!o.drag) return; down = true; lastY = e.clientY; lastT = performance.now(); root.classList.add("is-dragging"); }
     function onMove(e) {
@@ -233,8 +247,8 @@
     }
     function onUp() { if (!down) return; down = false; root.classList.remove("is-dragging"); A = clamp(dragV, -12, 12); }
 
-    /* ---------- loop (sama dengan aslinya: kecepatan lerp exp 7, posisi lerp exp 11) ---------- */
-    var A = 0, k = 0, O = 0, raf = 0, last = performance.now(), visible = true;
+    /* ---------- loop (same as the original: speed lerp exp 7, position lerp exp 11) ---------- */
+    var A = 0, k = 0, O = 0, raf = 0, last = performance.now(), visible = true, frontIdx = -1;
     var tilt = Math.tan(o.cardTilt * Math.PI / 180);
     function frame(now) {
       raf = requestAnimationFrame(frame);
@@ -242,7 +256,12 @@
       var dir = o.direction === "up" ? -1 : 1;
       var target = reduced.matches ? 0 : o.speed * dir;
       if (!down) { A += (target - A) * (1 - Math.exp(-dt * 7)); k += A * dt; }
+      if (o.snap && !down && Math.abs(A) < 0.15) k += (Math.round(k) - k) * (1 - Math.exp(-dt * 6));
       O += (k - O) * (1 - Math.exp(-dt * 11));
+      if (o.onFront) {
+        var fi = cards[wrap(Math.round(O), cards.length)].face;
+        if (fi !== frontIdx) { frontIdx = fi; o.onFront(fi); }
+      }
 
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (!backTex) return;
@@ -265,7 +284,7 @@
           m: model(Math.sin(ang) * o.radius, n * o.verticalSpacing,c * o.radius, ang, 1 + (o.centerScale - 1) * centre)
         });
       }
-      list.sort(function (p, q) { return p.z - q.z; });          // belakang dulu (transparan, tanpa depth)
+      list.sort(function (p, q) { return p.z - q.z; });          // back first (transparent, no depth)
       list.forEach(function (it) {
         gl.uniformMatrix4fv(U.uModel, false, it.m);
         gl.uniform1f(U.uShear, -tilt * it.a);
@@ -277,7 +296,7 @@
       });
     }
 
-    // jalan hanya saat terlihat
+    // run only while visible
     var io = new IntersectionObserver(function (en) {
       visible = en[0].isIntersecting; cancelAnimationFrame(raf);
       if (visible) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -289,7 +308,13 @@
     win.addEventListener("pointerup", onUp);
 
     return {
+      /** step n cards (positive = next) */
+      goto: function (n) { A = 0; k = Math.round(k) + n; },
+      /** drive the helix from outside (e.g. scroll), in cards */
+      setPosition: function (x) { A = 0; k = x; },
+      get position() { return O; },
       destroy: function () {
+        dead = true;
         cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
         root.removeEventListener("pointerdown", onDown); win.removeEventListener("pointermove", onMove); win.removeEventListener("pointerup", onUp);
         var lc = gl.getExtension("WEBGL_lose_context"); if (lc) lc.loseContext();

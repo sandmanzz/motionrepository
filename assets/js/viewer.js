@@ -32,13 +32,14 @@
 
   var frame = el("div", "viewer__frame");
   var iframe = document.createElement("iframe");
-  iframe.src = folder + "index.html";
+  var startVariant = new URLSearchParams(location.search).get("v");
+  iframe.src = folder + "index.html" + (startVariant ? "?v=" + encodeURIComponent(startVariant) : "");
   iframe.title = m.title + " demo";
   frame.appendChild(iframe);
   root.appendChild(frame);
 
-  // Motion berbasis scroll/sticky (registry: frame: "viewport") butuh viewport asli di dalam iframe:
-  // frame setinggi layar dan demo di-scroll di dalamnya. Kalau tidak, 100vh di dalam iframe ikut membesar tanpa henti.
+  // Scroll/sticky-based motions (registry: frame: "viewport") need a real viewport inside the iframe:
+  // the frame is screen-height and the demo scrolls inside it. Otherwise 100vh inside the iframe keeps growing endlessly.
   if (m.frame === "viewport") {
     frame.classList.add("viewer__frame--viewport");
   } else {
@@ -48,8 +49,8 @@
     });
   }
 
-  // Samakan tinggi frame dengan tinggi demo supaya tidak ada scroll di dalam scroll.
-  // Di file:// akses ke dokumen iframe diblokir -> tinggi default dari CSS tetap dipakai.
+  // Match the frame height to the demo height so there is no scroll inside a scroll.
+  // On file:// access to the iframe document is blocked -> the default CSS height is kept.
   function fit() {
     try {
       var h = iframe.contentDocument.documentElement.scrollHeight;
@@ -106,6 +107,24 @@
       files.appendChild(li);
     });
     row("Files", files);
+  }
+  // Concept variants (registry: variants): each opens the same demo with ?v=<id>; the demo also has its own switcher.
+  if (m.variants && m.variants.length) {
+    var vl = el("ul", "variants");
+    m.variants.forEach(function (v) {
+      var li = el("li");
+      var a = el("a", "", v.label);
+      a.href = "viewer.html?m=" + encodeURIComponent(m.id) + (v.id === m.variants[0].id ? "" : "&v=" + encodeURIComponent(v.id));
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        iframe.src = folder + "index.html" + (v.id === m.variants[0].id ? "" : "?v=" + encodeURIComponent(v.id));
+        try { history.replaceState(null, "", a.href); } catch (err) {}
+      });
+      li.appendChild(a);
+      li.appendChild(el("span", "muted", " — " + v.concept + ". " + v.business));
+      vl.appendChild(li);
+    });
+    row("Variants", vl);
   }
   row("Stack", (m.stack || []).join(", "));
   row("Tags", (m.tags || []).map(function (t) { return "#" + t; }).join("  "));

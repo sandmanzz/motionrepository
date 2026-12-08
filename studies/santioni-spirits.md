@@ -1,268 +1,268 @@
-# Studi: Santioni Spirits
+# Study: Santioni Spirits
 
-> Situs: https://santionispirits.com/ · Dibuat oleh **Active Theory** (visual & engineering) dan **Plan8** (suara).
-> Dipelajari 2026-11-19 dari kode produksi (`app.js` 2 MB, `compiled.vs` 150+ shader, `uil.json`), DOM, dan network.
-> Versi ringan yang sudah dibuat di library ini: [`motions/ink-comic`](../motions/ink-comic/).
-
----
-
-## 1. Ringkasan satu paragraf
-
-Santioni adalah **komik interaktif satu halaman** untuk merek minuman. Halaman di-scroll vertikal. Di balik layar, satu kamera WebGL turun melewati **18 adegan 3D yang ditumpuk vertikal**. Setiap adegan dirender real-time dengan shader yang meniru **ukiran tinta** dalam tiga warna. Tekstur tinta sengaja "bergetar" di 8 fps, sementara scroll dan kursor tetap mulus di 60 fps. Narasi suara diputar hanya saat pengguna **berhenti scroll**, dan kata-katanya menyala merah satu per satu seperti karaoke. Di akhir cerita, komik berubah menjadi halaman produk biasa (DOM) dengan bahasa visual yang sama.
+> Site: https://santionispirits.com/ · Made by **Active Theory** (visual & engineering) and **Plan8** (sound).
+> Studied 2026-11-19 from production code (`app.js` 2 MB, `compiled.vs` 150+ shaders, `uil.json`), the DOM, and the network.
+> The light version already built in this library: [`motions/ink-comic`](../motions/ink-comic/).
 
 ---
 
-## 2. How it's designed (desain)
+## 1. One-paragraph summary
 
-### 2.1 Konsep & narasi
-- **Tagline**: "Indulge now, atone later." Tokoh pengembara berjubah (peziarah/biarawan) berjalan di "negeri kosong", menemukan katedral, memilih minuman, menuang, lalu melayang, dan cerita berakhir di koleksi "Notturno".
-- **Struktur bab** mengikuti urutan adegan:
+Santioni is a **single-page interactive comic** for a drinks brand. The page scrolls vertically. Behind the scenes, one WebGL camera descends through **18 vertically stacked 3D scenes**. Each scene is rendered in real time with shaders that imitate **ink engraving** in three colors. The ink texture deliberately "jitters" at 8 fps, while scroll and cursor stay smooth at 60 fps. Voice narration plays only when the user **stops scrolling**, and its words light up red one by one like karaoke. At the end of the story, the comic turns into a regular product page (DOM) with the same visual language.
 
-| # | Adegan | Tinggi (layar) | Peran naratif | Interaksi |
+---
+
+## 2. How it's designed
+
+### 2.1 Concept & narrative
+- **Tagline**: "Indulge now, atone later." A robed wanderer (pilgrim/monk) walks through an "empty land", finds a cathedral, chooses a drink, pours it, then floats, and the story ends at the "Notturno" collection.
+- **Chapter structure** follows the order of the scenes:
+
+| # | Scene | Height (screens) | Narrative role | Interaction |
 | --- | --- | --- | --- | --- |
-| 0 | Wander | 2.5 | Pembuka: tokoh berjalan dalam kabut | Scroll, kursor mengaduk awan |
-| 1 | Profile | 1.25 | Close-up wajah | Scroll |
-| 2 | Approach | 2 (mobile 1.25) | Mendekati portal | Scroll (suara portal) |
-| 3 | Near | 3 | Makin dekat | Scroll |
-| 4 | Hand | 1.5 | Tangan dan air | Tombol cakram "hold" |
-| 5 | Target | auto | Titik tuju | Scroll |
-| 6 | Transition | 2 (margin −0.1) | Tirai tinta / retak | Scroll |
-| 7 | Cathedral | 4 (margin −0.5) | Katedral, babak baru | Scroll |
-| 8 | DrinkSelection | 2.5 | Memilih botol | Carousel, hover botol |
-| 9 | DrinkPour | 4 | Menuang minuman | Tahan untuk menuang |
-| 10 | AntiGravity | 2 | Daun/benda melayang | Tahan, tarik, lepas |
-| 11 | PillarCrumble | 1.25 | Pilar runtuh | Scroll |
-| 12 | Colosseum | 3.25 | Batu melayang, judul | Scroll |
-| 13 | Taste | auto | Transisi ke konten DOM | — |
-| 14–17 | Collection, Products, Retail, Footer | auto | Konten merek biasa | Link, carousel |
+| 0 | Wander | 2.5 | Opening: the figure walks in fog | Scroll, cursor stirs the clouds |
+| 1 | Profile | 1.25 | Close-up of the face | Scroll |
+| 2 | Approach | 2 (mobile 1.25) | Approaching the portal | Scroll (portal sound) |
+| 3 | Near | 3 | Getting closer | Scroll |
+| 4 | Hand | 1.5 | Hand and water | Disc button "hold" |
+| 5 | Target | auto | Destination point | Scroll |
+| 6 | Transition | 2 (margin −0.1) | Ink curtain / crack | Scroll |
+| 7 | Cathedral | 4 (margin −0.5) | Cathedral, new chapter | Scroll |
+| 8 | DrinkSelection | 2.5 | Choosing a bottle | Carousel, bottle hover |
+| 9 | DrinkPour | 4 | Pouring the drink | Hold to pour |
+| 10 | AntiGravity | 2 | Leaves/objects floating | Hold, pull, release |
+| 11 | PillarCrumble | 1.25 | Pillar collapses | Scroll |
+| 12 | Colosseum | 3.25 | Floating stones, title | Scroll |
+| 13 | Taste | auto | Transition to DOM content | — |
+| 14–17 | Collection, Products, Retail, Footer | auto | Regular brand content | Link, carousel |
 
-- **Ritme**: adegan panjang (3–4 layar) dipakai untuk momen "wah", adegan pendek (1.25) untuk close-up. Margin negatif membuat adegan saling tumpang-tindih, sehingga transisinya terasa menyatu.
+- **Rhythm**: long scenes (3–4 screens) are used for "wow" moments, short scenes (1.25) for close-ups. Negative margins make scenes overlap, so transitions feel seamless.
 
-### 2.2 Bahasa visual
-- **Palet** (diambil dari kode):
+### 2.2 Visual language
+- **Palette** (taken from the code):
 
-| Peran | Warna |
+| Role | Color |
 | --- | --- |
-| Tinta | `#111111` / `#121212` / `#181818` |
-| Langit gelap | `#2c2c2e` (`44,44,46`) |
-| Jubah / cokelat krem | `#ae9c74` |
-| Kertas | putih + blue-noise |
-| Aksen / karaoke | `#c82924` |
-| Layar loader | `#1d1d1d` |
+| Ink | `#111111` / `#121212` / `#181818` |
+| Dark sky | `#2c2c2e` (`44,44,46`) |
+| Robe / cream-brown | `#ae9c74` |
+| Paper | white + blue-noise |
+| Accent / karaoke | `#c82924` |
+| Loader screen | `#1d1d1d` |
 
-- **Tipografi**:
-  - **Charles Rosie**: tulisan tangan, untuk logo dan header.
-  - **PP Nikkei Maru Ultrabold/Regular**: membulat, KAPITAL, untuk kotak teks komik, tombol, dan kursor.
-  - **GT Era Text Light**: teks panjang.
-  - Teks di dalam WebGL memakai **MSDF** (atlas `*.png` + `*.json`), jadi tetap tajam di zoom berapa pun.
-- **Bahasa komik**:
-  - Panel bertepi pena 3px dengan tepi bergetar.
-  - Panel kecil miring yang muncul dari titik tengahnya.
-  - Kotak narasi putih bertepi hitam.
-  - Garis angin dan garis tanah berupa coretan.
-- **Prinsip "digambar tangan"**:
-  1. Tekstur tinta selalu di **frame rate rendah** (`floor(time·8)/8`), sedangkan gerak kamera dan scroll di 60 fps.
-  2. Semua tepi tajam memakai threshold ber-antialias (`aastep` + `fwidth`), bukan gradasi.
-  3. Hanya 2–3 warna per objek. Bentuk lahir dari *threshold* noise, bukan dari gambar.
-  4. Garis tidak pernah lurus sempurna: bingkai header adalah SVG path dengan titik-titik yang digoyang (`M0 0 L0 0.75 L10 −0.70 …`) plus `vector-effect: non-scaling-stroke`.
+- **Typography**:
+  - **Charles Rosie**: handwriting, for the logo and headers.
+  - **PP Nikkei Maru Ultrabold/Regular**: rounded, ALL CAPS, for comic text boxes, buttons, and the cursor.
+  - **GT Era Text Light**: long-form text.
+  - Text inside WebGL uses **MSDF** (`*.png` atlas + `*.json`), so it stays sharp at any zoom.
+- **Comic language**:
+  - Panels with a 3px pen edge and a trembling border.
+  - Small tilted panels that pop out from their center point.
+  - White narration boxes with a black border.
+  - Wind lines and ground lines drawn as scribbles.
+- **"Hand-drawn" principles**:
+  1. Ink texture is always at a **low frame rate** (`floor(time·8)/8`), while camera motion and scroll run at 60 fps.
+  2. All sharp edges use an anti-aliased threshold (`aastep` + `fwidth`), not gradients.
+  3. Only 2–3 colors per object. Shapes are born from noise *thresholds*, not from images.
+  4. Lines are never perfectly straight: the header frame is an SVG path with jittered points (`M0 0 L0 0.75 L10 −0.70 …`) plus `vector-effect: non-scaling-stroke`.
 
-### 2.3 Desain interaksi
-- **Kursor khusus** (`GLUICursor`): cakram putih berlabel (mis. "GRAB"/"HOLD") digambar di WebGL. Kursor mengikuti mouse dengan lerp 0.1, dan bentuknya diregangkan sesuai kecepatan mouse (`uVelocity`).
-- **Tombol cakram** (`GLUIDiscButton`): bulatan 120px dengan hitbox 1.3×. Momen interaktif umumnya "tahan" (hold to pour, hold to levitate), tidak sekadar klik.
-- **Kursor sebagai cairan**: di desktop ada simulasi fluida (`MouseFluid`: advection, divergence, pressure, vorticity, splat). Masker fluidanya dipakai shader langit, border, dan komposit, sehingga kursor seolah menggosok tinta.
-- **Tilt DOM**: elemen `[data-tilt]` ikut miring sesuai posisi kamera (±20° / ±5°), sehingga DOM terasa satu ruang dengan 3D.
-- **Gerbang usia**: produk alkohol, jadi konten di-`inert` sampai pengguna menyetujui. Gerbang ini juga dipakai untuk membuka kunci Web Audio, karena audio butuh gestur pengguna.
+### 2.3 Interaction design
+- **Custom cursor** (`GLUICursor`): a white disc with a label (e.g. "GRAB"/"HOLD") drawn in WebGL. The cursor follows the mouse with lerp 0.1, and its shape is stretched by mouse speed (`uVelocity`).
+- **Disc button** (`GLUIDiscButton`): a 120px circle with a 1.3× hitbox. Interactive moments are generally "hold" (hold to pour, hold to levitate), not just a click.
+- **Cursor as liquid**: on desktop there is a fluid simulation (`MouseFluid`: advection, divergence, pressure, vorticity, splat). The fluid mask is used by the sky shader, the border, and the composite, so the cursor appears to rub the ink.
+- **DOM tilt**: `[data-tilt]` elements tilt with the camera position (±20° / ±5°), so the DOM feels like one space with the 3D.
+- **Age gate**: the product is alcohol, so content is `inert` until the user agrees. The gate is also used to unlock Web Audio, since audio needs a user gesture.
 
-### 2.4 Desain suara (Plan8)
-- **Drone berlapis**: 5 lapisan drone dicrossfade berdasarkan `scrollProgress` adegan kunci (Approach, Cathedral, AntiGravity, Taste). Musik "berubah babak" mengikuti posisi cerita.
-- **Ambient**: volume angin mengikuti posisi scroll (keras di awal, pudar sekitar unit 22–30), dan jazz naik di Taste.
-- **One-shot**:
-  - Langkah kaki (7 variasi di dalam dan 6 di luar ruangan).
-  - Ketikan kotak teks (6 variasi).
-  - Carousel, hover botol, tuang (start/hold/stop), portal, anti-gravitasi, retak transisi, dan klik UI.
-- **Transisi adegan**: suara masuk/keluar diputar saat adegan baru menjadi terlihat, sesuai arah scroll.
-- **Voice-over**: 16 klip MP3, masing-masing dengan **timestamp per kata** (format ElevenLabs: `words[{text,start,end,type}]`).
+### 2.4 Sound design (Plan8)
+- **Layered drones**: 5 drone layers are crossfaded based on the `scrollProgress` of key scenes (Approach, Cathedral, AntiGravity, Taste). The music "changes chapters" following the story position.
+- **Ambient**: wind volume follows scroll position (loud at the start, fading around units 22–30), and jazz rises in Taste.
+- **One-shots**:
+  - Footsteps (7 variations indoors and 6 outdoors).
+  - Text box typing (6 variations).
+  - Carousel, bottle hover, pour (start/hold/stop), portal, anti-gravity, transition crack, and UI click.
+- **Scene transitions**: in/out sounds play when a new scene becomes visible, depending on scroll direction.
+- **Voice-over**: 16 MP3 clips, each with **per-word timestamps** (ElevenLabs format: `words[{text,start,end,type}]`).
 
-### 2.5 Aksesibilitas & ketahanan
-- Teks yang digambar di WebGL juga ada di DOM sebagai `.sr-only` (`clip-path: inset(50%)`), jadi pembaca layar tetap bisa membacanya.
-- Ada `RotatePrompt` (minta pengguna memutar layar), cookie banner, dan audio toggle.
-- Mobile mendapat versi lebih ringan: lerp scroll 0.9 (hampir native), tanpa fluida, tanpa gerak "gaze", dan tinggi adegan diinterpolasi dari 1600px ke 393px.
+### 2.5 Accessibility & resilience
+- Text drawn in WebGL also exists in the DOM as `.sr-only` (`clip-path: inset(50%)`), so screen readers can still read it.
+- There is a `RotatePrompt` (asks the user to rotate the screen), a cookie banner, and an audio toggle.
+- Mobile gets a lighter version: scroll lerp 0.9 (almost native), no fluid, no "gaze" motion, and scene height interpolated from 1600px to 393px.
 
 ---
 
-## 3. How it works (cara kerja runtime)
+## 3. How it works (runtime)
 
-### 3.1 Arsitektur halaman
+### 3.1 Page architecture
 ```
-<canvas>  ← satu WebGL, layar penuh, DPR dibatasi
+<canvas>  ← one WebGL, full screen, DPR capped
 Story (Frag3D)
- ├─ kamera perspektif, ikut scroll
- ├─ 18 Scene (BaseView) ── masing-masing punya pasangan DOM: <Nama>UI
- │    group 3D diposisikan di "world units" setara posisi DOM-nya
- ├─ NukePass "CompositeShader"  ← post-process layar penuh
- ├─ Scrollbar GL, AudioToggleGl, HeaderMenu (DOM), CookieBanner, RotatePrompt
- └─ storyRoot (DOM) ← kolom div berurutan; tingginya = total panjang scroll
+ ├─ perspective camera, follows scroll
+ ├─ 18 Scene (BaseView) ── each has a DOM counterpart: <Name>UI
+ │    3D group positioned in "world units" equivalent to its DOM position
+ ├─ NukePass "CompositeShader"  ← full-screen post-process
+ ├─ GL Scrollbar, AudioToggleGl, HeaderMenu (DOM), CookieBanner, RotatePrompt
+ └─ storyRoot (DOM) ← column of sequential divs; its height = total scroll length
 ```
-- **Kunci:** DOM menentukan tinggi dan urutan, WebGL menentukan tampilan. Setiap `*UI` adalah div dengan `--height: tinggi × Stage.height`, dan `order` flex sesuai urutan adegan. Konten akhir (Taste dan seterusnya) memang konten DOM sungguhan dengan tinggi `auto`. 3D membaca tinggi itu.
-- **Layout 3D** (`setLayout`): `heightWorld = tinggi × screenHeightWorld`. Grup adegan diletakkan di `y = 0.5·layar − totalSebelumnya − 0.5·heightWorld`. Akumulasi `totalHeight` termasuk margin (bisa negatif). Saat resize, semuanya dihitung ulang dari nol.
-- **Scroll virtual** (`Scroll`): target scroll menerima wheel, drag (mobile), dan keyboard. Nilai aktual mengejar target dengan faktor 0.5 per frame, lalu `Story` melerp lagi (`lerpDelta` 0.08 desktop / 0.9 mobile). Nilai akhir dikali `unitsPerPixelY` menjadi posisi Y kamera.
-- **Kemiringan kamera dari kecepatan scroll**: `rotation.x = clamp(lerp(0.002 × deltaScroll), ±0.2)`. Scroll cepat membuat kamera sedikit menunduk/mendongak, sehingga terasa bermassa.
-- **Culling per adegan** (`toggleVisibility`): adegan hanya dirender jika rentang world-nya beririsan dengan layar (ditambah padding 0.1). Setiap adegan mendapat `scrollProgress` 0..1 (dari bawah layar masuk sampai atas keluar) yang menjadi penggerak semua animasinya.
-- **Clipping per adegan**: shader memakai `uDiscardTop` / `uDiscardBottom` (dalam NDC) untuk membuang piksel di luar "pita" adegannya. Adegan yang tumpang-tindih tidak saling bocor.
+- **Key point:** the DOM determines height and order, WebGL determines appearance. Each `*UI` is a div with `--height: height × Stage.height`, and a flex `order` matching the scene order. The final content (Taste onward) is real DOM content with `auto` height. The 3D reads that height.
+- **3D layout** (`setLayout`): `heightWorld = height × screenHeightWorld`. The scene group is placed at `y = 0.5·screen − totalBefore − 0.5·heightWorld`. The `totalHeight` accumulation includes margins (which can be negative). On resize, everything is recomputed from scratch.
+- **Virtual scroll** (`Scroll`): the scroll target receives wheel, drag (mobile), and keyboard. The actual value chases the target by a factor of 0.5 per frame, then `Story` lerps again (`lerpDelta` 0.08 desktop / 0.9 mobile). The final value multiplied by `unitsPerPixelY` becomes the camera Y position.
+- **Camera tilt from scroll speed**: `rotation.x = clamp(lerp(0.002 × deltaScroll), ±0.2)`. Fast scrolling makes the camera tip slightly down/up, so it feels like it has mass.
+- **Per-scene culling** (`toggleVisibility`): a scene is rendered only if its world range intersects the screen (plus 0.1 padding). Each scene gets a `scrollProgress` 0..1 (from entering at the bottom of the screen to leaving at the top) that drives all its animation.
+- **Per-scene clipping**: shaders use `uDiscardTop` / `uDiscardBottom` (in NDC) to discard pixels outside the scene's "band". Overlapping scenes do not leak into each other.
 
-### 3.2 Pipeline render
-1. **Render adegan** ke render target.
-2. **Panel kecil (FloatingFrame)**: objek yang sama dirender ulang dengan kamera atau parameter lain, lalu dipotong per piksel ke segi empat 4 titik (fungsi `isLeft` per sisi → SDF). Lebar garis tepi = `3px × DPR × fwidth`. Sudut bergerak dari `uCenter` ke titik akhir (`uTransition`), dan tepinya diberi noise ber-frame-rate rendah.
-3. **Komposit** (`CompositeShader`): blue-noise yang **ikut bergeser bersama scroll** (`uScrollY × 1.5`) di-multiply 10% sebagai butiran kertas. Saat gerbang usia aktif, masker fluida dari kursor mencerahkan area yang disapu.
-4. **Teks kotak narasi** dirender terpisah setelah post-process (`BEFORE_POST_RENDER`, `autoClear=false`) agar tetap tajam.
+### 3.2 Render pipeline
+1. **Render the scene** to a render target.
+2. **Small panels (FloatingFrame)**: the same object is re-rendered with another camera or parameters, then clipped per pixel to a 4-point quadrilateral (`isLeft` function per side → SDF). Edge line width = `3px × DPR × fwidth`. The corners move from `uCenter` to the end points (`uTransition`), and the edge gets low-frame-rate noise.
+3. **Composite** (`CompositeShader`): blue-noise that **shifts along with scroll** (`uScrollY × 1.5`) is multiplied at 10% as paper grain. When the age gate is active, the fluid mask from the cursor brightens the swept area.
+4. **Narration box text** is rendered separately after post-process (`BEFORE_POST_RENDER`, `autoClear=false`) so it stays sharp.
 
-### 3.3 Shader kunci (resep)
+### 3.3 Key shaders (recipes)
 
-**Ukiran tokoh** (`FloatingFrameBaseShader`, `SkinShader`, `StaticCharacterBaseShader`):
+**Character engraving** (`FloatingFrameBaseShader`, `SkinShader`, `StaticCharacterBaseShader`):
 ```glsl
 lighting   = dot(normal, lightDir);
 lines      = texture(tLines, rotatedPos.xy * tile + vec2(-steppedTime*3., 0.)).r * 2. - 1.;
-mid        = aastep(0.0, lighting + lines*0.1);      // batas terang/gelap bergerigi oleh garis
-masked     = lines + max(lighting,0.)*0.7;           // garis menipis di area terang
-masked    += noise * pow(max(lighting,0.),2.) * 3.;  // pecah jadi titik di area paling terang
+mid        = aastep(0.0, lighting + lines*0.1);      // light/dark boundary jagged by the lines
+masked     = lines + max(lighting,0.)*0.7;           // lines thin out in bright areas
+masked    += noise * pow(max(lighting,0.),2.) * 3.;  // breaks into dots in the brightest areas
 masked     = aastep(0.01, masked);
-color      = mix(black, tan, mid) * masked;          // + topeng kulit/mata/latar dari vertex attribute colorid
+color      = mix(black, tan, mid) * masked;          // + skin/eye/background masks from the colorid vertex attribute
 ```
-- Koordinat garis berasal dari **posisi objek yang diputar** (bukan UV), jadi arsir tetap miring konsisten seperti ukiran.
-- `colorid` per vertex menandai kulit, mata, iris, dan latar. Setiap area mendapat warna datar sendiri.
-- Gerak "idle" dibuat di vertex shader: rotasi kecil dengan waktu yang dibulatkan (`floor(t·8)`), seperti animasi stop-motion.
+- Line coordinates come from the **rotated object position** (not UV), so the hatching stays consistently slanted like an engraving.
+- `colorid` per vertex marks skin, eyes, iris, and background. Each area gets its own flat color.
+- "Idle" motion is made in the vertex shader: a small rotation with rounded time (`floor(t·8)`), like stop-motion animation.
 
-**Langit & awan** (`WanderBackgroundShader`, `WanderSkyShader`):
+**Sky & clouds** (`WanderBackgroundShader`, `WanderSkyShader`):
 ```glsl
 uv     = vUv*3 - stepped(time)*drift;
 noise  = tex(clouds, uv*.75) * tex(clouds, uv + t*.5);  noise = pow(clamp(noise,0,1), 2);
 value  = halo*1.75 + horizon*1.95; value = value*.5 + .325;
 value -= (1-noise²)*.6 + roughNoise*.35;  value += fluidMask*.03;
-scan   = pow(smoothstep(0,.8,vUv.y) - scrollProgress, 2);   // awan "disapu" masuk oleh scroll
-alpha  = aastep(scan, value);                                // noda tinta bertepi tajam
+scan   = pow(smoothstep(0,.8,vUv.y) - scrollProgress, 2);   // clouds are "swept" in by scroll
+alpha  = aastep(scan, value);                                // sharp-edged ink blot
 ```
 
-**Garis angin** (`WindLinesSketchShader`): kurva 3D dari JSON (Blender → `wind-curves.json`). Di vertex shader setiap titik diproyeksikan, lalu diberi normal layar dan diekstrusi menjadi pita setebal `0.01 × w`. Di fragment shader pita dipotong noise per-garis (`vRandom`) dengan waktu dibulatkan, sehingga terlihat sebagai coretan putus-putus yang mengalir.
+**Wind lines** (`WindLinesSketchShader`): 3D curves from JSON (Blender → `wind-curves.json`). In the vertex shader each point is projected, given a screen normal, and extruded into a ribbon `0.01 × w` thick. In the fragment shader the ribbon is cut by per-line noise (`vRandom`) with rounded time, so it looks like flowing dashed scribbles.
 
-**Bingkai panel besar** (`WanderBorderShader`): mesh border dengan atribut `inner/outer/dist`. Padding bingkai = `max(uProgress, expoIn(expoOut(scroll)))`, sehingga bingkai menyusut dari layar penuh ke posisinya saat scroll atau intro. Lebarnya dibatasi `uMaxWidth` 2100px.
+**Large panel frame** (`WanderBorderShader`): a border mesh with `inner/outer/dist` attributes. Frame padding = `max(uProgress, expoIn(expoOut(scroll)))`, so the frame shrinks from full screen to its position on scroll or intro. Its width is capped by `uMaxWidth` 2100px.
 
-**Tirai transisi** (`TransitionLineShader`): gradasi hitam-ke-putih ditambah noise dan tekstur garis, lalu di-threshold `step(0.4)`. Hasilnya tepi tinta bergerigi yang menyapu layar saat scroll.
+**Transition curtain** (`TransitionLineShader`): a black-to-white gradient plus noise and a line texture, then thresholded with `step(0.4)`. The result is a jagged ink edge that sweeps across the screen on scroll.
 
-**Kotak teks** (`BorderBGShader`): tepi 3px yang ketebalannya digoyang noise ber-8fps.
+**Text box** (`BorderBGShader`): a 3px edge whose thickness is jittered by 8 fps noise.
 
-**Karaoke** (`TextBoxTextShader`): setiap glyph membawa atribut `vKaraoke = (start, end)` dari timestamp. Glyph menyala merah saat `uKaraokeTime` berada di antara keduanya, dengan transisi lembut 0.4 detik.
+**Karaoke** (`TextBoxTextShader`): each glyph carries a `vKaraoke = (start, end)` attribute from the timestamps. A glyph lights up red when `uKaraokeTime` is between the two, with a soft 0.4 second transition.
 
-### 3.4 Sistem narasi (VOManager)
-1. Kotak teks yang masuk layar memanggil `addToQueue(id)`.
-2. Setiap frame: jika |delta scroll| > 0.6, catat sebagai "aktif". Narasi diputar hanya jika pengguna diam ≥ 100 ms dan tidak ada narasi lain yang sedang diputar.
-3. Saat diputar: one-shot `vo-<id>`, lalu `startVoAnimation(timestamps)` → karaoke berjalan.
-4. Selesai: status direset. Scroll ke atas (`scrollToTop`) membersihkan antrean.
+### 3.4 Narration system (VOManager)
+1. A text box entering the screen calls `addToQueue(id)`.
+2. Every frame: if |scroll delta| > 0.6, mark as "active". Narration plays only if the user has been still for ≥ 100 ms and no other narration is playing.
+3. When playing: one-shot `vo-<id>`, then `startVoAnimation(timestamps)` → karaoke runs.
+4. When finished: state is reset. Scrolling to the top (`scrollToTop`) clears the queue.
 
-> **Inti UX-nya:** suara tidak pernah menyaingi gerak. Cerita "berbicara" saat pengguna berhenti untuk melihat.
+> **The UX core:** sound never competes with motion. The story "speaks" when the user stops to look.
 
 ---
 
-## 4. How it's built (cara pembuatan & produksi)
+## 4. How it's built (build & production)
 
 ### 4.1 Stack
-- **Hydra** (framework internal Active Theory):
-  - Komponen `Class(function X(){ Inherit(this, …) })`.
-  - Komponen kebanyakan dihasilkan oleh *compiler* fragmen (`fragName`, `initClass`, `createFragment`).
-  - State global `AppState`, event `fire/listen/bind`, `startRender(fn, RenderManager.BEFORE_RENDER/AFTER_LOOPS)`.
+- **Hydra** (Active Theory's internal framework):
+  - Components `Class(function X(){ Inherit(this, …) })`.
+  - Most components are generated by a fragment *compiler* (`fragName`, `initClass`, `createFragment`).
+  - Global state `AppState`, events `fire/listen/bind`, `startRender(fn, RenderManager.BEFORE_RENDER/AFTER_LOOPS)`.
   - Render pipeline `World.NUKE` (post-process).
-- **UIL**: editor visual milik Active Theory. Hampir semua angka (warna, posisi, threshold, kurva tween) bisa disetel di panel UIL saat pengembangan, lalu dibekukan ke `uil.json` (270 KB) untuk produksi. Setiap uniform shader otomatis muncul di panel kecuali ditandai `ignoreUIL`.
-- **Shader** ditulis per file `.glsl` dengan blok `#!ATTRIBUTES / #!UNIFORMS / #!VARYINGS / #!SHADER: Vertex/Fragment` dan `#require(lib.glsl)`. Semuanya dibundel menjadi satu file `compiled.vs`.
-- **Lottie** hanya untuk animasi loader.
+- **UIL**: Active Theory's visual editor. Almost every number (colors, positions, thresholds, tween curves) can be tuned in the UIL panel during development, then frozen into `uil.json` (270 KB) for production. Every shader uniform automatically appears in the panel unless marked `ignoreUIL`.
+- **Shaders** are written per `.glsl` file with `#!ATTRIBUTES / #!UNIFORMS / #!VARYINGS / #!SHADER: Vertex/Fragment` blocks and `#require(lib.glsl)`. Everything is bundled into a single `compiled.vs` file.
+- **Lottie** only for the loader animation.
 
-### 4.2 Pipeline aset
-| Jenis | Format | Catatan |
+### 4.2 Asset pipeline
+| Type | Format | Notes |
 | --- | --- | --- |
-| Model & rig | glTF + **Draco** (wasm decoder) | Karakter ber-skinning (`skinning.glsl`), animasi diputar di GPU |
-| Tekstur | **KTX2 / Basis** (transcoder wasm) dan PNG/JPG | Tekstur kecil yang di-*tile*: `lines.jpg`, `perlin.png`, `clouds_noise.png`, `cell_noise.png`, `bluenoise0.png` |
-| HDR / IBL | WebP + **gain-map** (`_sdr.webp`, `_gainmap.webp`, `_metadata.json`) | Untuk botol kaca PBR (refraksi) |
-| Kurva | JSON (`*-curves.json`) | Garis angin dan tanah diekspor dari tool 3D |
-| Teks GL | MSDF (`Font.png` + `Font.json`) | Teks tajam di WebGL |
-| Suara | OGG (efek), MP3 (narasi) | Timestamp narasi berupa JSON per klip |
+| Models & rigs | glTF + **Draco** (wasm decoder) | Skinned characters (`skinning.glsl`), animation played on the GPU |
+| Textures | **KTX2 / Basis** (wasm transcoder) and PNG/JPG | Small *tiled* textures: `lines.jpg`, `perlin.png`, `clouds_noise.png`, `cell_noise.png`, `bluenoise0.png` |
+| HDR / IBL | WebP + **gain-map** (`_sdr.webp`, `_gainmap.webp`, `_metadata.json`) | For PBR glass bottles (refraction) |
+| Curves | JSON (`*-curves.json`) | Wind and ground lines exported from the 3D tool |
+| GL text | MSDF (`Font.png` + `Font.json`) | Sharp text in WebGL |
+| Sound | OGG (effects), MP3 (narration) | Narration timestamps as JSON per clip |
 
-- **Worker threads** (`hydra-thread.js` ×8): decode dan loading aset dilakukan di luar main thread, jadi scroll tidak tersendat saat aset masuk.
-- **Preload per adegan**: `Initializer3D.uploadAll(group)` meng-upload geometri dan tekstur ke GPU sebelum adegan terlihat (menghindari *jank* saat pertama kali tampil).
+- **Worker threads** (`hydra-thread.js` ×8): asset decoding and loading happen off the main thread, so scroll doesn't stutter as assets arrive.
+- **Per-scene preload**: `Initializer3D.uploadAll(group)` uploads geometry and textures to the GPU before the scene becomes visible (avoids *jank* on first display).
 
-### 4.3 Proses produksi (direkonstruksi)
-1. **Naskah dan storyboard komik**: bab, kalimat narasi, dan momen interaksi (tuang, tahan, tarik).
-2. **Narasi direkam/disintesis**, lalu ditranskrip dengan timestamp per kata.
-3. **3D**: tokoh dimodel dan di-rig, ditambah prop (botol, pilar, batu, daun). Kurva angin dan tanah digambar di Blender lalu diekspor ke JSON.
-4. **Look-dev shader** per adegan di UIL, ditambah playground (`isPlayground`) untuk menguji satu adegan secara terisolasi.
-5. **Layout scroll**: tinggi setiap adegan dalam satuan layar, ditambah margin negatif untuk tumpang-tindih.
-6. **Desain suara** (Plan8): drone per babak, one-shot, transisi, dan mix berbasis progres scroll.
-7. **Optimasi**: Draco, KTX2, worker, culling per adegan, DPR dibatasi, jalur mobile terpisah.
+### 4.3 Production process (reconstructed)
+1. **Script and comic storyboard**: chapters, narration sentences, and interaction moments (pour, hold, pull).
+2. **Narration recorded/synthesized**, then transcribed with per-word timestamps.
+3. **3D**: characters modeled and rigged, plus props (bottle, pillar, stone, leaf). Wind and ground curves drawn in Blender and exported to JSON.
+4. **Shader look-dev** per scene in UIL, plus a playground (`isPlayground`) to test a single scene in isolation.
+5. **Scroll layout**: each scene's height in screen units, plus negative margins for overlap.
+6. **Sound design** (Plan8): drone per chapter, one-shots, transitions, and a scroll-progress-based mix.
+7. **Optimization**: Draco, KTX2, workers, per-scene culling, capped DPR, separate mobile path.
 
-### 4.4 Kenapa terasa mulus
-- Satu canvas dan satu kamera, tanpa reflow DOM di setiap frame. DOM hanya di-`translate3d`.
-- Hanya adegan yang terlihat yang dirender (culling + discard pita).
-- Scroll dua tahap: target dikejar 0.5, lalu kamera dilerp 0.08 (desktop).
-- Aset di-decode di worker dan di-upload ke GPU sebelum dibutuhkan.
-- "Kasar" yang disengaja (8 fps) hanya ada di **tekstur**, bukan di **gerak**.
+### 4.4 Why it feels smooth
+- One canvas and one camera, no DOM reflow every frame. The DOM is only `translate3d`'d.
+- Only visible scenes are rendered (culling + band discard).
+- Two-stage scroll: the target is chased at 0.5, then the camera is lerped at 0.08 (desktop).
+- Assets are decoded in workers and uploaded to the GPU before they are needed.
+- The deliberate "roughness" (8 fps) exists only in the **texture**, not in the **motion**.
 
 ---
 
-## 5. Playbook: memakai teknik ini di website apa pun
+## 5. Playbook: using these techniques on any website
 
-Bagian ini dirancang supaya bisa dipakai untuk merek atau tema apa pun, bukan hanya komik.
+This section is designed to be usable for any brand or theme, not just comics.
 
-### 5.1 Pola yang bisa dibawa ke mana saja
-| Pola | Inti | Kapan dipakai | Versi murah (tanpa 3D) |
+### 5.1 Patterns you can take anywhere
+| Pattern | Core | When to use | Cheap version (no 3D) |
 | --- | --- | --- | --- |
-| **Cerita = tumpukan adegan** | Tinggi adegan dalam satuan layar; adegan mendapat `progress` 0..1; culling | Landing page bercerita, peluncuran produk, laporan tahunan | Section `position: sticky` + progres scroll per section (seperti `akaru-projects`) |
-| **DOM menentukan tinggi, kanvas menentukan tampilan** | `*UI` div = panjang scroll; grup visual mengikuti `offsetTop` | Situs WebGL yang tetap SEO-friendly dan bisa dibaca | Kanvas fixed + section DOM transparan |
-| **Gerak 60 fps, tekstur 8 fps** | `floor(time·8)/8` untuk noise/garis | Gaya ilustrasi, tangan, zine, kartun, cat air, kapur | SVG `feTurbulence` dengan seed berganti 8×/detik, atau sprite 3 frame bergantian |
-| **Bentuk dari threshold noise** | `aastep(threshold, noise × gradasi)` | Awan, asap, cat tumpah, transisi organik, reveal | Canvas 2D + `ImageData` threshold, atau `mask-image` noise PNG |
-| **Ukiran / arsir dari cahaya** | garis × cahaya → threshold | Gaya cetak, vintage, editorial, merek heritage | `ink-comic`: luminance foto sebagai "cahaya" |
-| **Panel yang tumbuh dari tengah** | 4 sudut di-lerp dari pusat, tepi SDF + noise | Galeri, highlight produk, kutipan | `clip-path: polygon()` dengan sudut dianimasi |
-| **Narasi saat diam** | Antrean dan putar saat idle ≥ 100 ms, karaoke per kata | Storytelling, edukasi, museum, aksesibilitas | `<audio>` + timestamp ElevenLabs + `<span>` per kata |
-| **Kursor sebagai alat** | Label kursor ("TAHAN", "TARIK") + interaksi tahan | Momen interaktif yang perlu diajarkan tanpa teks panjang | Div kursor kustom + `pointerdown`/`pointerup` dengan timer |
-| **Kamera bermassa** | Kemiringan kamera ∝ kecepatan scroll, dibatasi | Semua situs scroll berat | `rotateX(clamp(v·k))` di wrapper |
-| **Suara mengikuti cerita** | Crossfade lapisan berdasarkan progres adegan | Situs imersif, game, pameran | Web Audio `GainNode` + progres section |
-| **Butiran ikut scroll** | Blue-noise × 10% yang bergeser bersama scroll | Kesan kertas/film di atas apa pun | Pseudo-element dengan background noise + `background-position` dari scroll |
-| **Teks GL tetap terbaca** | Duplikat `.sr-only` di DOM | Wajib setiap kali teks digambar di kanvas | — |
+| **Story = stack of scenes** | Scene height in screen units; scenes get `progress` 0..1; culling | Storytelling landing pages, product launches, annual reports | `position: sticky` sections + per-section scroll progress (like `akaru-projects`) |
+| **DOM determines height, canvas determines appearance** | `*UI` div = scroll length; visual group follows `offsetTop` | WebGL sites that stay SEO-friendly and readable | Fixed canvas + transparent DOM sections |
+| **Motion at 60 fps, texture at 8 fps** | `floor(time·8)/8` for noise/lines | Illustration styles, hand-drawn, zine, cartoon, watercolor, chalk | SVG `feTurbulence` with a seed that changes 8×/second, or a 3-frame alternating sprite |
+| **Shapes from a noise threshold** | `aastep(threshold, noise × gradient)` | Clouds, smoke, spilled paint, organic transitions, reveals | Canvas 2D + `ImageData` threshold, or a noise PNG `mask-image` |
+| **Engraving / hatching from light** | lines × light → threshold | Print style, vintage, editorial, heritage brands | `ink-comic`: photo luminance as "light" |
+| **Panel growing from the center** | 4 corners lerped from the center, SDF edge + noise | Galleries, product highlights, quotes | `clip-path: polygon()` with animated corners |
+| **Narration while idle** | Queue and play on idle ≥ 100 ms, per-word karaoke | Storytelling, education, museums, accessibility | `<audio>` + ElevenLabs timestamps + a `<span>` per word |
+| **Cursor as a tool** | Cursor label ("HOLD", "PULL") + hold interaction | Interactive moments that need teaching without long text | Custom cursor div + `pointerdown`/`pointerup` with a timer |
+| **Camera with mass** | Camera tilt ∝ scroll speed, clamped | Any scroll-heavy site | `rotateX(clamp(v·k))` on a wrapper |
+| **Sound follows the story** | Crossfade layers by scene progress | Immersive sites, games, exhibitions | Web Audio `GainNode` + section progress |
+| **Grain follows scroll** | Blue-noise × 10% shifting with scroll | Paper/film feel over anything | Pseudo-element with a noise background + `background-position` from scroll |
+| **GL text stays readable** | Duplicate `.sr-only` in the DOM | Mandatory whenever text is drawn on a canvas | — |
 
-### 5.2 Resep membangun versi kita
-1. **Tentukan bab**: daftar adegan dengan tinggi (layar), peran, dan satu interaksi per adegan maksimal.
-2. **Kerangka**:
+### 5.2 Recipe for building our version
+1. **Define the chapters**: list the scenes with height (screens), role, and at most one interaction per scene.
+2. **Skeleton**:
    ```js
    const scenes = [{ id: "intro", h: 2.5 }, { id: "close", h: 1.25, marginTop: -0.1 }, …];
-   // tinggi DOM = h × innerHeight; progress = clamp((scrollY + vh − top) / (heightPx + vh))
+   // DOM height = h × innerHeight; progress = clamp((scrollY + vh − top) / (heightPx + vh))
    ```
-   Satu loop: baca `scrollY` → lerp → untuk setiap adegan yang terlihat hitung `progress` → panggil `scene.render(progress, time)`.
-3. **Visual**:
-   - **Kanvas 2D/WebGL ringan**: satu shader layar penuh per gaya (lihat `ink-comic`). Inputnya foto atau ilustrasi transparan, ditambah noise prosedural.
-   - **3D penuh** jika perlu: three.js atau OGL + glTF Draco + KTX2, culling per adegan, dan shader toon/hatching seperti §3.3.
-4. **Gaya "digambar"**: waktu dibulatkan, `aastep`, 2–3 warna, tepi bergetar.
-5. **Teks**: DOM biasa (paling mudah) atau MSDF jika harus berada di dalam 3D. Selalu sediakan versi `.sr-only`.
-6. **Suara (opsional)**: buka kunci di gestur pertama. Siapkan satu ambient atau drone per babak plus beberapa one-shot. Narasi diputar saat idle.
-7. **Mobile**: lerp mendekati native (0.9), matikan fluida dan efek kursor, perpendek tinggi adegan, dan batasi DPR 1.5.
-8. **Verifikasi**: ukur posisi di beberapa titik progres. Kemulusan dinilai di perangkat asli.
+   One loop: read `scrollY` → lerp → for each visible scene compute `progress` → call `scene.render(progress, time)`.
+3. **Visuals**:
+   - **Light 2D/WebGL canvas**: one full-screen shader per style (see `ink-comic`). Input is a photo or transparent illustration, plus procedural noise.
+   - **Full 3D** if needed: three.js or OGL + glTF Draco + KTX2, per-scene culling, and toon/hatching shaders like §3.3.
+4. **"Drawn" style**: rounded time, `aastep`, 2–3 colors, trembling edges.
+5. **Text**: plain DOM (easiest) or MSDF if it must live inside the 3D. Always provide a `.sr-only` version.
+6. **Sound (optional)**: unlock on the first gesture. Prepare one ambient or drone per chapter plus a few one-shots. Narration plays on idle.
+7. **Mobile**: lerp close to native (0.9), turn off fluid and cursor effects, shorten scene heights, and cap DPR at 1.5.
+8. **Verification**: measure positions at several progress points. Judge smoothness on a real device.
 
-### 5.3 Jebakan yang perlu dihindari
-- Jangan membuat **gerak** ber-frame-rate rendah. Hanya **tekstur**. Kalau tidak, situs terasa lag, bukan "digambar".
-- Margin negatif antar-adegan butuh **clipping per adegan** (discard / `clip-path`). Tanpanya adegan saling bocor.
-- Web Audio tidak boleh berbunyi sebelum gestur pengguna. Sediakan gerbang atau tombol suara.
-- Teks di kanvas tidak terbaca mesin pencari maupun pembaca layar, jadi wajib ada duplikat DOM.
-- Aset 3D tanpa kompresi (Draco/KTX2) dan tanpa preload per adegan menyebabkan *jank* saat adegan pertama muncul.
+### 5.3 Pitfalls to avoid
+- Don't make **motion** low-frame-rate. Only the **texture**. Otherwise the site feels laggy, not "drawn".
+- Negative margins between scenes need **per-scene clipping** (discard / `clip-path`). Without it, scenes leak into each other.
+- Web Audio must not sound before a user gesture. Provide a gate or a sound button.
+- Text on a canvas is unreadable to search engines and screen readers, so a DOM duplicate is mandatory.
+- 3D assets without compression (Draco/KTX2) and without per-scene preload cause *jank* when the first scene appears.
 
 ---
 
-## 6. Referensi cepat (angka dari kode)
+## 6. Quick reference (numbers from the code)
 
-| Hal | Nilai |
+| Item | Value |
 | --- | --- |
-| Lerp scroll | desktop 0.08, mobile 0.9; scroll dalam 0.5/frame |
-| Kemiringan kamera | 0.002 × delta scroll, lerp 0.05, batas ±0.2 rad |
-| Padding visibilitas adegan | 0.1 layar |
-| Boil tekstur | 8 fps (garis, tepi, noise), 24 fps (awan, latar) |
-| Garis arsir | tile 4.5, cahaya (−0.75, 0.75, 2), threshold (0.4, 0.7) |
-| Tepi panel | 3px × DPR, noise 0.0002 |
-| Lebar maks bingkai | 2100 px |
-| Kursor | lerp 0.1, cakram 120 px, hitbox 1.3× |
-| Narasi | idle ≥ 100 ms, ambang delta scroll 0.6, karaoke padding 0.4 dtk |
-| Butiran komposit | blue-noise × 5, bergeser `scrollY × 1.5`, multiply 10% |
-| Tinggi adegan mobile | diinterpolasi dari lebar 1600px ke 393px |
+| Scroll lerp | desktop 0.08, mobile 0.9; inner scroll 0.5/frame |
+| Camera tilt | 0.002 × scroll delta, lerp 0.05, limit ±0.2 rad |
+| Scene visibility padding | 0.1 screen |
+| Texture boil | 8 fps (lines, edges, noise), 24 fps (clouds, background) |
+| Hatching lines | tile 4.5, light (−0.75, 0.75, 2), threshold (0.4, 0.7) |
+| Panel edge | 3px × DPR, noise 0.0002 |
+| Max frame width | 2100 px |
+| Cursor | lerp 0.1, 120 px disc, 1.3× hitbox |
+| Narration | idle ≥ 100 ms, scroll delta threshold 0.6, karaoke padding 0.4 s |
+| Composite grain | blue-noise × 5, shifts `scrollY × 1.5`, multiply 10% |
+| Mobile scene height | interpolated from 1600px width to 393px |

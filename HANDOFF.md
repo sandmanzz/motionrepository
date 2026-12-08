@@ -1,0 +1,169 @@
+# HANDOFF — read this first
+
+You are taking over **StockMotion**, a personal library of web motions/interactions rebuilt from reference sites. This file is the complete set of working rules. Follow it and you will not need to ask the owner to re-explain anything.
+
+Read order before your first task: **this file → [README.md](README.md) → [PATTERNS.md](PATTERNS.md) → the `motions/<id>/README.md` closest to the request.**
+
+---
+
+## 1. What the owner wants
+
+- They send a **reference site URL (often with screenshots)** and say which part they like. Your job is to **rebuild that motion faithfully and smoothly** as a new self-contained motion in this library.
+  - "Faithful" means the same timings, easings, distances and pacing as the original. Measure them; never eyeball.
+  - "Smooth" means 60 fps with no layout thrash and no jumps.
+- Everything here is also an **inspiration source**. When they ask for a new design, start from [PATTERNS.md](PATTERNS.md) and combine existing building blocks (§3 and §7 there) before inventing new ones.
+- They may ask for a **deep site study** ("how does it work / how is it designed / how is it built"). Studies go in `studies/<site>.md` (see [studies/santioni-spirits.md](studies/santioni-spirits.md)). Each study must be a **reusable playbook for any website**, not just a description of one site.
+- **Language:**
+  - All repo content is **English only**: docs, code comments, demo copy, registry, alt text, `<html lang="en">`. No Indonesian in files.
+  - The owner writes in **Indonesian**, so reply to them in Indonesian.
+- **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F.
+- Replace the original brand, logos, photos and copy with our own: neutral demo copy, library photos, or Higgsfield images (see §6).
+
+---
+
+## 2. Project facts
+
+| Thing | Value |
+| --- | --- |
+| Path | `/Users/chandra/StockMotion` |
+| Stack | Pure front-end. No build, no npm dependencies, no frameworks. Vanilla JS, CSS, Canvas 2D, WebGL2, SVG. |
+| Dev server | `node server.js` → http://localhost:4173 (also `.claude/launch.json` → `stock-motion`). Never use `python -m http.server`: scrubbed video needs HTTP Range, and WebGL can't read from `file://`. |
+| Gallery | `index.html` reads `motions/registry.js` and shows a live preview per motion. |
+| Viewer | `viewer.html?m=<id>` loads the demo in an iframe. |
+| Git remote | `origin` = https://github.com/sandmanzz/motionrepository.git, branch `main` |
+| Raw sources | `_raw/<id>/`: original generated PNG/MP4. Not used by the site. |
+
+Folder layout and the current motion list are in [README.md](README.md).
+
+---
+
+## 3. Hard rules for every motion
+
+1. **One folder = one self-contained motion**: `motions/<id>/` with `index.html`, `motion.css`, `motion.js`, `assets/`, `README.md`. Start by copying `motions/_template/`.
+2. **No imports** from `/assets` (library shell only) or from another motion. Copying the folder alone must be enough to reuse it.
+3. **`motion.js` exposes exactly one global:** `Name.mount(root, options) → { destroy, … }`. It is wrapped in an IIFE with `"use strict"`. Extra API such as `seek(t)`, `go(i)` or `open()` is welcome.
+4. **Content arrives through `options` or markup** in `index.html` (text, image paths, items). Do not hardcode it inside `motion.js`.
+5. **All CSS classes use a unique prefix** for that motion (`.iso-…`, `.pw-…`). Theming goes through CSS custom properties (`--iso-bg`, …).
+6. In `index.html`, the reusable markup sits between `<!-- ====== MOTION: start copying here ====== -->` and `<!-- ====== MOTION: end of copy ====== -->`. Demo-only chrome (nav, end spacer) stays outside.
+7. **`destroy()`** removes every listener, observer and rAF loop.
+8. **`prefers-reduced-motion`** gets a calm path: no smoothing and no intro, or a jump straight to the end state.
+9. **Performance architecture** (details in PATTERNS.md §2):
+   - `measure()` reads layout only on load, resize and `document.fonts.ready`.
+   - The rAF `frame()` reads scrollY/input, computes targets and lerps, then **only writes** transforms and opacity. Never call `getBoundingClientRect` after writing in a frame.
+   - Lerp is frame-rate independent: `cur += (target-cur) * (1 - Math.pow(1-k, dt/16.7))`.
+   - Skip rendering when idle. A timeline is a pure function of `t`, so scrolling backwards just works.
+10. **Responsive:** check at 1440×820 (the reference size) and give it a sensible layout under 1024px.
+
+---
+
+## 4. Workflow for a new motion (the method that works)
+
+1. **Study the original** (PATTERNS.md §5):
+   - `curl` the page and its JS/CSS chunks into a scratch folder, then grep for the class names you see in the DOM.
+   - Read the actual timeline/component code and note durations, easings, ScrollTrigger start/end, and constants.
+   - Measure the live DOM at 1440×820: positions, sizes, root `font-size` (often not 16px), transforms at several scroll points.
+   - Note the stack (three.js, GSAP, video, SVG…) and decide the dependency-free equivalent.
+2. **Build** in `motions/<id>/` following §3.
+3. **Verify** (§5).
+4. **Register and document.** All four are required:
+   - `motions/registry.js`: add one entry **at the top** of the array (schema below).
+   - `motions/<id>/README.md`:
+     - source link
+     - "How it works" with the real numbers and formulas
+     - usage snippet
+     - options table
+     - notes, including what differs from the original and why
+   - [README.md](README.md): add a row to the "Current contents" table. Add a row to "Projects" or "Studies" if relevant.
+   - [PATTERNS.md](PATTERNS.md):
+     - a row in §1 (library map)
+     - new technique rows in §3 (building blocks)
+     - any new pitfall in §4
+5. **Report to the owner** in Indonesian: what was built, what was verified, what they must check themselves (real-mouse feel, 60 fps). Then ask before committing/pushing.
+
+### Registry entry schema
+```js
+{
+  id: "folder-name",
+  frame: "viewport",          // ONLY for scroll/sticky/full-screen motions (100vh & sticky need a real viewport)
+  title: "Title Case Name",
+  summary: "One or two sentences describing what the viewer sees and does.",
+  category: "Scroll",         // Scroll | Interaction | Layout | Loader | Hover
+  tags: ["lowercase", "keywords"],
+  trigger: "Load + scroll + cursor",
+  stack: ["Canvas 2D", "Vanilla JS", "CSS"],
+  source: { name: "Site Name", url: "https://…" },
+  added: "YYYY-MM-DD",
+  status: "ready",
+  files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+  notes: ["Key formula / constant …", "How it differs from the original …"],
+  variants: [                 // OPTIONAL: concept variants switched with ?v=<id> (see PATTERNS.md §3F)
+    { id: "original", label: "Original", concept: "…", business: "…" }
+  ]
+}
+```
+
+---
+
+## 5. Verification rules
+
+- **The in-app browser pane is fps-throttled (≈7 fps) and sometimes hidden.** Screenshots lag or freeze transitions, and rAF may stop.
+  - Verify **numerically**: computed styles, `getBoundingClientRect`, the motion's `seek(t)`, and comparing positions with the original at the same scroll points (target < 30px difference).
+  - For a stopped rAF, test with a polyfill: `requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16)`.
+- Always check the **console for errors**, both on the demo page and in the gallery (`index.html` must show `N / N MOTIONS`).
+- Run `node --check motions/<id>/motion.js`.
+- Check the viewer (`viewer.html?m=<id>`). If sticky or 100vh breaks there, the entry needs `frame: "viewport"`.
+- Be honest in the report. Say what you verified and what only the owner can judge: smoothness in a real browser, cursor trails, touch.
+
+---
+
+## 6. Assets & Higgsfield
+
+- Reuse library photos first: `motions/zoom-field/assets/p01…p19.webp` (Higgsfield-generated, free to reuse). Copy the ones you need into the new motion's `assets/`.
+- **Higgsfield credits cost real money.**
+  - Generate only when the owner has granted a **budget for this request**.
+  - Estimate first and stay under the budget.
+  - Report the credits used.
+  - Prices: GPT Image 2.6 medium 2K = 1 credit; high + transparent = 2.75 credits.
+  - Batch at most about 12 requests. A 429 error is not billed, so just resend.
+- Convert to webp: `cwebp -q 80 -resize 1600 0 in.png -o out.webp` (add `-alpha_q 100` for transparent). Keep the source PNG/MP4 in `_raw/<id>/`.
+- Recipes: PATTERNS.md §6.
+
+---
+
+## 7. Git
+
+- Commit and push **only when the owner says so**. Ask after each finished motion.
+- Commit with the repo's configured git user and end the message with the co-author line your tooling requires.
+- Push with `GIT_TERMINAL_PROMPT=0 git push origin main`.
+- If auth fails, report it. Do not try other credentials or SSH keys.
+- `.gitignore` only excludes `.DS_Store` and `node_modules/`, so keep scratch files outside the repo.
+
+---
+
+## 8. Browser etiquette on reference sites
+
+- On cookie banners, choose the most private option (decline non-essential).
+- Do not click age gates ("I am 18+") or enter personal data. Ask the owner, or study the site through its source files with `curl` instead.
+- Never include the owner's name, email or project details in requests to external services.
+
+---
+
+## 9. Lessons already learned (don't repeat them)
+
+PATTERNS.md §4 has the full list. The ones that cost the most time:
+- An iframe as tall as the document breaks vh/sticky. Use `frame: "viewport"`.
+- Measure the source's `rem`, scroll pacing (scroll units per viewport) and easing. GSAP's default ease is `power1.out`, and child timelines may differ.
+- `scrollWidth` lies with transformed children; use `offsetWidth`.
+- A stacking context (`transform`, `opacity<1`, `filter`) on a parent kills `mix-blend-mode`.
+- Measure text width **after** `document.fonts.ready`.
+- Scope selectors tightly (`.x > img`, not `.x img`) so they don't hit nested thumbnails.
+- In WebGL, check triangle winding (back-facing cards) and pass texel size as a uniform, never hardcoded.
+- A CSS transition and a JS transform on the same element lag. Put them on separate elements.
+
+---
+
+## 10. Current state
+
+- 13 motions in `motions/`, 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`).
+- The latest motion is `chip-drop` (stevenatallah.com falling-chip preloader + physics pile). Before it: `iso-studio`. The whole repo was just translated to English, and this HANDOFF.md was added.
+- At the time of writing those changes are **not yet committed or pushed**. Run `git status` to see the current state.

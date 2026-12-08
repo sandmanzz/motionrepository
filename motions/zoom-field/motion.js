@@ -1,11 +1,11 @@
 /*
  * Zoom Field
- * Beranda Powerhouse Company: puluhan proyek tersusun spiral dari tengah dalam kolom masonry,
- * melayang di ruang 3D. Scroll/pinch = zoom (maju-mundur), drag = geser, hover = label proyek.
+ * Powerhouse Company homepage: dozens of projects arranged in a spiral from the center in masonry columns,
+ * floating in 3D space. Scroll/pinch = zoom (in/out), drag = pan, hover = project label.
  *
- * Disalin dari kode aslinya (three.js PerspectiveCamera fov 35, z 13) lalu ditulis ulang dengan CSS 3D:
- *   perspective P = (H/2) / tan(17.5°)  ↔  kamera di jarak 13 unit, jadi 1 unit = P/13 px.
- * Tiap tile mengejar targetnya dengan lerp 0.05 (z 0.085) dan sebagian telat 1 frame → gerak "cair".
+ * Copied from the original code (three.js PerspectiveCamera fov 35, z 13) and rewritten with CSS 3D:
+ *   perspective P = (H/2) / tan(17.5°)  ↔  camera at a distance of 13 units, so 1 unit = P/13 px.
+ * Each tile chases its target with lerp 0.05 (z 0.085) and some lag by 1 frame → "fluid" motion.
  *
  * ZoomField.mount(root, { items: [{ src, title, orientation }] }) → { zoomTo, destroy }
  */
@@ -17,19 +17,19 @@
 
   var DEFAULTS = {
     items: [],
-    tile: 0.2326,       // lebar tile saat diam = 23.26% lebar layar (desktop)
+    tile: 0.2326,       // tile width at rest = 23.26% of screen width (desktop)
     tileMobile: 0.42,
-    gapRatio: 0.25,     // jarak antar tile = ¼ tile
-    minZ: -10,          // batas zoom keluar (unit)
-    maxZ: 5,            //       zoom masuk
-    wheel: 0.02,        // unit zoom per deltaY
-    drag: 1 / 64,       // unit geser per px drag (touch: 1/32)
+    gapRatio: 0.25,     // gap between tiles = ¼ tile
+    minZ: -10,          // zoom-out limit (units)
+    maxZ: 5,            //       zoom-in limit
+    wheel: 0.02,        // zoom units per deltaY
+    drag: 1 / 64,       // pan units per px of drag (touch: 1/32)
     follow: 0.05,       // lerp tile → target (x/y)
     followZ: 0.085,     // lerp z
     intro: true,
-    wander: true,       // seluruh bidang hanyut pelan
+    wander: true,       // the whole plane drifts slowly
     word: "STOCKMOTION",
-    onOpen: null        // klik tanpa drag pada tile
+    onOpen: null        // click on a tile without dragging
   };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -38,7 +38,7 @@
   var outQuart = function (p) { return 1 - Math.pow(1 - p, 4); };
   var inOutCubic = function (p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
 
-  /* ---------- tata letak: spiral dari tengah (port langsung dari initGrid asli) ---------- */
+  /* ---------- layout: spiral from the center (direct port of the original initGrid) ---------- */
   function layout(n, aspect) {
     var r = Math.sqrt(n * aspect);
     var cols = r % 2 >= 1 ? Math.floor(r) : Math.ceil(r);
@@ -100,7 +100,7 @@
       return {
         el: el, img: img, item: it, index: i,
         ratio: RATIO[it.orientation] || 1,
-        px: 0, py: 0,                               // posisi dasar (unit)
+        px: 0, py: 0,                               // base position (units)
         cur: { x: 0, y: 0, z: 0 },
         lagX: [], lagY: [], lagZ: [], lag: Math.ceil(2 * Math.random()),
         scale: 1, scaleT: 1, zoom: 1, zoomT: 1,
@@ -111,16 +111,16 @@
     });
     world.appendChild(logo);
 
-    /* ---------- ukuran ---------- */
+    /* ---------- sizing ---------- */
     var M = { width: 0, height: 0 };
     function measure() {
       M.w = win.innerWidth; M.h = win.innerHeight; M.aspect = M.w / M.h;
       M.tanH = Math.tan(FOV / 2 * Math.PI / 180);
-      M.P = (M.h / 2) / M.tanH;                  // perspektif CSS ↔ jarak kamera 13
-      M.U = M.P / CAM_Z;                          // px per unit di bidang z = 0
+      M.P = (M.h / 2) / M.tanH;                  // CSS perspective ↔ camera distance 13
+      M.U = M.P / CAM_Z;                          // px per unit on the z = 0 plane
       stage.style.perspective = M.P + "px";
       var mobile = M.w < 768;
-      M.c = (mobile ? o.tileMobile : o.tile) * M.w / M.U;   // lebar tile (unit)
+      M.c = (mobile ? o.tileMobile : o.tile) * M.w / M.U;   // tile width (units)
       M.g = M.c * o.gapRatio;
 
       var L = layout(T.length, M.aspect), cols = L.cols;
@@ -133,7 +133,7 @@
       }
       var D = Math.max.apply(Math, colH);
       for (x = 0; x < cols; x++) {
-        var m = colH[x] / 2;                       // kolom dipusatkan vertikal
+        var m = colH[x] / 2;                       // column centered vertically
         L.grid.forEach(function (row) {
           var idx = row[x]; if (idx < 0) return;
           var t = T[idx];
@@ -147,7 +147,7 @@
       M.height = D + 2 * M.g;
       M.width = cols * (M.c + M.g) + M.g;
 
-      // wordmark: ±2.26× lebar layar di z = 0 (sama dengan aslinya)
+      // wordmark: ±2.26× screen width at z = 0 (same as the original)
       logo.style.fontSize = "100px";
       var lw = logo.scrollWidth || 1;
       logo.style.fontSize = 100 * (2.26 * M.w) / lw + "px";
@@ -155,7 +155,7 @@
       checkBound();
     }
 
-    /* ---------- kamera & interaksi ---------- */
+    /* ---------- camera & interaction ---------- */
     var diff = { x: 0, y: 0, z: 0 };
     var should = { x: false, y: false };
     var wanderD = { x: 0, y: 0 }, wanderDir = { x: 1, y: 1 }, wanderAngle = Math.random() * Math.PI * 2;
@@ -214,7 +214,7 @@
       if (hovered) { hovered.scaleT = 1; hovered.zoomT = 1; hovered.el.classList.remove("is-hover"); }
       hovered = t;
       if (t) {
-        t.scaleT = 1.02; t.zoomT = 1 / 0.98;                // aslinya: scale ×1.02, tekstur zoom 0.98
+        t.scaleT = 1.02; t.zoomT = 1 / 0.98;                // original: scale ×1.02, texture zoom 0.98
         t.el.classList.add("is-hover");
         label.textContent = t.item.title || "";
       }
@@ -228,14 +228,14 @@
       raf = requestAnimationFrame(frame);
       var t = now - t0;
 
-      // intro kamera: z 20 → 13 selama 9.5 dtk
+      // camera intro: z 20 → 13 over 9.5 s
       if (o.intro && !reduced) cam.z = 20 - 7 * inOutCubic(map01(0, 9500, t));
 
-      // kamera mengikuti kursor sedikit (±1/3.5 unit), lerp .08
+      // camera follows the cursor slightly (±1/3.5 unit), lerp .08
       mouse.cx = lerpTo(mouse.x, mouse.cx, 0.08); mouse.cy = lerpTo(mouse.y, mouse.cy, 0.08);
       cam.x = (mouse.cx / M.w * 2 - 1) / 3.5; cam.y = -(mouse.cy / M.h * 2 - 1) / 3.5;
 
-      // hanyut pelan ±2 unit, berhenti saat hover / drag
+      // slow drift ±2 units, stops on hover / drag
       if (o.wander && !reduced && !hovered && !down) {
         ["x", "y"].forEach(function (k) {
           var sp = 0.0015 * (k === "x" ? Math.cos(wanderAngle) : Math.sin(wanderAngle));
@@ -244,7 +244,7 @@
         });
       }
 
-      // batas: tarik balik pelan (lerp .06) bila keluar setengah batas; keras di ±(b/2 + 2)
+      // bounds: gentle pull-back (lerp .06) when past half the limit; hard stop at ±(b/2 + 2)
       var b = bound();
       ["x", "y"].forEach(function (k) {
         diff[k] = clamp(diff[k], -b[k] / 2 - 2, b[k] / 2 + 2);
@@ -265,7 +265,7 @@
         follow(p, "y", p.py + diff.y, o.follow, p.lagY, p.lag);
         follow(p, "z", diff.z, o.followZ, p.lagZ, p.lag * 3);
 
-        // intro: terbang dari z −32 (outQuart), opacity menyusul dengan jeda acak
+        // intro: fly in from z −32 (outQuart), opacity follows with a random delay
         if (o.intro && !reduced && (p.anim !== 0 || p.alpha < 1)) {
           var r = p.duration + p.transformDelay;
           p.anim = t < r ? -32 * (1 - outQuart(map01(p.transformDelay, r, t))) : 0;
@@ -283,14 +283,14 @@
         p.img.style.transform = "scale(" + p.zoom.toFixed(4) + ")";
       }
 
-      // wordmark mengikuti geseran dengan lerp .1; masuk dari z −50 selama 6 dtk
+      // wordmark follows the pan with lerp .1; enters from z −50 over 6 s
       logoVirt.x = lerpTo(diff.x, logoVirt.x, 0.1); logoVirt.y = lerpTo(diff.y, logoVirt.y, 0.1);
       if (o.intro && !reduced) logoAnim = -50 * (1 - outQuart(map01(250, 6000, t)));
       label.style.transform = "translate3d(" + mouse.cx.toFixed(1) + "px," + mouse.cy.toFixed(1) + "px,0)";
       logo.style.transform = "translate3d(" + (logoVirt.x * U - M.logoW / 2).toFixed(1) + "px," + (-logoVirt.y * U - M.logoH / 2).toFixed(1) + "px," + ((diff.z + logoAnim) * U).toFixed(1) + "px)";
     }
 
-    // pengejar dengan antrean: tile dengan lag 2 membaca nilai 1 frame lebih lama → gerak berlapis
+    // chasers with a queue: a tile with lag 2 reads the value 1 frame later → layered motion
     function follow(p, k, target, factor, q, size) {
       if (!q.length) for (var j = 0; j < size; j++) q.push(p.cur[k] !== undefined ? (k === "z" ? 0 : p.cur[k]) : 0);
       var newest = q[q.length - 1];
@@ -299,7 +299,7 @@
       p.cur[k] = q[0];
     }
 
-    /* ---------- pasang ---------- */
+    /* ---------- mount ---------- */
     var rszT = 0;
     function onResize() { clearTimeout(rszT); rszT = setTimeout(measure, 80); }
     measure();
