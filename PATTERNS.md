@@ -37,6 +37,9 @@ The README in each folder holds per-motion detail; this file holds the *techniqu
 | [`projects/arunika-park`](projects/arunika-park/) | Immersive, cinematic | Scroll scrubs `video.currentTime` + chapters + shake + WebAudio | Scroll + automatic |
 | [`mist-veil`](motions/mist-veil/) | Dark, atmospheric | Low-res noise-advected trail buffer eats a grainy veil + line logo to reveal a fog field; noise-dissolve enter gate | Cursor + click |
 | [`pack-rings`](motions/pack-rings/) | Product, playful | 3 rings of pouches zooming out like a tunnel (scale .85→2.05 / 12 s), spin speed falls with ring size, wheel-driven progress | Auto + wheel + hover |
+| [`dither-hand`](motions/dither-hand/) | Futuristic, lab | Ray-marched SDF hand rendered as dither glyphs per 12px cell, warp shards, spectral edge blur, hold for speed | Auto + hold |
+| [`bracket-scroll`](motions/bracket-scroll/) | Editorial agency | Endless image column; wheel lerp then snap the nearest image into fixed brackets, grey→colour, synced title list | Wheel + drag |
+| [`tilt-stack`](motions/tilt-stack/) | Bold studio | Cards rise tilted and oversized, settle with back.out onto a sticky pile over blurred sticky words | Scroll |
 
 ---
 

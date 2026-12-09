@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tilt Stack — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #fff; }
+    .demo-pad { height: 70vh; display: flex; align-items: center; justify-content: center;
+      font: 600 15px/1.4 Manrope, Arial, sans-serif; color: #8a8f93; letter-spacing: .08em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="demo-pad">Scroll down</div>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="ts" data-motion aria-label="Services">
+    <div class="ts-head">
+      <div class="ts-row"><p class="ts-word ts-w1">What</p></div>
+      <div class="ts-row">
+        <p class="ts-lede">Ideas only matter once they ship. We shape the thinking and build the thing, from first sketch to final frame.</p>
+        <p class="ts-word ts-w2">We</p>
+      </div>
+      <div class="ts-row"><p class="ts-word ts-w3">Do</p></div>
+    </div>
+
+    <article class="ts-card">
+      <div><h3 class="ts-title">Brand &amp; Identity</h3><p class="ts-sub">We find the core idea, then give it a name, a voice and a system.</p></div>
+      <div class="ts-foot"><ul class="ts-keys"><li>Strategy</li><li>Naming</li><li>Systems</li></ul><span class="ts-num">01</span></div>
+    </article>
+    <article class="ts-card">
+      <div><h3 class="ts-title">Campaign &amp; Film</h3><p class="ts-sub">We tell stories people feel first and remember later.</p></div>
+      <div class="ts-foot"><ul class="ts-keys"><li>Concept</li><li>Script</li><li>Production</li></ul><span class="ts-num">02</span></div>
+    </article>
+    <article class="ts-card">
+      <div><h3 class="ts-title">Space &amp; Experience</h3><p class="ts-sub">We turn rooms, stands and launches into moments you can walk through.</p></div>
+      <div class="ts-foot"><ul class="ts-keys"><li>Events</li><li>Retail</li><li>Install</li></ul><span class="ts-num">03</span></div>
+    </article>
+    <article class="ts-card">
+      <div><h3 class="ts-title">Growth &amp; Ops</h3><p class="ts-sub">We connect the creative work to the plan that keeps it running.</p></div>
+      <div class="ts-foot"><ul class="ts-keys"><li>Planning</li><li>Partners</li><li>Scale</li></ul><span class="ts-num">04</span></div>
+    </article>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <div class="demo-pad">End of section</div>
+
+  <script src="motion.js"></script>
+  <script>
+    window.stack = TiltStack.mount(document.querySelector("[data-motion]"), {
+      rotations: [-5, 5, 0, -20]   // entry tilt per card (deg); "random" picks from -25..25 step 5 like the source
+    });
+  </script>
+</body>
+</html>

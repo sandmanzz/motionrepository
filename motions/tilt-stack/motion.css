@@ -1,0 +1,90 @@
+/* Tilt Stack — prefix .ts- */
+.ts {
+  --ts-bg: #fff;
+  --ts-ink: #131410;
+  --ts-card: #d9e3e7;
+  --ts-radius: 8px;
+  --ts-card-w: 598px;
+  --ts-card-h: 590px;
+  --ts-gutter: 38px;
+  --ts-display: "Archivo", "Arial Black", Arial, sans-serif;
+  --ts-body: "Manrope", Arial, sans-serif;
+  position: relative;
+  background: var(--ts-bg);
+  overflow-x: clip; /* scaled/tilted cards never cause sideways scroll; clip keeps sticky working */
+  color: var(--ts-ink);
+  /* height is set by JS: (cards + 1) × 100vh */
+}
+
+/* Sticky background words (they blur away as cards arrive) */
+.ts-head {
+  position: sticky; top: 0;
+  min-height: 100vh;
+  padding: 0 var(--ts-gutter);
+  display: flex; flex-direction: column; justify-content: center;
+  will-change: filter, opacity;
+}
+.ts-row {
+  display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1rem;
+}
+.ts-word {
+  margin: 0;
+  font: 800 min(19.9vw, 287px)/1 var(--ts-display);
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ts-w1 { grid-column: 1 / span 9; }
+.ts-w2 { grid-column: 8 / span 5; }
+.ts-w3 { grid-column: 4 / span 5; }
+.ts-lede {
+  grid-column: 4 / span 4; align-self: center; margin: 0;
+  max-width: 28ch; font: 600 19px/1.3 var(--ts-body);
+}
+
+/* One full-height layer per card; layer i starts (i+1)×100vh down, its pin sticks */
+.ts-layer {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.ts-pin {
+  position: sticky; top: 0;
+  height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+}
+.ts-card {
+  box-sizing: border-box;
+  width: var(--ts-card-w); height: var(--ts-card-h);
+  max-width: calc(100vw - 2 * var(--ts-gutter));
+  max-height: 80vh;
+  padding: 29.5px;
+  border-radius: var(--ts-radius);
+  background: var(--ts-card);
+  display: flex; flex-direction: column; justify-content: space-between;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.ts-title {
+  margin: 0 0 18px;
+  font: 800 61.5px/0.9 var(--ts-display);
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  max-width: 9ch;
+}
+.ts-sub { margin: 0; max-width: 20em; font: 600 19px/1.3 var(--ts-body); }
+.ts-foot { display: flex; justify-content: space-between; align-items: flex-end; }
+.ts-keys { list-style: none; margin: 0; padding: 0; font: 700 30.7px/1.2 var(--ts-body); letter-spacing: -0.03em; }
+.ts-num { font: 700 93.5px/1 var(--ts-body); letter-spacing: -0.03em; }
+
+@media (max-width: 1023px) {
+  .ts { --ts-gutter: 16px; --ts-card-w: 440px; --ts-card-h: 470px; }
+  .ts-title { font-size: 40px; }
+  .ts-keys { font-size: 22px; }
+  .ts-num { font-size: 64px; }
+  .ts-lede { grid-column: 1 / span 12; order: 2; max-width: none; font-size: 16px; margin-top: 12px; }
+  .ts-w2 { grid-column: 6 / span 7; }
+  .ts-w3 { grid-column: 3 / span 8; }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dither Hand — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #080808; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="dh" data-motion aria-label="Rotating dithered hand in a warp field. Hold to speed up.">
+    <canvas class="dh-canvas" data-dh-canvas></canvas>
+    <div class="dh-hud dh-hud--top">
+      <div>@signal_ lab<span class="dh-sep"></span><span class="dh-bold">Learn more</span></div>
+      <div>Dither hand</div>
+    </div>
+    <div class="dh-hud dh-hud--bottom">
+      <div class="dh-num" data-dh-timer>00:00:000</div>
+      <div><button class="dh-speed" type="button" data-dh-speed>Hold for speed<span class="dh-sep"></span><span class="dh-num" data-dh-speed-value>1:00</span>x</button></div>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    window.dh = DitherHand.mount(document.querySelector("[data-motion]"));
+  </script>
+</body>
+</html>

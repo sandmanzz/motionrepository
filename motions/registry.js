@@ -6,6 +6,60 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "dither-hand",
+    frame: "viewport",
+    title: "Dither Hand",
+    summary: "A big hand made of dither glyphs (squares, circles, plus signs) turns in the centre of a black warp field, with a grey wireframe on top, shards flying at the camera and spectral rainbow streaks at the edges. Hold the pointer or Space to speed time up to 20x.",
+    category: "Interaction",
+    tags: ["webgl2", "dither", "hand", "sdf", "raymarch", "warp", "chromatic", "hud", "hold", "futuristic"],
+    trigger: "Auto + hold",
+    stack: ["WebGL2", "GLSL", "Vanilla JS", "CSS"],
+    source: { name: "AstroDither — Robert Borghesi LAB", url: "https://astrodither.robertborghesi.is/" },
+    added: "2026-12-10",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "Hand rebuilt procedurally (12 capsules + rounded box, smooth union) and ray-marched at one texel per 12px cell; luminance floor(lum·5) picks the glyph (plus, pink square, circle, outlined square, purple square).",
+      "Camera fov 45 at z 10; rotation.y = t·0.65; hold eases time scale up to 20x, HUD shows scaled clock and speed."
+    ]
+  },
+  {
+    id: "bracket-scroll",
+    frame: "viewport",
+    title: "Bracket Scroll",
+    summary: "An endless vertical column of project images. The wheel scrolls it, then the nearest image glides into a fixed pair of big black brackets in the centre and turns from grey to colour, while a looping title list and a meta row follow the active project.",
+    category: "Scroll",
+    tags: ["scroll", "wheel", "snap", "brackets", "portfolio", "list", "grayscale", "loop", "endless"],
+    trigger: "Wheel + drag",
+    stack: ["Vanilla JS", "CSS"],
+    source: { name: "Obys Agency", url: "https://obys.agency/" },
+    added: "2026-12-10",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    notes: [
+      "1rem = 1/144 vw; image sizes cycle the source pattern; wheel lerp 0.09, snap to the nearest image at 0.07 once idle.",
+      "Endless loop: d = mod(c − scroll + L/2, L) − L/2, list repeated until L ≥ H + 2·tallest + 100. DOM + CSS filters instead of the original WebGL planes."
+    ]
+  },
+  {
+    id: "tilt-stack",
+    frame: "viewport",
+    title: "Tilt Stack",
+    summary: "Huge sticky blurred words sit behind a section where service cards rise from below oversized and tilted, then settle flat with a small spring on top of the previous card, building a pile as you scroll.",
+    category: "Scroll",
+    tags: ["scroll", "sticky", "cards", "stack", "tilt", "blur", "back-out", "services"],
+    trigger: "Scroll",
+    stack: ["Vanilla JS", "CSS"],
+    source: { name: "Ashley Brooke Creative Studio", url: "https://ashleybrookecs.com/" },
+    added: "2026-12-10",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "Section (cards+1)·100vh; each card in its own sticky layer so later cards cover earlier ones.",
+      "Entry: from yPercent 15, scale 1.25, rotation random(−25..25 step 5), back.out, scrub; words blur to 16px and fade to 50% as the first card arrives."
+    ]
+  },
+  {
     id: "pack-rings",
     frame: "viewport",
     title: "Pack Rings",

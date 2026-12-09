@@ -1,0 +1,52 @@
+/* Dither Hand — all classes prefixed .dh- ; theme through --dh-* */
+.dh {
+  --dh-bg: #080808;
+  --dh-fg: #f2f2f2;
+  --dh-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --dh-inset: 45px;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--dh-bg);
+  color: var(--dh-fg);
+  font: 400 13px/1 var(--dh-mono);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+.dh-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* HUD: 12-column grid, top + bottom rows (like the source layout) */
+.dh-hud {
+  position: absolute; left: 0; right: 0; z-index: 1;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px;
+  padding: 0 var(--dh-inset);
+  pointer-events: none;
+}
+.dh-hud--top { top: var(--dh-inset); }
+.dh-hud--bottom { bottom: var(--dh-inset); }
+.dh-hud > :first-child { grid-column: 1 / span 4; display: flex; align-items: center; }
+.dh-hud > :last-child { grid-column: 9 / span 4; display: flex; align-items: center; }
+.dh-sep { display: inline-block; width: 1px; height: 1.9em; margin: 0 10px; background: currentColor; }
+.dh-bold { font-weight: 700; }
+.dh-speed { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; display: inline-flex; align-items: center; }
+.dh-speed:hover { font-weight: 700; }
+.dh-num { font-variant-numeric: tabular-nums; }
+
+/* intro fade for the HUD (source: autoAlpha 0→1, 2s, delay 1s) */
+.dh-hud { opacity: 0; transition: opacity 2s ease 1s; }
+.dh.is-on .dh-hud { opacity: 1; }
+
+@media (max-width: 1023px) {
+  .dh { --dh-inset: 22px; font-size: 10px; }
+  .dh-hud { display: flex; justify-content: space-between; gap: 12px; white-space: nowrap; }
+  .dh-sep { margin: 0 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dh-hud { transition: none; opacity: 1; }
+}
