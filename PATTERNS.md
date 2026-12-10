@@ -50,6 +50,7 @@ The README in each folder holds per-motion detail; this file holds the *techniqu
 | [`dither-hand`](motions/dither-hand/) | Futuristic, lab | Ray-marched SDF hand rendered as dither glyphs per 12px cell, warp shards, spectral edge blur, hold for speed | Auto + hold |
 | [`bracket-scroll`](motions/bracket-scroll/) | Editorial agency | Endless image column; wheel lerp then snap the nearest image into fixed brackets, grey→colour, synced title list | Wheel + drag |
 | [`tilt-stack`](motions/tilt-stack/) | Bold studio (+ Food, Fashion variants) | Cards rise tilted and oversized, settle with back.out onto a sticky pile over blurred sticky words | Scroll |
+| [`word-blocks`](motions/word-blocks/) | Architectural, typographic | Translucent wireframe cubes with words on their faces; scroll grows the field around one word, cycles the layers down like a conveyor, then flattens the rest into a stepped pyramid while the camera arcs overhead; comets run along edges | Scroll + cursor |
 
 ---
 
@@ -175,6 +176,10 @@ render(t)   ← ONLY writes style.transform / opacity. No getBoundingClientRect.
 | **Sticky card pile** | Section `(n+1)·100vh`; each card in an absolute full-height layer with `padding-top: (i+1)·100vh` and a sticky 100vh pin; later layers have higher z → cards pin one after another and pile up until the section ends | tilt-stack |
 | **Tilted landing** | Per card `p = clamp((y − (i + .14)·vh)/(1.27·vh))`, `k = 1 − backOut(p)`: `translateY(.15·h·k) rotate(rot_i·k) scale(1 + .25·k)`, rot_i random −25…25 step 5; scroll lerp k .095 ≈ `scrub: .5` | tilt-stack |
 | **Words blur behind** | Sticky headline: `blur(16q px)`, `opacity 1 − .5q`, q linear over .33→1.52 vh after the section top — the background recedes as the first card lands | tilt-stack |
+| **Layer conveyor** | Stack of layers with different shapes (5×5, 3×3, 1, 11×3 fillers, 9×9, 7×7); each cycle layer a tweens to slot `(a − k) mod n` (position linear, opacity to the slot's opacity with ease In), the layer wrapping to the top slot jumps (`set`). 3 cycles of .5 units reshape the whole field; then the filler layers fade and the column stagger eases to 0 → a stepped pyramid | word-blocks |
+| **Camera arc over a scene** | Scroll phase v: x = 6.25·sin(πv), z = 1.75 + 6.25·cos(πv), y = 25v, target (0, 4v, −4.5v), up lerps (0,1,0)→(0,0,1); fov from a zoom so the target plane always shows `2/zoom` units: `fov = 2·atan(1/(zoom·dist))`, zoom 1→.6 | word-blocks |
+| **See-through cubes in one draw** | Every face fill, edge box, word and comet is an instanced quad (center, u, v, mode, rgba, extra); sort back to front per frame (one key per cube box, like one mesh) and draw once with blending and no depth → words behind 1–2 dark faces come out as the fainter grey copies | word-blocks |
+| **Edge comets** | Quad on a face at .502; perimeter coordinate 0–4 → head = time·2.4 edges/s, tail `exp(−behind·3.2)` + spark; ambient one every 350–1100 ms (max 4, life 1.4–2.4 s, smoothstep in 30% / out 40%); the face under the pointer loops one (power2.inOut .9 s in / 1.1 s out) | word-blocks |
 | **Pixel landscape** | 8px cells; density = 3 octaves of value noise (16/6/2.5 cells) + top bias − elliptic hole for the content; tone from a 4th noise; binary on/off at .52 | pixel-paint |
 | **Shimmering coastline** | Add `amp·sin(1.1t+φ)` to the density before thresholding: only near-threshold cells flip, cores stay still. Pre-render cells with `d−amp > thr` once, redraw only the edge list | pixel-paint |
 | **Colour only from the cursor** | Field stays grayscale; the cursor drops 2–5-cell blocks every .1 s (±3 cells jitter, life 3–8 s, 1.5 s fade). Autoplay a figure-8 virtual cursor for 5 s so it shows before hover; phones spawn at random spots outside the text rects | pixel-paint |
@@ -268,6 +273,7 @@ Pick the family first, then the row in §3A–F. Cost: ● DOM/CSS · ●● Can
 | **Post-processing** (bloom, aberration, tone map) | Glow, lens feel, HDR points | ●●● | [hold-orb](motions/hold-orb/motion.js), [dither-hand](motions/dither-hand/motion.js), [screen-tornado](motions/screen-tornado/motion.js) halo | [§7](docs/fundamentals.md#7-shader-recipes-webgl2) |
 | **Video scrub + sound** | Cinematic first-person journeys | ●●● | [projects/arunika-park](projects/arunika-park/) | [§6](docs/fundamentals.md#6-picking-a-rendering-technology) |
 | **Synthesized sound** | Feedback without audio files | ● | [hold-orb](motions/hold-orb/motion.js) chord, [mist-veil](motions/mist-veil/motion.js) pad, arunika `sound.js` | — |
+| **Scroll-driven 3D scene** (camera path + per-layer tracks) | A built 3D object should assemble, reshape and be flown around as you scroll | ●●● | [word-blocks](motions/word-blocks/motion.js) | [§2](docs/fundamentals.md#2-timeline--pure-function-of-t), [§6](docs/fundamentals.md#6-picking-a-rendering-technology) |
 
 ## 4. Pitfalls we have already hit
 
@@ -286,6 +292,7 @@ Pick the family first, then the row in §3A–F. Cost: ● DOM/CSS · ●● Can
 13. **A lerp without `dt` changes speed with the refresh rate.** `cur += (t − cur)·0.1` runs twice as fast at 120 Hz. Always `1 − (1 − k)^(dt/16.7)` or `1 − e^(−dt/τ)`; scale per-frame decays as `decay^(dt·60)` (GSAP `deltaRatio()` becomes `dt·60` or `dt·120`).
 14. **Easing names in helper code can drift from GSAP's.** GSAP `powerN` has exponent N+1 (`power2.out = 1−(1−p)³`). Check the formula, not the helper's name, when copying an ease between motions (outfit-loader's `power3Out`/`power2InOut` helpers are really GSAP `power2.out`/`power1.inOut`).
 15. **Raw wheel deltas differ by device.** Normalise `deltaMode` (lines ×33, pages ×height), and remember a mouse notch is ~100 px while trackpads send many small deltas: notch-based designs need a calm timer (press-wheels 260 ms) or a snap threshold (bracket-scroll 3 px).
+16. **Translucent 3D without depth writes depends on draw order.** The source (three.js, `depthWrite: false` faces) only looks right because three.js sorts transparent objects back to front each frame. A rebuild that batches everything must sort too, or the dimmed words seen through faces turn bright and the field looks flat.
 
 ---
 

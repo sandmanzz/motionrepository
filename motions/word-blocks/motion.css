@@ -1,0 +1,54 @@
+/* WORD BLOCKS — every selector uses the .wb prefix */
+.wb {
+  --wb-bg: #0f0f0f;     /* page behind the see-through cubes */
+  --wb-ink: #f0f0f0;    /* words */
+  --wb-line: #f2f0f0;   /* cube edges and comets */
+  --wb-face: #111111;   /* translucent face fill */
+  --wb-units: 6.8;      /* set by motion.js: timeline units + 0.95 + tail */
+  position: relative;
+  height: calc(var(--wb-units) * 100vh);
+  height: calc(var(--wb-units) * 100lvh);
+  background: var(--wb-bg);
+}
+
+.wb-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.wb-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Screen-reader copy of the words (the canvas is decorative) */
+.wb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* No WebGL2: keep the section readable */
+.wb--nogl .wb-sr {
+  position: sticky;
+  top: 40vh;
+  width: auto;
+  height: auto;
+  clip: auto;
+  display: block;
+  text-align: center;
+  color: var(--wb-ink);
+  font: 400 clamp(40px, 6.8vw, 98px)/0.88 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.05em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* motion.js drops smoothing, tilt, comets and snapping; the scroll timeline stays */
+}
