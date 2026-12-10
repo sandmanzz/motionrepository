@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Blocks — Stock Motion</title>
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #0f0f0f; }
+    .demo-nav { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; padding: 22px 32px;
+      font: 400 14px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f0f0f0; pointer-events: none; }
+    .demo-nav nav { display: flex; gap: clamp(16px, 8vw, 180px); }
+    .demo-intro { height: 70vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12vh; box-sizing: border-box;
+      font: 400 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f2f0f066; letter-spacing: .02em; }
+    .demo-end { height: 60vh; display: grid; place-items: center; color: #f2f0f066;
+      font: 400 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    @media (max-width: 1023px) { .demo-nav nav { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="demo-nav"><span>+ Studio</span><nav><span>Approach</span><span>Work</span><span>Services</span><span>Contact</span></nav></header>
+  <div class="demo-intro">Scroll to discover</div>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="wb" data-motion aria-label="Approach">
+    <div class="wb-stage">
+      <canvas class="wb-canvas" aria-hidden="true"></canvas>
+      <p class="wb-sr">Motion guides attention, frames space, shapes motion.</p>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <div class="demo-end">End of section</div>
+
+  <script src="motion.js"></script>
+  <script>
+    window.wordBlocks = WordBlocks.mount(document.querySelector("[data-motion]"), {
+      words: ["Motion", "Guides", "Attention", "Frames", "Space", "Shapes"],
+      sideWords: ["Look", "Walk", "Pause"]
+    });
+  </script>
+</body>
+</html>

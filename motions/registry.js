@@ -6,6 +6,25 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "word-blocks",
+    frame: "viewport",
+    title: "Word Blocks",
+    summary: "One big word sits in a dark field; scrolling grows see-through wireframe cubes around it with words lying on their faces, cycles the cube layers down so the field keeps changing shape, then flattens it into a stepped pyramid while the camera swings over the top. Light comets run along the cube edges.",
+    category: "Scroll",
+    tags: ["webgl2", "3d", "cubes", "wireframe", "typography", "words", "pyramid", "camera", "scroll", "comet", "architecture"],
+    trigger: "Scroll + cursor",
+    stack: ["WebGL2", "GLSL", "Vanilla JS", "CSS"],
+    source: { name: "Santalarch — Philosophy", url: "https://santalarch.com/#philosophy" },
+    added: "2026-12-10",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "11 layers (C = -4…6) of unit cubes with different shapes; 3 conveyor cycles move layer a to slot (a - k) mod 11, then the filler layers fade and the column stagger eases out into a 9-7-5-3-1 stepped pyramid. 1 timeline unit = 100vh; this part is 5.25 units.",
+      "Camera arcs on a semicircle from (0,0,8) to (0,25,-4.5) over units 0.25-5.25 while zoom goes 1 → 0.6; fov = 2·atan(1/(zoom·dist)). Everything is one sorted instanced draw.",
+      "The source's third part (camera dives into a cube that plays a video sequence) is not included."
+    ]
+  },
+  {
     id: "dither-hand",
     frame: "viewport",
     title: "Dither Hand",
