@@ -219,7 +219,7 @@
   ].join("\n");
 
   function startFashion(host) {
-    var root = host.querySelector("[data-bc]"), sq = root.querySelectorAll(".bcx-sq"), count = root.querySelector(".bcx-count b"), n = 0;
+    var root = host.querySelector("[data-bc]"), sq = root.querySelectorAll(".bcx-sq"), count = root.querySelector(".bcx-count b"), n = 0, coatT = 0;
     CLOTH.forEach(function (c, i) {
       sq[i].querySelector(".bc-base").src = swatch(c, false, 31 + i);
       sq[i].querySelector(".bc-hover").src = swatch(c, true, 31 + i);
@@ -228,11 +228,11 @@
       latch: true, strokeWidth: 1000,
       onComplete: function (i, el) {
         el.classList.add("is-mended"); n++; count.textContent = n;
-        if (n === CLOTH.length) setTimeout(function () { root.classList.add("is-coat"); }, 350);
+        if (n === CLOTH.length) coatT = setTimeout(function () { root.classList.add("is-coat"); }, 350);
       }
     });
     global.bc = bc;
-    return function () { bc.destroy(); };
+    return function () { clearTimeout(coatT); bc.destroy(); };
   }
 
   global.BrushCardsVariants = [

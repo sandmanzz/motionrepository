@@ -40,7 +40,7 @@
     figureAlbedo: 0.55,      // the bust's base colour (the plane is white)
     figureOnMobile: false,   // the source drops the figure under 1024px
     intro: true,             // loader + dissolve reveal + zoom
-    ink: [0, 0, 0],
+    ink: null,               // glyph colour [r,g,b] 0-255; null = read --af-ink from CSS
     maxDpr: 2
   };
 
@@ -353,7 +353,16 @@
     }
 
     // ---------- layout ----------
+    var ink = o.ink || [0, 0, 0];
+    function readInk() {
+      if (o.ink) return;
+      var c = document.createElement("canvas").getContext("2d");
+      c.fillStyle = "#000"; c.fillStyle = getComputedStyle(root).getPropertyValue("--af-ink").trim() || "#000";
+      var m = c.fillStyle.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+      if (m) ink = [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+    }
     function measure() {
+      readInk();
       W = global.innerWidth; H = global.innerHeight;
       dpr = Math.min(global.devicePixelRatio || 1, o.maxDpr);
       var wasMobile = mobile; mobile = W < 1024;
@@ -592,7 +601,7 @@
         if (p) { trailArr[j * 3] = p.x; trailArr[j * 3 + 1] = p.y; trailArr[j * 3 + 2] = p.strength; } else trailArr[j * 3 + 2] = 0;
       }
       gl.uniform3fv(U.uTrail, trailArr);
-      gl.uniform3f(U.uColor, o.ink[0] / 255, o.ink[1] / 255, o.ink[2] / 255);
+      gl.uniform3f(U.uColor, ink[0] / 255, ink[1] / 255, ink[2] / 255);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, cols * rows);
     }
 

@@ -71,7 +71,7 @@ Markup hooks: `[data-af-canvas]`, `[data-af-loader]` (+ `-name`, `-role`, `-bar`
 | `figure` / `figureX` / `figureAlbedo` | `true` / `-0.75` / `0.55` | The bust, its x and base colour |
 | `figureOnMobile` | `false` | The source drops the figure under 1024px |
 | `intro` | `true` | Loader + reveal + zoom |
-| `ink` | `[0,0,0]` | Glyph colour |
+| `ink` | `null` | Glyph colour `[r,g,b]` (0–255); `null` follows `--af-ink` |
 | `maxDpr` | `2` | Pixel-ratio cap |
 
 Theme: `--af-bg`, `--af-ink`, `--af-font`, `--af-mono`, `--af-u` (1 source rem).
