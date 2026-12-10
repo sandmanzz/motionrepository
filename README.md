@@ -79,6 +79,7 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 | `bracket-scroll` | Bracket Scroll | obys.agency |
 | `tilt-stack` | Tilt Stack | ashleybrookecs.com |
 | `word-blocks` | Word Blocks | santalarch.com |
+| `ascii-form` | ASCII Form | romainavalle.dev |
 
 ## Concept variants
 Some motions ship extra concepts for other businesses, switched with a floating, draggable switcher inside the demo (or `?v=<id>`; the viewer lists them). The motion stays the same; its visual elements are replaced by role to fit the business. Method and brands: `PATTERNS.md` §3F.

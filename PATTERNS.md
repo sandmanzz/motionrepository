@@ -51,6 +51,7 @@ The README in each folder holds per-motion detail; this file holds the *techniqu
 | [`bracket-scroll`](motions/bracket-scroll/) | Editorial agency | Endless image column; wheel lerp then snap the nearest image into fixed brackets, grey→colour, synced title list | Wheel + drag |
 | [`tilt-stack`](motions/tilt-stack/) | Bold studio (+ Food, Fashion variants) | Cards rise tilted and oversized, settle with back.out onto a sticky pile over blurred sticky words | Scroll |
 | [`word-blocks`](motions/word-blocks/) | Architectural, typographic | Translucent wireframe cubes with words on their faces; scroll grows the field around one word, cycles the layers down like a conveyor, then flattens the rest into a stepped pyramid while the camera arcs overhead; comets run along edges | Scroll + cursor |
+| [`ascii-form`](motions/ascii-form/) | Personal portfolio, typographic | A lit 3D scene (monogram plane, SDF bust, noise plane) rendered at 0.2x and redrawn as instanced glyphs; zoom-in intro resolves noise into form; cursor lens + wake, click shockwaves, idle melt; falling letters on hover | Load + scroll + cursor + click |
 
 ---
 
@@ -193,6 +194,14 @@ render(t)   ← ONLY writes style.transform / opacity. No getBoundingClientRect.
 | **Hold to speed up time** | While held `target += lerp(.02, .6, smoothstep(4, 8, speed))·dt·60` (clamp 0–20), released → 1; `speed` follows with SmoothDamp (smoothTime 1, maxSpeed 5); every animation reads `elapsed += dt·speed` | dither-hand |
 | **Warp shards** | 450 instanced wireframe octahedra; per shard `h = fract((t + r.x)·c + r.x)`, `z = mix(−12, 12, h)`, size `smoothstep(0, .2, h)` → endless fly-through with no spawning logic | dither-hand |
 | **Spectral barrel blur** | 10 samples at `uv + (uv−.5)·|uv−.5|²·(−.044·i/10·amt)`, each tinted by a spectrum colour and normalised → rainbow streaks at the edges, sharp centre; `amt` grows with speed | dither-hand |
+| **Scene → glyph grid** | Render the real scene into a texture at 0.2x, then draw one instanced quad per character cell (no buffers: cell from `gl_InstanceID`, corner from `gl_VertexID`); the vertex shader `texelFetch`es every other scene row, `idx = floor((1 − luma)·maxIdx)` picks the glyph from an atlas, blank cells are pushed out of clip space. Cells 5.2 × 10 px, 12 × 16 quads, pen at (1, 12) | ascii-form |
+| **Light as the density ramp** | A flat white metallic plane (metalness .8, roughness .5) lit by a point light with decay 10: ambient alone lands on `▓`, the light's falloff paints `▒ @ 0 L t i` bands. Move the light with the cursor (`−1.2 + a·.5`, lerp .03/tick) and the letterform's "print" shifts | ascii-form |
+| **Zoom-in resolve** | Intro: plane scale 10 → 1 over 6 s power3.out while `d = √((s − 1)/9)` pulls the light to (.4, .4) and multiplies intensity by `1 + 2.5d`: magnified, over-lit noise settles into the solid shape | ascii-form |
+| **Glyph lens + wake** | Per cell `offset += d·(1 − |d|/R)²·40·(6.75/R)·amount`, R = 160 + 40·amount (zero under the cursor, so nothing flips sides); 24 trail points every 10 px, life 650 ms, the strongest blob per cell pushes `48·(d/R)(1 − |d|/R)`, blank cells under the wake fade in a `;` | ascii-form |
+| **Glyph shockwave & melt** | Click ring: radius `age·900`, band ±60 px, weight `(1 − age/1.6)²`, pushes 14 px and steps glyphs up the ramp by `5·w`. Idle 4 s → melt 0 → 1 (8 s power2.in): column drip `(.25 + .75h²)(.3 + y/H)·260 px`; any input → back.out(2.5) | ascii-form |
+| **Bust from the fog** | SDF bust ray-marched inside the scene pass, linear fog 3.5 → 4 units; show = z −4.4 → −3 (back.out 2, .9 s), so the figure condenses out of white; spin .3 rad/s, lean `ry = a·.9`, `rx = s·.5` (lerp .08) | ascii-form |
+| **Falling letters** | Split text into inline-block chars; `pointerover` a char → falls `innerHeight − top + 80` px (power2.in, `.7 + n/1600` s, x ±80, rotate ±260°), hidden 1.2–2.2 s, back from −24 px with back.out(2.5) .5 s | ascii-form |
+| **Square dissolve reveal** | Cover canvas of 18 px cells drawn at 6 px/cell; each square shrinks with `s = clamp((e − dist − noise·160)/220 + 1)`, front `e` at 900 px/s from the centre; loader labels vanish when the front passes them | ascii-form |
 
 ### E. Transitions & reveals
 | Technique | How | Where |
@@ -293,6 +302,7 @@ Pick the family first, then the row in §3A–F. Cost: ● DOM/CSS · ●● Can
 14. **Easing names in helper code can drift from GSAP's.** GSAP `powerN` has exponent N+1 (`power2.out = 1−(1−p)³`). Check the formula, not the helper's name, when copying an ease between motions (outfit-loader's `power3Out`/`power2InOut` helpers are really GSAP `power2.out`/`power1.inOut`).
 15. **Raw wheel deltas differ by device.** Normalise `deltaMode` (lines ×33, pages ×height), and remember a mouse notch is ~100 px while trackpads send many small deltas: notch-based designs need a calm timer (press-wheels 260 ms) or a snap threshold (bracket-scroll 3 px).
 16. **Translucent 3D without depth writes depends on draw order.** The source (three.js, `depthWrite: false` faces) only looks right because three.js sorts transparent objects back to front each frame. A rebuild that batches everything must sort too, or the dimmed words seen through faces turn bright and the field looks flat.
+17. **A mipmapped texture sampled inside a branch draws a frame at the branch edge.** Implicit derivatives across the `if (inside)` boundary are garbage, so the edge pixels pick the smallest mip (the average grey). Sample unconditionally and multiply by `step()` masks (ascii-form plane edge drew a dotted rectangle until this).
 
 ---
 

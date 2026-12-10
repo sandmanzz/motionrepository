@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Form — Stock Motion</title>
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #fff; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <div class="af" data-motion>
+    <div class="af-stage" aria-hidden="true"><canvas class="af-canvas" data-af-canvas></canvas></div>
+
+    <div class="af-loader" data-af-loader aria-hidden="true">
+      <canvas class="af-reveal" data-af-reveal></canvas>
+      <div class="af-grid af-loader__row">
+        <div class="af-loader__name" data-af-loader-label data-af-loader-name data-af-decode>Mika Strand</div>
+        <div class="af-loader__bar" data-af-loader-bar></div>
+        <div class="af-loader__role" data-af-loader-label data-af-loader-role data-af-decode>Interactive Developer</div>
+        <div class="af-loader__hint" data-af-loader-hint data-af-decode>Move &middot; click &middot; scroll &middot; wait</div>
+      </div>
+    </div>
+
+    <header class="af-bar">
+      <span class="af-bar__icon" aria-hidden="true">&#9632;</span>
+      <span>Mika Strand</span>
+      <span class="af-bar__dim">Interactive Developer</span>
+      <a class="af-bar__cta" href="#contact">Say hello</a>
+      <span class="af-bar__icon" aria-hidden="true">&#9834;</span>
+    </header>
+
+    <section class="af-hero" data-af-hero>
+      <div class="af-grid af-hero__sticky">
+        <h1 class="af-title af-title--name" data-af-title><span class="af-pill" data-af-fall>Mika Strand</span></h1>
+        <h2 class="af-title af-title--role" data-af-title><span class="af-pill" data-af-fall>Interactive Developer</span></h2>
+      </div>
+    </section>
+
+    <section class="af-grid af-intro" data-af-intro>
+      <div class="af-bio" data-af-lines>
+        <p>I'm Mika Strand, an interactive developer with fifteen years of building websites that move, and of leading the small teams that make them.</p>
+        <p>It started with a borrowed laptop and a pile of canvas experiments, which turned into a first job animating banners for a radio station by the harbour.</p>
+        <p>From there came six years at a design studio, first as a front-end developer and then as its technical lead, shipping launch sites, museum installations and the odd game.</p>
+        <p>Today I work independently with agencies and brands, mostly on WebGL, motion systems and the details between them: how a page loads, how text arrives, how a cursor feels.</p>
+        <p>I care about performance as much as about craft. A page that drops frames is a page that lies about its own design.</p>
+        <p>When I'm not coding I teach a weekly workshop on generative typography, or swim in cold water.</p>
+      </div>
+      <ul class="af-awards">
+        <li><span data-af-scramble>Site of the Day &times; 12</span></li>
+        <li><span data-af-scramble>Developer Award &times; 9</span></li>
+        <li><span data-af-scramble>Honorable Mention &times; 7</span></li>
+        <li><span data-af-scramble>Mobile Excellence &times; 3</span></li>
+        <li><span data-af-scramble>Typography Pick &times; 2</span></li>
+        <li><span data-af-scramble>Jury Choice &times; 1</span></li>
+      </ul>
+    </section>
+  </div>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    window.af = AsciiForm.mount(document.querySelector("[data-motion]"), {
+      monogram: "Ms"
+    });
+  </script>
+</body>
+</html>
