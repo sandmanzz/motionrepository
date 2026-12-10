@@ -6,6 +6,26 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "ascii-form",
+    frame: "viewport",
+    title: "ASCII Form",
+    summary: "A huge monogram made of typewriter characters: a loader dissolves in squares, the letters zoom from 10x down to size while a flare fades into a raking side light, so character noise resolves into solid form. The cursor bulges the glyphs like a lens and leaves a wake, clicks send shockwaves, an idle page melts. Scrolling on pops a character bust out of the fog that turns toward the cursor, next to a bio whose letters fall off when hovered.",
+    category: "Interaction",
+    tags: ["webgl2", "ascii", "glyph", "monogram", "sdf", "bust", "lens", "cursor", "ripple", "melt", "loader", "portfolio", "text"],
+    trigger: "Load + scroll + cursor + click",
+    stack: ["WebGL2", "GLSL", "Vanilla JS", "CSS"],
+    source: { name: "Romain Avalle", url: "https://romainavalle.dev/" },
+    added: "2026-12-10",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "Scene rendered at 0.2x (288x164 at 1440x820); every other row becomes a row of 288 glyphs at 5.2 x 10 px from the ramp ' .,:;i1tL0@▒▓▓▓███' (index = floor((1 - luma) * 17)).",
+      "Monogram = alpha-mapped plane at z -3 lit like MeshStandardMaterial (metalness .8, roughness .5) by a point light (200, decay 10) + ambient; intro scale 10 -> 1 over 6 s power3.out with the light flaring (x(1 + 2.5·sqrt(u))).",
+      "Lens radius 160 + 40·speed, push 40; 24-point wake (650 ms); click ripples 900 px/s for 1.6 s; melt after 4 s idle (8 s power2.in).",
+      "Our own content: a canvas-drawn 'Ms' monogram and an SDF bust replace the source's image and GLB portrait."
+    ]
+  },
+  {
     id: "dither-hand",
     frame: "viewport",
     title: "Dither Hand",
