@@ -2,7 +2,7 @@
 
 You are taking over **StockMotion**, a personal library of web motions/interactions rebuilt from reference sites. This file is the complete set of working rules. Follow it and you will not need to ask the owner to re-explain anything.
 
-Read order before your first task: **this file → [README.md](README.md) → [PATTERNS.md](PATTERNS.md) → the `motions/<id>/README.md` closest to the request.**
+Read order before your first task: **this file → [README.md](README.md) → [PATTERNS.md](PATTERNS.md) → [docs/fundamentals.md](docs/fundamentals.md) (how the machinery works) → [docs/recipes.md](docs/recipes.md) (request → blocks) → the `motions/<id>/README.md` closest to the request.**
 
 ---
 
@@ -11,7 +11,7 @@ Read order before your first task: **this file → [README.md](README.md) → [P
 - They send a **reference site URL (often with screenshots)** and say which part they like. Your job is to **rebuild that motion faithfully and smoothly** as a new self-contained motion in this library.
   - "Faithful" means the same timings, easings, distances and pacing as the original. Measure them; never eyeball.
   - "Smooth" means 60 fps with no layout thrash and no jumps.
-- Everything here is also an **inspiration source**. When they ask for a new design, start from [PATTERNS.md](PATTERNS.md) and combine existing building blocks (§3 and §7 there) before inventing new ones.
+- Everything here is also an **inspiration source**. When they ask for a new design, start from [docs/recipes.md](docs/recipes.md) (pick a lead motion by section type and trigger), then [PATTERNS.md](PATTERNS.md) §3 for the building blocks and [docs/fundamentals.md](docs/fundamentals.md) for the shared loop, easing, smoothing, input and shader recipes. Combine what exists before inventing new ones.
 - They may ask for a **deep site study** ("how does it work / how is it designed / how is it built"). Studies go in `studies/<site>.md` (see [studies/santioni-spirits.md](studies/santioni-spirits.md)). Each study must be a **reusable playbook for any website**, not just a description of one site.
 - **Language:**
   - All repo content is **English only**: docs, code comments, demo copy, registry, alt text, `<html lang="en">`. No Indonesian in files.
@@ -77,7 +77,9 @@ Folder layout and the current motion list are in [README.md](README.md).
    - [PATTERNS.md](PATTERNS.md):
      - a row in §1 (library map)
      - new technique rows in §3 (building blocks)
+     - a row in §3G if it introduces a new technique family
      - any new pitfall in §4
+   - [docs/fundamentals.md](docs/fundamentals.md) if it adds a new easing, smoothing constant, input mapping or shader recipe; [docs/recipes.md](docs/recipes.md) if it answers a new kind of request.
 5. **Report to the owner** in Indonesian: what was built, what was verified, what they must check themselves (real-mouse feel, 60 fps). Then ask before committing/pushing.
 
 ### Registry entry schema
@@ -164,6 +166,7 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 
 ## 10. Current state
 
-- 13 motions in `motions/`, 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`).
-- The latest motion is `chip-drop` (stevenatallah.com falling-chip preloader + physics pile). Before it: `iso-studio`. The whole repo was just translated to English, and this HANDOFF.md was added.
-- At the time of writing those changes are **not yet committed or pushed**. Run `git status` to see the current state.
+- 30 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
+- The latest motions are `dither-hand`, `bracket-scroll` and `tilt-stack`.
+- `docs/` holds the cross-motion knowledge: `fundamentals.md` (machinery) and `recipes.md` (request → blocks). Per-motion numbers stay in each motion's README.
+- Run `git status` to see what is committed.

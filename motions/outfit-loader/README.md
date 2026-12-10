@@ -52,3 +52,4 @@ Returns `{ replay(), destroy() }`.
 - The original wordmark is one SVG per letter; here it is text per letter. For an SVG logo, replace the contents of `.ol__word` with an `<svg>` and give each `<path>` the class `ol__letter` (needs a small change in `motion.js`).
 - `mix-blend-mode: difference` on the wordmark turns the letters dark when they pass over a photo. Don't put `transform`/`opacity` on `.ol__center`, or the blend breaks.
 - `prefers-reduced-motion`: cards and letters appear immediately, the counter jumps to 100, and the overlay only fades.
+- Easing names: the table uses the original's GSAP names. In `motion.js` the cards and letters use a cubic out `1−(1−p)³` (helper `power3Out`, which is GSAP `power2.out`), and the overlay uses `p<.5 ? 2p² : …` (helper `power2InOut`, which is GSAP `power1.inOut`). The difference is visually small; see PATTERNS.md §4 pitfall 14 before copying these helpers.

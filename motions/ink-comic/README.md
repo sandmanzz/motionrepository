@@ -30,7 +30,18 @@ InkComic.mount(document.querySelector(".ic"), {
   colors: { ink: "#141414", tan: "#a8915f", paper: "#f2f1ee", sky: "#2c2c2e" }
 });
 ```
-`maxDpr` (default 1.5) caps the resolution to stay light on retina screens.
+## Options
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `image` | `"assets/wanderer.webp"` | Character image, transparent background |
+| `caption` | two lines | Lines typed into the caption box (18 ms per letter) |
+| `faceCrop` / `handCrop` | `[.62,.1,.26,.095]` / `[.40,.435,.36,.131]` | Close-up crops in 0..1 image space (x, y, w, h); keep w/h in px ≈ the panel ratio |
+| `colors` | `ink #141414`, `tan #a8915f`, `paper #f2f1ee`, `sky #2c2c2e` | The 3–4 flat ink colours |
+| `levels` | `[0.03, 0.48]` | Luminance black/white points before engraving |
+| `maxDpr` | `1.5` | Pixel-ratio cap |
+| `smooth` | `0.1` | Scroll lerp per 60 fps frame (frame-rate independent) |
+
+Returns `{ destroy() }` (it also releases the WebGL context). Rendering is WebGL1 with `OES_standard_derivatives`; the panel intro uses `expo.out` (`1 − 2^(−10p)`).
 
 ## Notes
 - Best source: an illustration or photo with clear contrast on a **transparent** background. The face and hands need to be large enough for the close-up panels to look good.

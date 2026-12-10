@@ -26,6 +26,8 @@ StockMotion/
 │       ├── assets/       images/video specific to this motion
 │       └── README.md     how it works, options, usage
 ├── projects/<name>/      landing pages / full concepts (not standalone motions)
+├── studies/<site>.md     deep teardowns of reference sites
+├── docs/                 cross-motion knowledge: fundamentals.md, recipes.md
 ├── server.js             static dev server with Range support
 └── _raw/<id>/            source files (original generated PNG/MP4), not used by the site
 ```
@@ -105,4 +107,9 @@ In-depth teardowns of reference sites (how it works, design, how it's built, reu
 | --- | --- |
 | `studies/santioni-spirits.md` | santionispirits.com (Active Theory + Plan8) |
 
-Technique catalog for all motions: `PATTERNS.md`.
+## Knowledge docs
+| File | What it answers |
+| --- | --- |
+| [PATTERNS.md](PATTERNS.md) | Library map, every reusable building block with its formula, pitfalls, extraction method |
+| [docs/fundamentals.md](docs/fundamentals.md) | How the animations work underneath: frame loop, timeline of `t`, easing formulas, lerp/spring/inertia, scroll/wheel/drag/hold mapping, choosing CSS/SVG/Canvas/WebGL, shader recipes, physics, reduced motion |
+| [docs/recipes.md](docs/recipes.md) | "Build me a hero / preloader / gallery / …" → which motions and blocks to combine, with cost |

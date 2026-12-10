@@ -3,6 +3,16 @@
 A summary of **how every motion in this library works**, broken into reusable building blocks that can be mixed for new designs.
 The README in each folder holds per-motion detail; this file holds the *techniques*.
 
+**Where to look:**
+| Need | Doc |
+| --- | --- |
+| "What should I build for request X?" | [docs/recipes.md](docs/recipes.md): section type / trigger → lead motion + supporting blocks, with cost |
+| How the machinery works (frame loop, timeline of `t`, easing formulas, lerp vs spring, scroll/wheel/drag/hold mapping, Canvas vs WebGL vs SVG vs CSS 3D, shader recipes, physics, reduced motion) | [docs/fundamentals.md](docs/fundamentals.md) |
+| Which motion does what | §1 below |
+| The reusable building blocks with their formulas | §3 below (§3G = index by technique family) |
+| Mistakes already paid for | §4 below |
+| Exact numbers for one motion | `motions/<id>/README.md` |
+
 ---
 
 ## 1. Library map
@@ -60,16 +70,20 @@ render(t)   ← ONLY writes style.transform / opacity. No getBoundingClientRect.
 - **Timeline = pure function of t.** `seg(t, start, duration, ease)` → progress 0..1. Many tweens = many `seg`s summed into the transform. One `t` drives everything, so scrolling backwards is automatically correct.
 - **`prefers-reduced-motion`**: every motion has a calm path (no smoothing, no intro, or jump straight to the end state).
 
-**Frequently used easings (GSAP equivalents):**
+**Frequently used easings (GSAP equivalents)** — full table with CSS beziers and where each is used: [docs/fundamentals.md §3](docs/fundamentals.md#3-easing).
 | Name | Formula | Feel |
 | --- | --- | --- |
-| power1.out | `1-(1-p)²` | Natural track slide |
+| power1.out | `1-(1-p)²` | Natural track slide (GSAP's default ease) |
 | power2.out | `1-(1-p)³` | Growing lines, light reveals |
 | power3.out | `1-(1-p)⁴` | Firm appearance (letters, cards) |
-| power1/2.inOut | `p<.5 ? 2p² : 1-(-2p+2)²/2` | Scale & phase transitions |
-| circ.inOut | circle | Loader counter |
-| expo.inOut | `2^(20p-10)/2 …` | Dramatic exit (letters/cards disappearing) |
-| expo.out (CSS) | `cubic-bezier(.19,1,.22,1)` | Letter rotateX, button hover |
+| power1.inOut | `p<.5 ? 2p² : 1-(-2p+2)²/2` | Scale & phase transitions |
+| power2.inOut | `p<.5 ? 4p³ : 1-(-2p+2)³/2` | Overlay wipes |
+| circ.inOut | `p<.5 ? (1-√(1-(2p)²))/2 : (√(1-(-2p+2)²)+1)/2` | Loader counter |
+| expo.out | `1-2^(-10p)`; CSS `cubic-bezier(.19,1,.22,1)` or `(.16,1,.3,1)` | Letter rotateX, button hover, panel shrink |
+| expo.inOut | `p<.5 ? 2^(20p-10)/2 : (2-2^(-20p+10))/2` | Dramatic exit (letters/cards disappearing) |
+| back.out(s) | `1+(s+1)(p-1)³+s(p-1)²`, s 1.70158 | Cards landing (tilt-stack), pops (s 2.2–3.5: flight-path, scribble-path) |
+
+**Smoothing in one line** (details and the constants table: [fundamentals §4](docs/fundamentals.md#4-smoothing-lerp-damping-springs)): lerp `cur += (t−cur)·(1−(1−k)^(dt/16.7))` for followers; critically damped spring when the value must carry velocity; `v ×= decay^(dt·60)` for flicks; retarget to the nearest slot once calm for snapping.
 
 ---
 
@@ -154,13 +168,26 @@ render(t)   ← ONLY writes style.transform / opacity. No getBoundingClientRect.
 | **ASCII cursor trail** | Heat grid: cursor adds heat (falloff²), decays 1.2/s, character from heat level; `mix-blend-difference` | iso-studio |
 | **Isometric wireframe without 3D** | Projection (x−z)/√2, (−x+2y−z)/√6; fill the 3 visible faces with the background color then stroke, ordered far→near = hidden lines disappear | iso-studio |
 | **Per-scroll word reveal** | Each word a span; opacity .2→1 with stagger .1 as the column top moves from 85%→15% of the screen | iso-studio |
-
+| **Endless snapping column** | Items repeated until one loop `L ≥ H + 2·tallest + 100` (wrap happens off-screen); offset from centre `d = mod(c − scroll + L/2, L) − L/2`; wheel adds raw px to the target, lerp `1−e^(−.09·dt/16.67)`; when `|cur − target| < 3 px` retarget to the nearest centre and switch to lerp .07 → a flick runs free, then glides home | bracket-scroll |
+| **Focus by grey → colour** | Nearest-to-centre item lerps `grayscale 1→0`, `opacity .7→1` at .09/frame; image `scale(1.1)` + inner parallax `−0.05·clamp(d/(H/2+h/2))·h` uses exactly the overscan | bracket-scroll |
+| **Looping title list** | Line i at `mod((i − active)·lineH + LL/2, LL) − LL/2` from the box centre → active line always centred, list wraps; switch instantly, no transition | bracket-scroll |
+| **Fixed brackets with `difference`** | Two static halves with `mix-blend-mode: difference`: black on white, inverted over the photo passing through; spread from centre on load (1 s `cubic-bezier(.16,1,.3,1)`) | bracket-scroll |
+| **Sticky card pile** | Section `(n+1)·100vh`; each card in an absolute full-height layer with `padding-top: (i+1)·100vh` and a sticky 100vh pin; later layers have higher z → cards pin one after another and pile up until the section ends | tilt-stack |
+| **Tilted landing** | Per card `p = clamp((y − (i + .14)·vh)/(1.27·vh))`, `k = 1 − backOut(p)`: `translateY(.15·h·k) rotate(rot_i·k) scale(1 + .25·k)`, rot_i random −25…25 step 5; scroll lerp k .095 ≈ `scrub: .5` | tilt-stack |
+| **Words blur behind** | Sticky headline: `blur(16q px)`, `opacity 1 − .5q`, q linear over .33→1.52 vh after the section top — the background recedes as the first card lands | tilt-stack |
 | **Pixel landscape** | 8px cells; density = 3 octaves of value noise (16/6/2.5 cells) + top bias − elliptic hole for the content; tone from a 4th noise; binary on/off at .52 | pixel-paint |
 | **Shimmering coastline** | Add `amp·sin(1.1t+φ)` to the density before thresholding: only near-threshold cells flip, cores stay still. Pre-render cells with `d−amp > thr` once, redraw only the edge list | pixel-paint |
 | **Colour only from the cursor** | Field stays grayscale; the cursor drops 2–5-cell blocks every .1 s (±3 cells jitter, life 3–8 s, 1.5 s fade). Autoplay a figure-8 virtual cursor for 5 s so it shows before hover; phones spawn at random spots outside the text rects | pixel-paint |
-
 | **Mist trail (not a fluid)** | 1/10-res ping-pong buffer: advect along 3-octave noise, two 5-tap blurs, ×persistance^(dt·10), stamp a noise-eroded circle at the pointer weighted by speed; use it as an alpha eraser ×4 on a veil | mist-veil |
+| **Speed-gated trail** | `speedFactor = min(|Δpos|/dt / .3, 1)`, followed at 12/s up and 3/s down; stamp weight `.05·speedFactor`, radius `thickness + speed·.3` → the trail only grows while moving and dies ~⅓ s after stopping | mist-veil |
+| **Noise-dissolve gate** | `prog = reveal·(1 + 2·soft) − soft`, veil kept where `1 − smoothstep(prog − soft, prog + soft, noise)`; reveal runs over 2.5 s, softness .15 (the range is widened by 2·soft so both ends are fully on/off) → the cover burns away in ragged islands | mist-veil |
 | **Product tunnel rings** | Items at i·20° on a circle, rings scale .85→2.05 linearly in a loop at phases 0/.33/.66, counter-rotate items to stay upright; spin timeScale 1+t·(1−p)² so inner rings turn faster | pack-rings |
+| **Wheel-driven loop progress** | Wheel adds `v += deltaY/innerHeight·.0075`; each tick `progress += clamp(v·dt·120, ±.0225)`, `v ×= .93` per 1/120 s; scrolling up runs the loop backwards. The loop never stops, the wheel only bends its speed | pack-rings |
+| **Hover spin-up / click breath** | CTA hover tweens a shared `time` 0→24 (.5 s) that multiplies every ring's spin; click plays a wheel-like curve −35 → +50 → 0 over .375/.625/2.5 s | pack-rings |
+| **Glyph dither of a 3D object** | Ray-march an SDF at 1 ray per 12 px cell into a small texture; quantise luminance to 5 levels; each cell draws a glyph by level (plus, pink square, circle, outlined square, purple square) with a 1/12 border; empty cells skipped | dither-hand |
+| **Hold to speed up time** | While held `target += lerp(.02, .6, smoothstep(4, 8, speed))·dt·60` (clamp 0–20), released → 1; `speed` follows with SmoothDamp (smoothTime 1, maxSpeed 5); every animation reads `elapsed += dt·speed` | dither-hand |
+| **Warp shards** | 450 instanced wireframe octahedra; per shard `h = fract((t + r.x)·c + r.x)`, `z = mix(−12, 12, h)`, size `smoothstep(0, .2, h)` → endless fly-through with no spawning logic | dither-hand |
+| **Spectral barrel blur** | 10 samples at `uv + (uv−.5)·|uv−.5|²·(−.044·i/10·amt)`, each tinted by a spectrum colour and normalised → rainbow streaks at the edges, sharp centre; `amt` grows with speed | dither-hand |
 
 ### E. Transitions & reveals
 | Technique | How | Where |
@@ -215,6 +242,28 @@ The rows below are building blocks that still help *inside* a new form; "re-skin
 
 Variant brands used so far (keep them consistent across motions): **Patty Club** (smash-burger delivery + weekly club; ketchup #d7261e, mustard #f2b705, cream #fff3df; Archivo Black + Space Mono) and **Second Seam** (circular fashion: buy, mend, resell; linen #e4dccd, charcoal #1f1d1b, terracotta #b5532f; Instrument Serif + IBM Plex Mono).
 
+### G. Index by technique family
+
+Pick the family first, then the row in §3A–F. Cost: ● DOM/CSS · ●● Canvas 2D or many layers · ●●● WebGL / heavy assets. Machinery behind each family: [docs/fundamentals.md](docs/fundamentals.md).
+
+| Family | Use it when | Cost | Implemented in | Fundamentals |
+| --- | --- | --- | --- | --- |
+| **Load timeline** (scheduled tweens, stagger, mask reveals) | A sequence plays once on load: preloader, hero intro | ● | [outfit-loader](motions/outfit-loader/motion.js), [chip-drop](motions/chip-drop/motion.js), [screen-tornado](motions/screen-tornado/motion.js) intro, [pack-rings](motions/pack-rings/motion.js) intro | [§2](docs/fundamentals.md#2-timeline--pure-function-of-t), [§3](docs/fundamentals.md#3-easing) |
+| **Scroll-scrubbed sticky timeline** | A section tells a story as you scroll and must reverse cleanly | ● | [akaru-projects](motions/akaru-projects/motion.js), [orbit-words](motions/orbit-words/motion.js), [c2-lenses](motions/c2-lenses/motion.js), [tilt-stack](motions/tilt-stack/motion.js), [chevron-lock](motions/chevron-lock/motion.js), [scatter-stats](motions/scatter-stats/motion.js), [drift-footer](motions/drift-footer/motion.js) | [§2](docs/fundamentals.md#2-timeline--pure-function-of-t), [§5.1](docs/fundamentals.md#51-scroll) |
+| **Path following / line drawing** | Something travels or a line draws along a route | ● | [flight-path](motions/flight-path/motion.js), [scribble-path](motions/scribble-path/motion.js), [brush-cards](motions/brush-cards/motion.js) | [§6](docs/fundamentals.md#6-picking-a-rendering-technology) (SVG) |
+| **Wheel / drag carousels with snap** | An index of items browsed one at a time | ● – ●● | [bracket-scroll](motions/bracket-scroll/motion.js), [press-wheels](motions/press-wheels/motion.js), [spiral-index](motions/spiral-index/motion.js), [card-helix](motions/card-helix/motion.js), [screen-tornado](motions/screen-tornado/motion.js) | [§4.4–4.5](docs/fundamentals.md#44-velocity-with-friction-inertia-flicks), [§5.2](docs/fundamentals.md#52-wheel-no-page-scroll) |
+| **3D layout of flat things** (CSS 3D or GL planes) | Rings, helixes, fields, drums of cards/words | ●● – ●●● | [zoom-field](motions/zoom-field/motion.js), [press-wheels](motions/press-wheels/motion.js), [c2-lenses](motions/c2-lenses/motion.js) ring, [card-helix](motions/card-helix/motion.js), [screen-tornado](motions/screen-tornado/motion.js), [pack-rings](motions/pack-rings/motion.js) | [§6](docs/fundamentals.md#6-picking-a-rendering-technology) |
+| **Blend-mode compositing** (`difference`, `lighten`) | Text or shapes that must change colour over what is behind them, photos inside type | ● | [c2-lenses](motions/c2-lenses/motion.css), [scatter-stats](motions/scatter-stats/motion.css), [outfit-loader](motions/outfit-loader/motion.css), [bracket-scroll](motions/bracket-scroll/motion.css) | §4 pitfall 1 |
+| **Cursor fields** (trail grids, velocity fields, buffers) | The hero should react to where and how fast the pointer moves | ●● – ●●● | [particle-hero](motions/particle-hero/motion.js), [dither-trail](motions/dither-trail/motion.js), [mist-veil](motions/mist-veil/motion.js), [ink-logo](motions/ink-logo/motion.js), [pixel-paint](motions/pixel-paint/motion.js), [iso-studio](motions/iso-studio/motion.js) | [§5.4](docs/fundamentals.md#54-cursor), [§7](docs/fundamentals.md#7-shader-recipes-webgl2) |
+| **Image → stylised render** (particles, dither, engraving, ASCII) | A photo or object must look generated, printed or drawn | ●● – ●●● | [particle-hero](motions/particle-hero/motion.js), [ink-comic](motions/ink-comic/motion.js), [ascii-morph](motions/ascii-morph/motion.js), [dither-hand](motions/dither-hand/motion.js), [dither-trail](motions/dither-trail/motion.js) | [§7](docs/fundamentals.md#7-shader-recipes-webgl2) |
+| **Generative fields** (noise, pixels, ASCII grids) | A living background with no assets | ●● | [pixel-paint](motions/pixel-paint/motion.js), [iso-studio](motions/iso-studio/motion.js) beams, [mist-veil](motions/mist-veil/motion.js) fog, [ink-comic](motions/ink-comic/motion.js) clouds | [§7](docs/fundamentals.md#7-shader-recipes-webgl2), [§9](docs/fundamentals.md#9-randomness) |
+| **Fluid / liquid** | Logos or ink that swirl and reform | ●●● | [ink-logo](motions/ink-logo/motion.js) (stable fluids), [mist-veil](motions/mist-veil/motion.js) (cheap advected trail) | [§7](docs/fundamentals.md#7-shader-recipes-webgl2) |
+| **Physics** | Things fall, pile, get thrown | ● (DOM output) | [chip-drop](motions/chip-drop/motion.js), [ascii-morph](motions/ascii-morph/motion.js) shatter, [flight-path](motions/flight-path/motion.js) throw | [§8](docs/fundamentals.md#8-physics) |
+| **Hold / commit interactions** | The user builds or accelerates something by holding | ●●● | [hold-orb](motions/hold-orb/motion.js), [dither-hand](motions/dither-hand/motion.js) | [§5.5](docs/fundamentals.md#55-press-and-hold) |
+| **Post-processing** (bloom, aberration, tone map) | Glow, lens feel, HDR points | ●●● | [hold-orb](motions/hold-orb/motion.js), [dither-hand](motions/dither-hand/motion.js), [screen-tornado](motions/screen-tornado/motion.js) halo | [§7](docs/fundamentals.md#7-shader-recipes-webgl2) |
+| **Video scrub + sound** | Cinematic first-person journeys | ●●● | [projects/arunika-park](projects/arunika-park/) | [§6](docs/fundamentals.md#6-picking-a-rendering-technology) |
+| **Synthesized sound** | Feedback without audio files | ● | [hold-orb](motions/hold-orb/motion.js) chord, [mist-veil](motions/mist-veil/motion.js) pad, arunika `sound.js` | — |
+
 ## 4. Pitfalls we have already hit
 
 1. **A stacking context kills blending.** `mix-blend-mode` only sees layers in the same stacking context. The parent must not have `transform`, `opacity<1`, `filter` or `isolation`.
@@ -228,6 +277,10 @@ Variant brands used so far (keep them consistent across motions): **Patty Club**
 9. **Hand-written rigid-body physics jitters forever unless:** (a) penetration is fixed by a separate position pass, not a velocity (Baumgarte) bias, because with restitution that bias turns into real energy; (b) bounces trigger on the bodies' *linear* approach speed, otherwise a box rocking on two supports pumps energy; (c) warm starting never reuses a bounce impulse; (d) sleeping bodies act as static in the solver; (e) sleep also triggers on "no real displacement for 0.5 s", since sub-pixel solver noise keeps velocities above a speed threshold. Test the engine headless in Node with seeded `Math.random` over several seeds.
 10. **WebGPU canvases come out black in the browser pane's screenshots** (three.js r18x `WebGPURenderer`). Study such sites from the bundle (`npx prettier` the minified JS, grep the visible copy, follow the uniforms) and calibrate against the owner's screenshot instead.
 11. **`gl_PointSize` below 1 px is clamped up**, which silently adds energy to tiny additive sprites. Draw them at ≥ 1.5 px and scale their colour by `(size/1.5)²`.
+12. **ScrollTrigger's nominal `end` lies inside sticky layouts.** Pinned/sticky parents shift where ScrollTrigger actually computes start/end, so `end: "center center"` is not the real range. Fit the tween length from the live element's matrices at several scroll offsets instead (tilt-stack: fitted 1040 px).
+13. **A lerp without `dt` changes speed with the refresh rate.** `cur += (t − cur)·0.1` runs twice as fast at 120 Hz. Always `1 − (1 − k)^(dt/16.7)` or `1 − e^(−dt/τ)`; scale per-frame decays as `decay^(dt·60)` (GSAP `deltaRatio()` becomes `dt·60` or `dt·120`).
+14. **Easing names in helper code can drift from GSAP's.** GSAP `powerN` has exponent N+1 (`power2.out = 1−(1−p)³`). Check the formula, not the helper's name, when copying an ease between motions (outfit-loader's `power3Out`/`power2InOut` helpers are really GSAP `power2.out`/`power1.inOut`).
+15. **Raw wheel deltas differ by device.** Normalise `deltaMode` (lines ×33, pages ×height), and remember a mouse notch is ~100 px while trackpads send many small deltas: notch-based designs need a calm timer (press-wheels 260 ms) or a snap threshold (bracket-scroll 3 px).
 
 ---
 
@@ -256,6 +309,8 @@ Conversion: `cwebp -q 80 -resize 1600 0` (photo), `-alpha_q 100` for transparent
 ---
 
 ## 7. Mixed recipes (starting points for new designs)
+
+> The full recipe index (section type → lead motion + supporting blocks + cost, by trigger, and more combinations) is in **[docs/recipes.md](docs/recipes.md)**. The short list below stays for quick reference.
 
 - **Premium product landing:** `particle-hero` (logo/product turned into particles) → `orbit-words` (brand values orbiting a chrome product) → `drift-footer`.
 - **Event / festival site:** `outfit-loader` (counter + event photos) → `c2-lenses` (colored background + masked text) → speaker cards in `akaru` column style.
