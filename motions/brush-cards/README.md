@@ -54,6 +54,8 @@ Hover plays one timeline (t in seconds):
 | `fgDuration` | `.95` | s |
 | `maskStart` / `maskDuration` | `.35` / `1.05` | s |
 | `reverseSpeed` | `1.3` | Speed of the leave animation |
+| `latch` | `false` | Once a card's timeline completes it stays revealed; leave no longer reverses it |
+| `onComplete` | `null` | `function (index, cardEl)`, called when a card's timeline reaches its end going forward |
 
 Theme: `--bc-bg`, `--bc-text`, `--bc-accent`, `--bc-display`, `--bc-body`, and `--bc-ink` per card (brush colour). API: `seek(cardIndex, t)`, `duration`, `destroy()`.
 
@@ -61,3 +63,18 @@ Theme: `--bc-bg`, `--bc-text`, `--bc-accent`, `--bc-display`, `--bc-body`, and `
 - Keyboard focus plays the same animation as hover.
 - `prefers-reduced-motion`: hover jumps straight to the revealed state, with no drawing.
 - Fonts: Anton + Inter Tight stand in for the original's Mdnichrome and Neue Montreal.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it. Food and Fashion pictures are drawn on a canvas and handed to the cards as data URLs, so they need no photography.
+
+Rule: same silk, different garment. Every variant keeps the effect (a giant stroke draws across a picture, a second stroke inside an SVG mask paints the next picture in), but changes the layout, what the stroke is and whether the reveal is temporary.
+
+| | Original | Food — Patty Club "Sauce your order" | Fashion — Second Seam "Mend the quilt" |
+| --- | --- | --- | --- |
+| Layout | 3 tall photo cards in a grid | a **menu list**: wide rows (picture + name, note, price, + button) beside a sticky headline, with a sticky **tray** bar | a **3 × 3 patchwork quilt** of square fabric swatches with seams instead of gaps |
+| The stroke is | a scribble of brand colour | a **sauce-bottle zig-zag** (own horizontal paths, viewBox 1200 × 560, `strokeWidth 300`) in ketchup / mustard / shake pink | an **indigo or terracotta dye pass** (original scribbles, `strokeWidth 1000`) |
+| Before → after | photo → second photo | **pencil sketch on kraft paper → the cooked, sauced item** on a gingham liner | **worn swatch** (sun-faded, stain, frayed hole) → **mended swatch** (rich colour, sashiko patch) |
+| Interaction means | preview, wiped on leave | preview on hover; **click puts the item on the tray** | **repair**: `latch: true`, a mend stays mended; `onComplete` counts mends |
+| How it ends | — | "Send to the grill · $X" → "Order #015 is on the grill, ready in 7 min" | at 9 / 9 the quilt is **cut into a chore coat**: a 12-point `clip-path` polygon tweens from square to coat (1.2 s) and the label appears |
+
+Engine options added for this (off by default, so the original is unchanged): `latch`, `onComplete`. The registry entry now uses `frame: "viewport"` because the Food tray is sticky and both concepts use `100vh`.

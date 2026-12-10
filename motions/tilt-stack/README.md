@@ -44,6 +44,8 @@ Cards must be direct children of `.ts`; `mount` wraps each in its layer/pin and 
 | `fromScale` | `1.25` | Entry scale |
 | `fromY` | `0.15` | Entry offset as a fraction of card height |
 | `restTilt` | `0` | Final tilt in degrees, alternating sign per card (0 = flat like the source) |
+| `restTilt` (array) | — | An array gives each card its own final tilt (cycles, no sign flip) |
+| `offsets` | `null` | Rest offset of each card from the viewport centre: array of `[x, y]` px, or `function (i, vw, vh) → [x, y]` (re-read on resize). `null` = all centred like the source |
 | `tweenStart` / `tweenLength` | `115/820` / `1040/820` | Tween start offset and length, in viewport heights |
 | `blurMax` / `fadeTo` | `16` / `0.5` | Background words end blur (px) and opacity |
 | `blurStart` / `blurEnd` | `0.325` / `1.52` | Blur range in viewport heights after the section top |
@@ -59,3 +61,17 @@ CSS tokens: `--ts-bg`, `--ts-ink`, `--ts-card`, `--ts-radius`, `--ts-card-w`, `-
 - The source rotates words inside the earlier "We speak…" heading; that block is not part of this motion.
 - Under 1024px the source switches to a Swiper carousel; here the stack keeps working with a 440 × 470px card and a stacked words layout.
 - `prefers-reduced-motion`: cards and blur jump straight to the end state per scroll position, no lerp.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (things rise from below oversized and tilted, settle with back.out onto a sticky pile, the sticky background blurs), but changes what lands, where it lands and what the pile means.
+
+| | Original | Food — Patty Club "Build the Club Stack" | Fashion — Second Seam "Patch the jacket" |
+| --- | --- | --- | --- |
+| What lands | four equal service cards | five thin, flat **burger layers** drawn in SVG (bun, patty, cheddar, pickles, bun), then an **order ticket** | a worn **denim jacket** (big), then four **fabric patches** (tartan, corduroy, sashiko linen, check), then a **repair tag** |
+| Where it lands | dead centre, each on top of the last | each layer **higher** than the last (`offsets` from the burger baseline: `150·s − c·s`), so the pile grows upward; the ticket lands beside the burger (below it under 1024px) | the jacket in the centre, each patch **on its tear** (jacket coordinates × scale) at its own resting tilt (`restTilt` array); the tag pins to the hem |
+| The blurring background | three giant words | the **menu board**: one dotted line per layer | a green **cutting mat** with grid, "Worn, not done." and the job ticket |
+| How it ends | the fourth card | the ticket: "The Club Stack, $11, ready in 6 min" | the tag: "Owner no. 2, 4 offcuts, 2 h 40 min" |
+
+Tuning per concept: Food `fromScale 1.3`, `blurMax 10`, `fadeTo .35`; Fashion `fromScale 1.18`, `fromY .25`, `blurMax 8`, `fadeTo .6`. Engine options added for this (off by default, so the original is unchanged; verified at scroll 300/470/640 → card top 630/465/291 px, same as before): `offsets`, `restTilt` as an array.

@@ -27,7 +27,9 @@
     fgDuration: 0.95,
     maskStart: 0.35,
     maskDuration: 1.05,
-    reverseSpeed: 1.3
+    reverseSpeed: 1.3,
+    latch: false,          // true: once a card's timeline completes it stays revealed (leave no longer reverses it)
+    onComplete: null       // function (index, cardEl): called when a card's timeline reaches its end going forward
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -55,6 +57,7 @@
     var END = Math.max(o.fgDuration, o.maskStart + o.maskDuration);
 
     var cards = Array.prototype.slice.call(root.querySelectorAll(o.card)).map(setup).filter(Boolean);
+    cards.forEach(function (c, i) { c.index = i; });
 
     function setup(card) {
       var media = card.querySelector(".bc-media");
@@ -90,8 +93,8 @@
       c.onLoad = function () { img.setAttribute("href", hover.currentSrc || hover.src); };
       hover.addEventListener("load", c.onLoad);
 
-      c.enter = function () { if (reduced) { render(c, END); return; } c.dir = 1; play(c); };
-      c.leave = function () { if (reduced) { render(c, 0); return; } c.dir = -o.reverseSpeed; play(c); };
+      c.enter = function () { if (c.done) return; if (reduced) { render(c, END); finish(c); return; } c.dir = 1; play(c); };
+      c.leave = function () { if (c.done) return; if (reduced) { render(c, 0); return; } c.dir = -o.reverseSpeed; play(c); };
       card.addEventListener("mouseenter", c.enter);
       card.addEventListener("mouseleave", c.leave);
       card.addEventListener("focus", c.enter);
@@ -120,6 +123,11 @@
       }
     }
 
+    function finish(c) {
+      if (o.latch) c.done = true;
+      if (typeof o.onComplete === "function") o.onComplete(c.index, c.el);
+    }
+
     function play(c) {
       if (c.raf) return;
       c.last = 0;
@@ -128,7 +136,7 @@
         c.last = now;
         var t = Math.max(0, Math.min(END, c.t + dt * c.dir));
         render(c, t);
-        if ((c.dir > 0 && t >= END) || (c.dir < 0 && t <= 0)) { c.raf = 0; return; }
+        if ((c.dir > 0 && t >= END) || (c.dir < 0 && t <= 0)) { c.raf = 0; if (c.dir > 0) finish(c); return; }
         c.raf = requestAnimationFrame(tick);
       });
     }

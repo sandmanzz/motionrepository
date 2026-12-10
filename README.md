@@ -95,6 +95,9 @@ Some motions ship extra concepts for other businesses, switched with a floating,
 | `hold-orb` | Shapes — Tesseract (original) · Simplex · Orthoplex; Food — seed to smash burger · Fashion — needle to shirt |
 | `iso-studio` | Food — isometric burger, griddle, ticket rail · Fashion — garment stack, clothes rail, sewing table |
 | `c2-lenses` | Food — sesame buns form PC · Fashion — buttons and spools form SS |
+| `tilt-stack` | Food — burger layers stack upward, the order ticket lands last · Fashion — patches land on a worn jacket's tears, a repair tag pins on |
+| `brush-cards` | Food — sauce zig-zag turns sketched menu rows into cooked items, a tray ends in an order · Fashion — dye strokes mend a 3×3 quilt for good, then it is cut into a coat |
+| `flight-path` | Food — a scooter drives a street map to your door, ETA counts down · Fashion — a needle sews round a shirt pattern, thread laid behind it, label stitched last |
 
 ## Projects
 | Folder | Contents |

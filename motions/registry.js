@@ -47,16 +47,22 @@ window.STOCK_MOTIONS = [
     title: "Tilt Stack",
     summary: "Huge sticky blurred words sit behind a section where service cards rise from below oversized and tilted, then settle flat with a small spring on top of the previous card, building a pile as you scroll.",
     category: "Scroll",
-    tags: ["scroll", "sticky", "cards", "stack", "tilt", "blur", "back-out", "services"],
+    tags: ["scroll", "sticky", "cards", "stack", "tilt", "blur", "back-out", "services", "variants", "food", "fashion"],
     trigger: "Scroll",
     stack: ["Vanilla JS", "CSS"],
     source: { name: "Ashley Brooke Creative Studio", url: "https://ashleybrookecs.com/" },
     added: "2026-12-10",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    variants: [
+      { id: "original", label: "Original", concept: "Studio services: four cards land dead centre on one pile", business: "Studio — brand, film, space, growth" },
+      { id: "food", label: "Food", concept: "Build-a-burger: layers land one above the other, the menu board blurs, the order ticket lands last", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Patch the jacket: a worn jacket lands, patches settle on its tears, a repair tag pins to the hem", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css"],
     notes: [
       "Section (cards+1)·100vh; each card in its own sticky layer so later cards cover earlier ones.",
-      "Entry: from yPercent 15, scale 1.25, rotation random(−25..25 step 5), back.out, scrub; words blur to 16px and fade to 50% as the first card arrives."
+      "Entry: from yPercent 15, scale 1.25, rotation random(−25..25 step 5), back.out, scrub; words blur to 16px and fade to 50% as the first card arrives.",
+      "Variants: new options offsets (rest position per card, array or function(i, vw, vh)) and restTilt as an array; Food stacks burger layers upward, Fashion scatters patches on a jacket."
     ]
   },
   {
@@ -153,18 +159,24 @@ window.STOCK_MOTIONS = [
     summary:
       "A sticker plane flies along a looping dashed route as you scroll, turning with every curve; city postcards pop up as it passes them and can be flicked with the mouse, swinging back into place.",
     category: "Scroll",
-    tags: ["motion-path", "svg", "scrub", "plane", "route", "postcards", "back-ease", "inertia", "playful"],
+    tags: ["motion-path", "svg", "scrub", "plane", "route", "postcards", "back-ease", "inertia", "playful", "variants", "food", "fashion"],
     trigger: "Scroll + hover",
     stack: ["SVG", "Vanilla JS", "CSS"],
     source: { name: "CRAV Burgers", url: "https://www.cravburgers.shop/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Travel postcards: a sticker plane loops the page, city cards pop as it passes", business: "Coffee roaster — ships worldwide" },
+      { id: "food", label: "Food", concept: "Track your order: a scooter drives the street map, status bubbles pop at corners, the ETA counts to your door", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Follow the seam: a needle sews round a shirt pattern, the thread lays behind it, notes pin on, the label is stitched last", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "p = (scrollY − (T − .10·H)) / (.85·H) (start '-10% top', end '75% top', measured live), lerped τ .33 s ≈ scrub 1.",
       "Plane centre = getPointAtLength(p·L), rotation = tangent + 90° (nose up). Route viewBox 1728 × 2176, 'meet', centred in a 163vw box.",
       "Postcards pop at p = .14/.28/.5/.68/.91: scale .8 → 1.08, random tilt, .45 s back.out(2.2); hide .28 s back.in(1.2).",
-      "Original: GSAP MotionPathPlugin + InertiaPlugin and a plane PNG. Here: own path sampling, a damped spring for the throw, an SVG sticker plane."
+      "Original: GSAP MotionPathPlugin + InertiaPlugin and a plane PNG. Here: own path sampling, a damped spring for the throw, an SVG sticker plane.",
+      "Variants: new option onProgress(p, x, y, angle); Food reveals the travelled road with a dash offset, Fashion masks a running-stitch thread with a growing dash."
     ]
   },
   {
@@ -231,21 +243,28 @@ window.STOCK_MOTIONS = [
   },
   {
     id: "brush-cards",
+    frame: "viewport",              // the Food/Fashion variants use 100vh and a sticky tray
     title: "Brush Cards",
     summary:
       "Project cards where hovering paints a giant coloured brush stroke across the photo, then a second stroke inside an SVG mask paints the hover image in; the arrow kicks and springs back.",
     category: "Hover",
-    tags: ["svg-mask", "brush", "draw-path", "hover", "cards", "portfolio", "elastic"],
+    tags: ["svg-mask", "brush", "draw-path", "hover", "cards", "portfolio", "elastic", "variants", "food", "fashion"],
     trigger: "Hover",
     stack: ["SVG", "Vanilla JS", "CSS"],
     source: { name: "Two26 Studio", url: "https://two26.studio/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Work grid: hover paints the second photo in, leave wipes it away", business: "Agency — selected work" },
+      { id: "food", label: "Food", concept: "Sauce the menu: a sauce zig-zag turns each sketched row into the cooked item; click fills a tray that ends in an order", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Mend the quilt: each dye stroke mends a worn swatch for good; nine mends cut the quilt into a coat", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "Timeline 1.40 s: colour stroke 0 → .95 s and mask stroke .35 → 1.40 s, both power1.inOut, stroke-width 0 → 1200, drawn from the path end toward its start.",
       "Arrow: −45° in .28 s (power2.out), back with elastic.out(1.15, .35) in .65 s. Leave = same timeline reversed at 1.3×.",
-      "Original: GSAP DrawSVGPlugin. Here: dasharray p·L with dashoffset −(1 − p)·L."
+      "Original: GSAP DrawSVGPlugin. Here: dasharray p·L with dashoffset −(1 − p)·L.",
+      "Variants: new options latch (a finished reveal stays) and onComplete(i, el); Food uses horizontal sauce zig-zag paths (viewBox 1200 × 560, stroke 300), pictures drawn on canvas."
     ]
   },
   {

@@ -5,62 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flight Path — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Modak&family=Mouse+Memoirs&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Modak&family=Mouse+Memoirs&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #ffd24d; }
-    .demo-top { height: 60vh; display: grid; place-items: center; font: 400 5vw/1 "Mouse Memoirs", sans-serif; text-transform: uppercase; color: #e3262b; }
-    .demo-end { height: 60vh; background: #f5e3cd; }
+    html, body { margin: 0; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-  <div class="demo-top">Scroll to take off</div>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="fp" data-motion>
-    <!-- the plane is a sibling of the track so it can fly over everything -->
-    <div class="fp-plane" data-fp-plane aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <g stroke-linejoin="round" stroke-linecap="round">
-          <!-- white sticker outline -->
-          <g stroke="#fff" stroke-width="14" fill="#fff">
-            <path d="M100 10c9 0 14 12 14 30v38l70 34v16l-70-18v40l20 14v12l-34-8-34 8v-12l20-14v-40l-70 18v-16l70-34V40c0-18 5-30 14-30z"/>
-          </g>
-          <!-- body -->
-          <path d="M100 10c9 0 14 12 14 30v38l70 34v16l-70-18v40l20 14v12l-34-8-34 8v-12l20-14v-40l-70 18v-16l70-34V40c0-18 5-30 14-30z" fill="#fff8ec" stroke="#c4232b" stroke-width="3.5"/>
-          <path d="M100 18v152" stroke="#c4232b" stroke-width="2" opacity=".45"/>
-          <path d="M92 30h16M93 36h14" stroke="#c4232b" stroke-width="2.5"/>
-          <g fill="#c4232b"><circle cx="54" cy="112" r="5"/><circle cx="146" cy="112" r="5"/><circle cx="72" cy="104" r="4"/><circle cx="128" cy="104" r="4"/></g>
-          <path d="M40 120l18-5M142 115l18 5" stroke="#c4232b" stroke-width="2.5"/>
-          <path d="M96 60h8M96 70h8M96 80h8M96 90h8" stroke="#c4232b" stroke-width="2" opacity=".6"/>
-        </g>
-      </svg>
-    </div>
-
-    <div class="fp-track" data-fp-track>
-      <svg class="fp-route" data-fp-route viewBox="0 0 1728 2176" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <path d="M500 -139C557 -139 1550.43 364.378 1610.6 653.93C1745.6 1303.59 -160.566 551.165 -11.7069 1197.36C117.259 1757.21 1470.1 925.826 1474.12 1502.33C1478.15 2080.14 63.7084 1375.34 -11.707 1896.78C-107.419 2558.55 1928.5 2042.5 1928.5 2042.5"/>
-      </svg>
-
-      <div class="fp-copy">
-        <p class="fp-kicker">Ships worldwide</p>
-        <h2 class="fp-title">Coffee that<br>travels well</h2>
-        <p class="fp-text">Roasted on Monday, sealed on Tuesday, in your cup by the weekend. Every bag flies with a postcard from where it has been.</p>
-      </div>
-
-      <div class="fp-card fp-card--r" data-fp-card style="right:5vw;top:50vw"><p class="fp-label">Oslo”</p><div class="fp-photo"><img src="assets/c1.webp" alt="Mountain village at dusk"></div></div>
-      <div class="fp-card fp-card--l" data-fp-card style="left:35vw;top:64vw"><p class="fp-label">Lisbon”</p><div class="fp-photo"><img src="assets/c2.webp" alt="Glass house on a hill"></div></div>
-      <div class="fp-card fp-card--r" data-fp-card style="right:20vw;top:80vw"><p class="fp-label">Mexico City”</p><div class="fp-photo"><img src="assets/c3.webp" alt="Festival crowd under lanterns"></div></div>
-      <div class="fp-card fp-card--l" data-fp-card style="left:15vw;top:105vw"><p class="fp-label">Seoul”</p><div class="fp-photo"><img src="assets/c4.webp" alt="Person in a colourful studio"></div></div>
-      <div class="fp-card fp-card--r" data-fp-card style="right:14vw;top:130vw"><p class="fp-label">Cape Town”</p><div class="fp-photo"><img src="assets/c5.webp" alt="Figure in front of a light installation"></div></div>
-    </div>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       <section class="fp"> [data-fp-plane] + [data-fp-track] > svg[data-fp-route] path + [data-fp-card] … </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <div class="demo-end"></div>
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.fp = FlightPath.mount(document.querySelector("[data-motion]"));
+    (function () {
+      var host = document.getElementById("stage"), V = window.FlightPathVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:flight-path",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

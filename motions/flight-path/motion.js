@@ -28,7 +28,8 @@
     autoRotate: 90,        // deg added to the tangent angle: 90 for an image whose nose points up (the original
                            // plane.png points down, so it uses −90)
     thresholds: [0.14, 0.28, 0.5, 0.68, 0.91],
-    throwX: 30, throwRot: 2
+    throwX: 30, throwRot: 2,
+    onProgress: null       // function (p, x, y, angle): every time the object is placed; x/y in route (viewBox) units
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -74,6 +75,7 @@
       var d = p * L, a = path.getPointAtLength(Math.max(0, d - 1)), b = path.getPointAtLength(Math.min(L, d + 1)), c = path.getPointAtLength(d);
       var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + o.autoRotate;
       plane.style.transform = "translate3d(" + (offX + c.x * scale) + "px," + (offY + c.y * scale) + "px,0) translate(-50%,-50%) rotate(" + ang + "deg)";
+      if (typeof o.onProgress === "function") o.onProgress(p, c.x, c.y, ang);
       cards.forEach(function (cd) {
         if (p >= cd.th && !cd.shown) { cd.shown = true; tween(cd, true); }
         else if (p < cd.th && cd.shown) { cd.shown = false; tween(cd, false); }

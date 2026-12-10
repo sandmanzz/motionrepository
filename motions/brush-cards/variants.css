@@ -1,0 +1,87 @@
+/* Brush Cards — concept layouts (demo only). The engine only needs .bc-card > .bc-media > img.bc-base + img.bc-hover. */
+
+/* ================= ORIGINAL — agency work grid ================= */
+body[data-variant="original"] { background: #f8eee8; }
+.demo-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 72px 32px 40px; font-family: "Inter Tight", Arial, sans-serif; }
+.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
+.demo-head span { font-size: 18px; text-transform: uppercase; }
+
+/* ================= FOOD — sauce the menu (Patty Club) ================= */
+body[data-variant="food"] { background: #fff3df; }
+.bcf { --bc-bg: #fff3df; --bc-text: #1d1410; --bc-accent: #d7261e; --bc-display: "Archivo Black", sans-serif; --bc-body: "Space Mono", monospace;
+  display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 0 48px; padding: 48px 4vw 0; min-height: 100vh; box-sizing: border-box; }
+.bcf-head { position: sticky; top: 48px; align-self: start; padding-bottom: 48px; }
+.bcf-head b { font: 400 16px var(--bc-display); color: var(--bc-accent); text-transform: uppercase; }
+.bcf-head h2 { margin: 18px 0; font: 400 clamp(56px, 8vw, 128px)/.86 var(--bc-display); letter-spacing: -.04em; text-transform: uppercase; }
+.bcf-head p { margin: 0; max-width: 26ch; font-size: 14px; line-height: 1.5; }
+
+.bcf-list { grid-template-columns: 1fr; gap: 0; border-top: 3px solid #1d1410; }
+.bcf .bcf-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; height: auto; padding: 22px 0; border-bottom: 3px solid #1d1410; cursor: pointer; }
+.bcf .bcf-row .bc-media { flex: none; aspect-ratio: 1200 / 560; border-radius: 6px; background: #e6cfa6; }
+.bcf .bcf-row .bc-base { object-position: 50% 50%; }
+.bcf .bcf-row .bc-detail { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: end; gap: 10px 14px; padding: 0; }
+.bcf .bc-logo { grid-row: 1; align-self: start; width: auto; height: auto; margin: 0; border-radius: 0; background: none; color: var(--bc-accent); font: 700 14px var(--bc-body); }
+.bcf .bc-name { grid-column: 1 / 3; grid-row: 2; }
+.bcf .bc-name b { font-size: clamp(26px, 2.6vw, 40px); line-height: .95; letter-spacing: -.02em; }
+.bcf .bc-name small { color: #1d1410; font: 400 13px var(--bc-body); text-transform: none; }
+.bcf-price { grid-column: 3; grid-row: 1; align-self: start; font: 400 clamp(26px, 2.4vw, 36px) var(--bc-display); }
+.bcf .bc-arrow { grid-column: 3; grid-row: 2; width: 52px; height: 52px; padding: 14px; font-size: 1em; background: #1d1410; }
+.bcf .bcf-row:hover .bc-arrow { background: var(--bc-accent); }
+
+.bcf-tray { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 18px; margin: 40px -4vw 0; padding: 14px 4vw;
+  background: #1d1410; color: #fff3df; font: 400 13px var(--bc-body); }
+.bcf-tray-label { text-transform: uppercase; letter-spacing: .08em; color: #f2b705; }
+.bcf-items { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.bcf-items li { padding: 4px 10px; border-radius: 999px; background: #fff3df; color: #1d1410; animation: bcf-pop .35s cubic-bezier(.34, 1.8, .64, 1); }
+.bcf-items .bcf-empty { background: none; color: rgba(255, 243, 223, .6); animation: none; }
+@keyframes bcf-pop { from { transform: scale(.4); opacity: 0; } }
+.bcf-go { padding: 12px 18px; border: 0; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 15px "Archivo Black", sans-serif; text-transform: uppercase; cursor: pointer; }
+.bcf-go:disabled { background: #4a3a33; color: rgba(255, 243, 223, .5); cursor: default; }
+.bcf.is-sent .bcf-go { background: #f2b705; color: #1d1410; }
+
+@media (max-width: 1023px) {
+  .bcf { grid-template-columns: 1fr; padding-top: 32px; }
+  .bcf-head { position: static; padding-bottom: 24px; }
+  .bcf-head h2 { font-size: clamp(48px, 13vw, 96px); }
+}
+@media (max-width: 640px) {
+  .bcf .bcf-row { grid-template-columns: 1fr; gap: 14px; }
+  .bcf-tray { flex-wrap: wrap; }
+  .bcf-go { width: 100%; }
+}
+
+/* ================= FASHION — mend the quilt (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; }
+.bcx { --bc-bg: #e4dccd; --bc-text: #1f1d1b; --bc-accent: #b5532f; --bc-display: "Instrument Serif", serif; --bc-body: "IBM Plex Mono", monospace;
+  display: grid; grid-template-columns: 1fr minmax(0, 1.25fr); gap: 6vw; align-items: center; min-height: 100vh; padding: 48px 6vw; box-sizing: border-box; }
+.bcx-k { margin: 0; font: 400 12px var(--bc-body); text-transform: uppercase; letter-spacing: .08em; }
+.bcx-side h2 { margin: 20px 0; font: 400 clamp(48px, 6.4vw, 104px)/.9 var(--bc-display); letter-spacing: -.02em; }
+.bcx-side h2 em { color: var(--bc-accent); }
+.bcx-side p { max-width: 32ch; font: 400 14px/1.5 var(--bc-body); }
+.bcx-count { font-size: 13px !important; text-transform: uppercase; letter-spacing: .08em; }
+.bcx-count b { font: italic 400 56px var(--bc-display); letter-spacing: 0; color: var(--bc-accent); vertical-align: -6px; }
+
+.bcx-stage { position: relative; }
+/* the quilt: one square of nine offcuts, seams instead of gaps */
+.bcx-quilt { grid-template-columns: repeat(3, 1fr); gap: 4px; width: min(100%, 78vh); margin: 0 auto; aspect-ratio: 1; padding: 4px; background: #1f1d1b;
+  clip-path: polygon(30% 0%, 50% 0%, 70% 0%, 100% 0%, 100% 56%, 100% 58%, 100% 100%, 50% 100%, 0% 100%, 0% 58%, 0% 56%, 0% 0%);
+  transition: clip-path 1.2s cubic-bezier(.7, 0, .2, 1), transform 1.2s cubic-bezier(.7, 0, .2, 1); }
+.bcx .bcx-sq { position: relative; height: auto; aspect-ratio: 1; outline: none; }
+.bcx .bcx-sq .bc-media { border-radius: 0; background: #d8cdb8; }
+.bcx .bcx-sq:focus-visible { z-index: 1; box-shadow: 0 0 0 3px var(--bc-accent); }
+.bcx-tag { position: absolute; left: 8px; bottom: 8px; z-index: 4; padding: 2px 6px; background: #f4f1ea; font: 400 10px var(--bc-body); text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.bcx-sq.is-mended .bcx-tag::after { content: " · mended"; color: var(--bc-accent); }
+.bcx-done { position: absolute; left: 0; right: 0; bottom: -1.6em; margin: 0; text-align: center; font: italic 400 clamp(22px, 2.2vw, 32px) var(--bc-display);
+  opacity: 0; transform: translateY(12px); transition: opacity .6s .9s, transform .6s .9s; }
+
+/* the ending: the finished quilt is cut into a chore coat (same 12-point polygon, so it tweens) */
+.bcx.is-coat .bcx-quilt { transform: scale(.9) translateY(-4%);
+  clip-path: polygon(30% 0%, 50% 9%, 70% 0%, 100% 12%, 100% 56%, 82% 58%, 82% 100%, 50% 100%, 18% 100%, 18% 58%, 0% 56%, 0% 12%); }
+.bcx.is-coat .bcx-done { opacity: 1; transform: none; }
+.bcx.is-coat .bcx-tag { opacity: 0; transition: opacity .4s; }
+
+@media (max-width: 1023px) {
+  .bcx { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
+  .bcx-quilt { width: min(100%, 70vh); }
+}
+@media (prefers-reduced-motion: reduce) { .bcx-quilt, .bcx-done { transition: none; } }

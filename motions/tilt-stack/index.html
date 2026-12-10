@@ -6,54 +6,48 @@
   <title>Tilt Stack — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
     html, body { margin: 0; background: #fff; }
-    .demo-pad { height: 70vh; display: flex; align-items: center; justify-content: center;
-      font: 600 15px/1.4 Manrope, Arial, sans-serif; color: #8a8f93; letter-spacing: .08em; text-transform: uppercase; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-  <div class="demo-pad">Scroll down</div>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="ts" data-motion aria-label="Services">
-    <div class="ts-head">
-      <div class="ts-row"><p class="ts-word ts-w1">What</p></div>
-      <div class="ts-row">
-        <p class="ts-lede">Ideas only matter once they ship. We shape the thinking and build the thing, from first sketch to final frame.</p>
-        <p class="ts-word ts-w2">We</p>
-      </div>
-      <div class="ts-row"><p class="ts-word ts-w3">Do</p></div>
-    </div>
-
-    <article class="ts-card">
-      <div><h3 class="ts-title">Brand &amp; Identity</h3><p class="ts-sub">We find the core idea, then give it a name, a voice and a system.</p></div>
-      <div class="ts-foot"><ul class="ts-keys"><li>Strategy</li><li>Naming</li><li>Systems</li></ul><span class="ts-num">01</span></div>
-    </article>
-    <article class="ts-card">
-      <div><h3 class="ts-title">Campaign &amp; Film</h3><p class="ts-sub">We tell stories people feel first and remember later.</p></div>
-      <div class="ts-foot"><ul class="ts-keys"><li>Concept</li><li>Script</li><li>Production</li></ul><span class="ts-num">02</span></div>
-    </article>
-    <article class="ts-card">
-      <div><h3 class="ts-title">Space &amp; Experience</h3><p class="ts-sub">We turn rooms, stands and launches into moments you can walk through.</p></div>
-      <div class="ts-foot"><ul class="ts-keys"><li>Events</li><li>Retail</li><li>Install</li></ul><span class="ts-num">03</span></div>
-    </article>
-    <article class="ts-card">
-      <div><h3 class="ts-title">Growth &amp; Ops</h3><p class="ts-sub">We connect the creative work to the plan that keeps it running.</p></div>
-      <div class="ts-foot"><ul class="ts-keys"><li>Planning</li><li>Partners</li><li>Scale</li></ul><span class="ts-num">04</span></div>
-    </article>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       <section class="ts"> <div class="ts-head">…</div> <article class="ts-card">…</article> × n </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <div class="demo-pad">End of section</div>
-
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.stack = TiltStack.mount(document.querySelector("[data-motion]"), {
-      rotations: [-5, 5, 0, -20]   // entry tilt per card (deg); "random" picks from -25..25 step 5 like the source
-    });
+    (function () {
+      var host = document.getElementById("stage"), V = window.TiltStackVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:tilt-stack",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

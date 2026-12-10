@@ -5,62 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Brush Cards — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #f8eee8; }
-    .demo-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 72px 32px 40px; font-family: "Inter Tight", Arial, sans-serif; }
-    .demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
-    .demo-head span { font-size: 18px; text-transform: uppercase; }
+    html, body { margin: 0; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-  <div class="demo-head"><span>Selected work</span><h2>Things we<br>made lately</h2></div>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="bc" data-motion>
-    <div class="bc-grid">
-      <a class="bc-card" href="#" style="--bc-ink:#fde1fd">
-        <div class="bc-media">
-          <img class="bc-base" src="assets/p12.webp" alt="Cream knit sweater on a model">
-          <img class="bc-hover" src="assets/p09.webp" alt="">
-        </div>
-        <div class="bc-detail">
-          <span class="bc-logo">N</span>
-          <span class="bc-name"><b>Northwool</b><small>Apparel</small></span>
-          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </a>
-      <a class="bc-card" href="#" style="--bc-ink:#1a54e4">
-        <div class="bc-media">
-          <img class="bc-base" src="assets/p04.webp" alt="Black running shoe with orange glow">
-          <img class="bc-hover" src="assets/p05.webp" alt="">
-        </div>
-        <div class="bc-detail">
-          <span class="bc-logo" style="color:#fff">S</span>
-          <span class="bc-name"><b>Sole Lab</b><small>Sport &amp; Tech</small></span>
-          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </a>
-      <a class="bc-card" href="#" style="--bc-ink:#f25525">
-        <div class="bc-media">
-          <img class="bc-base" src="assets/p07.webp" alt="Crowd under paper lanterns at a festival">
-          <img class="bc-hover" src="assets/p08.webp" alt="">
-        </div>
-        <div class="bc-detail">
-          <span class="bc-logo" style="color:#fff">L</span>
-          <span class="bc-name"><b>Lantern Week</b><small>Events &amp; Culture</small></span>
-          <span class="bc-arrow"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.17 17.94 18.65 2.3M5.84 1.17l12.81 1.13-.3 12.86" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        </div>
-      </a>
-    </div>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       <section class="bc"><div class="bc-grid"><a class="bc-card">.bc-media > img.bc-base + img.bc-hover …</a></div></section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <div style="height:80px"></div>
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.bc = BrushCards.mount(document.querySelector("[data-motion]"));
+    (function () {
+      var host = document.getElementById("stage"), V = window.BrushCardsVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:brush-cards",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

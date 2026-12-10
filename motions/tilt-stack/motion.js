@@ -16,7 +16,10 @@
       rotations: "random",   // array of degrees per card, or "random" (-25..25 step 5)
       fromScale: 1.25,       // entry scale
       fromY: 0.15,           // entry offset, fraction of card height
-      restTilt: 0,           // final tilt (deg), alternating sign per card; 0 = flat like the source
+      restTilt: 0,           // final tilt (deg), alternating sign per card; 0 = flat like the source.
+                             // An array gives each card its own final tilt (cycles, no sign flip)
+      offsets: null,         // rest offset per card from the viewport centre: array of [x, y] px, or
+                             // function (i, vw, vh) → [x, y], re-read on resize. null = all centred (source)
       tweenStart: 115 / 820, // vh offset of card i tween start from i × 100vh (card top enters viewport)
       tweenLength: 1040 / 820, // …and lasts this many vh
       blurMax: 16,           // px blur on the background words
@@ -35,7 +38,11 @@
       if (Array.isArray(o.rotations)) return o.rotations[i % o.rotations.length];
       return (Math.round(Math.random() * 10) - 5) * 5;
     });
-    var rest = cards.map(function (_, i) { return o.restTilt * (i % 2 ? 1 : -1); });
+    var rest = cards.map(function (_, i) {
+      if (Array.isArray(o.restTilt)) return o.restTilt[i % o.restTilt.length];
+      return o.restTilt * (i % 2 ? 1 : -1);
+    });
+    var offs = cards.map(function () { return [0, 0]; });
 
     // Wrap each card: layer (absolute, full height, padded) > pin (sticky, 100vh)
     var layers = cards.map(function (card, i) {
@@ -60,6 +67,10 @@
       var r = root.getBoundingClientRect();
       top = r.top + global.scrollY;
       cardH = cards.map(function (c) { return c.offsetHeight; });
+      offs = cards.map(function (_, i) {
+        var v = typeof o.offsets === "function" ? o.offsets(i, global.innerWidth, vh) : (o.offsets && o.offsets[i]);
+        return v || [0, 0];
+      });
     }
 
     function render(y) { // y = px scrolled past the section top
@@ -69,7 +80,7 @@
         var e = reduced ? 1 : backOut(p);
         var k = 1 - e;
         cards[i].style.transform =
-          "translate3d(0," + (o.fromY * cardH[i] * k).toFixed(2) + "px,0) " +
+          "translate3d(" + offs[i][0].toFixed(2) + "px," + (offs[i][1] + o.fromY * cardH[i] * k).toFixed(2) + "px,0) " +
           "rotate(" + (rots[i] * k + rest[i]).toFixed(3) + "deg) " +
           "scale(" + (1 + (o.fromScale - 1) * k).toFixed(4) + ")";
       }
