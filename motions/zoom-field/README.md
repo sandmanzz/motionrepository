@@ -33,7 +33,7 @@ The original uses three.js; this version uses CSS 3D with no dependencies, with 
     word: "STUDIO",
     onOpen: (item) => location.href = item.href
   });
-  field.zoomTo(3);   // programmatic zoom
+  field.zoomTo(3);   // programmatic zoom (field.z reads the target)
   field.destroy();
 </script>
 ```
@@ -52,6 +52,8 @@ The original uses three.js; this version uses CSS 3D with no dependencies, with 
 | `wander` | `true` | Slow drift |
 | `word` | `"STOCKMOTION"` | Giant wordmark in the center (±2.26× screen width) |
 | `onOpen` | `null` | Click on a tile without dragging |
+| `render` | `null` | `function (item, el, i)` fills the tile yourself instead of an `<img>`; its first child gets the hover zoom |
+| `onZoom` | `null` | `function (z)` when the zoom target changes (`minZ … maxZ`, 0 = rest) |
 
 Tema: `--zf-bg`, `--zf-ink`, `--zf-font`, `--zf-logo-font`.
 
@@ -59,3 +61,19 @@ Tema: `--zf-bg`, `--zf-ink`, `--zf-font`, `--zf-logo-font`.
 - Needs about 40 items so the plane is larger than the screen at maximum zoom-out. The demo uses 20 library photos, repeated.
 - Wheel events inside the plane call `preventDefault`, so this motion is meant to be full screen (a page without scrolling).
 - `prefers-reduced-motion`: no intro and no drift. Zoom and pan still work.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (a spiral from the centre in masonry columns floating in CSS 3D, wheel/pinch zoom, drag pan, tiles chasing their target with lerp .05 and a 1–2 frame lag, the intro fly-in from z −32, a giant wordmark on z = 0, a label that follows the cursor), but changes what a tile is, what zooming and clicking mean, and how it ends.
+
+| | Original | Food — Patty Club "Order from the wall" | Fashion — Second Seam "The archive by colour" |
+| --- | --- | --- | --- |
+| A tile is | a project photo | a **menu card** drawn in code (`render`): square burgers, tall shakes, wide sides, little dips, each with its name and price; the kinds are interleaved so neighbours differ | a **rescued garment** drawn in code (coat, dress, trousers, shirt, knit, scarf, bag), in its own colour |
+| Order of the spiral | the project list | the menu | **sorted by hue**, so the spiral from the centre runs through the colour wheel |
+| Zoom means | get closer | get closer | a **loupe** with three levels (`onZoom`): far out each garment is only its **colour swatch** (a palette), at rest the **garment**, close in its **hang tag** (fibre, year, owners, the repair, the price) |
+| Click means | open the project | **add to bag**: a ×n sticker pops onto the card and a bag bar counts items and total | nothing; hover tells the garment's history |
+| Wordmark | STOCKMOTION | PATTY CLUB, outlined in ketchup | SECOND SEAM, outlined italic serif |
+| How it ends | it does not | "Checkout · $total" in the bag bar | a scale under the plane shows where the loupe is: palette, garment, tag |
+
+No photos are used by the variants; the original keeps its 20 library photos (p07 is the lens pavilion). Engine options added for this (off by default, so the original is unchanged): `render`, `onZoom`, plus the `z` getter.

@@ -3,7 +3,7 @@
  * Same camera, cursor push, reveal stagger, pulse, 3D word ring and lighten-masked headline. By role:
  *   the "lenses"      gradient circles forming "C2"  → sesame buns & patties forming "PC" → buttons & spools forming "SS"
  *   fixed background  blue + peach gradients         → ketchup + mustard               → indigo + terracotta
- *   photos            keynote / installation          → drawn burger / gingham + fries   → drawn coat / tweed + spool
+ *   photos            keynote / installation          → cook at the pass / burger drop    → tailor / mending weekend
  * The markup (copy) for each variant is a <template> in index.html; this file holds the canvas options.
  *
  * window.C2LensesVariants = [{ id, label, concept, business, vsBg, fonts, options }]

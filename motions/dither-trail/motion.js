@@ -30,7 +30,12 @@
     content: "#f9f4eb",      // halftone colour during the intro
     intro: 1.6,              // s, dither reveal of the media (0 = none)
     introDelay: 0.2,
-    distort: 0               // 0..1: also push the media along the field (the hero uses 0)
+    distort: 0,              // 0..1: also push the media along the field (the hero uses 0)
+    // concept hooks (off by default, so the original is unchanged)
+    mode: "paint",           // "reveal": the trail uncovers the media (all 16 blocks) through a cover layer
+    cover: null,             // reveal mode: URL of the cover image (default: the bg colour)
+    persist: false,          // true: the field never decays (a scratch-off); false: decays as in the original
+    touch: false             // true: also run on touch devices (touchmove draws the trail)
   };
 
   var VERT = "#version 300 es\nin vec2 p;out vec2 v_uv;void main(){v_uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
@@ -41,6 +46,7 @@
     "uniform vec2 u_res;uniform float u_px;uniform vec2 u_dims;uniform float u_reveal;uniform float u_time;uniform float u_distort;",
     "uniform sampler2D u_content;uniform sampler2D u_cursor;",
     "uniform vec3 u_bg;uniform vec3 u_content_col;uniform vec3 u_cursor_col;",
+    "uniform float u_mode;uniform float u_clear;uniform sampler2D u_cover;",
     "out vec4 o;",
     "float rand(vec2 n){return fract(sin(dot(n,vec2(12.98923445328,4.137643425614414)))*43758.54432453);}",
     "float noise(vec2 p){vec2 ip=floor(p);vec2 u=fract(p);u=u*u*(3.-2.*u);",
@@ -68,6 +74,15 @@
     " st.x/=max(1.,ir/cr);st.y/=max(1.,cr/ir);st.y+=max(0.,(cr-ir)/cr)/2.;st.x+=max(0.,(ir-cr)/ir)/2.;",
     " st-=vf*(.08+.02)*u_distort;",
     " vec4 tex=texture(u_content,vec2(st.x,1.-st.y));",
+    // reveal mode: the same dither blocks (all 16) uncover the media through the cover; u_clear dissolves the rest
+    " if(u_mode>.5){",
+    "  float m=ll(ur,length(vf),1.);",
+    "  float cz=.1*noise(rs*2.*rot(u_time/20000.)*4.);",
+    "  float cl=ll(ur,1.-smoothstep(0.,1.,1.-u_clear+cz*(1.-u_clear)),1.);",
+    "  m=max(m,cl);",
+    "  vec3 cv=mix(u_bg,texture(u_cover,vec2(uv.x,1.-uv.y)).rgb,step(.5,u_mode-1.)+0.);",
+    "  o=vec4(mix(cv,tex.rgb,m),1.);return;",
+    " }",
     " float lum=(tex.r+tex.g+tex.b)/3.;",
     " float f=ll(ur,lum,0.);",
     " float co=clamp(f-cur,0.,1.);",
@@ -101,7 +116,7 @@
     canvas.className = "dt-canvas";
     canvas.setAttribute("aria-hidden", "true");
     var gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
-    if (!gl || touch) {                       // like the original: no effect on touch devices / without WebGL2
+    if (!gl || (touch && !o.touch)) {                       // like the original: no effect on touch devices / without WebGL2
       root.classList.add("dt--static");
       return { destroy: function () { root.classList.remove("dt--static"); }, setIntro: function () {}, poke: function () {} };
     }
@@ -115,10 +130,14 @@
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ["u_res", "u_px", "u_dims", "u_reveal", "u_time", "u_distort", "u_content", "u_cursor", "u_bg", "u_content_col", "u_cursor_col"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    var U = {}; ["u_res", "u_px", "u_dims", "u_reveal", "u_time", "u_distort", "u_content", "u_cursor", "u_bg", "u_content_col", "u_cursor_col", "u_mode", "u_clear", "u_cover"].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1f(U.u_px, o.pixel); gl.uniform1f(U.u_distort, o.distort);
     gl.uniform3fv(U.u_bg, hex(o.bg)); gl.uniform3fv(U.u_content_col, hex(o.content)); gl.uniform3fv(U.u_cursor_col, hex(o.cursor));
-    gl.uniform1i(U.u_content, 0); gl.uniform1i(U.u_cursor, 1);
+    gl.uniform1i(U.u_content, 0); gl.uniform1i(U.u_cursor, 1); gl.uniform1i(U.u_cover, 2);
+    var revealMode = o.mode === "reveal";
+    gl.uniform1f(U.u_mode, revealMode ? (o.cover ? 2 : 1) : 0);
+    var clearV = revealMode && reduced ? 1 : 0, clearTw = null;      // reduced motion: nothing to scratch, show the media
+    gl.uniform1f(U.u_clear, clearV);
 
     // textures
     var linearFloat = !!gl.getExtension("OES_texture_float_linear");
@@ -132,6 +151,16 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, ff); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, ff);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.uniform2f(U.u_dims, 1, 1);
+    var tCover = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tCover);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+    if (revealMode && o.cover) {
+      var cim = new Image(); cim.crossOrigin = "anonymous";
+      cim.onload = function () { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tCover); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cim); kick(); };
+      cim.src = o.cover;
+    }
 
     var el = null, ready = false;
     if (src) {
@@ -188,6 +217,9 @@
       last = cur;
     }
     window.addEventListener("mousemove", onMove);
+    function onTouch(e) { var t = e.touches[0]; if (!t) return; onMove(t); }
+    function onTouchEnd() { last = null; }
+    if (o.touch) { root.addEventListener("touchmove", onTouch, { passive: true }); root.addEventListener("touchend", onTouchEnd); }
 
     // loop
     var raf = 0, prev = 0, t0 = 0, reveal = reduced || !o.intro ? 1 : 0, introDone = reveal === 1, visible = true;
@@ -201,14 +233,20 @@
         if (p >= 1) introDone = true;
       } else if (!ready) t0 = now;
       var active = now - lastMove < o.keepAlive;
-      if (active) { var d = 1 - Math.min(0.5, dt / 250); for (var i = 0; i < field.length; i++) field[i] *= d; }
+      if (clearTw) {                             // reveal mode: dissolve whatever is left (power1.inOut)
+        var cp = Math.min(1, (now - clearTw.t0) / clearTw.ms);
+        clearV = smooth2(cp); gl.uniform1f(U.u_clear, clearV);
+        if (cp >= 1) clearTw = null;
+      }
+      if (o.persist) active = false;
+      else if (active) { var d = 1 - Math.min(0.5, dt / 250); for (var i = 0; i < field.length; i++) field[i] *= d; }
       else if (field.length && field[0] !== 0) field.fill(0);
       pushField();
       if (isVideo && ready) upload();
       gl.uniform1f(U.u_reveal, reveal);
       gl.uniform1f(U.u_time, now);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (visible && (active || !introDone || (isVideo && ready))) raf = requestAnimationFrame(frame);
+      if (visible && (active || clearTw || !introDone || (isVideo && ready))) raf = requestAnimationFrame(frame);
       else prev = 0;
     }
     function kick() { if (!raf && visible) raf = requestAnimationFrame(frame); }
@@ -219,12 +257,26 @@
     resize();
 
     return {
+      /** |field| at root px (x, y from top-left) */
+      amountAt: function (x, y) {
+        var i = Math.max(0, Math.min(gw - 1, Math.floor(x / W * gw))), j = Math.max(0, Math.min(gh - 1, Math.floor((1 - y / H) * gh))), q = (j * gw + i) * 2;
+        return Math.hypot(field[q], field[q + 1]);
+      },
+      /** share of field cells with |v| ≥ threshold (reveal mode: 1 = all 16 blocks lit) */
+      coverage: function (th) {
+        th = th == null ? 1 : th; var n = 0, c = gw * gh;
+        for (var q = 0; q < field.length; q += 2) if (field[q] * field[q] + field[q + 1] * field[q + 1] >= th * th) n++;
+        return Math.max(n / c, clearV);
+      },
+      /** reveal mode: dissolve the whole cover with the intro dither over `seconds` */
+      clear: function (seconds) { if (reduced || !seconds) { clearV = 1; gl.uniform1f(U.u_clear, 1); kick(); return; } clearTw = { t0: performance.now(), ms: seconds * 1000 }; kick(); },
       setIntro: function (p) { introDone = true; reveal = Math.max(0, Math.min(1, p)); kick(); },
       /** inject a move at root px (x, y from top-left) with delta (dx, dy) in px — for demos/tests */
       poke: function (x, y, dx, dy) { inject(x / W, 1 - y / H, dx, -dy); lastMove = performance.now(); kick(); },
       destroy: function () {
         cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
         window.removeEventListener("mousemove", onMove);
+        root.removeEventListener("touchmove", onTouch); root.removeEventListener("touchend", onTouchEnd);
         if (el && isVideo) { el.pause(); el.removeAttribute("src"); el.load(); }
         var lose = gl.getExtension("WEBGL_lose_context"); if (lose) lose.loseContext();
         canvas.remove(); root.classList.remove("dt--live");

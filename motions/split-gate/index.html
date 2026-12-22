@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Split Gate — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Newsreader:opsz,wght@6..72,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
+  </style>
+</head>
+<body>
+  <!-- ====== MOTION: three scenes in a sticky stage; the data-sg-* attributes are listed at the top of motion.js ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
+
+  <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
+  <script>
+    // Demo wiring: each concept brings its own markup and mounts the same engine on it.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.SplitGateVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:split-gate",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

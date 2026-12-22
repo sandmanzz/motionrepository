@@ -1,0 +1,20 @@
+/* Split Gate — base pieces for the three-scene scroller. Looks live in variants.css. */
+.sg { position: relative; }
+.sg__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sg__scene, .sg__shade, .sg__content { position: absolute; inset: 0; }
+.sg__shade { background: #020202; opacity: 0; pointer-events: none; }
+.sg__scene--b { visibility: hidden; overflow: hidden; will-change: clip-path; }
+.sg__scene--c { visibility: hidden; will-change: clip-path; }
+.sg__content { overflow: hidden; }
+
+/* four cut-outs of the same photo, back to front; 120% tall so they can drift without showing an edge */
+.sg__layers { position: absolute; inset: 0; } /* give it the photo's sky colour: it shows above the layers while they climb */
+.sg__layers img {
+  position: absolute; left: 0; top: 0; width: 100%; height: 120%;
+  object-fit: cover; will-change: transform;
+}
+.sg__box { position: absolute; inset: 0; will-change: transform; }
+
+/* scene 3 title: each word slides inside its own window */
+.sg__title > span { display: inline-block; overflow: hidden; vertical-align: top; }
+.sg__title > span > span { display: inline-block; will-change: transform; }

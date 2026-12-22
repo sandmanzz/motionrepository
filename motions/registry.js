@@ -6,6 +6,81 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "split-gate",
+    frame: "viewport",
+    title: "Split Gate",
+    summary: "Full-screen scenes that tear open into each other. A landscape rises over the headline along a ragged edge while its sky, mountains, hills and foreground climb at different speeds; then it splits at its horizontal rule, the halves slide apart and the next chapter opens from that line, its words arriving from the middle outwards.",
+    category: "Scroll",
+    tags: ["clip-path", "polygon", "section transition", "parallax", "layers", "split", "reveal", "sticky", "snap", "typography", "landscape"],
+    trigger: "Scroll",
+    stack: ["Vanilla JS", "CSS clip-path"],
+    source: { name: "Monument", url: "https://monument.tv/" },
+    added: "2026-12-21",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*"],
+    notes: [
+      "Rise: 6-point polygon, corners rise 100% → 0 at delay/duration .9/1.1, .65/1.35 (quart), 0/2, .25/1.75 (quad); inner corners also slide 27.7 → 10% and 92.7 → 75%.",
+      "Parallax: full photo + 3 cut-outs, layer i of n starts 10 + 2.5^(n−i) % low (49, 25.6, 16.3, 12.5), quart in-out over 2.7.",
+      "Split: scene cloned, clipped above/below the rule, text ±30%, layers +23/15/11/9% and −9/11/15/23%; the next scene opens from the rule with its own 6-point polygon.",
+      "Scroll 3.1 + 1.6 stage heights; stopping past 30% of a transition finishes it in 1.75 s, any input cancels."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Scroll: the valley rises over the title, then splits at its rule and the next chapter opens from the middle", business: "Longwave — documentary studio" },
+      { id: "food", label: "Food", concept: "Between the buns: each filling you pick tears open its own band and pushes the bun halves apart", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Unzip it: pull the zip down and the coat tears open in a V on its second-hand lining", business: "Second Seam — circular resale & repair" }
+    ]
+  },
+  {
+    id: "o-portal",
+    frame: "viewport",
+    title: "O Portal",
+    summary: "A big word slides in from the top right while the quote above fades in word by word. Then one letter, the O, opens into a coloured circle that swallows the screen while a round video grows out of it. Scrolling on, the circle collapses at the centre and the page comes back.",
+    category: "Scroll",
+    tags: ["typography", "portal", "clip-path", "circle", "reveal", "video", "letter", "quote", "sticky", "agency"],
+    trigger: "Scroll",
+    stack: ["Vanilla JS", "CSS clip-path"],
+    source: { name: "Monks", url: "https://www.monks.com/" },
+    added: "2026-12-20",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*"],
+    notes: [
+      "Layer = full-stage element with clip-path: circle(r at x y) centred on the hole letter; r 0 → distance to the farthest corner (Monks: 0 → 923px at 1024×768).",
+      "Media scales from holeH·.92/mediaH to 1 (Monks .3166 → 1, a 294px ≈ 29vw circle) while travelling from the hole to just above the centre; easeInOutCubic.",
+      "Fly-in during approach: translate(150%,-150%) → 0, rotate 0 → −3deg; quote words rise 10px, 28ms stagger. Close: circle re-centres (both cover, no jump) and shrinks to 0, or shrinks into another element to hop.",
+      "Scroll smoothing k = 1 − e^(−7·dt); layout read only on measure(); per frame one clip-path + transforms."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Quote block: the word flies in, its O opens into the reel, the circle collapses as you leave", business: "Rove — ride-film studio" },
+      { id: "food", label: "Food", concept: "Combo hop: the portal jumps letter to letter (O, O, 0) and the last one shrinks into the Order button", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Button up: each coat button opens into the owner who wore it and closes back into the button, sewn", business: "Second Seam — circular resale & repair" }
+    ]
+  },
+  {
+    id: "hop-block",
+    frame: "viewport",
+    title: "Hop Block",
+    summary: "A big black block sits next to a giant wordmark. On load it spins in the middle of the screen, then flies to the bottom-left and doubles in size while the letters jump up beside it. Scrolling drops the letters one by one, slides a row of giant words in from the right, and the block hops over one word, gets shoved home by the next, whose letters are flung into the air.",
+    category: "Scroll",
+    tags: ["typography", "wordmark", "block", "hop", "push", "horizontal", "load", "intro", "swiss", "grid", "readymag"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "CSS"],
+    source: { name: "Grids — Obys", url: "https://grids.obys.agency/" },
+    added: "2026-12-20",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css"],
+    notes: [
+      "Design units of the original 1024-wide Readymag page (1 unit = stage width / 1024; 640 under 700px). Block 191 at left 32, baseline 20; wordmark cap height = block.",
+      "Hop 1 at d 1174: up (70, -241) +90° ease-out, glide to 202, down to (302, 0) +90° ease-in, then shoved home 1:1 by the next word. Hop 2 starts 1730 later: rise 50, glide 332, land 502. Letters fall from the last one: start 10 + 80k, (-40, 300), -7°, ease-in.",
+      "Pusher letters fling by (812 + 101i, -380) with 360°, ease-out over length / speed (.4 .5 .4 .26); a black bar sweeps out of the block 56 before the first push ends and back.",
+      "Load: block 95 → 191, 0 → 180° (0-1.2 s), → 360° (1.6-2.8 s), flies (-384.5, +162) to → 540° (3.2-4.4 s); letters rise 224 at 3.8 + .1i s (.6 s ease-out). Grid toggle = 8 translucent columns; Crazy mode = yellow page."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Type specimen: a black block hops the words that slide in and is shoved home by the next one, whose letters fly", business: "Field — grid & type studio" },
+      { id: "food", label: "Food", concept: "Hold the pickles: a takeaway box backflips over what you said no to, extras shove it back and drop in, the ticket ticks, the fries stay", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Rail day: our tee on its hanger is lifted over fine pieces, a piece to mend shoves it along the rail and its repair tags fly off, the last one hangs beside it", business: "Second Seam — circular resale & repair" }
+    ]
+  },
+  {
     id: "ascii-form",
     frame: "viewport",
     title: "ASCII Form",
@@ -116,12 +191,18 @@ window.STOCK_MOTIONS = [
     source: { name: "Delta Cafés", url: "https://deltacafes.com/en" },
     added: "2026-12-08",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "packs.js"],
+    files: ["index.html", "motion.css", "motion.js", "packs.js", "garments.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "3 rings × 18 packs, slot i at i·20°, radius 36.75vw; each ring scale .85→2.05 linear over 12 s, repeating, phases 0/.33/.66; packs rise 2.5vw→−7.5vw and un-blur over the first 2 s.",
       "Spin −360°/120 s × timeScale 1 + time·(1−p)²: small rings ~3× faster than big ones. Packs counter-rotate to stay upright and rock ±10° over 60 s.",
       "Wheel: v += deltaY/innerHeight·.0075; progress += clamp(v·dt·120, ±.0225); v ×= .93 per 1/120 s; scrolling up reverses the tunnel.",
-      "Pouches drawn in code (packs.js); no GSAP; the loop pauses off-screen; touch drag added."
+      "Pouches drawn in code (packs.js); no GSAP; the loop pauses off-screen; touch drag added.",
+      "Variant options (defaults keep the original): exit / exitScale end the rings on screen, turn() and push() let a drag spin them by hand, where(r, i) gives an item's position without reading layout, speed({ zoom, spin }) runs programmes."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Quiz block: pouches zoom out past the headline, the wheel and the button push the tunnel", business: "Stock Roast — coffee roaster" },
+      { id: "food", label: "Food", concept: "The big table: drag the turntable, grab plates as they pass; order and the rest winds back into the kitchen", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Wash cycle: turn the timer dial and a drum of worn clothes washes, rinses and spins clean; the door opens on one mended piece", business: "Second Seam — circular resale & repair" }
     ]
   },
   {
@@ -130,18 +211,24 @@ window.STOCK_MOTIONS = [
     title: "Mist Veil",
     summary: "A dark, grainy veil over a lit, foggy world. Moving the cursor leaves a smoky trail that eats holes in the veil and the thin line logo, so the fog shows through as drifting wisps of mist. Enter dissolves the veil with a noise edge.",
     category: "Interaction",
-    tags: ["webgl2", "mist", "fog", "smoke", "trail", "cursor", "reveal", "veil", "intro", "gate", "grain", "webaudio"],
+    tags: ["webgl2", "mist", "fog", "smoke", "trail", "cursor", "reveal", "veil", "intro", "gate", "grain", "webaudio", "variants", "food", "fashion"],
     trigger: "Cursor + click",
     stack: ["WebGL2", "GLSL", "Vanilla JS", "WebAudio", "CSS"],
     source: { name: "Overworld Audio", url: "https://overworldaudio.com/" },
     added: "2026-12-08",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    variants: [
+      { id: "original", label: "Original", concept: "Sound-studio gate: a smoky cursor trail eats holes in a dark grainy veil and a line logo; Enter dissolves the veil", business: "Sound studio" },
+      { id: "food", label: "Food", concept: "The pick-up window: wipe the steamed-up shop window (it fogs back) to find your bag on the pass; finding it opens the window and marks the order ready", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "The steam press: the trail irons a creased shirt and stays pressed; chalk marks steam away, at 45 % the rest dissolves and it can be reserved", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css"],
     notes: [
       "Trail = their mouse simulation, not a fluid: 1/10-res ping-pong buffer advected along 3-octave noise, two directional 5-tap blurs (diffusion .756, size .354·darkness), ×0.92^(dt·10).",
       "Stamp: noise-eroded soft circle r = .0342 + speed·.3 at the previous pointer, weight .05·speedFactor; speedFactor = min(|v|/.3, 1), 12/s in, 3/s out; pointer lerp dt·7.5.",
       "Veil (#13151f) and line logo alpha × (1 − clamp(trail·4)) reveal a procedural fog field (fog #3d415d, moss #38556d, light #d7d9ff); grain .079, vignette .108/.799.",
-      "Differs: the original's world is a lit 3D terrain with bloom; here a 2D fog field, no assets. Enter = noise dissolve over 2.5 s; WebAudio pad only after a click."
+      "Differs: the original's world is a lit 3D terrain with bloom; here a 2D fog field, no assets. Enter = noise dissolve over 2.5 s; WebAudio pad only after a click.",
+      "Variants: new options world / veilArt (canvas painters for what is behind the veil and the veil itself), logoY, vignette, hold (the trail keeps hold^(dt·10) of itself), plus the read-back API coverage / amountAt / redraw."
     ]
   },
   {
@@ -177,18 +264,24 @@ window.STOCK_MOTIONS = [
     summary:
       "A full-screen project reel. The moment you scroll, the current photo melts into a blurred colour field and every project appears as a square on a halving staircase: past ones stack up the left edge, upcoming ones shrink along the bottom. Stop and it slides away, settling on the new project.",
     category: "Scroll",
-    tags: ["canvas", "reel", "portfolio", "staircase", "wheel", "blur", "fashion", "film"],
+    tags: ["canvas", "reel", "portfolio", "staircase", "wheel", "blur", "fashion", "film", "variants", "food"],
     trigger: "Wheel + touch + keys",
     stack: ["Canvas 2D", "Vanilla JS", "CSS"],
     source: { name: "Depo Luxe", url: "https://depoluxe.xyz/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Project reel: film stills full-bleed, a looping halving staircase of eight projects", business: "Film & fashion studio" },
+      { id: "food", label: "Food", concept: "Build the Double: the staircase is the assembly line of ingredient tiles, the visor is the burger stacking up layer by layer, ending top bun on with an order button", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "One coat, five lives: the staircase is time, the coat as it was at every owner; at rest a garment passport page, ending on the empty line for owner no. 4", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "S = max(.3W, .35H), r = S·0.5^|e|; e ≤ 0: (2(S − r), H − r); e > 0: (0, H − 2S + r); the playing item (−1 ≤ e < 0) stretches back to x = 0, the one before stretches down.",
       "Wheel ×.5, position eased .08/frame, one item = one viewport height; 400 ms idle → hide and snap.",
       "Focus on: text fades .2 s, background blur 100px ×2; staircase slides in x −W → 0 (1 s) and y H → 0 (.8 s), expo.out. Off: .5 s / .4 s ease-in after .2 s.",
-      "Original draws videos into the canvas; here photos (a <video> works the same with drawImage)."
+      "Original draws videos into the canvas; here photos (a <video> works the same with drawImage).",
+      "Variants: new options paint/label/labelColor/onActive/loop; Food stacks a canvas burger in the visor (no loop, 9 layers), Fashion draws one coat per chapter and a passport page."
     ]
   },
   {
@@ -225,18 +318,24 @@ window.STOCK_MOTIONS = [
     summary:
       "The chevron logo leaves the header, flies down with the scroll and locks into the section title (BEN▼FITS), pushing the letters apart with a little shake; below, benefit cards stack like notched folders, each sliding in tilted and straightening.",
     category: "Scroll",
-    tags: ["logo", "flight", "lock", "sticky", "stack", "folders", "clip-path", "header"],
+    tags: ["logo", "flight", "lock", "sticky", "stack", "folders", "clip-path", "header", "variants", "food", "fashion"],
     trigger: "Scroll",
     stack: ["Vanilla JS", "CSS"],
     source: { name: "SAKAZUKI", url: "https://sakazuki.io/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Members club: the chevron locks into BEN▼FITS, notched folder cards stack", business: "Members club for craft collectors" },
+      { id: "food", label: "Food", concept: "Drop the patty: the logo falls into an upright bun that opens, then clamps shut; the week's kitchen tickets slide onto a rail, your order last", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Sew on the button: the logo falls into the seam of SECOND SEAM and is cross-stitched on; pinked fabric pieces with care labels are laid out, one per service", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "Flight starts when 90 % of a 4vh trigger under the title is visible, lasts clamp(.24·vh, 150, 480) px of scroll, eased p³, aimed at the live centre of the title gap.",
       "Attach: logo docks inside the title, scales ×1.9 (.45 s quint-out), halves open to the full gap, middle letter drops 1.1em, .5 s shake (−6°, 4.5°, −2°, 1°).",
       "Folders: sticky top 1.25rem, notched clip-path; card i enters 4·i rem / 4·i° (alternating) → 0 as it becomes half visible.",
-      "Original: React + Lenis with hand-written scroll code; the header logo turns black over the red card."
+      "Original: React + Lenis with hand-written scroll code; the header logo turns black over the red card.",
+      "Variants: engine unchanged; the title axis, the landing (clamp + squish / cross-stitch) and the cards (tickets on a rail / pinked fabric) are markup and CSS. Food sets --cl-expand from the bun width."
     ]
   },
   {
@@ -246,18 +345,24 @@ window.STOCK_MOTIONS = [
     summary:
       "Full-bleed hero media where the cursor leaves a trail of tiny pixel blocks that thins out and fades; the media itself appears through the same 4×4 dither on load.",
     category: "Hover",
-    tags: ["webgl2", "shader", "dither", "pixel", "cursor-trail", "hero", "velocity-field", "intro"],
+    tags: ["webgl2", "shader", "dither", "pixel", "cursor-trail", "hero", "velocity-field", "intro", "variants", "food", "fashion"],
     trigger: "Load + cursor",
     stack: ["WebGL2", "GLSL", "Vanilla JS", "CSS"],
     source: { name: "Lama Lama", url: "https://lamalama.com/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/hero.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Studio hero: the cursor leaves a trail of off-white dither pixels over a full-bleed photo, fading in 1.5 s", business: "Digital studio" },
+      { id: "food", label: "Food", concept: "Scratch the wax: a scratch card in wax paper; the trail persists and uncovers the secret burger block by block, at 45 % the rest dissolves and the code is yours", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Peek at the mend: an x-ray trail over a worn jacket shows it after repair, fading like the original; the four repairs tick off as you find them", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/hero.webp"],
     notes: [
       "Velocity field W/36 × H/36: each mousemove adds exp(−d²/0.04²)·Δpx·0.04; each frame ×(1 − min(.5, dt/250)); loop stops 1.5 s after the last move.",
       "16 px cells split 4×4; |v| lights the first 7 sub-blocks in the fixed 'LL' logo order → dithered blob painted in the cursor colour.",
       "Intro: media opacity 1 − smoothstep(0,1, 1 − p + .1·noise·(1 − p)) dithered with all 16 blocks, over a 7-level halftone.",
-      "Original: custom WebGL2 composer with an RG16F ping-pong field. Here the field is tiny, so it runs on the CPU and is uploaded as an RG32F texture."
+      "Original: custom WebGL2 composer with an RG16F ping-pong field. Here the field is tiny, so it runs on the CPU and is uploaded as an RG32F texture.",
+      "Variants: new options mode (reveal), cover, persist, touch and the API amountAt / coverage / clear; both concepts draw their pictures on canvas (toDataURL)."
     ]
   },
   {
@@ -267,17 +372,23 @@ window.STOCK_MOTIONS = [
     summary:
       "A hand-drawn line loops down the services section as you scroll; each service pops in when the line reaches it: an icon grows between two words, pushing them apart, and a tilted pill caption bounces in.",
     category: "Scroll",
-    tags: ["svg", "draw-path", "scrub", "timeline", "services", "back-ease", "illustration"],
+    tags: ["svg", "draw-path", "scrub", "timeline", "services", "back-ease", "illustration", "variants", "food", "fashion"],
     trigger: "Scroll",
     stack: ["SVG", "Vanilla JS", "CSS"],
     source: { name: "Two26 Studio", url: "https://two26.studio/" },
     added: "2026-11-28",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    variants: [
+      { id: "original", label: "Original", concept: "Services list: an orange scribble loops down the page, each service switches on as it passes", business: "Branding & illustration studio" },
+      { id: "food", label: "Food", concept: "Squeeze the tray: a ketchup bottle rides the line across a tray liner, every food it touches drops on with a price sticker, it ends on the receipt", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "The fitting: a tape measure winds round a dress form, each measurement pops out with what gets altered, it ends on the fit card", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css"],
     notes: [
       "P = (0.7·vh − top) / height (ScrollTrigger top 70% → bottom 70%), followed with τ 0.3 s (≈ scrub 1.2); timeline time T = P·1.12.",
       "Line: dashoffset L·(1 − T) over a faint copy (opacity .25). Service i: start = i/(n−1) − .04, .14 long, back.out(3.5): icon width 0 → natural + scale; pill scale + rotate −5°.",
-      "Original: GSAP ScrollTrigger + DrawSVG + Lottie icons. Here: pure SVG dash + small CSS-animated SVG icons."
+      "Original: GSAP ScrollTrigger + DrawSVG + Lottie icons. Here: pure SVG dash + small CSS-animated SVG icons.",
+      "Variants: new options points (line fraction per item) and onRender(T, line, L); Food rides a bottle on the tip, Fashion masks a tape-measure band with the engine's line."
     ]
   },
   {
@@ -568,18 +679,24 @@ window.STOCK_MOTIONS = [
     summary:
       "A 3D project field with no page scroll: tiles arranged in a spiral from the center in a masonry column layout. Scroll/pinch to zoom in and out, drag to pan with a bounce at the edges, hover shows the project label. Tiles chase their positions with a soft lerp so it feels fluid.",
     category: "Interaction",
-    tags: ["zoom", "pan", "drag", "3d", "perspective", "gallery", "portfolio", "intro"],
+    tags: ["zoom", "pan", "drag", "3d", "perspective", "gallery", "portfolio", "intro", "variants", "food", "fashion"],
     trigger: "Wheel + drag + hover",
     stack: ["CSS 3D", "Vanilla JS"],
     source: { name: "Powerhouse Company", url: "https://www.powerhouse-company.com/" },
     added: "2026-11-19",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/p*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Architecture portfolio: 40 project photos spiral out from the centre in 3D; zoom, pan, click a project", business: "Architecture studio" },
+      { id: "food", label: "Food", concept: "Order from the wall: the plane is the whole menu drawn in code; click a card and it lands in your bag, a bag bar counts up to checkout", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "The archive by colour: 40 garments sorted by hue spiral out like a colour wheel; zoom is a loupe from palette to garment to hang tag", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/p*.webp"],
     notes: [
       "The original uses three.js (PerspectiveCamera fov 35, z 13). Here it is CSS 3D: perspective = (H/2)/tan(17.5°), 1 unit = perspective/13 px.",
       "Zoom = the plane moves toward the camera (z −10…+5, 0.02 per deltaY). Drag = 1/64 unit per px. Tile lerp 0.05 (z 0.085), some lag by 1 frame.",
       "Intro: tiles fly in from z −32 with a random delay, gray while opacity < 0.3; camera moves back→forward 20→13 over 9.5 s.",
-      "Placeholder photos reuse library photos (akaru, c2, outfit, arunika)."
+      "Placeholder photos reuse library photos (akaru, c2, outfit, arunika).",
+      "Variants: new options render(item, el, i) and onZoom(z); Food draws menu cards and adds to a bag on click, Fashion switches swatch / garment / hang tag by zoom level."
     ]
   },
   {
@@ -697,12 +814,18 @@ window.STOCK_MOTIONS = [
     source: { name: "OUTFIT® by ++hellohello", url: "https://outfit.hellohello.is/" },
     added: "2026-11-19",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/look-*.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*.webp"],
     notes: [
       "The timeline is copied from the original GSAP (durations, stagger, power3/circ/expo easing) and run with a small tween engine without GSAP.",
       "The original wordmark is a per-letter SVG; here it is replaced with per-letter text (word & mark options) with mix-blend-mode: difference.",
       "6 editorial 3:4 lookbook photos are generated with Higgsfield (GPT Image 2.6). Without the images option, the cards become plain color blocks.",
-      "Use the .ol--fixed class + onComplete to unlock page scroll when the overlay starts to be revealed."
+      "Use the .ol--fixed class + onComplete to unlock page scroll when the overlay starts to be revealed.",
+      "The step runner is exported for the variants: OutfitLoader.run(steps, done, instant), letters(box, text), EASE, rand, lerp, shuffle."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Preloader: looks thrown on one pile, 000 → 100, then a wipe up", business: "OUTFIT® — fashion studio site" },
+      { id: "food", label: "Food", concept: "Deal me dinner: five menu cards, one big word that calls the hand", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Weigh-in: throw old clothes on a scale that dips and counts grams", business: "Second Seam — circular resale & repair" }
     ]
   },
   {
@@ -737,17 +860,23 @@ window.STOCK_MOTIONS = [
     summary:
       "Product cards flow along a wave path behind the model. A card passing the focus point (or one that is clicked) swaps what the model is wearing via crossfade.",
     category: "Interaction",            // Interaction | Scroll | Hover | Loader | Text | Transition | Layout
-    tags: ["marquee", "crossfade", "click", "e-commerce", "hero"],
+    tags: ["marquee", "crossfade", "click", "e-commerce", "hero", "variants", "food", "fashion"],
     trigger: "Auto + click",
     stack: ["Vanilla JS", "CSS"],
     source: { name: "Switchblade", url: "https://switchblade-awwwards.vercel.app/" },
     added: "2026-11-17",
     status: "ready",                    // ready | wip
-    files: ["index.html", "motion.css", "motion.js", "assets/model/*.webp", "assets/products/*.webp"],
+    variants: [
+      { id: "original", label: "Original", concept: "Pick a piece, see it worn: accessories ride a wave behind the model, the one at the focus point is what she wears", business: "Accessories shop" },
+      { id: "food", label: "Food", concept: "Combo belt: three belts (main, side, sip) run through one tray in alternating directions; keep one from each and the combo is priced and ordered", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Dye line: swatches pegged on a sagging clothesline soak your faded shirt in each colour as they pass; peg one to book the over-dye", business: "Second Seam — circular resale & repair" }
+    ],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/model/*.webp", "assets/products/*.webp"],
     notes: [
       "Each product needs 2 images: a product cutout (card) and a photo of the model wearing that product, with identical framing.",
       "All model photos must share the same ratio & position so the crossfade doesn't appear to shift.",
-      "Assets are generated with Higgsfield (GPT Image 2.6, transparent background)."
+      "Assets are generated with Higgsfield (GPT Image 2.6, transparent background).",
+      "Variants: new options autoLabel and onLock (fires on every lock/release); a negative speed runs a belt the other way. Variant pictures are drawn on canvas (toDataURL), no new assets."
     ]
   }
 ];

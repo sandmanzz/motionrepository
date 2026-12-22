@@ -52,10 +52,30 @@ Home reel from [Depo Luxe](https://depoluxe.xyz/) (custom virtual scroller + can
 | `idle` | `400` | ms without input before the index closes |
 | `range` | `[-4, 5]` | Which `e` values are drawn |
 | `font` / `fontSize` / `labelGap` | `"EB Garamond"` / `16` / `24` | Labels |
+| `labelColor` | `"#fff"` | Label colour |
+| `label` | `null` | `function (item, i)` → label text (`""` = none); default `COUNTER   CLIENT` |
+| `paint` | `null` | `function (ctx, item, i, x, y, w, h, e)` draws a square instead of the photo (items may then have no `src`) |
+| `onActive` | `null` | `function (i, item)` when the playing item changes |
+| `loop` | `true` | `false`: the reel stops at the first and last item instead of wrapping |
 
-API: `goto(i)`, `index`, `seek(c, open)` (testing), `destroy()`. Keyboard: ↑ ↓ / PageUp PageDown. Touch: drag.
+API: `goto(i)`, `index`, `redraw()`, `seek(c, open)` (testing), `destroy()`. Keyboard: ↑ ↓ / PageUp PageDown. Touch: drag.
 
 ## Notes
 - The original draws each project's *video* into the canvas and plays the one under the cursor. Here the items are photos; `drawImage` takes a `<video>` the same way if you want motion.
 - The section captures the wheel (`frame: "viewport"` in the registry), so give it the full screen.
 - `prefers-reduced-motion`: the index never opens; scrolling just changes the project.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (wheel ×.5 eased .08/frame, the halving staircase S·0.5^|e| sliding in on expo.out 1 s / .8 s, the visor blurring to 100px ×2, 400 ms idle → slide away and snap), but changes what a step is, what the visor shows and how the reel ends.
+
+| | Original | Food — Patty Club "Build the Double" | Fashion — Second Seam "One coat, five lives" |
+| --- | --- | --- | --- |
+| A step is | a project (film still) | one **layer of a burger** (bun, sauce, patty, cheese, patty, cheese, pickles, onion, bun) | one **chapter in the life of one coat** (bought, patched, resold and taken up, re-dyed, re-made, next owner) |
+| The staircase shows | photos | **ingredient tiles** drawn on the canvas (`paint`), passed layers climbing the left edge | **the coat as it was** at each chapter, drawn in code: elbow patches, shorter sleeves, rust dye and new buttons, the woven label |
+| The visor (at rest) is | the current photo full-bleed | **the burger itself**, stacked up to the current layer in the middle of a mustard menu board; a new layer drops in (.5 s back.out); scrolling blurs it into a warm field | a **garment passport**: the coat on the left half, the stamped entry (year, owner, city, what was done) on a ruled page on the right |
+| Scrolling means | browse | add (or take off) layers | travel through time |
+| How it ends | it loops | no loop (`loop: false`): the top bun goes on, "The Double, built. Order it · $12" | no loop: the last entry is "Next · owner 4, you?" with the coat drawn over its own dashed outline and a Reserve button |
+
+Engine options added for this (off by default, so the original is unchanged): `paint`, `label`, `labelColor`, `onActive`, `loop`, plus `redraw()`. The visor canvases are sized from `offsetWidth/Height` because the visor is scaled ×2 while open.

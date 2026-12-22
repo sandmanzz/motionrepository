@@ -22,7 +22,10 @@
     scrub: 0.3,          // s time constant of the smoothing (≈ GSAP scrub 1.2)
     step: 0.14,          // duration of one service pop (timeline units)
     lead: 0.04,          // a service starts this much before the line reaches its point
-    backOut: 3.5
+    backOut: 3.5,
+    // concept hooks (off by default, so the original is unchanged)
+    points: null,        // [fraction of the line per service]; default evenly spaced i/(n−1)
+    onRender: null       // function (T, line, L) → called every render with the timeline time (line drawn to clamp(T))
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -39,7 +42,9 @@
     });
     var paths = Array.prototype.slice.call(root.querySelectorAll("[data-sp-line]"));
     // the last pill starts at 1 − lead + .02 and lasts one step → 1.12 for the defaults
-    var n = layers.length, TOTAL = Math.max(1, 1 - o.lead + 0.02 + o.step);
+    var n = layers.length;
+    function pointOf(i) { return o.points ? o.points[i] : n > 1 ? i / (n - 1) : 0; }
+    var TOTAL = Math.max(1, (n ? pointOf(n - 1) : 1) - o.lead + 0.02 + o.step);
 
     var top = 0, height = 1, vh = 1, line = null, L = 1, cur = -1, target = 0, raf = 0, last = 0;
 
@@ -73,7 +78,7 @@
       var T = P * TOTAL;
       if (line) line.style.strokeDashoffset = L * (1 - clamp01(T));
       for (var i = 0; i < n; i++) {
-        var l = layers[i], point = n > 1 ? i / (n - 1) : 0, s = Math.max(0, point - o.lead);
+        var l = layers[i], point = pointOf(i), s = Math.max(0, point - o.lead);
         var pi = clamp01((T - s) / o.step), pp = clamp01((T - s - 0.02) / o.step);
         if (l.icon && pi !== l.lastI) {
           var e = pi === 0 ? 0 : back(pi);
@@ -89,6 +94,7 @@
           l.lastP = pp;
         }
       }
+      if (o.onRender) o.onRender(T, line, L);
     }
 
     function update() {

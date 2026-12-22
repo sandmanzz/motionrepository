@@ -45,7 +45,7 @@ Text with `data-split` is split into letters automatically. The value is the bas
 - `prefers-reduced-motion`: no intro or pulse, and the camera follows scroll directly.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (copy, code-drawn art) plus a theme class in `variants.css` and canvas options in `variants.js`. Camera zoom, cursor push, reveal stagger, pulse, 3D word ring and the lighten mask are unchanged.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (copy, its own photos in `assets/`) plus a theme class in `variants.css` and canvas options in `variants.js`. Camera zoom, cursor push, reveal stagger, pulse, 3D word ring and the lighten mask are unchanged.
 
 Same silk, different garment: in the original the shapes form a **monogram**. In the variants they build an **object**, and the camera's opening close-up is one of its parts.
 

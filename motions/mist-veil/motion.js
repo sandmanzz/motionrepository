@@ -18,7 +18,8 @@
  * The original world is a 3D terrain in fog; here it is a procedural fog field (domain-warped fbm lit
  * from one side) in the same colours, so the motion needs no assets.
  *
- * MistVeil.mount(root, options) → { destroy, enter(sound?), reset(), splat(x, y) }
+ * MistVeil.mount(root, options) → { destroy, enter(sound?), reset(), splat(x, y), coverage(th, rect), amountAt(x, y), redraw() }
+ * Variant options (all off by default): world / veilArt painters replace the fog field / flat veil, logoY, vignette, hold.
  */
 (function (global) {
   "use strict";
@@ -47,7 +48,13 @@
     enterDuration: 2.5,           // s for the veil to dissolve after enter
     softness: 0.15,               // dissolve edge softness (their revealSoftness)
     idleSwirl: true,              // extra: a slow ghost cursor stirs the veil until the first real move
-    sound: true                   // enter(true) plays a soft WebAudio pad (never before a click)
+    sound: true,                  // enter(true) plays a soft WebAudio pad (never before a click)
+    // additive options (concept variants); the defaults keep the original exactly
+    world: null,                  // painter (ctx, w, h) → draws what is behind the veil, instead of the fog field
+    veilArt: null,                // painter (ctx, w, h) → draws the veil itself, instead of the flat veil colour
+    logoY: 0.47,                  // logo centre, as a fraction of the height from the top
+    vignette: 0.38,               // how much the vignette darkens the corners (0 = none)
+    hold: 0                       // 0..1: each frame the trail keeps at least hold^(dt·10) of what it had (1 = never fades)
   };
 
   var DEFAULT_LOGO = {
@@ -70,7 +77,7 @@
     "precision highp float;",
     "uniform sampler2D uTexture, uNoise;",
     "uniform vec2 uPosOld, uCoords;",
-    "uniform float uSpeed, uSpeedFactor, uPersistance, uThickness, uTime, uDiffusionSize, uDiffusion, uNoiseIntensity;",
+    "uniform float uSpeed, uSpeedFactor, uPersistance, uThickness, uTime, uDiffusionSize, uDiffusion, uNoiseIntensity, uHold;",
     "in vec2 vUv; out vec4 o;",
     "vec4 blur(sampler2D img, vec2 uv, vec2 res, vec2 dir){",
     "  vec4 c = vec4(0.); vec2 o1 = vec2(.013846153846)*dir, o2 = vec2(.032307692308)*dir;",
@@ -90,6 +97,7 @@
     "  col += blur(uTexture, vUv, vec2(uDiffusionSize*br), vec2(dx, dy))*p2;",
     "  col += blur(uTexture, vUv, vec2(uDiffusionSize*br), vec2(dy, dx))*p2;",
     "  col.rgb *= uPersistance;",
+    "  col.rgb = max(col.rgb, texture(uTexture, vUv).rgb*uHold);",       // variant option: the trail keeps what it had (0 = off)
     "  if (uSpeed > 0.){",
     "    float th = clamp(uThickness + uSpeed*.3, .0001, 1.);",
     "    float ratio = uCoords.x/uCoords.y; vec2 uv = vUv; uv.y /= ratio; vec2 p = uPosOld; p.y /= ratio;",
@@ -104,8 +112,8 @@
   var MAIN = [
     "#version 300 es",
     "precision highp float;",
-    "uniform sampler2D uTrail, uNoise, uLogo;",
-    "uniform vec2 uRes; uniform float uTime, uReveal, uSoft, uStrength, uGrain, uLogoAlpha;",
+    "uniform sampler2D uTrail, uNoise, uLogo, uWorld, uVeilArt;",
+    "uniform vec2 uRes; uniform float uTime, uReveal, uSoft, uStrength, uGrain, uLogoAlpha, uUseWorld, uUseVeil, uVignette;",
     "uniform vec3 uVeil, uFog, uMoss, uLight, uInk;",
     "in vec2 vUv; out vec4 o;",
     "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }",
@@ -128,13 +136,14 @@
     "void main(){",
     "  vec2 uv = vUv;",
     "  float trail = texture(uTrail, uv).r;",
-    "  vec3 col = world(uv);",
+    "  vec3 col; if (uUseWorld > .5) col = texture(uWorld, uv).rgb; else col = world(uv);",
     // veil: dissolve by noise on enter, eaten by the trail
     "  float n = texture(uNoise, uv*vec2(uRes.x/uRes.y, 1.)*.6 + uTime*.02).r;",
     "  float soft = max(uSoft, 1e-4), prog = uReveal*(1. + 2.*soft) - soft;",
     "  float keep = 1. - smoothstep(prog - soft, prog + soft, n);",   // reveal=1 → veil on
     "  float veilA = keep*(1. - clamp(trail*uStrength, 0., 1.));",
-    "  col = mix(col, uVeil, veilA);",
+    "  vec3 vc = uVeil; if (uUseVeil > .5) vc = texture(uVeilArt, uv).rgb;",
+    "  col = mix(col, vc, veilA);",
     // logo outline, grungy, eaten by the trail
     "  float lg = texture(uLogo, uv).r;",
     "  float gn = texture(uNoise, uv*vec2(uRes.x/uRes.y, 1.)*3. + uTime*.02).r;",
@@ -145,7 +154,7 @@
     "  float g = hash(uv*uRes + fract(uTime*7.)*91.);",
     "  col = mix(col*(.6 + .8*g), col, 1. - uGrain*3.);",
     "  float d = distance(uv, vec2(.5));",
-    "  col *= mix(1., .62, smoothstep(.108, .799, d));",
+    "  col *= mix(1., 1. - uVignette, smoothstep(.108, .799, d));",
     "  o = vec4(col, 1.);",
     "}"
   ].join("\n");
@@ -190,7 +199,7 @@
     if (prev) prev.replaceWith(canvas); else root.insertBefore(canvas, root.firstChild);
     canvas.setAttribute("aria-hidden", "true");
     var gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false });
-    if (!gl) { root.classList.add("mv--nogl"); return { destroy: function () { root.classList.remove("mv", "mv--nogl"); }, enter: function () {}, reset: function () {}, splat: function () {} }; }
+    if (!gl) { root.classList.add("mv--nogl"); return { destroy: function () { root.classList.remove("mv", "mv--nogl"); }, enter: function () {}, reset: function () {}, splat: function () {}, coverage: function () { return 0; }, amountAt: function () { return 0; }, redraw: function () {} }; }
     var halfFloat = !!gl.getExtension("EXT_color_buffer_float");
 
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
@@ -219,6 +228,8 @@
     }
     var noiseTex = tex(noiseCanvas(256), true);
     var logoCv = document.createElement("canvas"), logoTex = tex(null, false);
+    var worldCv = o.world && document.createElement("canvas"), worldTex = o.world ? tex(null, false) : null;
+    var veilCv = o.veilArt && document.createElement("canvas"), veilTex = o.veilArt ? tex(null, false) : null;
 
     /* ping-pong sim buffers */
     var sim = [null, null], cur = 0, SW = 1, SH = 1;
@@ -239,7 +250,7 @@
       var g = logoCv.getContext("2d"), vb = logo.viewBox, sz = H * o.logoSize * dpr, s = sz / vb[3];
       g.clearRect(0, 0, logoCv.width, logoCv.height);
       g.save();
-      g.translate(logoCv.width / 2 - vb[2] * s / 2 - vb[0] * s, logoCv.height * 0.47 - sz / 2 - vb[1] * s);
+      g.translate(logoCv.width / 2 - vb[2] * s / 2 - vb[0] * s, logoCv.height * o.logoY - sz / 2 - vb[1] * s);
       g.scale(s, s);
       g.strokeStyle = "#fff"; g.lineWidth = o.logoWidth * dpr / s; g.lineCap = "round"; g.lineJoin = "round";
       logo.paths.forEach(function (d) { g.stroke(new Path2D(d)); });
@@ -249,6 +260,17 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, logoCv);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     }
+    function paintArt(cv, t, painter) {               // world / veil art: drawn in css px, uploaded like the logo
+      if (!cv) return;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      painter(g, W, H);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    }
+    function drawArt() { paintArt(worldCv, worldTex, o.world); paintArt(veilCv, veilTex, o.veilArt); }
     function resize() {
       var r = root.getBoundingClientRect();
       W = Math.max(1, r.width); H = Math.max(1, r.height);
@@ -256,7 +278,7 @@
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       var w = Math.max(8, Math.round(W * dpr * o.simScale)), h = Math.max(8, Math.round(H * dpr * o.simScale));
       if (w !== SW || h !== SH || !sim[0]) { freeTargets(); SW = w; SH = h; sim = [makeTarget(w, h), makeTarget(w, h)]; }
-      drawLogo();
+      drawLogo(); drawArt();
     }
 
     /* ---------- pointer (their YZ class) ---------- */
@@ -291,6 +313,24 @@
     }
     function stopSound() { if (!audio) return; var a = audio; audio = null; a.master.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.6); setTimeout(function () { a.ctx.close(); }, 800); }
 
+    /* ---------- trail read-back (coverage / amountAt), cached per frame ---------- */
+    var readBuf = null, readFrame = -1, frameNo = 0;
+    function readTrail() {
+      if (readFrame === frameNo && readBuf) return readBuf;
+      var n = SW * SH * 4;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sim[cur].fb);
+      if (halfFloat) {
+        if (!readBuf || readBuf.length !== n || !(readBuf instanceof Float32Array)) readBuf = new Float32Array(n);
+        gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.FLOAT, readBuf);
+      } else {
+        var b = new Uint8Array(n); gl.readPixels(0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, b);
+        if (!readBuf || readBuf.length !== n) readBuf = new Float32Array(n);
+        for (var i = 0; i < n; i++) readBuf[i] = b[i] / 255;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      readFrame = frameNo; return readBuf;
+    }
+
     /* ---------- frame ---------- */
     var raf = 0, last = 0, t0 = performance.now(), visible = true, splats = [];
     function step(now) {
@@ -321,9 +361,9 @@
       gl.uniform1f(u.uSpeed, reduced ? 0 : Math.max(sl, 1e-4)); gl.uniform1f(u.uSpeedFactor, speedFactor);
       gl.uniform1f(u.uPersistance, Math.pow(o.persistance, dt * 10)); gl.uniform1f(u.uThickness, o.thickness);
       gl.uniform1f(u.uTime, time); gl.uniform1f(u.uDiffusion, o.diffusion); gl.uniform1f(u.uDiffusionSize, o.diffusionSize);
-      gl.uniform1f(u.uNoiseIntensity, o.noiseIntensity);
+      gl.uniform1f(u.uNoiseIntensity, o.noiseIntensity); gl.uniform1f(u.uHold, o.hold ? Math.pow(o.hold, dt * 10) : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      cur = 1 - cur; old = pos.slice();
+      cur = 1 - cur; old = pos.slice(); frameNo++;
 
       // reveal (veil dissolve) and logo fade
       var rs = dt / Math.max(o.enterDuration, 0.01);
@@ -341,6 +381,9 @@
       gl.uniform1f(u.uGrain, o.grain); gl.uniform1f(u.uLogoAlpha, logoAlpha);
       gl.uniform3fv(u.uVeil, hex(o.veil)); gl.uniform3fv(u.uFog, hex(o.fog)); gl.uniform3fv(u.uMoss, hex(o.moss));
       gl.uniform3fv(u.uLight, hex(o.light)); gl.uniform3fv(u.uInk, hex(o.ink));
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, worldTex || noiseTex); gl.uniform1i(u.uWorld, 3);
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, veilTex || noiseTex); gl.uniform1i(u.uVeilArt, 4);
+      gl.uniform1f(u.uUseWorld, worldTex ? 1 : 0); gl.uniform1f(u.uUseVeil, veilTex ? 1 : 0); gl.uniform1f(u.uVignette, o.vignette);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       if (visible) raf = win.requestAnimationFrame(step);
@@ -360,11 +403,28 @@
       reset: reset,
       /** stamp the trail at root-relative 0..1 coordinates (scripted demos, tests) */
       splat: function (x, y) { splats.push([x, 1 - y]); speedFactor = 1; moved = true; },
+      /** share of sim texels where the veil is eaten by at least `th` (0..1), optionally inside rect [x0, y0, x1, y1] (0..1, y down) */
+      coverage: function (th, rect) {
+        var px = readTrail(), r = rect || [0, 0, 1, 1], n = 0, c = 0, lim = th == null ? 0.5 : th;
+        var x0 = Math.floor(r[0] * SW), x1 = Math.ceil(r[2] * SW), y0 = Math.floor((1 - r[3]) * SH), y1 = Math.ceil((1 - r[1]) * SH);
+        for (var y = Math.max(0, y0); y < Math.min(SH, y1); y++) for (var x = Math.max(0, x0); x < Math.min(SW, x1); x++) {
+          c++; if (Math.min(px[(y * SW + x) * 4] * o.strength, 1) >= lim) n++;
+        }
+        return c ? n / c : 0;
+      },
+      /** how much the veil is eaten at root-relative 0..1 coordinates (0 = intact, 1 = gone) */
+      amountAt: function (x, y) {
+        var px = readTrail(), sx = Math.min(SW - 1, Math.max(0, Math.floor(x * SW))), sy = Math.min(SH - 1, Math.max(0, Math.floor((1 - y) * SH)));
+        return Math.min(px[(sy * SW + sx) * 4] * o.strength, 1);
+      },
+      /** repaint the world / veil art (e.g. after web fonts load) */
+      redraw: function () { drawArt(); },
       get state() { return { reveal: reveal, entered: entered, speedFactor: speedFactor, sim: [SW, SH], halfFloat: halfFloat }; },
       destroy: function () {
         if (raf) win.cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
         root.removeEventListener("pointermove", onMove); stopSound();
         freeTargets(); gl.deleteTexture(noiseTex); gl.deleteTexture(logoTex);
+        if (worldTex) gl.deleteTexture(worldTex); if (veilTex) gl.deleteTexture(veilTex);
         var lc = gl.getExtension("WEBGL_lose_context"); if (lc) lc.loseContext();
         root.classList.remove("mv", "is-entered");
       }

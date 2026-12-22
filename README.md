@@ -48,14 +48,14 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 ## Current contents
 | id | Motion | Source |
 | --- | --- | --- |
-| `product-swap` | Product Swap Conveyor | switchblade-awwwards.vercel.app |
+| `product-swap` | Product Swap Conveyor (+ Food, Fashion variants) | switchblade-awwwards.vercel.app |
 | `particle-hero` | Particle Relief Hero (+ Food, Fashion variants) | tigris.lorolabs.ai |
-| `outfit-loader` | Outfit Preloader | outfit.hellohello.is |
+| `outfit-loader` | Outfit Preloader (+ Food, Fashion variants) | outfit.hellohello.is |
 | `orbit-words` | Orbit Words (+ Food, Fashion variants) | switchblade-awwwards.vercel.app |
 | `drift-footer` | Drift Footer (+ Food, Fashion variants) | floema.com |
 | `akaru-projects` | Akaru Projects Scroll | akaru.fr |
 | `c2-lenses` | C2 Lenses (+ Food, Fashion variants) | c2mtl.koki-kiko.com |
-| `zoom-field` | Zoom Field | powerhouse-company.com |
+| `zoom-field` | Zoom Field (+ Food, Fashion variants) | powerhouse-company.com |
 | `ink-comic` | Ink Comic | santionispirits.com (2D) |
 | `card-helix` | Card Helix (+ Food, Fashion variants) | ebuka.marketing |
 | `press-wheels` | Press Wheels | carterogunsola.com |
@@ -67,19 +67,22 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 | `hold-orb` | Hold Orb (+ shape, Food, Fashion variants) | tesseract.postminimal.agency |
 | `pixel-paint` | Pixel Paint (+ Food, Fashion variants) | aidesign.guide |
 | `brush-cards` | Brush Cards | two26.studio |
-| `scribble-path` | Scribble Path | two26.studio |
-| `dither-trail` | Dither Trail | lamalama.com |
-| `chevron-lock` | Chevron Lock | sakazuki.io |
+| `scribble-path` | Scribble Path (+ Food, Fashion variants) | two26.studio |
+| `dither-trail` | Dither Trail (+ Food, Fashion variants) | lamalama.com |
+| `chevron-lock` | Chevron Lock (+ Food, Fashion variants) | sakazuki.io |
 | `flight-path` | Flight Path | cravburgers.shop |
-| `spiral-index` | Spiral Index | depoluxe.xyz |
+| `spiral-index` | Spiral Index (+ Food, Fashion variants) | depoluxe.xyz |
 | `ascii-morph` | ASCII Morph (+ Food, Fashion variants) | aino.agency |
-| `mist-veil` | Mist Veil | overworldaudio.com |
-| `pack-rings` | Pack Rings | deltacafes.com |
+| `mist-veil` | Mist Veil (+ Food, Fashion variants) | overworldaudio.com |
+| `pack-rings` | Pack Rings (+ Food, Fashion variants) | deltacafes.com |
 | `dither-hand` | Dither Hand | astrodither.robertborghesi.is |
 | `bracket-scroll` | Bracket Scroll | obys.agency |
 | `tilt-stack` | Tilt Stack | ashleybrookecs.com |
 | `word-blocks` | Word Blocks | santalarch.com |
 | `ascii-form` | ASCII Form | romainavalle.dev |
+| `hop-block` | Hop Block (+ Food, Fashion variants) | grids.obys.agency |
+| `o-portal` | O Portal (+ Food, Fashion variants) | monks.com |
+| `split-gate` | Split Gate (+ Food, Fashion variants) | monument.tv |
 
 ## Concept variants
 Some motions ship extra concepts for other businesses, switched with a floating, draggable switcher inside the demo (or `?v=<id>`; the viewer lists them). The motion stays the same; its visual elements are replaced by role to fit the business. Method and brands: `PATTERNS.md` §3F.

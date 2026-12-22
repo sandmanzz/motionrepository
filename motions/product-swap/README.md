@@ -15,7 +15,7 @@ Code rewritten from scratch (vanilla JS), assets generated in-house — no files
 
 ## Usage in a project
 1. Copy the `product-swap/` folder (without `README.md` if not needed).
-2. Paste the markup block between the `MOTION` comments from `index.html`.
+2. Paste the original markup (the `original` string in `variants.js`: `.ps` section with a title, `[data-ps-stage]` holding track and model, and `[data-ps-controls]`).
 3. Load `motion.css` and `motion.js`, then:
 
 ```js
@@ -41,6 +41,28 @@ swap.destroy();      // required on unmount (React/Vue/SPA)
 | `waveDepth` | `0.55` | Wave depth (fraction of stage height) |
 | `waveLength` | `1.2` | Wave length (fraction of stage width) |
 | `fade` | `250` | Crossfade duration (ms), keep in sync with `--ps-fade` |
+| `onChange` | `null` | `(key, mode)`: the model changed |
+| `autoLabel` | `"Auto"` | Text of the chip that releases the lock |
+| `modelLabel` | `"Model wearing: "` | Screen-reader text before the name of the product on the model |
+| `onLock` | `null` | `(key \| null)`: called on every lock and release, also when the locked card was already the active one (no `onChange` then) |
+
+`autoLabel`, `modelLabel` and `onLock` were added for the concept variants; the defaults keep the original exactly. A negative `speed` runs the belt left to right (use a negative `focusOffset` with it).
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (cards ride `y = top + depth·(½ − ½·cos(2πx/λ))`, z-index from x so they pass behind the centre figure, the card at the focus point crossfades the figure, click or chip locks), but changes what rides the belt, what the figure is and how it ends.
+
+| | Original | Food — Patty Club "Combo belt" | Fashion — Second Seam "Dye line" |
+| --- | --- | --- | --- |
+| Layout | one wave behind a model, chips below | **three belts** stacked flush (main, side, sip), each its own engine; the belt roots are `display: contents`, so the three model boxes form **one tall tray** and the chips gather underneath | the wave is a **clothesline** (λ = stage width, so it sags in the middle; the rope is the same cosine drawn through the pegs) with the shirt hanging in front; the dye details on the right |
+| What rides | accessory cutouts | menu cards drawn on canvas: 5 mains, 4 sides, 4 sips | **dye swatches**, pinked and pegged, drawn on canvas |
+| The figure | a model wearing the product | a slot on the tray: an empty dashed "MAIN?" until something passes | your **sun-faded shirt**; each swatch soaks it in that colour (700 ms, slower than the original 250 ms) |
+| Motion | 1/2.9 card widths/s, right → left | 1/2.9, −1/2.4, 1/3.4: the middle belt runs the other way | 1/4.2: slow, calm |
+| Lock means | "show me this one" | **keep it** (a "Kept" tag on the slice of tray); chip "Let it run" releases | **peg it down**; chip "Keep looking" releases |
+| How it ends | it does not | one kept on each belt → the combo is priced (−10 %) → "Order combo" → ticket "Order #57 · On the grill" | a pegged dye → "Book the indigo dye · £24" → booked dye lot, back in 9 days |
+
+Reduced motion: the belts stand still (engine behaviour); chips and cards still lock, so both endings work. All variant pictures are drawn on canvas: no new assets.
 
 Theme via custom properties on `.ps`: `--ps-bg`, `--ps-ink`, `--ps-accent`, `--ps-card`, `--ps-gap`, `--ps-model-ratio`.
 

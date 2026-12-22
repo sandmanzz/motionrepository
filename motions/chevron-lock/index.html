@@ -5,83 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chevron Lock — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Familjen+Grotesk:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #000; font-family: "Familjen Grotesk", Arial, sans-serif; }
-    .demo-head { position: fixed; inset: 0 0 auto; z-index: 100; display: flex; justify-content: space-between; align-items: center; height: 86px; padding: 0 40px; color: #e2d6cc; mix-blend-mode: difference; font-size: 18px; text-transform: uppercase; pointer-events: none; }
-    .demo-head nav { display: flex; gap: 28px; }
-    .demo-logo-slot { position: fixed; z-index: 101; top: 14px; left: 50%; transform: translateX(-50%); width: clamp(3rem, 10vw, 11rem); }
-    .demo-intro { min-height: 110vh; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 120px 40px; box-sizing: border-box; background: #000; color: #e2d6cc; }
-    .demo-intro h2 { margin: 0; font-weight: 500; font-size: clamp(56px, 6.5vw, 100px); line-height: .9; letter-spacing: -.02em; }
-    .demo-intro p { margin: 0; font-size: 22px; line-height: 1.5; }
-    .demo-end { height: 60vh; background: #e2d6cc; }
-    @media (max-width: 768px) { .demo-intro { grid-template-columns: 1fr; } .demo-head nav { display: none; } }
+    html, body { margin: 0; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-  <header class="demo-head"><nav><span>Story</span><span>Members</span><span>Perks</span></nav><nav><span>Join</span></nav></header>
-
-  <div class="demo-intro"><h2>Kumo Club<br>brings makers<br>and people<br>together.</h2><p>A members' club for people who collect small-batch craft. Scroll down: the logo in the header is about to move.</p></div>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <!-- header logo (any fixed header slot works; it needs data-cl-header-logo) -->
-  <div class="demo-logo-slot">
-    <span class="cl-logo" data-cl-header-logo><svg viewBox="0 0 200 80" aria-label="Kumo Club"><polygon points="0,0 88,0 100,10 112,0 200,0 100,80" fill="currentColor"/></svg></span>
-  </div>
-  <!-- ====== (the section) ====== -->
-  <section class="cl" data-motion>
-    <div class="cl-title-outer">
-      <h2 class="cl-title" data-cl-title>
-        <span class="cl-left">BEN</span>
-        <span class="cl-comp" data-cl-comp><span class="cl-mid" aria-hidden="true">E</span></span>
-        <span class="cl-right">FITS</span>
-      </h2>
-      <p class="cl-sub">Members get</p>
-    </div>
-    <div class="cl-trigger" data-cl-trigger aria-hidden="true"></div>
-
-    <div class="cl-cards">
-      <article class="cl-card" data-cl-card>
-        <div class="cl-card-in">
-          <img src="assets/b1.webp" alt="Mountain village at sunset">
-          <div class="cl-text">
-            <div class="cl-num"><span>Perk 01</span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="10" cy="10" r="8"/><rect x="2" y="22" width="16" height="16"/><path d="M30 2l8 8-8 8-8-8z"/><path d="M30 22l9 16H21z"/></svg></div>
-            <h3>Collect pieces<br>from the makers</h3>
-            <p>Every season we commission small runs from independent studios. Members get the first pick, before anything goes public.</p>
-          </div>
-        </div>
-      </article>
-      <article class="cl-card" data-cl-card>
-        <div class="cl-card-in">
-          <img src="assets/b2.webp" alt="Glass house on a hillside">
-          <div class="cl-text">
-            <div class="cl-num"><span>Perk 02</span><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M2 34l18-10 18 10z"/><circle cx="33" cy="9" r="4"/></svg></div>
-            <h3>Stay where<br>the work is made</h3>
-            <p>Not a tour. A visit. Small groups, a few nights in the studios and homes behind the pieces.</p>
-            <ul><li>Two nights, all included</li><li>Bring a plus-one</li><li>A new route each season</li></ul>
-          </div>
-        </div>
-      </article>
-      <article class="cl-card" data-cl-card>
-        <div class="cl-card-in">
-          <img src="assets/b3.webp" alt="Speaker on a stage in front of an audience">
-          <div class="cl-text">
-            <div class="cl-num"><span>Perk 03</span><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="16"/></svg></div>
-            <h3>A seat at<br>every gathering</h3>
-            <p>Talks, tastings and late dinners in three cities. Your pass gets you in, and a friend too.</p>
-          </div>
-        </div>
-      </article>
-      <div class="cl-buffer" aria-hidden="true"></div>
-    </div>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       header logo [data-cl-header-logo] + <section class="cl"> [data-cl-title] > [data-cl-comp], [data-cl-trigger], [data-cl-card] … </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <div class="demo-end"></div>
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.cl = ChevronLock.mount(document.querySelector("[data-motion]"));
+    (function () {
+      var host = document.getElementById("stage"), V = window.ChevronLockVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:chevron-lock",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

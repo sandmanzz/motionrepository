@@ -1,0 +1,78 @@
+/* Scribble Path — concept layouts (demo only). The engine needs [data-sp-line] and .sp-layer > .sp-icon / .sp-pill. */
+
+/* ================= ORIGINAL — services list ================= */
+body[data-variant="original"] { background: #f8eee8; }
+.demo-head { display: grid; grid-template-columns: 1fr 1fr; padding: 120px 28px 160px; font-family: "Inter Tight", Arial, sans-serif; }
+.demo-head span { font-size: 18px; text-transform: uppercase; }
+.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
+.demo-end { height: 70vh; display: grid; place-items: center; font: 500 14px "Inter Tight", sans-serif; text-transform: uppercase; color: #ff5400; }
+@media (max-width: 767px) { .demo-head { grid-template-columns: 1fr; gap: 16px; padding: 80px 20px 100px; } }
+
+/* ================= FOOD — squeeze the tray (Patty Club) ================= */
+body[data-variant="food"] { background: #fff3df; color: #1d1410; }
+.spf-head { padding: 110px 28px 80px; text-align: center; }
+.spf-head b { font: 400 18px "Archivo Black", sans-serif; color: #d7261e; text-transform: uppercase; }
+.spf-head h1 { margin: 14px 0; font: 400 clamp(52px, 9vw, 140px)/.86 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+.spf-head p { margin: 0 auto; max-width: 40ch; font: 400 14px/1.6 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
+/* the tray is the section: its aspect ratio is the line's viewBox, so % positions land on the line */
+.spf { --sp-bg: #fff3df; aspect-ratio: 1200 / 1700; width: min(100%, 1100px); margin: 0 auto; overflow: visible; }
+.spf-tray { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spf-line path { stroke: #d7261e; stroke-width: 30; }
+.spf .sp-line--ghost path { stroke: #1d1410; stroke-width: 3; stroke-dasharray: 2 14; opacity: .35; }
+.spf .sp-line path.spf-gloss { stroke: #ff8a7a; stroke-width: 7; transform: translate(-5px, -6px); }
+.spf-bottle { position: absolute; left: 0; top: 0; z-index: 3; width: 4.6%; margin-left: -2.3%; transform-origin: 50% 0; pointer-events: none; transition: opacity .2s; filter: drop-shadow(6px 8px 0 rgba(29, 20, 16, .18)); }
+.spf-bottle svg { display: block; width: 100%; height: auto; }
+/* each food drops onto the tray: icon first (it grows and pushes the name aside), then the price sticker */
+.spf .sp-word { font: 400 clamp(26px, 3.6vw, 48px)/1 "Archivo Black", sans-serif; letter-spacing: -.03em; color: #1d1410; background: #fff3df; padding: .08em .2em; }
+.spf .sp-icon { width: 3.2em; height: 3.2em; margin: 0 .2em 0 0; font-size: clamp(26px, 3.6vw, 48px); filter: drop-shadow(5px 7px 0 rgba(29, 20, 16, .2)); }
+.spf .sp-pill { top: -62%; left: auto; right: -56%; min-width: 0; width: max-content; max-width: 210px; padding: 14px 16px; border: 3px solid #1d1410; border-radius: 50%; aspect-ratio: 1; box-sizing: border-box; display: grid; place-content: center; text-align: center; background: #f2b705; color: #1d1410; font: 400 11px/1.25 "Space Mono", monospace; text-transform: uppercase; }
+.spf .sp-pill b { display: block; font: 400 clamp(18px, 1.8vw, 26px) "Archivo Black", sans-serif; }
+.spf .sp-pill p { max-width: 12ch; margin: 2px auto 0; }
+.spf-last .sp-pill { background: #d7261e; color: #fff3df; }
+.spf-wiggle { animation: sp-bob 1.2s ease-in-out infinite; }
+.spf-spin { transform-origin: 50px 50px; animation: sp-spin 5s linear infinite; }
+.spf-end { height: 60vh; display: grid; place-items: center; }
+.spf-end a { padding: 18px 30px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 20px "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; box-shadow: 0 5px 0 #1d1410; }
+@media (max-width: 767px) {
+  .spf { aspect-ratio: 1200 / 1700; }
+  .spf .sp-block { left: calc(var(--x) * .8); }
+  .spf .sp-word, .spf .sp-icon { font-size: 20px; }
+  .spf .sp-pill { top: -72%; left: 2.6em; right: auto; width: 60px; max-width: 60px; padding: 4px; font-size: 0; }   /* the sticker sits on the food */
+  .spf .sp-pill b { font-size: 13px; }
+}
+
+/* ================= FASHION — the fitting (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
+.sps-head { display: grid; grid-template-columns: 1fr 1.4fr 1fr; align-items: end; gap: 32px; padding: 120px 36px 70px; }
+.sps-head p { margin: 0; font: 400 13px/1.6 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+.sps-head h1 { margin: 0; text-align: center; font: 400 clamp(64px, 10vw, 160px)/.85 "Instrument Serif", serif; letter-spacing: -.02em; }
+.sps { --sp-bg: #e4dccd; aspect-ratio: 1200 / 2000; width: min(100%, 1100px); margin: 0 auto; }
+.sps-form { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the tape: a yellow band with cm ticks, revealed by a growing white stroke in a mask (the engine draws [data-sp-line]) */
+.sps-tape path { fill: none; stroke-linecap: butt; }
+.sps .sp-line mask path { stroke: #fff; stroke-width: 70; stroke-linecap: round; opacity: 1; }
+.sps .sp-line .sps-ghost { stroke: #1f1d1b; stroke-width: 2; stroke-dasharray: 3 9; opacity: .3; }
+.sps .sp-line .sps-band { stroke: #1f1d1b; stroke-width: 34; }
+.sps .sp-line .sps-fill { stroke: #e9d27a; stroke-width: 28; }
+.sps .sp-line .sps-ticks { stroke: #1f1d1b; stroke-width: 10; stroke-dasharray: 2 10; }
+.sps .sp-line .sps-ticks--10 { stroke: #b5532f; stroke-width: 18; stroke-dasharray: 3 117; }
+/* callouts: Instrument Serif word, the number on a tape tag (it grows and pushes the unit away), the alteration as a pill */
+.sps .sp-word { font: italic 400 clamp(30px, 4vw, 58px)/1 "Instrument Serif", serif; text-transform: none; color: #1f1d1b; }
+.sps .sps-unit { font: 400 clamp(13px, 1.2vw, 16px) "IBM Plex Mono", monospace; font-style: normal; text-transform: uppercase; letter-spacing: .06em; }
+.sps .sp-icon { width: 1.9em; height: 1em; margin: 0 .15em 0 .2em; font-size: clamp(30px, 4vw, 58px); }
+.sps .sp-icon text { font: 500 24px "IBM Plex Mono", monospace; fill: #1f1d1b; }
+.sps .sp-pill { top: 100%; left: 0; right: auto; width: max-content; max-width: 220px; min-width: 0; border-color: #1f1d1b; border-radius: 4px; background: #f3ede2; color: #1f1d1b; font: 400 13px/1.4 "IBM Plex Mono", monospace; }
+.sps-last .sp-block { padding: 22px 26px 64px; background: #f3ede2; border: 1px solid #1f1d1b; box-shadow: 8px 8px 0 rgba(31, 29, 27, .12); }
+.sps-last .sp-pill { top: auto; bottom: 14px; left: 26px; border: 0; background: #b5532f; color: #f3ede2; }
+.sps-end { height: 50vh; display: grid; place-items: center; background: #1f1d1b; }
+.sps-end a { padding: 16px 28px; border: 1px solid #e4dccd; color: #e4dccd; font: 400 14px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; text-decoration: none; }
+@media (max-width: 767px) {
+  .sps-head { grid-template-columns: 1fr; }
+  .sps { aspect-ratio: 1200 / 2000; }
+  .sps .sp-block { left: calc(var(--x) * .62); }
+  .sps .sp-word, .sps .sp-icon { font-size: 19px; }
+  .sps .sps-unit { font-size: 9px; }
+  .sps .sp-pill { max-width: 118px; padding: 6px 8px; font-size: 9px; }
+  .sps .sp-layer--r .sp-pill { left: auto; right: 0; }
+  .sps-last .sp-block { padding: 12px 14px 54px; }
+}

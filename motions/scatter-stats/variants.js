@@ -2,9 +2,10 @@
  * Scatter Stats — concept variants.
  * Same scatter maths, same odometer spring, same lighten trick. Each variant swaps, by role:
  *   the statement        studio manifesto        → Patty Club promise        → Second Seam promise
- *   the photos in digits team photos (webp)      → food textures drawn here  → textile textures drawn here
+ *   the photos in digits team photos (webp)      → food texture photos       → textile texture photos
  *   the stats            awards / clients / work → ticket time, burgers, on-time → repairs, payback, resold
- * Textures are painted on a canvas and turned into image URLs, so a variant costs no image assets.
+ * Texture photos (assets/tex-*.webp) are drawn on a canvas and turned into image URLs; the drawn patterns
+ * below are the fallback when the canvas cannot be read back (file://).
  * Every texture pixel is clamped to the card colour per channel: with lighten the card stays perfectly
  * flat outside the digits (max(card, texture) = card), and the texture shows only inside them.
  *
@@ -129,6 +130,28 @@
     return finish(c, card);
   }
 
+  /* ================= photo textures =================
+   * A photo in assets/ is drawn "cover" into the same canvas and clamped like the drawn patterns. The canvas
+   * read-back needs the page served over http(s): on file:// (tainted canvas) or a load error the drawn
+   * pattern is used instead. Returns a Promise of the data URL. */
+  function photo(src, fallback) {
+    return function (card) {
+      return new Promise(function (resolve) {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var c = canvas(), g = c.getContext("2d"), s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+            var w = im.naturalWidth * s, h = im.naturalHeight * s;
+            g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+            resolve(finish(c, card));
+          } catch (e) { resolve(fallback(card)); }
+        };
+        im.onerror = function () { resolve(fallback(card)); };
+        im.src = src;
+      });
+    };
+  }
+
   global.ScatterStatsVariants = [
     {
       id: "original", label: "Original",
@@ -149,7 +172,7 @@
       vsBg: "rgba(43,22,16,.88)",
       nav: { brand: "Patty Club®", links: ["MENU", "CLUB", "KITCHENS", "ORDER"] },
       card: "#fff3df",
-      textures: [gingham, sesameBun, burgerPattern]
+      textures: [photo("assets/tex-crust.webp", gingham), photo("assets/tex-fries.webp", sesameBun), photo("assets/tex-sesame.webp", burgerPattern)]
     },
     {
       id: "fashion", label: "Fashion",
@@ -163,7 +186,7 @@
       vsBg: "rgba(31,29,27,.86)",
       nav: { brand: "Second Seam®", links: ["SHOP", "SELL", "REPAIR", "JOURNAL"] },
       card: "#e4dccd",
-      textures: [houndstooth, denimTwill, tartan]
+      textures: [photo("assets/tex-houndstooth.webp", houndstooth), photo("assets/tex-denim.webp", denimTwill), photo("assets/tex-tartan.webp", tartan)]
     }
   ];
 })(window);

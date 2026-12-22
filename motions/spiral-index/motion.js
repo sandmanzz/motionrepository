@@ -32,7 +32,13 @@
     range: [-4, 5],          // e range that is drawn
     font: "EB Garamond",
     fontSize: 16,
-    labelGap: 24
+    labelGap: 24,
+    // concept hooks (all off by default, so the original is unchanged)
+    labelColor: "#fff",
+    label: null,             // function (item, i) → label string ("" = none); default "COUNTER   CLIENT"
+    paint: null,             // function (ctx, item, i, x, y, w, h, e) → draws a square instead of the photo
+    onActive: null,          // function (i, item) → called when the playing item changes
+    loop: true               // false: the reel stops at the first and last item instead of wrapping
   };
 
   function expoOut(p) { return p >= 1 ? 1 : 1 - Math.pow(2, -10 * p); }
@@ -52,7 +58,7 @@
     var fields = { counter: root.querySelector("[data-si-counter]"), client: root.querySelector("[data-si-client]"),
       title: root.querySelector("[data-si-title]"), director: root.querySelector("[data-si-director]") };
 
-    var imgs = o.items.map(function (it) { var im = new Image(); im.src = it.src; im.onload = function () { dirty = true; kick(); }; return im; });
+    var imgs = o.items.map(function (it) { var im = new Image(); if (!it.src) return im; im.src = it.src; im.onload = function () { dirty = true; kick(); }; return im; });
 
     var W = 1, H = 1, dpr = 1, S = 1;
     var pos = 0, target = 0, active = -1;
@@ -74,10 +80,12 @@
       if (i === active) return;
       active = i;
       var it = o.items[i];
-      bgA.style.backgroundImage = "url(" + it.src + ")";
-      fields.counter.textContent = it.counter; fields.client.textContent = it.client;
-      fields.title.textContent = it.title; fields.director.textContent = it.director;
+      if (bgA && it.src) bgA.style.backgroundImage = "url(" + it.src + ")";
+      for (var f in fields) if (fields[f]) fields[f].textContent = it[f] == null ? "" : it[f];
+      if (o.onActive) o.onActive(i, it);
     }
+    // loop: false keeps the playing item inside 0 … N−1 (playing = floor(pos/H) + 1)
+    function clampT(v) { return o.loop ? v : Math.max(-H, Math.min((N - 2) * H, v)); }
 
     // ---- focus tween (staircase in / out) ----
     function focusTo(on) {
@@ -114,18 +122,21 @@
       if (fx <= -1 && fy >= 1) return;
       var ox = fx * W, oy = fy * H, c = pos / H;
       ctx.font = o.fontSize + "px '" + o.font + "', Georgia, serif";
-      ctx.fillStyle = "#fff"; ctx.textBaseline = "top";
+      ctx.fillStyle = o.labelColor; ctx.textBaseline = "top";
       var i0 = Math.floor(c) + o.range[0], i1 = Math.ceil(c) + o.range[1];
       for (var i = i0; i <= i1; i++) {
         var e = c - i;
         if (e < o.range[0] || e > o.range[1]) continue;
+        if (!o.loop && (i < 0 || i >= N)) continue;
         var r = S * Math.pow(0.5, Math.abs(e)), x, y, w = r, h = r;
         if (e <= 0) { x = 2 * (S - r); y = H - r; } else { x = 0; y = H - 2 * S + r; }
         if (e >= 0 && e <= 1) h = H - S * Math.pow(0.5, 1 - e) - y;          // stretch down to the next step
         else if (e >= -1 && e < 0) { w = r + x; x = 0; }                       // stretch back to the left edge
         var it = o.items[wrap(i)], im = imgs[wrap(i)];
-        if (im.complete && im.naturalWidth) { var cr = cover(im, w, h); ctx.drawImage(im, cr[0], cr[1], cr[2], cr[3], ox + x, oy + y, w, h); }
-        ctx.fillText(it.counter + "   " + it.client, ox + x + w + o.labelGap, oy + y);
+        if (o.paint) { ctx.save(); o.paint(ctx, it, wrap(i), ox + x, oy + y, w, h, e); ctx.restore(); }
+        else if (im.complete && im.naturalWidth) { var cr = cover(im, w, h); ctx.drawImage(im, cr[0], cr[1], cr[2], cr[3], ox + x, oy + y, w, h); }
+        var lb = o.label ? o.label(it, wrap(i)) : it.counter + "   " + it.client;
+        if (lb) ctx.fillText(lb, ox + x + w + o.labelGap, oy + y);
       }
     }
 
@@ -143,11 +154,11 @@
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
 
     function input(delta) {
-      target += delta;
+      target = clampT(target + delta);
       if (!reduced) focusTo(true);
       clearTimeout(idleT);
       idleT = setTimeout(function () {
-        target = Math.round(target / H) * H;        // settle on the nearest project
+        target = clampT(Math.round(target / H) * H);        // settle on the nearest project
         focusTo(false); kick();
       }, o.idle);
       kick();
@@ -176,6 +187,7 @@
       goto: function (i) { input((i - 1 - Math.round(pos / H)) * H); },
       get index() { return active; },
       /** testing: set the scroll position (in items) and the staircase visibility directly */
+      redraw: function () { dirty = true; kick(); },
       seek: function (c, openAmount) { pos = target = c * H; var a = openAmount == null ? 1 : openAmount; fx = -1 + a; fy = 1 - a; tw = null; setActive(Math.floor(c + 1e-6) + 1); draw(); },
       destroy: function () {
         cancelAnimationFrame(raf); clearTimeout(idleT); ro.disconnect();

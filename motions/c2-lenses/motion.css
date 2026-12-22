@@ -193,10 +193,6 @@
   will-change: transform;
 }
 .c2__video img { width: 100%; height: 115%; object-fit: cover; display: block; }
-/* code-drawn art in place of the photos (concept variants) */
-.c2__ctaFig > svg { width: 38.6vw; height: auto; display: block; }
-.c2__video > .c2__art { width: 100%; height: 115%; display: grid; place-items: center; }
-.c2__video > .c2__art > svg { width: 46%; height: auto; display: block; }
 
 /* ---------- 3D word carousel ---------- */
 .c2__words { height: 400vh; }

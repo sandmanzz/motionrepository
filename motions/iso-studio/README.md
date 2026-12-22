@@ -54,7 +54,7 @@ Hero and stats section from [BREYDAQS](https://www.breydaqs.com/), rewritten wit
 - `prefers-reduced-motion`: morph and rays stay still, illustrations go straight to the final pose, no transitions.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (its own copy and order of words), a body class in `variants.css` that re-lays the hero and the stats, and data in `variants.js` (isometric scenes, ASCII ramps, code-drawn images). The engine maths is unchanged.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (its own copy and order of words), a body class in `variants.css` that re-lays the hero and the stats, and data in `variants.js` (isometric scenes, ASCII ramps, and which photo in `assets/` goes where). The engine maths is unchanged.
 
 Same silk, different garment: melting word swaps, ASCII rays and trail, isometric wireframe stats. What the page *is* changes.
 

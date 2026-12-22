@@ -42,6 +42,8 @@ Services section from [Two26 Studio](https://two26.studio/) (Webflow + GSAP Scro
 | `step` | `.14` | Length of one pop (timeline units) |
 | `lead` | `.04` | How early a service pops before the line reaches it |
 | `backOut` | `3.5` | Overshoot of the pops |
+| `points` | `null` | Line fraction per service; default evenly spaced `i/(n−1)` (the timeline length follows the last point) |
+| `onRender` | `null` | `function (T, line, L)` after every render; `T` = timeline time, the line is drawn to `clamp(T)` |
 
 Theme: `--sp-bg`, `--sp-accent`, `--sp-ink`, `--sp-pill-bg`, `--sp-display`, `--sp-body`. API: `seek(P)`, `total`, `destroy()`.
 
@@ -49,3 +51,18 @@ Theme: `--sp-bg`, `--sp-accent`, `--sp-ink`, `--sp-pill-bg`, `--sp-display`, `--
 - The original icons are Lottie files. Here they are small inline SVGs with CSS loops (spin, bob, wag, pulse, scroll, blink); swap in anything.
 - Under 768px the mobile path is used and all rows are centred.
 - `prefers-reduced-motion`: everything is shown at its end state and the icon loops stop.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (a line drawn by the scroll with scrub τ .3 s; each item pops with back.out(3.5) as the line reaches it, the icon growing from width 0 and pushing its word aside, the pill .02 later at −5°), but changes what the line is, the page it runs over, what pops and how it ends.
+
+| | Original | Food — Patty Club "Squeeze your tray" | Fashion — Second Seam "The fitting" |
+| --- | --- | --- | --- |
+| The page is | a services list on a blank page | a **paper tray liner seen from above** (red tray, checked wax paper), 1200 × 1700, max 1100px wide | a **dress form** on a stand, 1200 × 2000, with a dashed centre-front line |
+| The line is | an orange scribble | a **ketchup zigzag** with a gloss stroke, squeezed by a **bottle that rides the tip** and leans against its direction (`onRender`) | a **tape measure** (yellow band, cm ticks, red every 10): the visible tape is masked by the engine's line, a growing white stroke in a `<mask>` |
+| The route | loops left and right | runs through every food on the tray | loops the neck, crosses the shoulders, loops chest, waist and hip (front arc, then back arc), drops to the hem |
+| What pops | an icon between two words + a caption pill | the **food lands on the tray** (burger, fries, pickles, dip, shake drawn from above) and pushes its name aside; the pill is a round **price sticker** | the **number on a tape tag** grows between the measurement and its unit; the pill is **what will be altered** |
+| How it ends | the last service | the **receipt**: Total $20.00, then a Pay button | the **fit card** is saved, then "Book the alteration" |
+
+Items are placed from viewBox points: each has `at` (where it sits, in % of the section, which has the viewBox's aspect) and `hit` (the point on the line that pops it). Its `points` entry is the nearest line fraction to `hit`, searched forward from the previous one so loops do not confuse the order. Engine options added for this (off by default, so the original is unchanged): `points`, `onRender`.

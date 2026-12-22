@@ -1,0 +1,189 @@
+/* Hop Block — every size on the stage is in design units: calc(var(--hb-u) * N), 1 unit = stage width / 1024.
+   --hb-u and --hb-fs (wordmark size, so that its cap height equals the block) are set by motion.js. */
+.hb {
+  --hb-bg: #f1f1f1;
+  --hb-ink: #010101;
+  --hb-crazy: #faff00;
+  --hb-cols: rgba(86, 86, 86, .1);
+  --hb-font: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --hb-ui: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --hb-u: 1.40625px;
+  --hb-fs: 370px;
+  position: relative;
+  min-height: 100vh;
+  color: var(--hb-ink);
+  font-family: var(--hb-ui);
+}
+.hb--crazy { --hb-bg: var(--hb-crazy); }
+
+.hb-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--hb-bg);
+}
+
+/* ---------- header ---------- */
+.hb-head {
+  position: absolute;
+  left: calc(var(--hb-u) * 32);
+  right: calc(var(--hb-u) * 32);
+  top: 0;
+  height: max(36px, calc(var(--hb-u) * 38));
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  font-size: clamp(11px, calc(var(--hb-u) * 13), 17px);
+  line-height: 1;
+  z-index: 6;
+  background: var(--hb-bg);
+}
+.hb-head > * { overflow: hidden; padding: 2px 0; }
+.hb-head .hb-nav { flex: 1; text-align: center; }
+.hb-head .hb-credit { margin-left: auto; }
+.hb-in { display: inline-block; }
+.hb-logo-mark { display: inline-block; width: .9em; height: .9em; background: var(--hb-ink); vertical-align: -.08em; margin-right: .3em; }
+.hb-rule {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: var(--hb-ink);
+  transform-origin: 0 50%;
+}
+.hb-switch { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
+.hb-switch button {
+  display: inline-flex;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.hb-switch button span {
+  border: 1px solid var(--hb-ink);
+  border-radius: 999px;
+  padding: .28em .62em;
+}
+.hb-switch button[aria-checked="true"] span:first-child,
+.hb-switch button[aria-checked="false"] span:last-child { background: var(--hb-ink); color: var(--hb-bg); }
+.hb-switch button:focus-visible { outline: 2px solid var(--hb-ink); outline-offset: 3px; border-radius: 999px; }
+
+/* ---------- upper frame: vertical rules + intro text ---------- */
+.hb-upper {
+  position: absolute;
+  left: calc(var(--hb-u) * 32);
+  right: calc(var(--hb-u) * 32);
+  top: max(36px, calc(var(--hb-u) * 38));
+  bottom: calc(var(--hb-u) * 261);
+  overflow: hidden;
+  border-bottom: 1px solid var(--hb-ink);
+}
+.hb-rules { position: absolute; inset: 0; }
+.hb-rules i {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--hb-ink);
+}
+.hb-rules b {
+  position: absolute;
+  bottom: calc(var(--hb-u) * 10);
+  font: 400 clamp(9px, calc(var(--hb-u) * 10), 13px)/1 var(--hb-ui);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+.hb-lede {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--hb-u) * 38);
+  margin: 0;
+  font-size: clamp(12px, calc(var(--hb-u) * 19), 26px);
+  line-height: 1.22;
+  max-width: 34em;
+}
+.hb-lede > span { display: block; overflow: hidden; }
+.hb-lede > span > span { display: inline-block; }
+.hb-cover { position: absolute; inset: 0; background: var(--hb-bg); z-index: 1; }
+.hb-caption {
+  position: absolute;
+  left: calc(var(--hb-u) * 32);
+  bottom: calc(var(--hb-u) * 237);
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(10px, calc(var(--hb-u) * 12), 16px);
+}
+
+/* ---------- the row: a zero-height line on the baseline ---------- */
+.hb-row {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(var(--hb-u) * 20);
+  height: 0;
+}
+.hb-block, .hb-sweep, .hb-mark, .hb-item { position: absolute; bottom: 0; }
+.hb-block {
+  left: calc(var(--hb-u) * 32);
+  width: calc(var(--hb-u) * 191);
+  height: calc(var(--hb-u) * 191);
+  background: var(--hb-ink);
+  z-index: 3;
+  will-change: transform;
+}
+.hb-sweep {
+  left: calc(var(--hb-u) * 31.5);
+  width: calc(var(--hb-u) * 961);
+  height: calc(var(--hb-u) * 191);
+  background: var(--hb-ink);
+  z-index: 1;
+  transform: translate3d(-200vw, 0, 0);
+}
+.hb-mark, .hb-item {
+  font: 400 var(--hb-fs)/1 var(--hb-font);
+  letter-spacing: -.038em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  z-index: 2;
+}
+.hb-mark { left: calc(var(--hb-u) * 245.5); }
+.hb-item[data-hb-box] { font-size: 16px; letter-spacing: normal; }   /* object items: no giant inherited type */
+.hb-item { left: 0; transform: translate3d(200vw, 0, 0); }
+.hb-mark [data-hb-char], .hb-item [data-hb-part] { display: inline-block; will-change: transform; }
+
+/* ---------- load chrome ---------- */
+.hb-loader {
+  position: absolute;
+  left: calc(var(--hb-u) * 32);
+  right: 0;
+  bottom: calc(var(--hb-u) * 16);
+  font-size: clamp(11px, calc(var(--hb-u) * 13), 17px);
+  z-index: 4;
+}
+.hb-loader b { position: absolute; left: calc(50% - var(--hb-u) * 32); font-weight: 400; }
+
+/* ---------- Grid: On ---------- */
+.hb-cols {
+  position: absolute;
+  inset: 0 calc(var(--hb-u) * 32);
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: calc(var(--hb-u) * 10.3);
+  pointer-events: none;
+  z-index: 5;
+  visibility: hidden;
+}
+.hb-cols i { background: var(--hb-cols); }
+.hb--grid .hb-cols { visibility: visible; }
+
+@media (max-width: 720px) {
+  .hb-head .hb-nav, .hb-head .hb-credit { display: none; }
+  .hb-head { gap: 12px; justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-block, .hb-mark [data-hb-char], .hb-item [data-hb-part] { will-change: auto; }
+}

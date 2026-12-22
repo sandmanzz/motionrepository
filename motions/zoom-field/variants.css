@@ -1,0 +1,66 @@
+/* Zoom Field — concept layouts (demo only). The engine builds .zf__stage > .zf__world > .zf__tile inside [data-zf]. */
+
+/* ================= ORIGINAL — architecture portfolio ================= */
+body[data-variant="original"] { background: #fff; }
+.demo-nav { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 2px; padding: 4px; background: #fff; border-radius: 6px; box-shadow: 0 2px 18px rgba(0,0,0,.08); font: 500 14px Inter, sans-serif; }
+.demo-nav a { color: #111; text-decoration: none; padding: 8px 12px; border-radius: 4px; }
+.demo-nav a:hover { background: #f2f2f2; }
+.demo-hint { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10; font: 500 12px Inter, sans-serif; color: #888; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+
+/* ================= FOOD — order from the wall (Patty Club) ================= */
+body[data-variant="food"] { background: #fff3df; }
+body[data-variant="food"] .zf { --zf-bg: #fff3df; --zf-ink: #1d1410; --zf-logo-font: "Archivo Black", sans-serif; --zf-font: "Space Mono", monospace; }
+body[data-variant="food"] .zf__logo { color: transparent; -webkit-text-stroke: 4px #d7261e; letter-spacing: -.04em; }
+body[data-variant="food"] .zf__tile { background: none; overflow: visible; }
+body[data-variant="food"] .zf__label { background: #d7261e; color: #fff3df; font-size: 12px; text-transform: uppercase; }
+.zff-head { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.zff-head b { font: 400 20px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.01em; }
+.zff-card { position: absolute; inset: 0; display: flex; flex-direction: column; border: 3px solid #1d1410; border-radius: 14px; background: var(--tone); box-shadow: 5px 6px 0 #1d1410; overflow: hidden; color: #1d1410; transform-origin: 50% 50%; }
+.zff-pic { flex: 1; display: grid; place-items: center; min-height: 0; padding: 10% 10% 0; }
+.zff-pic svg { width: 100%; height: 100%; color: var(--sauce); }
+.zff-card p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 8px 12px 10px; border-top: 3px solid #1d1410; background: #fffdf8; font: 400 12px "Space Mono", monospace; }
+.zff-card b { font: 400 15px/1 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.02em; }
+.zff-qty { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; box-sizing: border-box; border: 3px solid #1d1410; border-radius: 50%; background: #d7261e; color: #fff3df; font: 400 14px "Archivo Black", sans-serif; font-style: normal; transform: scale(0) rotate(-20deg); }
+.zf__tile.is-added .zff-qty { animation: zff-pop .45s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+@keyframes zff-pop { 0% { transform: scale(0) rotate(-20deg); } 100% { transform: scale(1) rotate(-8deg); } }
+.zff-bag { position: fixed; left: 50%; bottom: 22px; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 12px; border: 3px solid #1d1410; border-radius: 999px; background: #fffdf8; box-shadow: 0 5px 0 #1d1410; font: 400 12px "Space Mono", monospace; text-transform: uppercase; transform: translateX(-50%); }
+.zff-bag.is-bump { animation: zff-bump .35s ease-out; }
+@keyframes zff-bump { 40% { transform: translateX(-50%) scale(1.06); } }
+.zff-bag-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #1d1410; color: #fff3df; font: 400 14px "Archivo Black", sans-serif; }
+.zff-bag-go { display: none; padding: 10px 18px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 13px "Archivo Black", sans-serif; text-decoration: none; }
+.zff-bag.has-items .zff-bag-go { display: block; }
+@media (max-width: 767px) {
+  .zff-head span { display: none; }
+  .zff-card b { font-size: 11px; } .zff-card p { padding: 5px 7px; font-size: 10px; }
+  .zff-bag-t { display: none; }
+}
+
+/* ================= FASHION — the archive by colour (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; }
+body[data-variant="fashion"] .zf { --zf-bg: #e4dccd; --zf-ink: #1f1d1b; --zf-logo-font: "Instrument Serif", serif; --zf-font: "IBM Plex Mono", monospace; }
+body[data-variant="fashion"] .zf__logo { font-style: italic; color: transparent; -webkit-text-stroke: 2px #1f1d1b; }
+body[data-variant="fashion"] .zf__tile { background: #efe8dc; }
+body[data-variant="fashion"] .zf__label { background: #1f1d1b; color: #e4dccd; font-size: 12px; }
+.zfs-head { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
+.zfs-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+/* three levels of detail in every tile; the zoom target picks one (onZoom) */
+.zfs-tile { position: absolute; inset: 0; }
+.zfs-tile > * { transition: opacity .45s ease; }
+.zfs-swatch { position: absolute; inset: 0; background: var(--c); opacity: 0; }
+.zfs-garment { position: absolute; inset: 10%; width: 80%; height: 80%; }
+.zfs-tag { position: absolute; right: 8%; bottom: 8%; display: flex; flex-direction: column; gap: 2px; width: 56%; padding: 8px 10px 10px; box-sizing: border-box; background: #f6f1e7; border: 1px solid #1f1d1b; font: 400 9px/1.35 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .04em; color: #1f1d1b; opacity: 0; transform: rotate(-3deg); }
+.zfs-tag b { font: 400 15px/1.05 "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.zfs-tag em { margin-top: 3px; font: italic 400 16px "Instrument Serif", serif; color: #b5532f; }
+.zfs--far .zfs-swatch { opacity: 1; }
+.zfs--far .zfs-garment { opacity: 0; }
+.zfs--near .zfs-garment { opacity: .45; }
+.zfs--near .zfs-tag { opacity: 1; }
+.zfs-scale { position: fixed; left: 50%; bottom: 22px; z-index: 10; display: grid; grid-template-columns: 1fr 1fr 1fr; width: min(420px, 80vw); padding-top: 12px; border-top: 1px solid #1f1d1b; transform: translateX(-50%); font: 400 11px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: #1f1d1b; pointer-events: none; }
+.zfs-scale span:nth-child(3) { text-align: center; } .zfs-scale span:last-child { text-align: right; }
+.zfs-scale i { position: absolute; top: -5px; left: 0; width: 100%; height: 9px; pointer-events: none; }
+.zfs-scale i::before { content: ""; position: absolute; left: -4px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #b5532f; }
+@media (max-width: 767px) {
+  .zfs-head span { display: none; }
+  .zfs-tag { width: 80%; font-size: 7px; } .zfs-tag b { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .zfs-tile > *, .zf__tile.is-added .zff-qty { transition: none; animation: none; transform: rotate(-8deg); } }

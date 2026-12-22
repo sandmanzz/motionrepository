@@ -4,40 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Product Swap Conveyor — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
     /* demo page only, not part of the motion */
     html, body { margin: 0; min-height: 100%; background: #fff; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="ps" data-product-swap aria-label="Product swap">
-    <h2 class="ps__title">Pick a piece.<br>See it worn.</h2>
-
-    <div class="ps__stage" data-ps-stage>
-      <div class="ps__track" data-ps-track></div>
-      <div class="ps__model" data-ps-model></div>
-    </div>
-
-    <div class="ps__controls" data-ps-controls role="group" aria-label="Choose a product"></div>
-  </section>
-  <!-- ====== MOTION: end here ====== -->
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       <section class="ps" data-product-swap> title + [data-ps-stage] (track + model) + [data-ps-controls] </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
+  <!-- ====== MOTION: end of copy ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    ProductSwap.mount(document.querySelector("[data-product-swap]"), {
-      base: "assets/model/base.webp",
-      products: [
-        { key: "cap",        label: "Cap",     image: "assets/products/cap.webp",        worn: "assets/model/cap.webp" },
-        { key: "headphones", label: "Audio",   image: "assets/products/headphones.webp", worn: "assets/model/headphones.webp" },
-        { key: "sunglasses", label: "Eyewear", image: "assets/products/sunglasses.webp", worn: "assets/model/sunglasses.webp" },
-        { key: "watch",      label: "Watch",   image: "assets/products/watch.webp",      worn: "assets/model/watch.webp" },
-        { key: "bag",        label: "Bag",     image: "assets/products/bag.webp",        worn: "assets/model/bag.webp" },
-        { key: "scarf",      label: "Scarf",   image: "assets/products/scarf.webp",      worn: "assets/model/scarf.webp" }
-      ]
-    });
+    (function () {
+      var host = document.getElementById("stage"), V = window.ProductSwapVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:product-swap",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

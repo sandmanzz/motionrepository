@@ -1,0 +1,149 @@
+/* O Portal — demo looks for the three concepts. */
+
+/* ============================== ORIGINAL — Rove ============================== */
+.rv { background: #eae8e4; color: #2d2d2d; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; }
+.rv-top {
+  position: fixed; inset: 0 0 auto; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(18px, 4vw, 40px);
+  background: rgba(234, 232, 228, .9); border-bottom: 1px solid rgba(45, 45, 45, .25);
+  backdrop-filter: blur(6px);
+}
+.rv-logo { font: 800 26px/1 "Archivo", sans-serif; font-stretch: 125%; letter-spacing: -.02em; }
+.rv-nav { font-size: 14px; }
+.rv-intro { min-height: 100vh; display: grid; align-content: center; padding: 0 clamp(18px, 8vw, 120px); }
+.rv-kicker, .rv-label { font: 500 12px/1 "Inter", sans-serif; letter-spacing: .02em; margin: 0 0 18px; }
+.rv-intro h1, .rv-quote {
+  margin: 0; max-width: 17ch;
+  font: 800 clamp(32px, 5.2vw, 72px)/1.02 "Archivo", sans-serif; font-stretch: 125%; letter-spacing: -.02em;
+}
+.rv-hint { margin-top: 40px; font-size: 13px; opacity: .6; }
+.op--rove { --op-bg: #eae8e4; --op-portal: #ffc4a8; }
+.rv-head { position: absolute; left: clamp(18px, 8vw, 120px); right: clamp(18px, 8vw, 120px); top: clamp(80px, 13vh, 120px); }
+.rv-quote { max-width: 24ch; font-size: clamp(24px, 3.6vw, 52px); }
+.rv-w { display: inline-block; opacity: 0; translate: 0 10px; transition: opacity .5s, translate .6s cubic-bezier(.2, .7, .2, 1); }
+.rv-quote.is-in .rv-w { opacity: 1; translate: 0 0; }
+.op--rove .op__word { top: 58%; }
+.rv-after { padding: 120px clamp(18px, 8vw, 120px) 160px; }
+.rv-after h2 { font: 800 clamp(28px, 4vw, 52px)/1 "Archivo", sans-serif; font-stretch: 125%; margin: 0 0 36px; }
+.rv-after ul { list-style: none; margin: 0; padding: 0; }
+.rv-after li { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid rgba(45, 45, 45, .25); font-size: 17px; }
+.rv-after em { font-style: normal; opacity: .6; font-size: 14px; }
+
+/* ============================== FOOD — Patty Club ============================== */
+.pc { background: #fff3df; color: #d7261e; font-family: "Space Mono", monospace; }
+.pc-top { display: flex; justify-content: space-between; padding: 18px clamp(16px, 4vw, 40px); font-size: 13px; text-transform: uppercase; }
+.pc-logo { font: 400 20px/1 "Archivo Black", sans-serif; }
+.pc-open { background: #d7261e; color: #fff3df; padding: 6px 10px; border-radius: 99px; }
+.pc-intro { min-height: 88vh; display: grid; align-content: center; padding: 0 clamp(16px, 6vw, 80px); }
+.pc-intro p { margin: 0 0 14px; text-transform: uppercase; font-size: 13px; }
+.pc-intro h1 { margin: 0; font: 400 clamp(44px, 9vw, 120px)/.92 "Archivo Black", sans-serif; text-transform: uppercase; }
+.op--combo { --op-bg: #fff3df; --op-ink: #d7261e; --pc-dock: 96px; height: 560vh; }
+.pc-type { position: absolute; left: 50%; top: 46%; translate: -50% -50%; text-align: center; }
+.pc-line { margin: 0; font: 400 clamp(76px, 19vw, 260px)/.86 "Archivo Black", sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+.pc-line span { display: inline-block; }
+.pc-price { color: #2b1a12; }
+.pc-track {
+  position: absolute; left: clamp(16px, 4vw, 40px); bottom: clamp(18px, 5vh, 40px);
+  display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; max-width: 60vw;
+  font-size: 12px; text-transform: uppercase;
+}
+.pc-track li { padding: 6px 10px; border: 1.5px solid currentColor; border-radius: 99px; transition: background .25s, color .25s; }
+.pc-track li.is-on { background: #f2b705; color: #2b1a12; border-color: #2b1a12; }
+.pc-track li.is-done { background: #d7261e; color: #fff3df; }
+.pc-track li.is-done::before { content: "✓ "; }
+.pc-order, .pc-dock {
+  position: absolute; right: clamp(16px, 4vw, 40px); bottom: clamp(18px, 5vh, 40px);
+  width: var(--pc-dock); height: var(--pc-dock); border-radius: calc(var(--pc-dock) / 2);
+}
+.pc-dock { visibility: hidden; }   /* fixed-size landing spot for the last portal */
+.pc-order {
+  z-index: 3; padding: 0;
+  border: 0; background: #2b1a12; color: #fff3df;
+  font: 700 14px/1.1 "Space Mono", monospace; text-transform: uppercase;
+  cursor: pointer; overflow: hidden; white-space: nowrap;
+  transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s;
+}
+.pc-order.is-done { width: min(340px, 78vw); padding: 0 calc(var(--pc-dock) + 8px) 0 22px; text-align: left; background: #f2b705; color: #2b1a12; }
+.pc-order.is-sent { background: #d7261e; color: #fff3df; }
+.pc-layer--0 { --op-portal: #f2b705; color: #2b1a12; }
+.pc-layer--1 { --op-portal: #d7261e; color: #fff3df; }
+.pc-layer--2 { --op-portal: #ffd3dc; color: #2b1a12; }
+.pc-layer { z-index: 4; pointer-events: none; }
+.pc-layer .op__media { background: #e9d9c1; }
+.pc-cap { font-family: "Space Mono", monospace; }
+.pc-cap b { font: 400 clamp(20px, 2.6vw, 30px)/1.1 "Archivo Black", sans-serif; text-transform: uppercase; margin-bottom: 6px; }
+.pc-after { padding: 80px clamp(16px, 6vw, 80px) 140px; font-size: 15px; text-transform: uppercase; }
+
+/* ============================== FASHION — Second Seam ============================== */
+.ss { background: #e4dccd; color: #1f1d1b; font-family: "IBM Plex Mono", monospace; }
+.op--coat { --op-bg: #e4dccd; height: 100vh; height: 100svh; }
+.op--coat .op__stage { position: relative; }
+.ss-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 20px clamp(16px, 4vw, 40px); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.ss-logo { font: 400 24px/1 "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.ss-copy { position: absolute; left: clamp(16px, 6vw, 80px); top: 50%; translate: 0 -50%; max-width: min(42ch, 44vw); }
+.ss-copy h1 { margin: 0 0 18px; font: 400 clamp(40px, 6vw, 84px)/.95 "Instrument Serif", serif; }
+.ss-copy h1 em { color: #b5532f; }
+.ss-copy p { font-size: 13px; line-height: 1.6; margin: 0; }
+.ss-copy .ss-cta { margin-top: 22px; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity .5s, translate .5s; }
+.ss-copy .ss-cta.is-on { visibility: visible; opacity: 1; translate: 0 0; }
+.ss-cta span { display: block; margin-bottom: 10px; }
+.ss-cta button { padding: 12px 18px; border: 0; background: #1f1d1b; color: #e4dccd; font: inherit; border-radius: 99px; cursor: pointer; }
+.ss-coat {
+  position: absolute; right: clamp(16px, 10vw, 160px); top: 8vh; bottom: 0; width: clamp(150px, 22vw, 300px);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, #3a3532, #2a2623 60%, #1f1c1a);
+  border-radius: 40% 40% 0 0 / 8% 8% 0 0;
+}
+.ss-placket { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(#b8ab95 0 6px, transparent 6px 11px); opacity: .7; }
+.ss-buttons {
+  position: absolute; right: calc(clamp(16px, 10vw, 160px) + clamp(150px, 22vw, 300px) / 2); top: 18vh; bottom: 10vh;
+  translate: 50% 0; margin: 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ss-btn {
+  position: relative; width: 58px; height: 58px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 0; background: radial-gradient(circle at 35% 30%, #c98a62, #8d4a2b 70%);
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .18), 0 4px 8px rgba(0, 0, 0, .35);
+  transition: scale .25s cubic-bezier(.2, .8, .2, 1);
+}
+.ss-btn:hover { scale: 1.1; }
+.ss-btn:focus-visible { outline: 2px solid #e4dccd; outline-offset: 4px; }
+.ss-btn i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #3b1d10; }
+.ss-btn i:nth-child(odd) { left: 34%; } .ss-btn i:nth-child(even) { right: 34%; }
+.ss-btn i:nth-child(-n + 2) { top: 34%; } .ss-btn i:nth-child(n + 3) { bottom: 34%; }
+.ss-btn.is-sewn::before, .ss-btn.is-sewn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 2.5px; background: #e4dccd; border-radius: 2px;
+  translate: -50% -50%; rotate: 45deg;
+}
+.ss-btn.is-sewn::after { rotate: -45deg; }
+.ss-layer { z-index: 4; }
+.ss-layer--0 { --op-portal: #b5532f; color: #f4ece0; }
+.ss-layer--1 { --op-portal: #1f1d1b; color: #e4dccd; }
+.ss-layer--2 { --op-portal: #cdbfa6; color: #1f1d1b; }
+.ss-layer--3 { --op-portal: #6f6a3e; color: #f4ece0; }
+.ss-cap { font-family: "IBM Plex Mono", monospace; font-size: 13px; max-width: min(46ch, 86vw); }
+.ss-cap b { font: 400 clamp(24px, 3vw, 34px)/1.1 "Instrument Serif", serif; margin-bottom: 6px; }
+.ss-close {
+  position: absolute; right: clamp(16px, 4vw, 40px); top: 18px;
+  padding: 11px 18px; border-radius: 99px; border: 1.5px solid currentColor; background: transparent; color: inherit;
+  font: 500 12px/1 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .04em; cursor: pointer;
+  opacity: 0; transition: opacity .3s;
+}
+.ss-layer.is-open .ss-close { opacity: 1; }
+
+@media (max-width: 720px) {
+  .rv-nav { display: none; }
+  .ss-copy { top: auto; bottom: 6vh; translate: none; max-width: 52vw; }
+  .ss-copy h1 { font-size: 40px; }
+  .ss-coat { right: 4vw; width: 34vw; }
+  .ss-buttons { right: calc(4vw + 17vw); }
+  .ss-btn { width: 48px; height: 48px; }
+  .pc-track { max-width: none; bottom: calc(clamp(18px, 5vh, 40px) + var(--pc-dock) + 14px); }   /* clear of the grown button */
+  .op--combo { --pc-dock: 80px; }
+  .pc-order { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-w, .ss-cta, .pc-order, .pc-track li, .ss-btn { transition: none; }
+}

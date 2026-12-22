@@ -36,9 +36,13 @@ Three concentric rings of coffee pouches surround the quiz headline. They are no
 
 ## Using it in a project
 1. Copy this folder.
-2. Paste the markup block between the `MOTION` comments from `index.html` (any section works; its children sit above the rings).
+2. Add a section. Any positioned box works, and its children sit above the rings.
 3. Load `motion.css` and `motion.js` (plus `packs.js` only for the demo pouches), then:
 ```html
+<section data-motion>
+  <h2>What is your coffee profile?</h2>
+  <button class="demo-cta" type="button">Start the quiz</button>
+</section>
 <script>
   const rings = PackRings.mount(document.querySelector("[data-motion]"), {
     packs: [{ src: "pack-1.webp" }, { src: "pack-2.webp" } /* … */],   // or PackRingsPacks()
@@ -46,7 +50,20 @@ Three concentric rings of coffee pouches surround the quiz headline. They are no
   });
 </script>
 ```
-Section background: `--pr-bg` (default `#f5ebdd`).
+Section background: `--pr-bg` (default `#f5ebdd`). To use a food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css`; fashion also needs `garments.js` and the `tex-*` assets. `switcher.*` is demo chrome.
+
+## Variants
+Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
+
+| Variant | Concept | What changes |
+| --- | --- | --- |
+| Original (`?v=original`) | Stock Roast, coffee roaster. Quiz block: pouches zoom out past the headline, and the wheel and the button push the tunnel. | Rebuild of the Delta Cafés section. |
+| Food (`?v=food`) | Patty Club, "The big table". A turntable runs out of the kitchen wall, with its centre on the wall line, so you see the half you are sitting at. Plates come out of the hatch, ride outward and fall off the edge. Drag the table clockwise and they come faster; wind it back and they return. Click a plate, or use the "Grab …" button for the one in front of you, and it flies to a tray with room for four. Ordering winds the rest back into the kitchen and prints the ticket. | The rings are contained by an object and turn by hand. Items are picked and taken off the ring; the kitchen refills the gap on the next lap. The tunnel running backwards is the ending. |
+| Fashion (`?v=fashion`) | Second Seam, "Wash cycle". The tunnel is the drum behind a washing machine door. A timer dial runs a 15 s programme: wash tumbles both ways, rinse pulls everything inwards, spin throws it out. The mud fades as the dial moves. Turning the dial by hand skips ahead and pushes the drum. At "Open" the door swings away on one mended pair of jeans, £62, to reserve. | One value (the dial) drives speed, direction, water and dirt. Each stage is a different way of running the same tunnel. |
+
+Keyboard: every control is a real button, and the dial is a slider (arrows, Page Up/Down, Home, End, and Enter to run or pause). Focus moves to the ticket or the jeans at the end, and back to the controls on restart.
+
+`prefers-reduced-motion`: the rings stand still. The food table turns one place per click, and the wash programme steps through its stages by itself with no movement. Both endings work.
 
 ## Options
 | Option | Default | Purpose |
@@ -63,8 +80,26 @@ Section background: `--pr-bg` (default `#f5ebdd`).
 | `hoverBoost` | `24` | Spin time while the CTA is hovered |
 | `cta` | `null` | Element: hover = spin-up, click = breath |
 | `intro` | `true` | Scale/fade the field in on mount |
+| `render(pack, r, i)` | `null` | Returns the element to show instead of the `<img>` |
+| `restScale` | `.92` | Field scale at rest |
+| `blur` | `4` | Blur in px that a new ring starts with (`0` = none) |
+| `exit` / `exitScale` | `0` / `1` | Last share of the zoom pass over which items fade out, and their scale at the end of it. For rings that end on screen |
+| `stack` | `false` | Keeps bigger rings on top, for items that overlap |
+| `touch` | `true` | Touch drag pushes the tunnel; turn it off when dragging means something else |
+| `onLap(r, dir)` | `null` | A ring wrapped round: `1` = reborn in the middle, `−1` = came back in from the edge |
+| `onFrame(dt)` | `null` | Runs after every rendered frame |
 
-API: `{ destroy(), boost(), breathe(), seek(t), state() }`. `seek(t)` renders as if *t* s passed with no input, and `state()` returns each ring's progress, scale and angle.
+The options from `render` down were added for the variants. Their defaults leave the original unchanged.
+
+API: `{ destroy(), boost(), breathe(), push(deltaY), turn(turns), speed(rates, s), where(r, i), seek(t), state() }`.
+- `seek(t)` renders as if *t* s passed with no input, and `state()` returns each ring's progress, scale and angle.
+- `push(deltaY)` acts like a wheel event. `turn(turns)` turns all rings rigidly (+ = clockwise), also without the loop.
+- `speed({ zoom, spin }, s)` eases the running speeds: `1` normal, `0` stopped, negative backwards.
+- `where(r, i)` returns an item's `{ x, y, scale, p }` from the field's centre, computed without reading layout.
 
 ## Assets
-None. The pouches are canvas drawings in `packs.js`. No Higgsfield credits were used: the account's free plan refused the image model.
+No Higgsfield credits were used.
+- Original: none. The pouches are canvas drawings in `packs.js`.
+- `dish-*.webp` (food): square crops of our own photos, `brush-cards/assets/menu-*.webp` and `scatter-stats/assets/tex-fries|crust|sesame.webp`.
+- `tex-*.webp` (fashion): fabric crops from `scatter-stats/assets/tex-*.webp`, and the knit from `brush-cards/assets/northwool-knit.webp`. `tex-denim` is a bare strip of the denim photo and `tex-darn` is its red darning.
+- The garments are drawn in `garments.js`: a silhouette filled with one of those fabrics, plus a separate dirt layer.

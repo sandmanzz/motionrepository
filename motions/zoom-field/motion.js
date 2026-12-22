@@ -29,7 +29,10 @@
     intro: true,
     wander: true,       // the whole plane drifts slowly
     word: "STOCKMOTION",
-    onOpen: null        // click on a tile without dragging
+    onOpen: null,       // click on a tile without dragging
+    // concept hooks (off by default, so the original is unchanged)
+    render: null,       // function (item, el, i): fill the tile yourself instead of an <img> (its first child gets the hover zoom)
+    onZoom: null        // function (z): the zoom target changed (minZ … maxZ, 0 = rest)
   };
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -92,9 +95,13 @@
       el.href = it.href || "#";
       el.setAttribute("aria-label", it.title || "");
       el.draggable = false;
-      var img = doc.createElement("img");
-      img.src = it.src; img.alt = ""; img.draggable = false; img.decoding = "async";
-      el.appendChild(img);
+      var img;
+      if (o.render) { o.render(it, el, i); img = el.firstElementChild || el; }
+      else {
+        img = doc.createElement("img");
+        img.src = it.src; img.alt = ""; img.draggable = false; img.decoding = "async";
+        el.appendChild(img);
+      }
       world.appendChild(el);
       var C = 750 + 1250 * Math.random();
       return {
@@ -169,7 +176,7 @@
     function bound() { return { x: M.width - visW(diff.z), y: M.height - visH(diff.z) }; }
     function checkBound() { var b = bound(); should.x = Math.abs(diff.x) > b.x / 2; should.y = Math.abs(diff.y) > b.y / 2; }
 
-    function zoom(dz) { diff.z = clamp(diff.z + dz, o.minZ, o.maxZ); checkBound(); }
+    function zoom(dz) { diff.z = clamp(diff.z + dz, o.minZ, o.maxZ); checkBound(); if (o.onZoom) o.onZoom(diff.z); }
 
     function onWheel(e) { e.preventDefault(); zoom(o.wheel * e.deltaY * (e.deltaMode === 1 ? 16 : 1)); }
     function point(e) { return e.touches ? e.touches[0] : e; }
@@ -319,7 +326,8 @@
     raf = requestAnimationFrame(frame);
 
     return {
-      zoomTo: function (z) { diff.z = clamp(z, o.minZ, o.maxZ); checkBound(); },
+      zoomTo: function (z) { diff.z = clamp(z, o.minZ, o.maxZ); checkBound(); if (o.onZoom) o.onZoom(diff.z); },
+      get z() { return diff.z; },
       destroy: function () {
         alive = false; cancelAnimationFrame(raf); clearTimeout(rszT);
         stage.removeEventListener("wheel", onWheel);

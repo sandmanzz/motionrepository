@@ -1,0 +1,128 @@
+/* Chevron Lock — concept layouts (demo only). The engine needs [data-cl-header-logo], [data-cl-title], [data-cl-comp],
+   [data-cl-trigger] and [data-cl-card]; everything else here is form. */
+
+/* ================= ORIGINAL — members club ================= */
+body[data-variant="original"] { background: #000; font-family: "Familjen Grotesk", Arial, sans-serif; }
+.demo-head { position: fixed; inset: 0 0 auto; z-index: 100; display: flex; justify-content: space-between; align-items: center; height: 86px; padding: 0 40px; color: #e2d6cc; mix-blend-mode: difference; font-size: 18px; text-transform: uppercase; pointer-events: none; }
+.demo-head nav { display: flex; gap: 28px; }
+.demo-logo-slot { position: fixed; z-index: 101; top: 14px; left: 50%; transform: translateX(-50%); width: clamp(3rem, 10vw, 11rem); }
+.demo-intro { min-height: 110vh; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 120px 40px; box-sizing: border-box; background: #000; color: #e2d6cc; }
+.demo-intro h2 { margin: 0; font-weight: 500; font-size: clamp(56px, 6.5vw, 100px); line-height: .9; letter-spacing: -.02em; }
+.demo-intro p { margin: 0; font-size: 22px; line-height: 1.5; }
+.demo-end { height: 60vh; background: #e2d6cc; }
+@media (max-width: 768px) { .demo-intro { grid-template-columns: 1fr; } .demo-head nav { display: none; } }
+
+/* ================= FOOD — drop the patty (Patty Club) ================= */
+body[data-variant="food"] { background: #fff3df; color: #1d1410; }
+.clf-head { position: fixed; inset: 0 0 auto; z-index: 100; background: #fff3df; display: flex; justify-content: space-between; align-items: center; height: 76px; padding: 0 28px; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.clf-head b { font: 400 20px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.01em; }
+.clf-head nav { display: flex; gap: 22px; }
+.clf-slot { position: fixed; z-index: 101; top: 12px; left: 50%; transform: translateX(-50%); width: clamp(4.5rem, 9vw, 8.5rem); }
+.clf-intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; padding: 120px 24px; box-sizing: border-box; text-align: center; }
+.clf-intro p { margin: 0; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.clf-intro h1 { margin: 0; font: 400 clamp(44px, 7vw, 108px)/.9 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+.clf-cue { color: #d7261e; }
+
+.clf { --clf-bun: clamp(260px, 34vw, 440px); --cl-flight-unit: 2.6rem; padding-top: 6rem; background: #fff3df; color: #1d1410; font-family: "Archivo Black", sans-serif; }
+.clf-title-outer { overflow: visible; }
+/* the title is a burger standing upright: top bun, the gap for the patty, bottom bun */
+.clf-burger { flex-direction: column; gap: 0; font: 400 calc(var(--clf-bun) * .2)/1 "Archivo Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
+.clf-bun { position: relative; display: flex; justify-content: center; align-items: center; width: var(--clf-bun); box-sizing: border-box; border: 4px solid #1d1410; background: #e9a94b; color: #fff3df; -webkit-text-stroke: 2px #1d1410; paint-order: stroke fill; }
+.clf-bun--top { height: calc(var(--clf-bun) * .42); padding-top: .25em; border-radius: 50% 50% 14px 14px / 90% 90% 14px 14px; }
+.clf-bun--top i { position: absolute; inset: 0; background: radial-gradient(ellipse 8px 4px at 26% 30%, #fff3df 98%, transparent) , radial-gradient(ellipse 8px 4px at 44% 18%, #fff3df 98%, transparent), radial-gradient(ellipse 8px 4px at 62% 26%, #fff3df 98%, transparent), radial-gradient(ellipse 8px 4px at 76% 42%, #fff3df 98%, transparent), radial-gradient(ellipse 8px 4px at 36% 44%, #fff3df 98%, transparent); }
+.clf-bun--bottom { height: calc(var(--clf-bun) * .24); border-radius: 12px 12px 40% 40% / 12px 12px 70% 70%; }
+/* while the patty falls the bun opens its mouth; when it lands the bun clamps shut and squishes */
+.clf .cl-left { transform: translate3d(0, calc(var(--cl-flight) * -1 * var(--cl-flight-unit)), 0); transform-origin: 50% 100%; }
+.clf .cl-right { transform: translate3d(0, calc(var(--cl-flight) * var(--cl-flight-unit)), 0); transform-origin: 50% 0; }
+.clf.cl--attached .cl-left { transform: translate3d(0, 6px, 0) scaleY(.94); }
+.clf.cl--attached .cl-right { transform: translate3d(0, -6px, 0) scaleY(.9); }
+.clf-comp { width: var(--clf-bun); height: calc(var(--clf-bun) * .38); overflow: hidden; }
+.clf-wait { inset: 10% 6%; border: 3px dashed #1d1410; border-radius: 40px; font: 400 13px "Space Mono", monospace; letter-spacing: .08em; -webkit-text-stroke: 0; color: #1d1410; }
+.clf .cl-fly { color: inherit; }
+.clf .cl-dock .cl-fly.is-shaking { animation: clf-squish .5s ease-out; }
+@keyframes clf-squish {
+  0% { transform: translate(-50%, -50%) scale(1, 1); }
+  25% { transform: translate(-50%, -50%) scale(1.08, .82); }
+  50% { transform: translate(-50%, -50%) scale(.97, 1.06); }
+  75% { transform: translate(-50%, -50%) scale(1.02, .97); }
+  100% { transform: translate(-50%, -50%) scale(1, 1); }
+}
+.clf-sub { margin-top: 2.2rem; font: 400 13px "Space Mono", monospace; letter-spacing: .1em; }
+
+/* the ticket rail and the tickets sliding onto it */
+.clf-rail { position: sticky; top: 76px; z-index: 10; height: 22px; margin: 4rem -2rem 0; background: linear-gradient(#c9c4bc, #8e8880 60%, #6d6862); box-shadow: 0 6px 12px rgba(29, 20, 16, .2); }
+.clf-cards { margin-top: -22px; }
+.clf-ticket { min-height: 100vh; padding: 0; clip-path: none; background: none; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.clf-ticket:nth-child(1) { top: 6.2rem; } .clf-ticket:nth-child(2) { top: 6.8rem; } .clf-ticket:nth-child(3) { top: 7.4rem; } .clf-ticket:nth-child(4) { top: 8rem; }
+.clf-ticket:nth-child(n) { background: none; }
+.clf-ticket-in { width: min(420px, 86vw); box-sizing: border-box; padding: 26px 26px 40px; background: #fffdf8; color: #1d1410; font: 400 14px/1.5 "Space Mono", monospace; box-shadow: 0 10px 30px rgba(29, 20, 16, .18); pointer-events: auto;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 95% 100%, 90% calc(100% - 10px), 85% 100%, 80% calc(100% - 10px), 75% 100%, 70% calc(100% - 10px), 65% 100%, 60% calc(100% - 10px), 55% 100%, 50% calc(100% - 10px), 45% 100%, 40% calc(100% - 10px), 35% 100%, 30% calc(100% - 10px), 25% 100%, 20% calc(100% - 10px), 15% 100%, 10% calc(100% - 10px), 5% 100%, 0 calc(100% - 10px)); }
+.clf-row { display: flex; justify-content: space-between; margin: 0; text-transform: uppercase; letter-spacing: .06em; }
+.clf-ticket h3 { margin: 18px 0 14px; font: 400 clamp(30px, 3.4vw, 44px)/.95 "Archivo Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
+.clf-ticket ul { margin: 0 0 14px; padding: 12px 0; list-style: none; border-top: 2px dashed #1d1410; border-bottom: 2px dashed #1d1410; }
+.clf-ticket li { display: flex; justify-content: space-between; }
+.clf-total { font-weight: 700; }
+.clf-ticket:nth-child(4) .clf-ticket-in { background: #d7261e; color: #fff3df; }
+.clf-ticket:nth-child(4) ul { border-color: #fff3df; }
+.clf-cta { display: block; margin-top: 18px; padding: 14px; border-radius: 999px; background: #f2b705; color: #1d1410; text-align: center; font: 400 16px "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; }
+.clf-end { height: 50vh; display: grid; place-items: center; background: #d7261e; color: #fff3df; font: 400 14px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+@media (max-width: 768px) {
+  .clf-head nav { display: none; }
+  .clf-ticket { min-height: 0; margin-bottom: 1.5rem; padding: 0; }
+  .clf-rail { position: static; }
+}
+
+/* ================= FASHION — sew on the button (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
+.cls-head { position: fixed; inset: 0 0 auto; z-index: 100; background: #e4dccd; display: flex; justify-content: space-between; align-items: center; height: 80px; padding: 0 32px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
+.cls-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.cls-head nav { display: flex; gap: 24px; }
+.cls-slot { position: fixed; z-index: 101; top: 18px; left: 50%; transform: translateX(-50%); width: clamp(2.5rem, 4.4vw, 3.8rem); }
+.cls-intro { min-height: 100vh; display: grid; grid-template-columns: 1.2fr 1fr; align-items: end; gap: 40px; padding: 140px 40px 80px; box-sizing: border-box; }
+.cls-intro h1 { margin: 0; font: 400 clamp(60px, 8vw, 132px)/.88 "Instrument Serif", serif; letter-spacing: -.02em; }
+.cls-intro p { margin: 0; max-width: 36ch; font: 400 15px/1.6 "IBM Plex Mono", monospace; }
+
+.cls { --cl-gap: clamp(1.4rem, 9vw, 6.5rem); padding-top: 10rem; background: #e4dccd; color: #1f1d1b; font-family: "Instrument Serif", serif; }
+.cls-title-outer { overflow: visible; }
+/* the title sits on a seam: a running stitch across the page, the button is sewn between the two words */
+.cls-seam { z-index: 0; font: italic 400 clamp(4rem, 14vw, 13rem)/1 "Instrument Serif", serif; letter-spacing: -.02em; }
+.cls-seam::before { content: ""; position: absolute; left: -10vw; right: -10vw; top: 54%; border-top: 3px dashed #b5532f; z-index: -1; }
+.cls-comp { width: clamp(2.8rem, 9vw, 8rem); }
+.cls-hole { inset: 18%; border: 2px dashed #1f1d1b; border-radius: 50%; }
+.cls-hole::before, .cls-hole::after { content: ""; position: absolute; left: 50%; top: 50%; width: 40%; height: 2px; background: #1f1d1b; transform: translate(-50%, -50%) rotate(45deg); }
+.cls-hole::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.cls .cl-fly { color: inherit; }
+/* the thread is drawn through the holes once the button is home */
+.cls-thread path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cls .cl-fly.is-expanded .cls-thread path { stroke-dashoffset: 0; transition: stroke-dashoffset .35s ease-out .15s; }
+.cls .cl-fly.is-expanded .cls-thread path + path { transition-delay: .45s; }
+.cls .cl-dock .cl-fly.is-shaking { animation: cls-wobble .5s ease-out; }
+@keyframes cls-wobble {
+  0% { transform: translate(-50%, -50%) rotate(0); }
+  20% { transform: translate(-50%, -50%) rotate(-18deg); }
+  45% { transform: translate(-50%, -50%) rotate(10deg); }
+  70% { transform: translate(-50%, -50%) rotate(-4deg); }
+  100% { transform: translate(-50%, -50%) rotate(0); }
+}
+.cls-sub { margin-top: 1.6rem; font: 400 13px "IBM Plex Mono", monospace; letter-spacing: .1em; }
+
+/* fabric pieces with pinked edges (clip-path set inline by the variant), each with a sewn-in care label */
+.cls-piece { min-height: 105vh; padding: 7rem clamp(1.5rem, 6vw, 6rem) 4rem; color: #1f1d1b; }
+.cls-piece-in { position: relative; max-width: 1100px; margin: 0 auto; min-height: 60vh; }
+.cls-no { margin: 0 0 2rem; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
+.cls-piece h3 { margin: 0 0 1.5rem; font: 400 clamp(64px, 11vw, 180px)/.85 "Instrument Serif", serif; letter-spacing: -.02em; }
+.cls-piece h3 em { opacity: .55; }
+.cls-text { max-width: 40ch; margin: 0; font: 400 16px/1.6 "IBM Plex Mono", monospace; }
+.cls-label { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; width: 220px; background: #f6f1e7; color: #1f1d1b; font: 400 11px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em;
+  outline: 2px dashed rgba(31, 29, 27, .5); outline-offset: -8px; box-shadow: 0 3px 0 rgba(0, 0, 0, .15); }
+.cls-label b { font: 400 24px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; color: #b5532f; }
+.cls-piece.cls-denim { z-index: 1; color: #f3ede2; background: #34405a repeating-linear-gradient(45deg, rgba(255, 255, 255, .07) 0 2px, transparent 2px 6px); }
+.cls-piece.cls-tweed { z-index: 2; color: #1f1d1b; background: repeating-linear-gradient(60deg, rgba(31, 29, 27, .14) 0 3px, transparent 3px 9px), repeating-linear-gradient(-60deg, rgba(255, 255, 255, .1) 0 3px, transparent 3px 9px) #a39a88; }
+.cls-piece.cls-linen { z-index: 3; color: #1f1d1b; background: repeating-linear-gradient(0deg, rgba(31, 29, 27, .05) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(31, 29, 27, .05) 0 1px, transparent 1px 5px) #f0e9dc; }
+.cls-end { height: 50vh; display: grid; place-items: center; background: #1f1d1b; }
+.cls-end a { padding: 16px 28px; border: 1px solid #e4dccd; color: #e4dccd; font: 400 14px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; text-decoration: none; }
+@media (max-width: 768px) {
+  .cls-head nav { display: none; }
+  .cls-intro { grid-template-columns: 1fr; }
+  .cls-label { position: static; margin-top: 2rem; }
+}

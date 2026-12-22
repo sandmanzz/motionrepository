@@ -1,0 +1,87 @@
+/* O Portal — base pieces. Variants add their own look on top (variants.css). */
+.op {
+  --op-bg: #eae8e4;
+  --op-ink: #2d2d2d;
+  --op-portal: #b9e1ff;
+  --op-media: clamp(200px, 29vw, 360px);
+  position: relative;
+  height: 360vh;
+  background: var(--op-bg);
+  color: var(--op-ink);
+}
+.op__stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+}
+
+/* the word the portal grows out of; the hole is just one of its letters */
+.op__word {
+  position: absolute; left: 50%; top: 52%;
+  margin: 0;
+  translate: -50% -50%;
+  font: 800 clamp(64px, 14vw, 190px)/1 "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-stretch: 125%;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  will-change: transform;
+  -webkit-user-select: none; user-select: none;
+}
+.op__word span { display: inline-block; }
+
+/* the coloured circle: a full-stage layer clipped by circle() */
+.op__layer {
+  position: absolute; inset: 0;
+  background: var(--op-portal);
+  visibility: hidden;
+  clip-path: circle(0 at 50% 50%);
+  will-change: clip-path;
+}
+
+/* the round media that grows from the hole */
+.op__media {
+  position: absolute; left: 0; top: 0;
+  width: var(--op-media); aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  background: #111;
+}
+.op__media video, .op__media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.op__play {
+  position: absolute; left: 50%; top: 50%;
+  width: 44px; height: 44px; translate: -50% -50%;
+  border: 0; border-radius: 50%;
+  background: rgba(30, 30, 30, .55);
+  color: #fff;
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: background .2s, scale .2s;
+}
+.op__play:hover { background: rgba(30, 30, 30, .8); scale: 1.08; }
+.op__play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.op__play svg { width: 14px; height: 14px; fill: currentColor; }
+.op__play .op__i-pause { display: none; }
+.op__play[data-state="playing"] .op__i-play { display: none; }
+.op__play[data-state="playing"] .op__i-pause { display: block; }
+
+.op__cap {
+  position: absolute; left: 50%; top: calc(var(--op-my, 46%) + var(--op-media) / 2 + 18px);   /* --op-my: media centre, set by the engine */
+  translate: -50% 0;
+  width: max-content; max-width: 86vw;
+  margin: 0;
+  text-align: center;
+  font: 500 14px/1.35 "Inter", "Helvetica Neue", Arial, sans-serif;
+  opacity: 0;
+}
+.op__cap b { display: block; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op__play { transition: none; }
+}

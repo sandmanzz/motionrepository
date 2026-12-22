@@ -1,0 +1,73 @@
+/* Mist Veil — concept layouts (demo only). The engine mounts on any element: it adds .mv and inserts its canvas. */
+
+/* ================= ORIGINAL — sound-studio gate ================= */
+body[data-variant="original"] { background: #13151f; }
+
+/* ================= FOOD — the pick-up window (Patty Club) ================= */
+body[data-variant="food"] { background: #1d1410; color: #1d1410; }
+.mvf-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; background: #1d1410; color: #fff3df; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.mvf-head b { font: 400 20px "Archivo Black", sans-serif; color: #f2b705; letter-spacing: -.01em; }
+.mvf-page { min-height: 100vh; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: clamp(20px, 4vw, 56px); align-items: center; padding: 96px clamp(16px, 5vw, 72px) 48px;
+  background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(0,0,0,.22) 22px 24px), repeating-linear-gradient(90deg, #b8241c 0 46px, #a81f18 46px 48px); }
+.mvf-front { position: relative; padding-top: 70px; }
+.mvf-awning { position: absolute; inset: 0 -12px auto; height: 54px; border-radius: 0 0 18px 18px; background: repeating-linear-gradient(90deg, #fff3df 0 40px, #d7261e 40px 80px); box-shadow: 0 10px 0 rgba(0,0,0,.25); }
+.mvf-neon { position: absolute; top: 66px; right: 18px; z-index: 2; margin: 0; padding: 4px 12px; border: 3px solid #f2b705; border-radius: 12px; color: #f2b705; font: 400 18px "Archivo Black", sans-serif; text-transform: uppercase; text-shadow: 0 0 10px rgba(242,183,5,.8); box-shadow: 0 0 16px rgba(242,183,5,.6), inset 0 0 10px rgba(242,183,5,.4); transform: rotate(-4deg); }
+.mvf-frame { padding: 16px 16px 0; border-radius: 10px; background: #1d1410; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+.mv.mvf-glass { min-height: 0; aspect-ratio: 16 / 9; border-radius: 4px; cursor: grab; touch-action: none; }
+.mvf-sill { margin: 0 -16px; padding: 12px 16px; border-top: 6px solid #f2b705; background: #2a1d17; color: #fff3df; font: 700 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .12em; text-align: center; }
+.mvf-receipt { position: relative; overflow: hidden; padding: 22px 22px 18px; background: #fff; box-shadow: 8px 10px 0 rgba(0,0,0,.35); font: 400 13px/1.5 "Space Mono", monospace; transform: rotate(1.5deg);
+  -webkit-mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 16px 100% repeat-x; mask: radial-gradient(8px at 50% 100%, transparent 98%, #000) 50% 100% / 16px 100% repeat-x; padding-bottom: 30px; }
+.mvf-k { margin: 0; color: #d7261e; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+.mvf-receipt h1 { margin: 2px 0 10px; font: 400 64px/1 "Archivo Black", sans-serif; letter-spacing: -.03em; }
+.mvf-receipt ul { margin: 0 0 14px; padding: 10px 0; list-style: none; border-block: 2px dashed #1d1410; }
+.mvf-receipt li { display: flex; justify-content: space-between; }
+.mvf-status { min-height: 4.5em; margin: 0 0 14px; }
+.mvf-stamp { position: absolute; top: 26px; right: 18px; padding: 4px 12px; border: 4px solid #d7261e; border-radius: 8px; color: #d7261e; font: 400 26px "Archivo Black", sans-serif; text-transform: uppercase; opacity: 0; transform: rotate(-14deg) scale(2.2); transition: opacity .2s, transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+.is-found .mvf-stamp { opacity: 1; transform: rotate(-14deg) scale(1); }
+.mvf-btn { display: none; width: 100%; padding: 14px; border: 0; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 15px "Archivo Black", sans-serif; text-transform: uppercase; cursor: pointer; }
+.is-found .mvf-btn { display: block; }
+.is-taken .mvf-btn { background: #1d1410; pointer-events: none; }
+.mvf-ask { margin-top: 10px; padding: 4px 0; border: 0; border-bottom: 1px dashed currentColor; background: none; color: #1d1410; font: inherit; font-size: 12px; cursor: pointer; }
+.is-found .mvf-ask { display: none; }
+.mvf-btn:focus-visible, .mvf-ask:focus-visible { outline: 3px solid #f2b705; outline-offset: 3px; }
+@media (max-width: 820px) {
+  .mvf-page { grid-template-columns: 1fr; padding-top: 80px; }
+  .mvf-front { padding-top: 58px; }
+  .mvf-awning { height: 44px; }
+  .mvf-neon { top: 50px; font-size: 14px; }
+  .mv.mvf-glass { aspect-ratio: 4 / 3; }
+  .mvf-receipt { transform: none; }
+  .mvf-head span { display: none; }
+}
+
+/* ================= FASHION — the steam press (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
+.mvs-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; background: #e4dccd; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.mvs-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.mvs-head nav { display: flex; gap: 22px; }
+.mvs-page { min-height: 100vh; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 96px clamp(20px, 5vw, 80px) 48px; }
+.mvs-shot { position: relative; width: 100%; max-width: 600px; justify-self: end; }
+.mv.mvs-press { min-height: 0; aspect-ratio: 4 / 5; border: 1px solid #1f1d1b; cursor: none; touch-action: none; }
+.mvs-iron { position: absolute; top: 0; left: 0; z-index: 2; width: 60px; pointer-events: none; opacity: 0; transition: opacity .2s; filter: drop-shadow(0 6px 4px rgba(31,29,27,.3)); }
+.mvs-k { margin: 0 0 14px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: #b5532f; }
+.mvs-info h1 { margin: 0 0 18px; font: 400 clamp(40px, 5.4vw, 76px)/.95 "Instrument Serif", serif; letter-spacing: -.01em; }
+.mvs-info > p { max-width: 40ch; margin: 0 0 26px; font: 400 14px/1.6 "IBM Plex Mono", monospace; }
+.mvs-meter { display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 360px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+.mvs-meter i { grid-column: 1 / -1; height: 2px; background: rgba(31,29,27,.2); }
+.mvs-meter em { display: block; height: 100%; background: #b5532f; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
+.mvs-done { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height .6s ease, opacity .6s ease .3s, margin .6s, visibility 0s .9s; }
+.is-pressed .mvs-done { max-height: 160px; opacity: 1; visibility: visible; margin-top: 26px; transition: max-height .6s ease, opacity .6s ease .3s, margin .6s; }
+.mvs-buy { display: flex; align-items: center; gap: 18px; font: 400 34px "Instrument Serif", serif; }
+.mvs-btn { padding: 14px 28px; border: 0; border-radius: 999px; background: #1f1d1b; color: #e4dccd; font: 500 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; cursor: pointer; }
+.mvs-btn:disabled { background: #b5532f; cursor: default; }
+.mvs-row { display: flex; gap: 22px; margin-top: 26px; }
+.mvs-quiet { padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: inherit; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+.is-pressed [data-mvs-auto] { display: none; }
+.mvs-page:not(.is-pressed) [data-mvs-again] { display: none; }
+.mvs-btn:focus-visible, .mvs-quiet:focus-visible { outline: 2px solid #b5532f; outline-offset: 3px; }
+@media (max-width: 820px) {
+  .mvs-head nav span:not(:last-child) { display: none; }
+  .mvs-page { grid-template-columns: 1fr; padding-top: 80px; }
+  .mvs-shot { justify-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .mvf-stamp, .mvs-done, .mvs-meter em { transition: none; } }

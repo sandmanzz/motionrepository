@@ -58,3 +58,17 @@ Theme: `--cl-red`, `--cl-black`, `--cl-cream`, `--cl-quint`. API: `progress`, `s
 - Under 768px the cards are no longer sticky or tilted, the same as the original's mobile layout.
 - `prefers-reduced-motion`: the logo jumps straight to its docked state at the start point, with no shake and no transitions.
 - The original also swaps the header logo image red ↔ black. Here this is done with `color: currentColor` on an inline SVG.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it. The engine is unchanged.
+
+Rule: same silk, different garment. Every variant keeps the effect (the header logo falls with the scroll on p³ over K = clamp(.24·vh, 150, 480) px, docks into a gap in the title with a .45 s quint grow and a .5 s settle; sticky cards enter shifted 4·i rem and tilted 4·i deg and straighten), but changes what falls, what it lands in and what the cards are.
+
+| | Original | Food — Patty Club "Drop the patty" | Fashion — Second Seam "Sew on the button" |
+| --- | --- | --- | --- |
+| The logo is | a red chevron | a **smashed patty** with a cheese skirt | a **four-hole button** |
+| It lands in | the gap of BEN▼FITS | an **upright burger**: top bun "PATTY", bottom bun "CLUB" (the title is a column) | the **seam** of "Second ◉ Seam": a dashed running stitch across the page |
+| During the flight | the halves drift apart | the **bun opens its mouth** vertically (2.6rem per unit of p³) | the words drift apart; a dashed buttonhole mark waits in the gap |
+| On landing | ×1.9, the letter E drops, a .5 s rotate shake | the patty grows to the bun's width (`--cl-expand` = bun / header patty, set on resize), the "patty goes here" mark drops, the **bun clamps shut** (scaleY .94/.9) and the patty **squishes** (.5 s scale keyframes) | ×1.9, a .5 s wobble, and the **thread is cross-stitched** through the holes (two strokes, `pathLength 1`, dash offset 1 → 0, .35 s each) |
+| The cards are | notched folders, full width | **kitchen tickets** (420px, torn bottom edge) sliding onto a sticky **ticket rail** under the header, each sticking .6rem lower; the last ticket is your order | full-width **pieces of fabric** (denim twill, herringbone, linen as CSS textures) with **pinked edges** (a 48-tooth clip-path), each with a sewn-in care label: mend, alter, resell |
+| How it ends | the third perk | "Join the club, $9 / week: Put me on the rail" | "Book a fitting" |

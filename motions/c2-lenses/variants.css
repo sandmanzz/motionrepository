@@ -20,12 +20,6 @@
 .c2--food .c2__title, .c2--food .c2__date, .c2--food .c2__word { letter-spacing: -0.04em; }
 .c2--food .c2__masked h2 { letter-spacing: -0.05em; line-height: 0.86; }
 .c2--food .c2__ctaBtn { font-family: "Archivo Black", sans-serif; background: #fff3df; }
-.c2--food .c2__art--gingham {
-  background:
-    repeating-linear-gradient(90deg, rgba(215, 38, 30, .55) 0 2.5vw, transparent 2.5vw 5vw),
-    repeating-linear-gradient(0deg, rgba(215, 38, 30, .55) 0 2.5vw, transparent 2.5vw 5vw),
-    #fff6e5;
-}
 
 .c2--fashion {
   --c2-ink: #f3eee4;
@@ -44,14 +38,7 @@
 .c2--fashion .c2__hl h2 { font-family: "Instrument Serif", serif; font-style: italic; font-size: 2.6vw; }
 .c2--fashion .c2__after h3 { font-style: italic; font-weight: 400; font-size: 2.6vw; }
 .c2--fashion .c2__ctaBtn { font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; background: #e4dccd; }
-.c2--fashion .c2__art--tweed {
-  background:
-    repeating-linear-gradient(45deg, rgba(31, 29, 27, .5) 0 .35vw, transparent .35vw .9vw),
-    repeating-linear-gradient(-45deg, rgba(181, 83, 47, .45) 0 .35vw, transparent .35vw .9vw),
-    #c9bda6;
-}
 
 @media (max-width: 1023px) {
-  .c2__ctaFig > svg { width: 70vw; }
   .c2--fashion .c2__hl h2, .c2--fashion .c2__after h3 { font-size: 6vw; }
 }

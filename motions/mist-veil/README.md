@@ -49,7 +49,7 @@ Read from their bundle (`Lbve4c5C.js`).
 
 ## Using it in a project
 1. Copy this folder.
-2. Paste the markup between the `MOTION` comments from `index.html`.
+2. Paste the original markup (the `original` string in `variants.js`, also shown below: a `<section>` with a `.mv-canvas` and your gate UI).
 3. Load `motion.css` + `motion.js`, then:
 ```html
 <script>
@@ -61,7 +61,7 @@ Read from their bundle (`Lbve4c5C.js`).
 </script>
 ```
 
-API: `{ enter(withSound), reset(), splat(x, y), state, destroy() }`. `splat` takes 0..1 coordinates of the root.
+API: `{ enter(withSound), reset(), splat(x, y), coverage(th, rect), amountAt(x, y), redraw(), state, destroy() }`. `splat`, `amountAt` and `rect` take 0..1 coordinates of the root (y down). `coverage` reads the trail buffer back (0.2 ms at 1/10 res) and returns the share of it where the veil is eaten by at least `th`.
 
 ## Options
 | Option | Default | Purpose |
@@ -81,6 +81,30 @@ API: `{ enter(withSound), reset(), splat(x, y), state, destroy() }`. `splat` tak
 | `enterDuration` / `softness` | `2.5` / `.15` | Veil dissolve |
 | `idleSwirl` | `true` | Ghost cursor until the first move |
 | `sound` | `true` | Allow the pad on `enter(true)` |
+| `world` | `null` | Painter `(ctx, w, h)` for what is behind the veil, instead of the fog field (redrawn on resize) |
+| `veilArt` | `null` | Painter `(ctx, w, h)` for the veil itself, instead of the flat `veil` colour |
+| `logoY` | `.47` | Logo centre, as a fraction of the height |
+| `vignette` | `.38` | How much the vignette darkens the corners |
+| `hold` | `0` | Each frame the trail keeps at least `hold^(dt·10)` of what it had: `.999` makes a stroke bloom a little and then stay |
+
+The last five are for the concept variants; their defaults keep the original exactly.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (their mouse simulation: a 1/10-res buffer advected along noise, two directional blurs, a grungy stamp gated by the 12/3 speed factor; the veil and line logo lose alpha by `1 − clamp(trail·strength)`; `enter()` dissolves the veil through a noise edge), but changes what the veil is, what the trail means and how it ends.
+
+| | Original | Food — Patty Club "The pick-up window" | Fashion — Second Seam "The steam press" |
+| --- | --- | --- | --- |
+| The page is | a full-screen dark gate | a **shop front**: awning, neon, a steamed-up window in a frame, a receipt beside it | a **product page**: the shirt on a hanger on the left, details and a meter on the right |
+| The veil is | grainy dark `#13151f` over a fog field | **steam on the glass** (`veilArt`: droplets, drips, the neon's red glow); behind it the kitchen pass (`world`: tiles, heat lamps, a ticket rail, five order bags) | **the creased shirt** (`veilArt`); behind it the same shirt pressed (`world`) |
+| The logo is | rings, a peak and sound waves | a finger doodle in the steam, "♡ #42?" | tailor's chalk marks: fold lines, an arrow, a cross |
+| The trail | a thin smoky wisp that fades | a **wipe** (`thickness .07`, `strength 8`) that fogs back like the original | the **iron**: `hold .999`, so each pass blooms a little and stays pressed; a drawn iron follows the cursor |
+| Feedback | none | `coverage()` over bag #42 (only after your own first move, so the idle ghost cannot find it) | `coverage()` over the shirt fills a "Creases out" meter |
+| How it ends | "Enter" dissolves the veil | your bag is uncovered → the window opens (`enter`), the receipt is stamped **Ready**, "Hand it over" | at 45 % the last creases dissolve (`enter`) → "£68 · Reserve it"; "Crumple it again" remounts |
+| Without wiping | — | "Can't see it? Ask the counter" | "Press it for me" |
+
+Reduced motion: the engine stamps nothing, so the buttons above are the way through; both open with a near-instant `enter`. All pictures are drawn on canvas: no new assets.
 
 ## Assets
 None. Font: Jost from Google Fonts (the original uses PP Frama and a geometric sans for the wordmark).

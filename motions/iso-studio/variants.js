@@ -4,7 +4,7 @@
  * isometric hidden-line figures. Each variant swaps, by role:
  *   ASCII ramp         .:-=+*#                → sesame "·.:°oO@"          → stitches ".-+x×X#"
  *   isometric figures  boxes / panels / plates → burger stack, grill, ticket rail → folded stack, clothes rail, sewing table
- *   hero + card images library photos         → gingham + burger, kraft, mustard → denim darn, linen, houndstooth (drawn in code)
+ *   hero + card images library photos         → griddle smash, hot honey, club box → denim darn, trench hem, repair room (photos)
  *   copy, colours, type                        → Patty Club                     → Second Seam
  *
  * window.IsoStudioVariants = [{ id, label, concept, business, vsBg, nav, images, options }]
@@ -112,77 +112,10 @@
     }
   ];
 
-  /* ================= code-drawn images ================= */
-  function canvas(w, h, draw) { var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c.toDataURL("image/jpeg", 0.86); }
-  function gingham(g, w, h, a, b, s) { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (var x = 0; x < w; x += s * 2) g.fillRect(x, 0, s, h); for (var y = 0; y < h; y += s * 2) g.fillRect(0, y, w, s); }
-  function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
-  function inked(g, fill, lw) { g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.lineJoin = "round"; g.strokeStyle = "#2b1610"; g.stroke(); }
-  function burger(g, cx, cy, s) {                    // flat burger, base at cy, width s
-    var w = s, lw = s * 0.022;
-    rr(g, cx - w / 2, cy - w * 0.14, w, w * 0.14, [w * 0.03, w * 0.03, w * 0.08, w * 0.08]); inked(g, "#e9a447", lw);
-    rr(g, cx - w * 0.54, cy - w * 0.27, w * 1.08, w * 0.14, w * 0.07); inked(g, "#5a2e1a", lw);
-    g.beginPath(); g.moveTo(cx - w * 0.53, cy - w * 0.28); g.lineTo(cx + w * 0.53, cy - w * 0.28);
-    [0.82, 0.55, 0.3, 0.12].forEach(function (f, i) { var x = cx - w * 0.53 + w * 1.06 * f, d = w * (i % 2 ? 0.07 : 0.13); g.lineTo(x + w * 0.04, cy - w * 0.28); g.quadraticCurveTo(x + w * 0.04, cy - w * 0.28 + d, x, cy - w * 0.28 + d); g.quadraticCurveTo(x - w * 0.04, cy - w * 0.28 + d, x - w * 0.04, cy - w * 0.28); });
-    g.closePath(); inked(g, "#f6c431", lw);
-    g.beginPath(); g.moveTo(cx - w * 0.56, cy - w * 0.31);
-    for (var i = 0; i < 8; i++) g.quadraticCurveTo(cx - w * 0.56 + w * 0.14 * (i + 0.5), cy - w * 0.25, cx - w * 0.56 + w * 0.14 * (i + 1), cy - w * 0.33);
-    g.lineTo(cx + w * 0.56, cy - w * 0.36); g.lineTo(cx - w * 0.56, cy - w * 0.36); g.closePath(); inked(g, "#6dbb3f", lw);
-    g.beginPath(); g.moveTo(cx - w * 0.52, cy - w * 0.35); g.bezierCurveTo(cx - w * 0.56, cy - w * 0.72, cx - w * 0.2, cy - w * 0.8, cx, cy - w * 0.8);
-    g.bezierCurveTo(cx + w * 0.2, cy - w * 0.8, cx + w * 0.56, cy - w * 0.72, cx + w * 0.52, cy - w * 0.35); g.closePath(); inked(g, "#e9a447", lw);
-    g.fillStyle = "#fff6e5"; g.strokeStyle = "#2b1610"; g.lineWidth = lw * 0.5;
-    [[-0.25, -0.55], [-0.05, -0.66], [0.18, -0.6], [0.3, -0.48], [-0.35, -0.45], [0.05, -0.5]].forEach(function (p) {
-      g.save(); g.translate(cx + p[0] * w, cy + p[1] * w); g.rotate(p[0]); g.beginPath(); g.ellipse(0, 0, w * 0.03, w * 0.016, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
-    });
-  }
-  function twill(g, w, h, base, line, step) { g.fillStyle = base; g.fillRect(0, 0, w, h); g.strokeStyle = line; g.lineWidth = step * 0.35; for (var x = -h; x < w; x += step) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); } }
-  function weave(g, w, h, base, a, b, step) { g.fillStyle = base; g.fillRect(0, 0, w, h); for (var y = 0; y < h; y += step) { g.fillStyle = (y / step) % 2 ? a : b; g.fillRect(0, y, w, step * 0.45); } for (var x = 0; x < w; x += step) { g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(x, 0, step * 0.4, h); } }
-  function stitches(g, pts, color, lw) { g.save(); g.strokeStyle = color; g.lineWidth = lw; g.lineCap = "round"; g.setLineDash([lw * 3, lw * 2.2]); g.beginPath(); pts.forEach(function (p, i) { i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); g.restore(); }
-  function button(g, cx, cy, r, fill) {
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); g.lineWidth = r * 0.08; g.strokeStyle = "#1f1d1b"; g.stroke();
-    g.beginPath(); g.arc(cx, cy, r * 0.72, 0, Math.PI * 2); g.stroke();
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d) { g.beginPath(); g.arc(cx + d[0] * r * 0.22, cy + d[1] * r * 0.22, r * 0.09, 0, Math.PI * 2); g.fillStyle = "#1f1d1b"; g.fill(); });
-    stitches(g, [[cx - r * 0.22, cy - r * 0.22], [cx + r * 0.22, cy + r * 0.22]], "#b5532f", r * 0.07);
-    stitches(g, [[cx + r * 0.22, cy - r * 0.22], [cx - r * 0.22, cy + r * 0.22]], "#b5532f", r * 0.07);
-  }
+  /* ================= photos (assets/) ================= */
   var IMAGES = {
-    food: function () {
-      return {
-        hero: canvas(1450, 1200, function (g, w, h) { gingham(g, w, h, "#fff3df", "rgba(215,38,30,.42)", 60); burger(g, w * 0.56, h * 0.74, w * 0.5); }),
-        card1: canvas(224, 224, function (g, w, h) { g.fillStyle = "#e7c48d"; g.fillRect(0, 0, w, h); burger(g, w / 2, h * 0.8, w * 0.7); }),
-        card2: canvas(224, 224, function (g, w, h) {
-          g.fillStyle = "#f2b705"; g.fillRect(0, 0, w, h);
-          g.fillStyle = "#f6c431"; g.strokeStyle = "#2b1610"; g.lineWidth = 5;
-          for (var i = 0; i < 7; i++) { g.save(); g.translate(62 + i * 17, 120); g.rotate((i - 3) * 0.06); rr(g, -6, -80, 12, 90, 3); g.fill(); g.stroke(); g.restore(); }
-          g.beginPath(); g.moveTo(48, 110); g.quadraticCurveTo(112, 136, 176, 110); g.lineTo(164, 206); g.lineTo(60, 206); g.closePath(); inked(g, "#d7261e", 5);
-          g.beginPath(); g.arc(112, 160, 20, 0, Math.PI * 2); g.lineWidth = 4; g.strokeStyle = "#fff3df"; g.stroke();
-        })
-      };
-    },
-    fashion: function () {
-      return {
-        hero: canvas(1450, 1200, function (g, w, h) {
-          twill(g, w, h, "#2f3e5c", "rgba(255,255,255,.07)", 14);
-          g.save(); g.translate(w * 0.58, h * 0.52); g.rotate(-0.08);          // linen patch darned onto the denim
-          rr(g, -230, -170, 460, 340, 14); g.clip();
-          g.translate(-230, -170); weave(g, 460, 340, "#e4dccd", "#d6ccb9", "#ddd4c3", 12);
-          g.restore();
-          g.save(); g.translate(w * 0.58, h * 0.52); g.rotate(-0.08);
-          stitches(g, [[-214, -154], [214, -154], [214, 154], [-214, 154], [-214, -154]], "#b5532f", 7);
-          for (var y = -120; y <= 120; y += 30) stitches(g, [[-170, y], [170, y + 6]], "rgba(181,83,47,.75)", 5);
-          button(g, 150, -90, 46, "#e4dccd");
-          g.restore();
-        }),
-        card1: canvas(224, 224, function (g, w, h) { weave(g, w, h, "#e4dccd", "#d6ccb9", "#ddd4c3", 8); button(g, w / 2, h / 2, 64, "#f3eee4"); }),
-        card2: canvas(224, 224, function (g, w, h) {
-          g.fillStyle = "#e4dccd"; g.fillRect(0, 0, w, h); g.fillStyle = "#1f1d1b";
-          var s = 28;
-          for (var y = 0; y < h; y += s) for (var x = 0; x < w; x += s) {          // houndstooth
-            g.beginPath(); g.moveTo(x, y); g.lineTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.lineTo(x + s, y + s); g.lineTo(x + s / 2, y + s);
-            g.lineTo(x + s / 2, y + s * 0.75); g.lineTo(x + s / 4, y + s / 2); g.lineTo(x, y + s / 2); g.closePath(); g.fill();
-          }
-        })
-      };
-    }
+    food: function () { return { hero: "assets/food-hero.webp", card1: "assets/food-card1.webp", card2: "assets/food-card2.webp" }; },
+    fashion: function () { return { hero: "assets/fashion-hero.webp", card1: "assets/fashion-card1.webp", card2: "assets/fashion-card2.webp" }; }
   };
 
   global.IsoStudioVariants = [

@@ -65,7 +65,7 @@ Theme: `--bc-bg`, `--bc-text`, `--bc-accent`, `--bc-display`, `--bc-body`, and `
 - Fonts: Anton + Inter Tight stand in for the original's Mdnichrome and Neue Montreal.
 
 ## Concept variants
-The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it. Food and Fashion pictures are drawn on a canvas and handed to the cards as data URLs, so they need no photography.
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it. The Food pencil sketches and all Fashion swatches are drawn on a canvas and handed to the cards as data URLs; the cooked Food items are photos (`assets/menu-*.webp`).
 
 Rule: same silk, different garment. Every variant keeps the effect (a giant stroke draws across a picture, a second stroke inside an SVG mask paints the next picture in), but changes the layout, what the stroke is and whether the reveal is temporary.
 
@@ -73,7 +73,7 @@ Rule: same silk, different garment. Every variant keeps the effect (a giant stro
 | --- | --- | --- | --- |
 | Layout | 3 tall photo cards in a grid | a **menu list**: wide rows (picture + name, note, price, + button) beside a sticky headline, with a sticky **tray** bar | a **3 × 3 patchwork quilt** of square fabric swatches with seams instead of gaps |
 | The stroke is | a scribble of brand colour | a **sauce-bottle zig-zag** (own horizontal paths, viewBox 1200 × 560, `strokeWidth 300`) in ketchup / mustard / shake pink | an **indigo or terracotta dye pass** (original scribbles, `strokeWidth 1000`) |
-| Before → after | photo → second photo | **pencil sketch on kraft paper → the cooked, sauced item** on a gingham liner | **worn swatch** (sun-faded, stain, frayed hole) → **mended swatch** (rich colour, sashiko patch) |
+| Before → after | photo → second photo | **pencil sketch on kraft paper → a photo of the cooked, sauced item** on kraft paper | **worn swatch** (sun-faded, stain, frayed hole) → **mended swatch** (rich colour, sashiko patch) |
 | Interaction means | preview, wiped on leave | preview on hover; **click puts the item on the tray** | **repair**: `latch: true`, a mend stays mended; `onComplete` counts mends |
 | How it ends | — | "Send to the grill · $X" → "Order #015 is on the grill, ready in 7 min" | at 9 / 9 the quilt is **cut into a chore coat**: a 12-point `clip-path` polygon tweens from square to coat (1.2 s) and the label appears |
 

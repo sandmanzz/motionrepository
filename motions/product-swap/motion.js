@@ -26,7 +26,11 @@
     waveDepth: 0.55,     // wave depth (fraction of stage height)
     waveLength: 1.2,     // wave length (fraction of stage width)
     fade: 250,           // ms, keep in sync with --ps-fade in CSS
-    onChange: null       // function (key, mode) {}
+    onChange: null,      // function (key, mode) {}
+    // additive options (concept variants); the defaults keep the original exactly
+    autoLabel: "Auto",   // text of the chip that releases the lock
+    modelLabel: "Model wearing: ",   // screen-reader text before the product name
+    onLock: null         // function (key | null) {}: called on every lock / release, even when the model doesn't change
   };
 
   function mount(root, options) {
@@ -91,7 +95,7 @@
       if (key === activeKey) return;
       activeKey = key;
       show(key);
-      model.setAttribute("aria-label", "Model wearing: " + label(key));
+      model.setAttribute("aria-label", o.modelLabel + label(key));
       if (typeof o.onChange === "function") o.onChange(key, locked ? "lock" : "auto");
     }
 
@@ -117,6 +121,7 @@
       else if (focusIndex > -1) setActive(cards[focusIndex].dataset.key);
       paintCards();
       paintChips();
+      if (typeof o.onLock === "function") o.onLock(locked);
     }
     function auto() { if (locked) select(locked); }
 
@@ -151,7 +156,7 @@
     function buildChips() {
       if (!controls) return;
       controls.textContent = "";
-      [{ key: "auto", label: "Auto" }].concat(products).forEach(function (p) {
+      [{ key: "auto", label: o.autoLabel }].concat(products).forEach(function (p) {
         var c = document.createElement("button");
         c.type = "button";
         c.className = "ps__chip";

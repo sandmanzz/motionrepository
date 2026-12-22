@@ -5,6 +5,9 @@
  *
  * The timeline is copied from the original GSAP code, run with a tiny dependency-free tween engine.
  * OutfitLoader.mount(root, options) → { destroy, replay }
+ *
+ * The parts are exported too, for scenes that are driven by hand instead of by a loader (see variants.js):
+ * OutfitLoader.run(steps, done, instant) → stop, .letters(box, text) → spans, .EASE, .rand, .lerp, .shuffle
  */
 (function (global) {
   "use strict";
@@ -225,5 +228,37 @@
     };
   }
 
-  global.OutfitLoader = { mount: mount };
+  /* ---------- building blocks ---------- */
+  // Plays steps [{ s, d, e, a }] = start and length in seconds, easing (optional), apply(p), then calls done().
+  // A step with d: 0 is a plain callback. instant: every step jumps to its end, in start order (reduced motion).
+  function run(steps, done, instant) {
+    var left = steps.slice().sort(function (a, b) { return a.s - b.s; }), raf = 0, t0 = performance.now(), dead = false;
+    function advance(t) {
+      left = left.filter(function (w) {
+        if (dead || t < w.s) return true;
+        var p = w.d ? Math.min(1, (t - w.s) / w.d) : 1;
+        w.a(w.e ? w.e(p) : p);
+        return p < 1;
+      });
+      if (dead) return;
+      if (left.length) raf = requestAnimationFrame(frame);
+      else if (done) done();
+    }
+    function frame(now) { advance((now - t0) / 1000); }
+    if (instant) advance(Infinity); else raf = requestAnimationFrame(frame);
+    return function () { dead = true; cancelAnimationFrame(raf); };
+  }
+
+  // Fills a box (overflow: hidden, display: flex) with one masked span per letter, all waiting below the edge.
+  function letters(box, text) {
+    box.textContent = "";
+    return Array.from(text).map(function (ch) {
+      var s = box.ownerDocument.createElement("span");
+      s.className = "ol__letter"; s.textContent = ch === " " ? "\u00a0" : ch;
+      box.appendChild(s);
+      return s;
+    });
+  }
+
+  global.OutfitLoader = { mount: mount, run: run, letters: letters, EASE: E, rand: rand, lerp: lerp, shuffle: shuffle };
 })(window);

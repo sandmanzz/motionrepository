@@ -60,8 +60,7 @@
     window.bracket = BracketScroll.mount(document.querySelector("[data-motion]"), {
       items: list.map(function (r) {
         return { src: "assets/" + r[0] + ".webp", title: r[1], category: r[2], service: r[3], alt: r[1] };
-      }),
-      onSelect: function (item) { console.log("open", item.title); }
+      })
     });
   </script>
 </body>

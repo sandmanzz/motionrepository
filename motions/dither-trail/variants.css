@@ -1,0 +1,57 @@
+/* Dither Trail — concept layouts (demo only). The engine mounts on a .dt section and draws into a canvas it inserts. */
+
+/* ================= ORIGINAL — studio hero ================= */
+body[data-variant="original"] { background: #1a1c1c; }
+
+/* ================= FOOD — scratch the wax (Patty Club) ================= */
+body[data-variant="food"] { background: #fff3df; color: #1d1410; }
+.dtf-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+.dtf-head b { font: 400 20px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.01em; }
+.dtf-page { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 6vw, 96px); padding: 100px clamp(20px, 6vw, 96px) 60px; box-sizing: border-box; }
+.dtf-k { margin: 0 0 12px; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #d7261e; }
+.dtf-copy h1 { margin: 0 0 18px; font: 400 clamp(48px, 7vw, 112px)/.86 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+.dtf-copy p { max-width: 36ch; margin: 0 0 22px; font: 400 15px/1.55 "Space Mono", monospace; }
+.dtf-meter { width: min(320px, 100%); height: 14px; border: 3px solid #1d1410; border-radius: 999px; overflow: hidden; background: #fff; }
+.dtf-meter i { display: block; height: 100%; background: #d7261e; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
+.dtf-pct { margin-top: 10px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .06em; }
+/* the card: the engine's section, square, wrapped in paper */
+.dt.dtf-card { --dt-bg: #fff3df; width: min(520px, 86vw); min-height: 0; aspect-ratio: 1; border: 4px solid #1d1410; border-radius: 22px; box-shadow: 10px 12px 0 #1d1410; cursor: crosshair; touch-action: none; transform: rotate(2deg); }
+.dtf-card [data-dt-media] { object-fit: cover; }
+.dtf-won { position: absolute; right: clamp(20px, 6vw, 96px); bottom: 34px; width: min(520px, 86vw); padding: 22px 24px; box-sizing: border-box; border: 3px solid #1d1410; border-radius: 18px; background: #d7261e; color: #fff3df; opacity: 0; transform: translateY(24px) scale(.96); pointer-events: none; transition: opacity .3s .9s, transform .5s cubic-bezier(.34, 1.56, .64, 1) .9s; }
+.is-won .dtf-won { opacity: 1; transform: none; pointer-events: auto; }
+.dtf-won .dtf-k { color: #f2b705; }
+.dtf-won h2 { margin: 0 0 8px; font: 400 30px/1 "Archivo Black", sans-serif; text-transform: uppercase; }
+.dtf-won p { margin: 0 0 14px; font: 400 13px/1.5 "Space Mono", monospace; }
+.dtf-won code { display: inline-block; margin-right: 12px; padding: 8px 14px; border: 2px dashed #fff3df; font: 700 18px "Space Mono", monospace; letter-spacing: .1em; }
+.dtf-won a { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #f2b705; color: #1d1410; font: 400 14px "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; }
+@media (max-width: 860px) {
+  .dtf-page { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-top: 84px; }
+  .dtf-copy p, .dtf-meter { margin-left: auto; margin-right: auto; }
+  .dtf-won { position: static; transform: none; display: none; }
+  .is-won .dtf-won { display: block; }
+}
+
+/* ================= FASHION — peek at the mend (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
+.dts-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.dts-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.dts-head nav { display: flex; gap: 22px; }
+.dts-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 96px clamp(20px, 5vw, 80px) 48px; box-sizing: border-box; }
+.dt.dts-card { --dt-bg: #e4dccd; width: 100%; max-width: 620px; min-height: 0; aspect-ratio: 4 / 5; justify-self: end; border: 1px solid #1f1d1b; cursor: crosshair; touch-action: none; }
+.dts-k { margin: 0 0 14px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
+.dts-info h1 { margin: 0 0 18px; font: 400 clamp(56px, 7vw, 112px)/.86 "Instrument Serif", serif; letter-spacing: -.02em; }
+.dts-info > p { max-width: 42ch; margin: 0 0 22px; font: 400 15px/1.6 "IBM Plex Mono", monospace; }
+.dts-list { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: r; border-top: 1px solid #1f1d1b; }
+.dts-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: 12px 0; border-bottom: 1px solid #1f1d1b; font: 400 13px/1.45 "IBM Plex Mono", monospace; color: rgba(31, 29, 27, .38); transition: color .3s; }
+.dts-list li::before { counter-increment: r; content: "0" counter(r); grid-row: span 2; font: italic 400 24px/1 "Instrument Serif", serif; }
+.dts-list li b { font: 400 22px/1.1 "Instrument Serif", serif; }
+.dts-list li.is-seen { color: #1f1d1b; }
+.dts-list li.is-seen::before { content: "✓"; color: #b5532f; }
+.dts-count { margin: 0 0 18px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .08em; }
+.dts-cta { display: inline-block; padding: 14px 24px; background: #1f1d1b; color: #e4dccd; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; opacity: .25; pointer-events: none; transition: opacity .4s; }
+.is-all .dts-cta { opacity: 1; pointer-events: auto; }
+@media (max-width: 860px) {
+  .dts-head nav { display: none; }
+  .dts-page { grid-template-columns: 1fr; padding-top: 80px; }
+  .dt.dts-card { justify-self: center; max-width: 440px; }
+}

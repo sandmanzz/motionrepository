@@ -5,48 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spiral Index — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=EB+Garamond:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #120d0c; overflow: hidden; }
-    .demo-head { position: fixed; z-index: 5; top: 26px; left: 50%; transform: translateX(-50%); width: min(560px, 80vw); color: #fff; font: 400 17px/1.4 "EB Garamond", serif; pointer-events: none; }
-    .demo-head div { display: flex; justify-content: space-between; }
-    .demo-head em { display: block; margin: 6px 0; }
-    .demo-head nav { display: flex; gap: 22px; }
+    html, body { margin: 0; overflow: hidden; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
   </style>
 </head>
 <body>
-  <header class="demo-head"><div><span>Still</span><span>Frames</span></div><em>A quiet, cinematic studio for fashion and film</em><nav><span>Featured</span><span>Archive</span><span>People</span><span>Contact</span></nav></header>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="si" data-motion tabindex="0" aria-label="Project reel: scroll to browse">
-    <div class="si-bg" data-si-bg></div>
-    <canvas class="si-canvas" data-si-canvas aria-hidden="true"></canvas>
-    <div class="si-text" data-si-text>
-      <div>
-        <p><small data-si-counter></small><span data-si-client></span></p>
-        <h2 data-si-title></h2>
-        <p data-si-director></p>
-      </div>
-    </div>
-    <div class="si-hint">Scroll to browse</div>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Usage):
+       <section class="si" tabindex="0"> [data-si-bg] + canvas[data-si-canvas] + [data-si-text] (counter, client, title, director) </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.si = SpiralIndex.mount(document.querySelector("[data-motion]"), {
-      items: [
-        { src: "assets/s1.webp", counter: "I",    client: "Noir Atelier",  title: "After Midnight", director: "Mara Linde" },
-        { src: "assets/s2.webp", counter: "II",   client: "Velvet & Co",   title: "Red Hour",       director: "Ines Varga" },
-        { src: "assets/s3.webp", counter: "III",  client: "Halo Audio",    title: "Signal",         director: "Theo Brandt" },
-        { src: "assets/s4.webp", counter: "IV",   client: "Archive Wear",  title: "Present Tense",  director: "Jun Okada" },
-        { src: "assets/s5.webp", counter: "V",    client: "Pink Room",     title: "Soft Machines",  director: "Lou Ferris" },
-        { src: "assets/s6.webp", counter: "VI",   client: "Rust Tailors",  title: "Wool Season",    director: "Ana Costa" },
-        { src: "assets/s7.webp", counter: "VII",  client: "Lantern Week",  title: "Night Market",   director: "Sami Haddad" },
-        { src: "assets/s8.webp", counter: "VIII", client: "Sole Lab",      title: "Ember",          director: "Kit Moreau" }
-      ]
-    });
+    (function () {
+      var host = document.getElementById("stage"), V = window.SpiralIndexVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        cleanup = v.start(host);
+        var s = host.querySelector("[data-si]"); if (s) s.focus({ preventScroll: true });
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:spiral-index",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

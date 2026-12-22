@@ -72,7 +72,7 @@
   </div>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <!-- ====== Concept variants: same structure; data-texture images are painted in variants.js ====== -->
+  <!-- ====== Concept variants: same structure; data-texture images (photos clamped to the card colour) are made in variants.js ====== -->
   <template data-variant="food">
     <div data-motion class="ssf">
       <section class="ss-scatterSec ssf-receiptSec">
@@ -192,7 +192,9 @@
           : document.querySelector('template[data-variant="' + v.id + '"]').content.firstElementChild.cloneNode(true);
         if (v.textures) {
           cache[v.id] = cache[v.id] || v.textures.map(function (fn) { return fn(v.card); });
-          next.querySelectorAll("[data-texture]").forEach(function (img) { img.src = cache[v.id][+img.dataset.texture]; });
+          next.querySelectorAll("[data-texture]").forEach(function (img) {   // a texture may be a URL or a Promise of one
+            Promise.resolve(cache[v.id][+img.dataset.texture]).then(function (url) { img.src = url; });
+          });
         }
         document.querySelector("[data-motion]").replaceWith(next);
         THEME_KEYS.forEach(function (k) { document.documentElement.style.removeProperty(k); });

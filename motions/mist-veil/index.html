@@ -6,38 +6,47 @@
   <title>Mist Veil — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Jost:wght@400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
-  <style>html, body { margin: 0; background: #13151f; }</style>
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; background: #13151f; }
+    #stage { transition: opacity .25s ease; }
+    .is-swapping #stage { opacity: 0; }
+  </style>
 </head>
 <body>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="mv" data-motion aria-label="Move the cursor to clear the mist">
-    <canvas class="mv-canvas"></canvas>
-    <div class="mv-ui">
-      <h1 class="mv-title"><b>HOLLOW PEAK</b><span>SOUND STUDIO</span></h1>
-      <div class="mv-gate">
-        <button type="button" class="mv-enter" data-mv-enter="sound">Enter with sound</button>
-        <button type="button" class="mv-quiet" data-mv-enter="quiet">Enter without sound</button>
-      </div>
-    </div>
-    <div class="mv-after">
-      <p>Scores for places that do not exist yet</p>
-      <button type="button" class="mv-enter" data-mv-reset>Back to the mist</button>
-    </div>
-  </section>
+  <!-- ====== MOTION: start copying here ======
+       The reusable markup is the original concept in variants.js (and in README.md → Using it):
+       <section class="mv" data-motion> <canvas class="mv-canvas"></canvas> + your gate UI </section>
+       Each concept brings its own markup into #stage and mounts the same engine on it. -->
+  <main id="stage"></main>
   <!-- ====== MOTION: end of copy ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
     (function () {
-      var root = document.querySelector("[data-motion]");
-      var mist = window.mist = MistVeil.mount(root);
-      root.querySelectorAll("[data-mv-enter]").forEach(function (b) {
-        b.addEventListener("click", function () { mist.enter(b.dataset.mvEnter === "sound"); });
+      var host = document.getElementById("stage"), V = window.MistVeilVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:mist-veil",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
       });
-      root.querySelector("[data-mv-reset]").addEventListener("click", function () { mist.reset(); });
     })();
   </script>
 </body>

@@ -142,14 +142,14 @@
       '    <div class="amo-meta"><span data-count>01 / 05</span><span data-name>Sphere</span><span>Click the picture to break it</span></div></section>' +
       '  <section class="amo-intro"><h1>We cut ideas<br>into working things.</h1><p>A small design and engineering studio. Brands, products and the odd experiment, built by the same five people who drew them.</p></section>' +
       '  <section class="amo-work">' +
-      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/p1.webp" alt="Mountain village at dusk"><pre></pre></div><p><b>K012</b> Northfold Outdoor</p></a>' +
-      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/p2.webp" alt="Glass house on a hill"><pre></pre></div><p><b>K014</b> Halden Architects</p></a>' +
-      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/p3.webp" alt="Person in a colourful studio"><pre></pre></div><p><b>K019</b> Studio Ume</p></a>' +
+      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/northfold.webp" alt="Hiker in a green shell jacket above a misty fjord"><pre></pre></div><p><b>K012</b> Northfold Outdoor</p></a>' +
+      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/halden.webp" alt="Timber and glass house on a hillside at dusk"><pre></pre></div><p><b>K014</b> Halden Architects</p></a>' +
+      '    <a class="amo-card" href="#"><div class="amo-pic"><img src="assets/ume.webp" alt="Ceramics studio with shelves of glazed bowls"><pre></pre></div><p><b>K019</b> Studio Ume</p></a>' +
       '  </section></div>',
     start: function (host) {
       var names = ["Sphere", "Ring", "Kerf", "Stairs", "Halden house"];
       var m = AsciiMorph.mount(host.querySelector("[data-field]"), {
-        scenes: [sphere, ring, word("KERF", "900 {s}px 'Archivo Black', sans-serif"), stairs, img("assets/p2.webp")],
+        scenes: [sphere, ring, word("KERF", "900 {s}px 'Archivo Black', sans-serif"), stairs, img("assets/halden.webp")],
         interval: 2600,
         onScene: function (i) {
           host.querySelector("[data-count]").textContent = "0" + (i + 1) + " / 05";
@@ -207,7 +207,7 @@
     html:
       '<div class="amk">' +
       '  <div class="amk-sticky"><div class="amk-left"><p class="amk-kicker">Second Seam · garment 0381</p><div class="amk-steps" data-steps></div><p class="amk-scroll">Scroll</p></div>' +
-      '    <div class="amk-right"><pre class="amk-field" data-field></pre><div class="amk-photo"><img src="assets/p3.webp" alt="The mended shirt, worn again"><pre></pre></div></div></div>' +
+      '    <div class="amk-right"><pre class="amk-field" data-field></pre><div class="amk-photo"><img src="assets/mended-shirt.webp" alt="The grey shirt with its dark hand-stitched patch, worn again"><pre></pre></div></div></div>' +
       '</div>',
     start: function (host) {
       var chapters = [

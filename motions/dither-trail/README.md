@@ -39,11 +39,31 @@ Hero hover from [Lama Lama](https://lamalama.com/) (custom WebGL2 composer on a 
 | `bg` / `cursor` / `content` | `#1a1c1c` / `#f9f4eb` / `#f9f4eb` | Background, trail colour, halftone colour |
 | `intro` / `introDelay` | `1.6` / `.2` | Dither reveal length and delay (s); `0` = none |
 | `distort` | `0` | 0..1, how far the media is pushed by the field |
+| `mode` | `"paint"` | `"reveal"`: the trail uncovers the media through a cover layer, with all 16 blocks per cell |
+| `cover` | `null` | Reveal mode: URL of the cover image (default: the `bg` colour) |
+| `persist` | `false` | `true`: the field never decays, so strokes add up (a scratch-off) |
+| `touch` | `false` | `true`: also run on touch devices; `touchmove` draws the trail |
 
-API: `poke(x, y, dx, dy)` injects a move (for demos and tests), `setIntro(p)`, `destroy()`.
+API: `poke(x, y, dx, dy)` injects a move (for demos and tests), `setIntro(p)`, `amountAt(x, y)` (|field| at a point), `coverage(threshold)` (share of cells at or above it), `clear(seconds)` (reveal mode: dissolve the rest of the cover with the intro dither), `destroy()`.
 
 ## Notes
 - **Touch devices / no WebGL2**: plain image, no trail (the original also turns the cursor off on touch).
 - `prefers-reduced-motion`: no intro and no trail.
 - The content uses `mix-blend-mode: exclusion` like the original hero, so the text stays readable on any frame.
 - What differs from the original: the field runs on the CPU (it is tiny) instead of an RG16F ping-pong framebuffer. The intro length (1.6 s) is estimated, because the original drives `u_nogrid_progress` from its page-load timeline.
+
+## Concept variants
+The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` (`{ id, label, concept, business, html, start(host) }`) brings its own markup and layout (`variants.css`) and mounts the same engine on it.
+
+Rule: same silk, different garment. Every variant keeps the effect (a velocity field fed by the cursor, exp(−d²/r²)·Δ·.04, drawn as 16 px cells of 4 × 4 blocks that light in the fixed "LL" order; the noisy dither dissolve of the intro), but changes what the trail does, what it acts on and how it ends.
+
+| | Original | Food — Patty Club "Rub the wax off" | Fashion — Second Seam "Peek at the mend" |
+| --- | --- | --- | --- |
+| The page is | a full-bleed studio hero | a **square scratch card** (520px, tilted 2°) next to a headline and a progress meter | a **product page**: the jacket card on the left, details and a repair list on the right |
+| The trail | paints off-white pixels over the photo | **uncovers** (`mode: "reveal"`): the checked wax paper (`cover`) gives way block by block to the secret burger underneath, and it **does not fade** (`persist`) | an **x-ray**: over the worn jacket (holes, frayed cuff, a lost button) it shows the same jacket after repair, and the peek **fades** like the original trail |
+| Pictures | a photo | both drawn on canvas in code (`toDataURL`): wax paper with "SCRATCH ME", the Chili Crisp Double on a sunburst | both drawn on canvas: the jacket before and after (sashiko patch, darned pocket, new brass button, bound cuff) |
+| Feedback | none | the meter reads `coverage(1)`: the share of cells fully uncovered | each repair has a hotspot; `amountAt()` > .6 there ticks it off the list |
+| How it ends | it does not | at **45 %** `clear(1.2)` dissolves the rest of the paper with the intro dither and the club code CLUB-50 pops up | all **four repairs found** → "Reserve it · £95" lights up |
+| Touch | off | on (`touch: true`), scratch with a finger | on |
+
+Reduced motion: the food card opens straight away with the code; the fashion page lists all four repairs. Engine options added for this (off by default, so the original is unchanged): `mode`, `cover`, `persist`, `touch`, plus `amountAt`, `coverage`, `clear`.

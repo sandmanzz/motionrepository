@@ -7,7 +7,8 @@
  *   fashion   mend the quilt: a 3 × 3 patchwork of worn swatches; each stroke is an indigo dye pass that
  *             mends the square for good (latch), and when all nine are mended the quilt is cut into a coat
  *
- * Food and fashion pictures are drawn in code (canvas → data URL), so the concepts need no photography.
+ * Food sketches and all fashion swatches are drawn in code (canvas → data URL); the cooked food items
+ * are photos in assets/menu-*.webp.
  * window.BrushCardsVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
 (function (global) {
@@ -25,9 +26,9 @@
   var original = [
     '<div class="demo-head"><span>Selected work</span><h2>Things we<br>made lately</h2></div>',
     '<section class="bc" data-bc><div class="bc-grid">',
-    oCard("#fde1fd", "p12.webp", "p09.webp", "Cream knit sweater on a model", "N", "", "Northwool", "Apparel"),
-    oCard("#1a54e4", "p04.webp", "p05.webp", "Black running shoe with orange glow", "S", "#fff", "Sole Lab", "Sport &amp; Tech"),
-    oCard("#f25525", "p07.webp", "p08.webp", "Crowd under paper lanterns at a festival", "L", "#fff", "Lantern Week", "Events &amp; Culture"),
+    oCard("#fde1fd", "p12.webp", "northwool-knit.webp", "Cream knit sweater on a model", "N", "", "Northwool", "Apparel"),
+    oCard("#1a54e4", "p04.webp", "sole-lab-run.webp", "Black running shoe with orange glow", "S", "#fff", "Sole Lab", "Sport &amp; Tech"),
+    oCard("#f25525", "p07.webp", "lantern-week-river.webp", "Crowd under paper lanterns at a festival", "L", "#fff", "Lantern Week", "Events &amp; Culture"),
     '</div></section>',
     '<div style="height:80px"></div>'
   ].join("\n");
@@ -37,42 +38,41 @@
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
   /* ---------------- FOOD — sauce the menu ----------------
-   * Each item is drawn twice from the same shapes: "sketch" (pencil outline on kraft) and "cooked" (filled, sauced). */
+   * Each item starts as a pencil outline on kraft paper, drawn from these shapes; the hover picture is a photo. */
   function shapeBurger(double) {
     return function (P, cx, base) {
-      P.shape("#d98a3d", function (g) { g.moveTo(cx - 200, base - 40); g.lineTo(cx + 200, base - 40); g.quadraticCurveTo(cx + 196, base + 10, cx, base + 12); g.quadraticCurveTo(cx - 196, base + 10, cx - 200, base - 40); });
+      P.shape(function (g) { g.moveTo(cx - 200, base - 40); g.lineTo(cx + 200, base - 40); g.quadraticCurveTo(cx + 196, base + 10, cx, base + 12); g.quadraticCurveTo(cx - 196, base + 10, cx - 200, base - 40); });
       var y = base - 40;
       for (var k = 0; k < (double ? 2 : 1); k++) {
-        P.shape("#5b2c19", function (g) { g.ellipse(cx, y - 24, 214, 30, 0, 0, Math.PI * 2); });
-        P.shape("#f2b705", function (g) { g.moveTo(cx - 210, y - 52); g.lineTo(cx + 210, y - 52); g.lineTo(cx + 190, y - 38); g.lineTo(cx + 120, y - 6); g.lineTo(cx + 96, y - 40); g.lineTo(cx - 30, y - 40); g.lineTo(cx - 60, y - 2); g.lineTo(cx - 90, y - 40); g.lineTo(cx - 210, y - 40); g.closePath(); });
+        P.shape(function (g) { g.ellipse(cx, y - 24, 214, 30, 0, 0, Math.PI * 2); });
+        P.shape(function (g) { g.moveTo(cx - 210, y - 52); g.lineTo(cx + 210, y - 52); g.lineTo(cx + 190, y - 38); g.lineTo(cx + 120, y - 6); g.lineTo(cx + 96, y - 40); g.lineTo(cx - 30, y - 40); g.lineTo(cx - 60, y - 2); g.lineTo(cx - 90, y - 40); g.lineTo(cx - 210, y - 40); g.closePath(); });
         y -= 54;
       }
-      P.shape("#7da34a", function (g) { for (var x = -200; x <= 200; x += 25) g.lineTo(cx + x, y - 8 + (x / 25 % 2 ? 10 : -4)); g.lineTo(cx + 200, y - 20); g.lineTo(cx - 200, y - 20); g.closePath(); });
-      P.shape("#e08a32", function (g) { g.moveTo(cx - 206, y - 16); g.quadraticCurveTo(cx - 210, y - 190, cx, y - 194); g.quadraticCurveTo(cx + 210, y - 190, cx + 206, y - 16); g.closePath(); });
+      P.shape(function (g) { for (var x = -200; x <= 200; x += 25) g.lineTo(cx + x, y - 8 + (x / 25 % 2 ? 10 : -4)); g.lineTo(cx + 200, y - 20); g.lineTo(cx - 200, y - 20); g.closePath(); });
+      P.shape(function (g) { g.moveTo(cx - 206, y - 16); g.quadraticCurveTo(cx - 210, y - 190, cx, y - 194); g.quadraticCurveTo(cx + 210, y - 190, cx + 206, y - 16); g.closePath(); });
       P.seeds(cx, y - 120, 150, 50);
     };
   }
   function shapeFries(P, cx, base) {
     for (var i = 0; i < 9; i++) {
       var x = cx - 120 + i * 30, h = 150 + (i * 47 % 5) * 18, r = (i - 4) * .06;
-      P.shape(i % 2 ? "#f2b705" : "#f7c948", function (g) { g.save(); g.translate(x, base - 160); g.rotate(r); g.rect(-12, -h, 24, h + 40); g.restore(); });
+      P.shape(function (g) { g.save(); g.translate(x, base - 160); g.rotate(r); g.rect(-12, -h, 24, h + 40); g.restore(); });
     }
-    P.shape("#d7261e", function (g) { g.moveTo(cx - 160, base - 190); g.lineTo(cx + 160, base - 190); g.lineTo(cx + 120, base + 10); g.lineTo(cx - 120, base + 10); g.closePath(); });
-    P.shape("#fff3df", function (g) { g.arc(cx, base - 90, 42, 0, Math.PI * 2); });
+    P.shape(function (g) { g.moveTo(cx - 160, base - 190); g.lineTo(cx + 160, base - 190); g.lineTo(cx + 120, base + 10); g.lineTo(cx - 120, base + 10); g.closePath(); });
+    P.shape(function (g) { g.arc(cx, base - 90, 42, 0, Math.PI * 2); });
   }
   function shapeShake(P, cx, base) {
-    P.shape("#1d1410", function (g) { g.moveTo(cx + 18, base - 290); g.lineTo(cx + 70, base - 400); g.lineTo(cx + 86, base - 394); g.lineTo(cx + 36, base - 284); g.closePath(); });
-    P.shape("#fff3df", function (g) { g.ellipse(cx, base - 290, 118, 60, 0, Math.PI, 0); g.closePath(); });
-    P.shape("#f4a7b9", function (g) { g.moveTo(cx - 120, base - 290); g.lineTo(cx + 120, base - 290); g.lineTo(cx + 84, base + 10); g.lineTo(cx - 84, base + 10); g.closePath(); });
-    P.shape("#d7261e", function (g) { g.arc(cx + 10, base - 356, 18, 0, Math.PI * 2); });
-    P.shape("#fff3df", function (g) { g.rect(cx - 106, base - 170, 212, 34); });
+    P.shape(function (g) { g.moveTo(cx + 18, base - 290); g.lineTo(cx + 70, base - 400); g.lineTo(cx + 86, base - 394); g.lineTo(cx + 36, base - 284); g.closePath(); });
+    P.shape(function (g) { g.ellipse(cx, base - 290, 118, 60, 0, Math.PI, 0); g.closePath(); });
+    P.shape(function (g) { g.moveTo(cx - 120, base - 290); g.lineTo(cx + 120, base - 290); g.lineTo(cx + 84, base + 10); g.lineTo(cx - 84, base + 10); g.closePath(); });
+    P.shape(function (g) { g.arc(cx + 10, base - 356, 18, 0, Math.PI * 2); });
+    P.shape(function (g) { g.rect(cx - 106, base - 170, 212, 34); });
   }
-  function painter(g, mode, seed) {
+  function painter(g, seed) {
     var R = rng(seed);
     return {
-      shape: function (fill, build) {
+      shape: function (build) {
         g.beginPath(); build(g);
-        if (mode === "cooked") { g.fillStyle = fill; g.fill(); g.lineWidth = 6; g.strokeStyle = "#1d1410"; g.stroke(); return; }
         g.strokeStyle = "rgba(40,30,20,.78)"; g.lineWidth = 2.2;        // pencil: two slightly offset passes
         g.save(); g.translate(R() * 3 - 1.5, R() * 3 - 1.5); g.stroke(); g.restore();
         g.save(); g.globalAlpha = .45; g.translate(R() * 5 - 2.5, R() * 5 - 2.5); g.stroke(); g.restore();
@@ -81,40 +81,28 @@
         for (var i = 0; i < 14; i++) {
           var a = R() * Math.PI * 2, r = Math.sqrt(R());
           g.beginPath(); g.ellipse(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, 9, 5, R() * 2, 0, Math.PI * 2);
-          if (mode === "cooked") { g.fillStyle = "#fff3df"; g.fill(); } else { g.lineWidth = 1.6; g.strokeStyle = "rgba(40,30,20,.6)"; g.stroke(); }
+          g.lineWidth = 1.6; g.strokeStyle = "rgba(40,30,20,.6)"; g.stroke();
         }
       }
     };
   }
-  function foodPicture(shape, mode, sauce, seed, scale) {
+  function foodSketch(shape, seed, scale) {
     var W = 1200, H = 560, c = canvas(W, H), g = c.getContext("2d"), R = rng(seed + 7);
-    if (mode === "cooked") {
-      g.fillStyle = "#fff3df"; g.fillRect(0, 0, W, H);
-      g.fillStyle = "rgba(215,38,30,.12)";                                 // gingham tray liner
-      for (var x = 0; x < W; x += 80) g.fillRect(x, 0, 40, H);
-      for (var y = 0; y < H; y += 80) g.fillRect(0, y, W, 40);
-    } else {
-      g.fillStyle = "#e6cfa6"; g.fillRect(0, 0, W, H);
-      for (var i = 0; i < 2600; i++) { g.fillStyle = "rgba(90,60,20," + (R() * .08) + ")"; g.fillRect(R() * W, R() * H, 2, 2); }   // kraft fibres
-      g.strokeStyle = "rgba(40,30,20,.25)"; g.lineWidth = 1.5; g.setLineDash([10, 8]);
-      g.beginPath(); g.moveTo(120, H - 60); g.lineTo(W - 120, H - 60); g.stroke(); g.setLineDash([]);
-    }
+    g.fillStyle = "#e6cfa6"; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2600; i++) { g.fillStyle = "rgba(90,60,20," + (R() * .08) + ")"; g.fillRect(R() * W, R() * H, 2, 2); }   // kraft fibres
+    g.strokeStyle = "rgba(40,30,20,.25)"; g.lineWidth = 1.5; g.setLineDash([10, 8]);
+    g.beginPath(); g.moveTo(120, H - 60); g.lineTo(W - 120, H - 60); g.stroke(); g.setLineDash([]);
     g.save(); g.translate(W / 2, H - 80); g.scale(scale || 1, scale || 1);
-    shape(painter(g, mode, seed), 0, 0);
+    shape(painter(g, seed), 0, 0);
     g.restore();
-    if (mode === "cooked" && sauce) {                                       // the sauce zig-zag the brush just "squirted"
-      g.strokeStyle = sauce; g.lineWidth = 16; g.lineCap = g.lineJoin = "round"; g.beginPath();
-      for (var k = 0; k <= 12; k++) g.lineTo(W / 2 - 190 + k * 32, 150 + (k % 2 ? 46 : 0));
-      g.stroke();
-    }
     return c.toDataURL("image/jpeg", .86);
   }
 
   var MENU = [
-    { name: "Club Stack", note: "Single smash, cheddar, pickles", price: 11, scale: 1.3, shape: shapeBurger(false), ink: "#d7261e", sauce: "#d7261e" },
-    { name: "Double Smash", note: "Two patties, two slices", price: 14, scale: 1.2, shape: shapeBurger(true), ink: "#f2b705", sauce: "#f2b705" },
-    { name: "Club Fries", note: "Skin-on, sea salt, dip", price: 5, shape: shapeFries, ink: "#d7261e", sauce: "#d7261e" },
-    { name: "Pink Shake", note: "Strawberry, soft serve", price: 6, shape: shapeShake, ink: "#f4a7b9", sauce: null }
+    { name: "Club Stack", note: "Single smash, cheddar, pickles", price: 11, scale: 1.3, shape: shapeBurger(false), ink: "#d7261e", photo: "menu-club.webp" },
+    { name: "Double Smash", note: "Two patties, two slices", price: 14, scale: 1.2, shape: shapeBurger(true), ink: "#f2b705", photo: "menu-double.webp" },
+    { name: "Club Fries", note: "Skin-on, sea salt, dip", price: 5, shape: shapeFries, ink: "#d7261e", photo: "menu-fries.webp" },
+    { name: "Pink Shake", note: "Strawberry, soft serve", price: 6, shape: shapeShake, ink: "#f4a7b9", photo: "menu-shake.webp" }
   ];
   // sauce-bottle zig-zags (viewBox 1200 × 560): back and forth across a wide row, not a scribble down a tall card
   var FOOD_FG = "M60 70C400 10 800 130 1140 60C800 150 400 170 60 210C400 250 800 230 1140 300C800 360 400 380 60 420C400 470 800 520 1140 500";
@@ -137,8 +125,8 @@
   function startFood(host) {
     var root = host.querySelector("[data-bc]"), rows = root.querySelectorAll(".bcf-row");
     MENU.forEach(function (m, i) {
-      rows[i].querySelector(".bc-base").src = foodPicture(m.shape, "sketch", null, 11 + i, m.scale);
-      rows[i].querySelector(".bc-hover").src = foodPicture(m.shape, "cooked", m.sauce, 11 + i, m.scale);
+      rows[i].querySelector(".bc-base").src = foodSketch(m.shape, 11 + i, m.scale);
+      rows[i].querySelector(".bc-hover").src = "assets/" + m.photo;                   // the sauced, cooked item: a real photo
     });
     var bc = BrushCards.mount(root, { fgPath: FOOD_FG, fgViewBox: [1200, 560], maskPath: FOOD_MASK, maskViewBox: [1200, 560], strokeWidth: 300 });
     var tray = [], list = root.querySelector(".bcf-items"), go = root.querySelector(".bcf-go"), sent = false;

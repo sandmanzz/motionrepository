@@ -1,0 +1,63 @@
+/* Spiral Index — concept layouts (demo only). The engine needs [data-si-bg], [data-si-canvas], [data-si-text]. */
+
+/* ================= ORIGINAL — project reel ================= */
+body[data-variant="original"] { background: #120d0c; }
+.demo-head { position: fixed; z-index: 5; top: 26px; left: 50%; transform: translateX(-50%); width: min(560px, 80vw); color: #fff; font: 400 17px/1.4 "EB Garamond", serif; pointer-events: none; }
+.demo-head div { display: flex; justify-content: space-between; }
+.demo-head em { display: block; margin: 6px 0; }
+.demo-head nav { display: flex; gap: 22px; }
+
+/* ================= FOOD — build the Double (Patty Club) ================= */
+body[data-variant="food"] { background: #f2b705; }
+.sif-head { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 28px; color: #1d1410; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.sif-head b { font: 400 20px "Archivo Black", sans-serif; letter-spacing: -.01em; color: #d7261e; }
+.sif-tally { padding: 6px 12px; border: 2px solid #1d1410; border-radius: 999px; background: #fff3df; }
+.sif { background: #f2b705; color: #1d1410; }
+/* the visor is the burger: at rest it stands sharp in the middle of the board, while scrolling it melts into a warm field */
+.sif .si-bg { background: radial-gradient(circle at 50% 62%, #ffd23f 0 30%, #f2b705 70%); }
+.sif .si-bg::after { background: transparent; }
+.sif.si--open .si-bg::after { background: rgba(255, 243, 223, .35); }
+.sif-build { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sif-text { display: block; }
+.sif-name { position: absolute; left: clamp(20px, 4vw, 64px); top: 18vh; max-width: min(34vw, 460px); text-align: left; }
+.sif-name small { display: inline-block; margin-bottom: 10px; padding: 4px 10px; background: #d7261e; color: #fff3df; font: 400 13px "Space Mono", monospace; letter-spacing: .08em; opacity: 1; }
+.sif-name small::before { content: "Layer "; }
+.sif-name h2 { margin: 0 0 14px; font: 400 clamp(40px, 6.4vw, 104px)/.88 "Archivo Black", sans-serif; font-style: normal; letter-spacing: -.04em; text-transform: uppercase; }
+.sif-name p { margin: 0; font: 400 15px/1.5 "Space Mono", monospace; }
+.sif-done { position: absolute; right: clamp(20px, 4vw, 64px); bottom: 12vh; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.sif--built .sif-done { opacity: 1; transform: none; pointer-events: auto; }
+.sif-done p { margin: 0; font: 400 clamp(22px, 2.4vw, 34px) "Archivo Black", sans-serif; text-transform: uppercase; }
+.sif-done a { padding: 16px 26px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 18px "Archivo Black", sans-serif; text-decoration: none; text-transform: uppercase; box-shadow: 0 4px 0 #1d1410; }
+.sif-hint { color: #1d1410; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+@media (max-width: 767px) {
+  .sif-name { top: 12vh; max-width: 80vw; }
+  .sif-head span:not(.sif-tally) { display: none; }
+}
+
+/* ================= FASHION — one coat, five lives (Second Seam) ================= */
+body[data-variant="fashion"] { background: #e4dccd; }
+.sis-head { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 24px 32px; color: #1f1d1b; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
+.sis-head b { font: 400 26px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
+.sis { background: #e4dccd; color: #1f1d1b; }
+.sis .si-bg { background: linear-gradient(90deg, #e4dccd 0 50%, #ebe4d7 50%); }
+.sis .si-bg::after { background: transparent; }
+.sis.si--open .si-bg::after { background: rgba(228, 220, 205, .4); }
+.sis-coat { position: absolute; left: 0; top: 0; width: 50%; height: 100%; display: block; }
+/* the passport page: right half, ruled like a ledger */
+.sis-page { display: block; }
+.sis-entry { position: absolute; left: 54%; right: clamp(20px, 5vw, 80px); top: 50%; transform: translateY(-50%); padding: 34px 32px 30px; text-align: left; background: #f3ede2 repeating-linear-gradient(transparent 0 31px, rgba(31, 29, 27, .12) 31px 32px); border: 1px solid #1f1d1b; box-shadow: 8px 8px 0 rgba(31, 29, 27, .12); }
+.sis-entry p { margin: 0; font: 400 14px/1.6 "IBM Plex Mono", monospace; max-width: 44ch; }
+.sis-entry .sis-k { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+.sis-year { font: italic 400 clamp(64px, 9vw, 140px)/.9 "Instrument Serif", serif !important; color: #b5532f; margin: 6px 0 2px !important; }
+.sis-entry h2 { margin: 0 0 12px; font: 400 clamp(30px, 3.4vw, 48px)/1 "Instrument Serif", serif; font-style: normal; }
+.sis-stamp { position: absolute; right: 22px; top: 22px; padding: 10px 14px; border: 3px double #b5532f; border-radius: 6px; color: #b5532f; font: 500 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .14em; transform: rotate(var(--rot, -8deg)); opacity: .85; }
+.sis-cta { display: none; margin-top: 18px; width: max-content; padding: 13px 22px; background: #1f1d1b; color: #e4dccd; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; pointer-events: auto; }
+.sis--open-line .sis-cta { display: inline-block; }
+.sis--open-line .sis-year { color: #1f1d1b; }
+.sis-hint { color: #1f1d1b; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+@media (max-width: 767px) {
+  .sis-head span { display: none; }
+  .sis-coat { width: 100%; height: 45%; }
+  .sis-entry { left: 16px; right: 16px; top: auto; bottom: 70px; transform: none; padding: 22px 20px; }
+  .sis-year { font-size: 56px !important; }
+}

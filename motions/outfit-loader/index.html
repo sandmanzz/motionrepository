@@ -4,47 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Outfit Preloader — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
     html, body { margin: 0; height: 100%; }
-    body { background: #ede4dd; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    /* "page" behind the loader, demo only */
-    .demo-page {
-      position: relative; height: 100vh; min-height: 480px; overflow: hidden;
-      display: grid; place-items: center; color: #0d0d0d;
-    }
-    .demo-page h1 { margin: 0; font-size: min(9rem, 16vw); font-weight: 800; letter-spacing: -0.04em; }
-    .demo-page p { position: absolute; left: 24px; bottom: 20px; margin: 0; font-size: 14px; opacity: .6; }
-    .demo-replay {
-      position: absolute; right: 20px; bottom: 16px; z-index: 60;
-      font: inherit; font-size: 14px; padding: 8px 14px; border: 1px solid currentColor;
-      background: transparent; color: #0d0d0d; border-radius: 999px; cursor: pointer;
-    }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
   </style>
 </head>
 <body>
-  <main class="demo-page">
-    <h1>OUTFIT®</h1>
-    <p>The page is visible once the loader wipes away.</p>
-    <button class="demo-replay" type="button">Replay</button>
-
-    <!-- ====== MOTION: start copying here ====== -->
-    <div class="ol" data-motion></div>
-    <!-- ====== MOTION: end copying here ====== -->
-  </main>
+  <!-- ====== MOTION: the loader itself only needs <div class="ol" data-loader></div>, see the README ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    var loader = OutfitLoader.mount(document.querySelector("[data-motion]"), {
-      word: "OUTFIT",
-      mark: "®",
-      images: [
-        "assets/look-01.webp", "assets/look-02.webp", "assets/look-03.webp",
-        "assets/look-04.webp", "assets/look-05.webp", "assets/look-06.webp"
-      ],
-      loop: true
-    });
-    document.querySelector(".demo-replay").addEventListener("click", function () { loader.replay(); });
+    // Demo wiring: each concept brings its own markup and drives the same engine.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.OutfitLoaderVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:outfit-loader",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>
