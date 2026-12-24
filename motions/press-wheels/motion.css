@@ -152,7 +152,7 @@
 .pw__cta:hover { background: rgba(255,255,255,.16); }
 
 /* drum text: each line is framed, letters roll in and out */
-.pw__eyebrow, .pw__title, .pw__chip { display: inline-grid; overflow: hidden; perspective: 400px; }
+.pw__eyebrow, .pw__title, .pw__chip, .pw__drum { display: inline-grid; overflow: hidden; perspective: 400px; }
 .pw__dl { grid-area: 1 / 1; white-space: nowrap; display: inline-block; }
 .pw__dc { display: inline-block; opacity: 0; transform-origin: 50% 50% -0.4em; transition: transform .55s cubic-bezier(.2, .8, .2, 1), opacity .4s ease; }
 

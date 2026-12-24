@@ -4,40 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Word Blocks — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; background: #0f0f0f; }
-    .demo-nav { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; padding: 22px 32px;
-      font: 400 14px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f0f0f0; pointer-events: none; }
-    .demo-nav nav { display: flex; gap: clamp(16px, 8vw, 180px); }
-    .demo-intro { height: 70vh; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12vh; box-sizing: border-box;
-      font: 400 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f2f0f066; letter-spacing: .02em; }
-    .demo-end { height: 60vh; display: grid; place-items: center; color: #f2f0f066;
-      font: 400 13px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    @media (max-width: 1023px) { .demo-nav nav { display: none; } }
+    html, body { margin: 0; }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
   </style>
 </head>
 <body>
-  <header class="demo-nav"><span>+ Studio</span><nav><span>Approach</span><span>Work</span><span>Services</span><span>Contact</span></nav></header>
-  <div class="demo-intro">Scroll to discover</div>
+  <!-- ====== MOTION: each variant brings its own markup; the engine only needs a .wb-canvas inside it ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
 
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="wb" data-motion aria-label="Approach">
-    <div class="wb-stage">
-      <canvas class="wb-canvas" aria-hidden="true"></canvas>
-      <p class="wb-sr">Motion guides attention, frames space, shapes motion.</p>
-    </div>
-  </section>
-  <!-- ====== MOTION: end of copy ====== -->
-
-  <div class="demo-end">End of section</div>
-
+  <script src="garments.js"></script>
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.wordBlocks = WordBlocks.mount(document.querySelector("[data-motion]"), {
-      words: ["Motion", "Guides", "Attention", "Frames", "Space", "Shapes"],
-      sideWords: ["Look", "Walk", "Pause"]
-    });
+    // Demo wiring: each concept brings its own markup and mounts the same engine on it.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.WordBlocksVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:word-blocks",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

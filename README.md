@@ -53,33 +53,33 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 | `outfit-loader` | Outfit Preloader (+ Food, Fashion variants) | outfit.hellohello.is |
 | `orbit-words` | Orbit Words (+ Food, Fashion variants) | switchblade-awwwards.vercel.app |
 | `drift-footer` | Drift Footer (+ Food, Fashion variants) | floema.com |
-| `akaru-projects` | Akaru Projects Scroll | akaru.fr |
+| `akaru-projects` | Akaru Projects Scroll (+ Food, Fashion variants) | akaru.fr |
 | `c2-lenses` | C2 Lenses (+ Food, Fashion variants) | c2mtl.koki-kiko.com |
 | `zoom-field` | Zoom Field (+ Food, Fashion variants) | powerhouse-company.com |
-| `ink-comic` | Ink Comic | santionispirits.com (2D) |
+| `ink-comic` | Ink Comic (+ Food, Fashion variants) | santionispirits.com (2D) |
 | `card-helix` | Card Helix (+ Food, Fashion variants) | ebuka.marketing |
-| `press-wheels` | Press Wheels | carterogunsola.com |
+| `press-wheels` | Press Wheels (+ Food, Fashion variants) | carterogunsola.com |
 | `iso-studio` | Iso Studio (+ Food, Fashion variants) | breydaqs.com |
 | `scatter-stats` | Scatter Stats (+ Food, Fashion variants) | mobius.framer.website |
-| `screen-tornado` | Screen Tornado | yuusuke.work |
+| `screen-tornado` | Screen Tornado (+ Food, Fashion variants) | yuusuke.work |
 | `ink-logo` | Ink Logo (+ Food, Fashion variants) | neuv.fr |
 | `chip-drop` | Chip Drop (+ Food, Fashion variants) | stevenatallah.com |
 | `hold-orb` | Hold Orb (+ shape, Food, Fashion variants) | tesseract.postminimal.agency |
 | `pixel-paint` | Pixel Paint (+ Food, Fashion variants) | aidesign.guide |
-| `brush-cards` | Brush Cards | two26.studio |
+| `brush-cards` | Brush Cards (+ Food, Fashion variants) | two26.studio |
 | `scribble-path` | Scribble Path (+ Food, Fashion variants) | two26.studio |
 | `dither-trail` | Dither Trail (+ Food, Fashion variants) | lamalama.com |
 | `chevron-lock` | Chevron Lock (+ Food, Fashion variants) | sakazuki.io |
-| `flight-path` | Flight Path | cravburgers.shop |
+| `flight-path` | Flight Path (+ Food, Fashion variants) | cravburgers.shop |
 | `spiral-index` | Spiral Index (+ Food, Fashion variants) | depoluxe.xyz |
 | `ascii-morph` | ASCII Morph (+ Food, Fashion variants) | aino.agency |
 | `mist-veil` | Mist Veil (+ Food, Fashion variants) | overworldaudio.com |
 | `pack-rings` | Pack Rings (+ Food, Fashion variants) | deltacafes.com |
-| `dither-hand` | Dither Hand | astrodither.robertborghesi.is |
-| `bracket-scroll` | Bracket Scroll | obys.agency |
-| `tilt-stack` | Tilt Stack | ashleybrookecs.com |
-| `word-blocks` | Word Blocks | santalarch.com |
-| `ascii-form` | ASCII Form | romainavalle.dev |
+| `dither-hand` | Dither Hand (+ Food, Fashion variants) | astrodither.robertborghesi.is |
+| `bracket-scroll` | Bracket Scroll (+ Food, Fashion variants) | obys.agency |
+| `tilt-stack` | Tilt Stack (+ Food, Fashion variants) | ashleybrookecs.com |
+| `word-blocks` | Word Blocks (+ Food, Fashion variants) | santalarch.com |
+| `ascii-form` | ASCII Form (+ Food, Fashion variants) | romainavalle.dev |
 | `hop-block` | Hop Block (+ Food, Fashion variants) | grids.obys.agency |
 | `o-portal` | O Portal (+ Food, Fashion variants) | monks.com |
 | `split-gate` | Split Gate (+ Food, Fashion variants) | monument.tv |
@@ -103,6 +103,14 @@ Some motions ship extra concepts for other businesses, switched with a floating,
 | `tilt-stack` | Food — burger layers stack upward, the order ticket lands last · Fashion — patches land on a worn jacket's tears, a repair tag pins on |
 | `brush-cards` | Food — sauce zig-zag turns sketched menu rows into cooked items, a tray ends in an order · Fashion — dye strokes mend a 3×3 quilt for good, then it is cut into a coat |
 | `flight-path` | Food — a scooter drives a street map to your door, ETA counts down · Fashion — a needle sews round a shirt pattern, thread laid behind it, label stitched last |
+| `word-blocks` | Food — slide up the head count, named boxes drop into a stepped tower for the office · Fashion — a stockroom lift: ask for a piece, the cubbies cycle round until yours opens |
+| `dither-hand` | Food — hold to blend a shake whose cells get finer, then it is named, priced and poured · Fashion — a pedal sewing machine; rush the curve and the stitches wander |
+| `screen-tornado` | Food — pull the lever and whirl soft serve onto a cone, then top it · Fashion — twirl a skirt of remnants until the hem shows its mend |
+| `press-wheels` | Food — sides hang above, sauces ride below: hold one wheel, turn the other, dip · Fashion — two swap rails geared by value: yours turns, its match comes round |
+| `ascii-form` | Food — hold a heat lamp over a cheeseburger and serve before the cheese hits the board · Fashion — knit a jumper row by row from the chart; it unravels if you stop |
+| `bracket-scroll` | Food — scroll round 24 hours, the brackets close on a delivery slot · Fashion — run three films past the crop marks, circle three frames, get a printed spread |
+| `ink-comic` | Food — a heat slider drives a hot-sauce label wild, then the label is pressed onto the bottle · Fashion — old clothes engrave a shop credit note: hold it to the light, sign it, cut it out |
+| `akaru-projects` | Food — push a tray along a cafeteria counter that opens up hatch by hatch, the till prints the bill · Fashion — scroll runs three drawers out of a chest, your picks are laid out as a priced mending kit |
 
 ## Projects
 | Folder | Contents |

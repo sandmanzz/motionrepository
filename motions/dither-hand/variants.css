@@ -1,0 +1,167 @@
+/* Dither Hand — demo looks for the three concepts. The original's own styles are in motion.css. */
+
+body[data-variant="original"] { background: #080808; }
+
+/* ============================== FOOD — Patty Club ============================== */
+.hb { --ink: #2b1610; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #fffaf0; color: var(--ink); font: 400 16px/1.5 "Space Mono", monospace; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hb [hidden] { display: none; }
+.hb h1, .hb h2, .hb p, .hb ol { margin: 0; padding: 0; list-style: none; }
+.hb button { font: 700 16px/1.2 "Space Mono", monospace; cursor: pointer; }
+.hb button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.hb-top { position: absolute; inset: 0 0 auto; padding: 26px clamp(18px, 2.8vw, 40px); display: flex; justify-content: space-between; align-items: center; font-weight: 700; pointer-events: none; }
+.hb-logo { font: 400 23px/1 "Archivo Black", sans-serif; text-transform: uppercase; color: #d7261e; }
+
+.hb-copy { position: absolute; left: clamp(18px, 2.8vw, 40px); top: 104px; width: min(48vw, 720px); }
+.hb-copy h1, .hb-copy h2 { font: 400 clamp(56px, 8.6vw, 136px)/.86 "Archivo Black", sans-serif; letter-spacing: -.035em; text-transform: uppercase; color: #d7261e; text-wrap: balance; outline: none; }
+.hb-copy h2 { font-size: clamp(48px, 6.6vw, 104px); }
+.hb-copy p { margin-top: 24px; max-width: 34ch; }
+.hb-copy .hb-more { margin-top: 14px; font-size: 14px; }
+.hb-btn { margin-top: 24px; min-height: 54px; padding: 0 26px; border: 0; border-radius: 14px; background: #d7261e; color: #fffaf0; box-shadow: 0 5px 0 #8e1610; transition: transform .12s, box-shadow .12s; }
+.hb-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #8e1610; }
+.hb-btn:disabled { background: #2b1610; box-shadow: none; cursor: default; transform: none; }
+.hb-btn--line { background: #fff3df; color: var(--ink); box-shadow: 0 5px 0 #c9a05b; }
+.hb-btn--line:active { box-shadow: 0 1px 0 #c9a05b; }
+.hb-row { display: flex; flex-wrap: wrap; gap: 0 12px; }
+
+.hb-read { position: absolute; left: clamp(18px, 2.8vw, 40px); bottom: 24px; width: min(33vw, 500px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: end; pointer-events: none; }
+.hb-clock b { display: block; font: 400 clamp(56px, 6.2vw, 92px)/.84 "Archivo Black", sans-serif; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.hb-clock span { display: block; margin-top: 8px; font-size: 14px; }
+.hb-rpm { grid-column: 1; font-size: 14px; font-variant-numeric: tabular-nums; }
+.hb-zones { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; }
+.hb-zones li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 10px; transition: background-color .25s, color .25s; }
+.hb-zones li.is-on { background: #d7261e; color: #fffaf0; }
+
+/* the blender's own button; its place on the base comes from the model */
+.hb .hb-hold { position: absolute; left: 0; top: 0; z-index: 2; width: 112px; height: 112px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); touch-action: none; -webkit-touch-callout: none; will-change: transform; }
+.hb-hold span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #f2b705; box-shadow: 0 8px 0 #a87c00, 0 0 0 6px #2b1610; font: 400 22px/1 "Archivo Black", sans-serif; text-transform: uppercase; transform: translateY(-4px); transition: transform .1s, box-shadow .1s, opacity .3s; }
+@media (hover: hover) { .hb-hold:hover span { background: #ffc91f; } }
+.is-holding .hb-hold span { transform: translateY(3px); box-shadow: 0 1px 0 #a87c00, 0 0 0 6px #2b1610; }
+.is-pouring .hb-hold { visibility: hidden; }
+
+.hb-sticker { position: absolute; left: 0; top: 0; width: 194px; box-sizing: border-box; padding: 12px 8px 14px; background: #fffaf0; border: 3px solid #d7261e; border-radius: 12px; text-align: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.hb-sticker i { display: block; font: 700 12px/1 "Space Mono", monospace; }
+.hb-sticker b { display: block; margin: 9px 0; font: 400 22px/.95 "Archivo Black", sans-serif; text-transform: uppercase; color: #d7261e; letter-spacing: -.02em; }
+.hb-sticker span { font-size: 13px; }
+.is-served .hb-sticker { opacity: 1; }
+
+@media (max-width: 899px) {
+  .hb { font-size: 14px; line-height: 1.42; }
+  .hb-top { padding-top: 18px; }
+  .hb-logo { font-size: 20px; }
+  .hb-copy { top: 58px; right: 18px; width: auto; }
+  .hb-copy h1, .hb-copy h2 { font-size: clamp(36px, 10.4vw, 64px); }
+  .hb-copy p { margin-top: 10px; max-width: 44ch; }
+  .hb-copy[data-verdict]:not([hidden]) { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
+  .hb-copy[data-verdict] h2, .hb-copy[data-verdict] [data-note] { grid-column: 1 / -1; }
+  .hb-copy .hb-more { margin-top: 12px; font-size: 13px; }
+  .hb-btn { margin-top: 12px; min-height: 48px; }
+  .hb .hb-btn { padding: 0 14px; font-size: 14px; }
+  .hb-row { gap: 0 8px; }
+  .hb-read { bottom: 146px; left: 18px; right: 18px; width: auto; display: grid; grid-template-columns: auto 1fr; column-gap: 22px; align-items: center; }
+  .hb-clock b { font-size: 50px; min-width: 2.1em; }
+  .hb-clock span { margin-top: 4px; font-size: 12px; }
+  .hb-rpm { font-size: 13px; }
+  .hb-zones li { padding: 5px 10px; font-size: 13px; }
+  .hb .hb-hold { width: 78px; height: 78px; }
+  .hb-hold span { font-size: 16px; }
+  .hb-sticker { width: 138px; padding: 9px 6px; }
+  .hb-sticker b { font-size: 17px; margin: 6px 0; }
+  .hb-sticker i, .hb-sticker span { font-size: 11px; }
+}
+
+/* no WebGL2: no model to hang them on, so the button and the sticker get a fixed place */
+.hb.dh-nogl .hb-hold, .hb.dh-nogl .hb-sticker { left: 69%; top: 46%; transform: translate(-50%, -50%) !important; }
+@media (max-width: 899px) { .hb.dh-nogl .hb-hold, .hb.dh-nogl .hb-sticker { left: 50%; } }
+
+/* ============================== FASHION — Second Seam ============================== */
+.fp { --ink: #1f1d1b; --clay: #b5532f; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #e4dccd; color: var(--ink); font: 400 15px/1.5 "IBM Plex Mono", monospace; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fp [hidden] { display: none; }
+.fp h1, .fp h2, .fp p, .fp ol, .fp ul { margin: 0; padding: 0; list-style: none; }
+.fp button { font: 500 15px/1.2 "IBM Plex Mono", monospace; cursor: pointer; }
+.fp button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.fp-top { position: absolute; inset: 0 0 auto; padding: 24px clamp(18px, 2.8vw, 40px); display: flex; justify-content: space-between; align-items: baseline; pointer-events: none; }
+.fp-logo { font: 400 28px/1 "Instrument Serif", serif; }
+
+.fp-copy { position: absolute; left: clamp(18px, 2.8vw, 40px); top: 92px; width: min(36vw, 500px); pointer-events: none; }
+.fp-copy h1 { font: 400 clamp(60px, 7vw, 112px)/.86 "Instrument Serif", serif; letter-spacing: -.03em; text-wrap: balance; }
+.fp-copy p { margin-top: 20px; max-width: 48ch; }
+
+.fp-jobs { position: absolute; left: clamp(18px, 2.8vw, 40px); bottom: 26px; width: min(33vw, 430px); pointer-events: none; }
+.fp-jobs li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 7px 0 9px; opacity: .62; transition: opacity .3s; }
+.fp-jobs b { font-weight: 500; }
+.fp-jobs li.is-on, .fp-jobs li.is-done { opacity: 1; }
+.fp-jobs i { position: absolute; inset: auto 0 0; height: 3px; background: rgba(31, 29, 27, .18); }
+.fp-jobs em { display: block; height: 100%; background: var(--clay); transform: scaleX(0); transform-origin: 0 50%; }
+
+.fp-foot { position: absolute; right: clamp(18px, 2.8vw, 40px); bottom: 26px; width: min(29vw, 390px); display: grid; grid-template-columns: 1fr 168px; gap: 0 22px; align-items: end; pointer-events: none; }
+.fp-foot button { pointer-events: auto; }
+.fp-tip { grid-column: 1; grid-row: 1; font-size: 14px; }
+.fp-speed { grid-column: 1; grid-row: 2; }
+.fp-speed b { display: block; font: 400 60px/.9 "Instrument Serif", serif; font-variant-numeric: tabular-nums; }
+.fp-speed span { font-size: 13px; }
+.fp-gauge { grid-column: 1; grid-row: 3; position: relative; height: 8px; margin-top: 8px; background: rgba(31, 29, 27, .18); }
+.fp-gauge i { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
+.fp-gauge u { position: absolute; inset: -5px 0; border-left: 2px solid var(--ink); margin-left: -2px; transition: transform .4s cubic-bezier(.3, 0, .2, 1); }
+.is-over .fp-speed { color: #96401f; }
+.is-over .fp-gauge i { background: var(--clay); }
+
+/* a foot pedal seen from above: heel plate, ribbed toe, tips down under your foot */
+.fp-pedal { grid-column: 2; grid-row: 1 / span 3; position: relative; height: 142px; border: 0; padding: 0; background: none; color: #f7f1e4; perspective: 420px; touch-action: none; -webkit-touch-callout: none; }
+.fp-pedal::before { content: ""; position: absolute; inset: 10px 0 0; border-radius: 14px 14px 20px 20px; background: #0f0e0d; }
+.fp-pedal span { position: absolute; inset: 0 5px 9px; display: grid; align-items: end; justify-items: center; padding-bottom: 14px; border-radius: 12px 12px 18px 18px; background: linear-gradient(#0000 62%, #2a2724 62%), repeating-linear-gradient(#4a4540 0 5px, #2a2724 5px 13px); transform-origin: 50% 100%; transform: rotateX(16deg); transition: transform .14s ease-out; }
+@media (hover: hover) { .fp-pedal:hover span { background-color: #2a2724; color: #fff; } }
+.fp-pedal.is-down span { transform: rotateX(1deg) translateY(5px); }
+.fp-cut { grid-column: 2; grid-row: 1 / span 3; min-height: 64px; border: 0; background: var(--clay); color: #fff8ee; }
+
+.fp-label { position: absolute; left: clamp(18px, 2.8vw, 40px); top: 78px; width: min(38vw, 480px); box-sizing: border-box; padding: 10px 26px 24px; background: #fbf6ec; box-shadow: 0 10px 28px rgba(31, 29, 27, .22); transform-origin: 50% 0; animation: fp-hang .7s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes fp-hang { from { opacity: 0; transform: translateY(-26px) rotate(-3deg); } to { opacity: 1; transform: none; } }
+.fp-label svg { display: block; width: 100%; height: 26px; overflow: visible; }
+.fp-label path { fill: none; stroke: #d8521f; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fp-label h2 { margin-top: 6px; font: 400 44px/1 "Instrument Serif", serif; letter-spacing: -.02em; outline: none; }
+.fp-sum { display: flex; align-items: baseline; gap: 8px; }
+.fp .fp-sum { margin-top: 10px; }
+.fp-sum b { font: 400 34px/1 "Instrument Serif", serif; }
+.fp-sum span + b { margin-left: 14px; color: var(--clay); }
+.fp .fp-label ul { margin-top: 12px; border-top: 1px solid rgba(31, 29, 27, .2); font-size: 14px; }
+.fp-label li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(31, 29, 27, .2); }
+.fp .fp-label ul + p { margin-top: 12px; }
+.fp-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.fp-btn { min-height: 48px; padding: 0 18px; border: 1px solid var(--ink); background: var(--ink); color: #fbf6ec; transition: background-color .2s, color .2s; }
+.fp-btn--line { background: transparent; color: var(--ink); }
+.fp .fp-btn:disabled { background: transparent; color: var(--ink); border-color: transparent; padding: 0; cursor: default; }
+@media (hover: hover) { .fp-btn--line:hover { background: var(--ink); color: #fbf6ec; } .fp-btn:not(.fp-btn--line):not(:disabled):hover, .fp-cut:hover { background: #96401f; border-color: #96401f; } }
+
+@media (max-width: 899px) {
+  .fp { font-size: 13px; line-height: 1.42; }
+  .fp-top { padding-top: 16px; }
+  .fp-logo { font-size: 23px; }
+  .fp-copy { top: 50px; right: 18px; width: auto; }
+  .fp-copy h1 { font-size: clamp(38px, 11vw, 74px); }
+  .fp-copy p { margin-top: 8px; }
+  .fp-jobs { left: 18px; right: 18px; bottom: 276px; width: auto; display: flex; gap: 10px; }
+  .fp-jobs li { flex: 1; flex-direction: column; gap: 0; font-size: 12px; padding: 4px 0 8px; }
+  .fp-foot { left: 18px; right: 18px; bottom: 146px; width: auto; grid-template-columns: 1fr 148px; gap: 0 16px; }
+  .fp-tip { font-size: 13px; }
+  .fp-speed b { font-size: 42px; }
+  .fp-speed span { font-size: 12px; }
+  .fp-pedal { height: 118px; }
+  .fp-label { top: 52px; right: 18px; width: auto; max-width: 480px; padding: 6px 16px 14px; }
+  .fp-label svg { height: 20px; }
+  .fp-label h2 { margin-top: 2px; font-size: 32px; }
+  .fp-sum b { font-size: 26px; }
+  .fp .fp-label ul { font-size: 12.5px; margin-top: 8px; }
+  .fp-label li { padding: 3px 0; }
+  .fp .fp-label ul + p { margin-top: 8px; }
+  .fp-row { margin-top: 10px; gap: 6px; }
+  .fp .fp-btn { min-height: 44px; padding: 0 9px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-label { animation: none; }
+  .fp *, .hb * { transition: none; }
+}

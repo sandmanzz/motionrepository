@@ -6,62 +6,46 @@
   <title>Bracket Scroll — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
-    body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
-    .demo-head { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; justify-content: space-between; align-items: flex-start; padding: calc(100vw / 144); font-size: calc(100vw / 144 * 1.1); line-height: 1.2; pointer-events: none; }
-    .demo-logo { font-size: calc(100vw / 144 * 6.2); font-weight: 500; letter-spacing: -.04em; line-height: .9; }
-    .demo-side { width: calc(100vw / 144 * 30); }
-    .demo-side p { margin: calc(100vw / 144 * 4) 0 0; }
-    .demo-foot { position: fixed; right: calc(100vw / 144); bottom: calc(100vw / 144); z-index: 10; font-size: calc(100vw / 144 * 1.1); color: #c9c9c9; }
-    @media (max-width: 1023px) {
-      .demo-head { padding: 14px; font-size: 13px; }
-      .demo-logo { font-size: 40px; }
-      .demo-side, .demo-foot { display: none; }
-    }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
   </style>
 </head>
 <body>
-  <header class="demo-head">
-    <div class="demo-logo">STOCK®</div>
-    <div class="demo-side">
-      <u>Work</u>, About
-      <p>A small studio that treats every project as a case study: researched, designed and built with care.</p>
-    </div>
-    <div>Contact</div>
-  </header>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="bs" data-motion aria-label="Selected work"></section>
-  <!-- ====== MOTION: end of copy ====== -->
-
-  <div class="demo-foot">Scroll, drag or use ↑ ↓</div>
+  <!-- ====== MOTION: the engine takes any box with a size; each concept brings its own ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    var list = [
-      ["p01", "Altavilla", "Architecture", "Web Design/Dev"],
-      ["p02", "Terraco Studio", "Interior", "Identity, Web Design"],
-      ["p03", "Miko", "Product", "Creative Direction"],
-      ["p04", "Stride Lab", "Sport", "Web Design/Dev"],
-      ["p05", "Datafield", "Technology", "Web Design/Dev"],
-      ["p06", "Haute Vallée", "Fashion", "Campaign, Web Design"],
-      ["p07", "Lens Pavilion", "Culture", "Concept, Identity"],
-      ["p08", "Keynote Hall", "Events", "Web Design/Dev"],
-      ["p15", "Arunika Station", "Travel", "Creative Direction, Web Design/Dev"],
-      ["p16", "The Crest", "Real Estate", "Web Design"],
-      ["p17", "Tide", "Hospitality", "Identity"],
-      ["p18", "Fable Cave", "Entertainment", "Concept, Web Design/Dev"],
-      ["p19", "Thunder", "Music", "Campaign"],
-      ["p20", "Night Market", "Food", "Identity, Web Design"]
-    ];
-    window.bracket = BracketScroll.mount(document.querySelector("[data-motion]"), {
-      items: list.map(function (r) {
-        return { src: "assets/" + r[0] + ".webp", title: r[1], category: r[2], service: r[3], alt: r[1] };
-      })
-    });
+    // Demo wiring: each concept brings its own markup and mounts the same engine on it.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.BracketScrollVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:bracket-scroll",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

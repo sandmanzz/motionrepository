@@ -20,8 +20,10 @@ Numbers come from the source bundle (`Layout.astro…js`, `Bottom.astro…js`).
 
 ## Using it in a project
 1. Copy this folder.
-2. Paste the markup block between the `MOTION` comments from `index.html`.
+2. Paste the original's markup (the `html` of the first entry in `variants.js`).
 3. Load `motion.css` + `motion.js`, then call `DitherHand.mount(el, options)`.
+
+To use the food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css` (fashion also needs `assets/`). `switcher.*` is demo chrome.
 
 ```js
 const dh = DitherHand.mount(document.querySelector("[data-motion]"), { cell: 12, dust: 450 });
@@ -29,8 +31,26 @@ dh.seek(3.5);         // jump the scaled clock
 dh.setSpeed(4);       // base speed when not holding
 dh.hold(true);        // programmatic hold
 dh.levels();          // { hist: [5 glyph counts], bbox } for verification
+dh.setCell(6);        // dither cell in CSS px, any time (not below cellMin)
+dh.project([0, 1, 0]); // model point -> [x, y] in CSS px, to hang DOM on the model
+dh.render();          // draw one frame now (for pages that stand still)
 dh.destroy();
 ```
+
+## Variants
+Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
+
+| Variant | Concept | What changes |
+| --- | --- | --- |
+| Original (`?v=original`) | The lab hand. Hold anywhere for speed. | Rebuild of AstroDither. |
+| Food (`?v=food`) | Patty Club, "Hold to blend". The object is a glass blender with strawberries, ice and ice cream in it, on a tiled kitchen wall. The yellow button on its base is the real one. Holding runs the motor: the scaled clock is the blend timer, the speed is the rpm, the pieces ride the vortex and shrink, and the glyph cells go from 15 px to 5 px. Let go and it coasts, so you stop a little early. Under 1.5 s is Cold Fruit Salad, under 8 s The Rubble, under 14 s Strawberry Thick, then Pink Soup (a pound off). Hold again to go further, or pour it: the jug lifts, tilts and fills a cup with the name, time and price on it. | One clock value decides the texture, the picture and the product. The dither resolution carries meaning. Light page, solid shards. |
+| Fashion (`?v=fashion`) | Second Seam, "Foot on the pedal". The object is a sewing machine; a strip of cloth runs the full width under its needle. Holding is the pedal and speed is stitches a minute. The handwheel, the needle bar and the feed run on the same clock, and every whole turn places one real stitch. Three jobs: a hem (any speed), a torn pocket (under 450), an elbow patch (under 240). Over the limit the cloth slips and the stitches wander. Then you cut the strip off, and the label counts what you sewed, crooked ones included; its own seam is a sample of yours. | Horizontal layout along the cloth. The skill is feathering the hold instead of holding on. The trace you leave is the ending. |
+
+Keyboard: the blender button and the pedal take Space or Enter, held down. Losing focus lets go. A click from assistive tech counts as a one-second press. Focus moves to the result at the end, and back to the button on restart. Mouse and touch can also hold anywhere on the picture.
+
+`prefers-reduced-motion` (and browsers without WebGL2): nothing moves by itself. Each press blends 2.5 s more, or sews one whole job at the right speed. Pouring and cutting jump to their end picture.
+
+Assets: `fab-tweed.webp` is copied from `outfit-loader`; `fab-wool.webp` (from `outfit-loader`) and `fab-denim.webp` (from `pack-rings`) were cropped, evened out and mirrored into seamless tiles. The striped shirting, tiles, cutting mat and both machines are drawn in code.
 
 ## Options
 | Option | Default | Purpose |
@@ -49,6 +69,43 @@ dh.destroy();
 | `shardSize` | `2.4` | Shard geometry radius |
 | `maxDpr` | `1.5` | Pixel-ratio cap |
 | `colors` | see `motion.js` | `border`, `grey`, `pink`, `purple`, `bg` as `[r,g,b]` 0–255 |
+| `scene` | the hand | Another model, see below |
+| `palette` | from `colors` | One entry per material: `{ border, paper, line, mid, fill }` as `[r,g,b]`; `null` leaves that part of the cell see-through |
+| `layers` | `[]` | `{ canvas, rect: [x, y, w, h], dirty }` in CSS px, drawn behind the model and smeared with it. Set `dirty = true` after repainting the canvas |
+| `fit` | hand framing | `({ w, h, unit }) → { scale, x, y, streak }` in world units (`unit` = world units per CSS px), read every frame, so it can also move the camera. `streak` 0–1 calms the barrel blur |
+| `yaw` / `pitch` | steady turn / `0` | `yaw(elapsed) → radians`; camera tilt in radians |
+| `cellMin` | `cell` | Smallest cell `setCell()` may ask for |
+| `baseSpeed` | `1` | Clock speed when nobody holds |
+| `holdRate` | `[.02, .6]` | Climb of the target per 60 fps frame while held: below 4x, above 8x |
+| `holdTime` / `releaseTime` | `1` / `1` | Smooth time of the clock while held and while easing back (s) |
+| `input` | `true` | `false`: the page decides what counts as holding and calls `hold()` |
+| `onFrame` | – | `(dt, state)` after the clock moved, before drawing |
+| `shard` | octahedron wire | `{ verts: [x, y, z, shade, …], cull }`, solid triangles |
+| `dustColors` / `dustBox` | random / `[8, 6]` | Shard colours; half width and height they spread over |
+| `streakGain` | `.45` | Extra barrel strength per 1x of speed |
+| `wireColor` | over-bright grey | `[r,g,b]` |
+
+`bloom: 0` skips the bloom passes. Use it on light pages, where the whole background would pass as bright.
+
+### Swapping the model
+```js
+DitherHand.mount(el, {
+  scene: {
+    declare: "uniform float uOpen;\n",               // uniforms, shared with `place`
+    glsl: "float map(vec3 p){ return rbox(p, vec3(.4), .05); }\n" +   // signed distance; smin, cap, rbox are there
+          "float material(vec3 p){ return 0.; }\n",  // index into `palette`
+    uniforms: () => ({ uOpen: open }),               // read every frame
+    wire: new Float32Array(DitherHand.wire.box([0, 0, 0], [.4, .4, .4], 0)),   // [x, y, z, part] line vertices
+    place: "vec3 place(vec3 p, float part){ return p; }\n",                   // optional: move wire parts
+    bounds: [[-.5, -.5, -.5], [.5, .5, .5]],         // rays only march in here
+    steps: 72, ambient: .66,                         // optional
+    glass: null                                      // optional: material index; needs `float glass(vec3 p)`
+  },
+  palette: [{ border: [..], paper: [..], line: [..], mid: [..], fill: [..] }]
+});
+```
+`DitherHand.wire` builds lines for `capsule`, `box`, `lathe` (surface of revolution) and `lines`. With `glass`, a ray that hits nothing solid tests a second shape and shows only its rim, so contents stay visible inside it.
+
 
 Markup hooks: `[data-dh-canvas]`, `[data-dh-timer]`, `[data-dh-speed]` (button cycling the base speed), `[data-dh-speed-value]`.
 
@@ -58,4 +115,5 @@ Markup hooks: `[data-dh-canvas]`, `[data-dh-timer]`, `[data-dh-speed]` (button c
 - **Lighting** is tuned so the glyph mix matches the screenshot (mostly purple + outlined squares); the source's physical point-light values give a much darker result on our material.
 - Left out: the mouse fluid simulation (it only adds a dither ripple trail — see `dither-trail` for that), the audio kick reactivity, and the "slow" hint ribbon at high speed.
 - Speed button: in the source it only matters on touch devices; here it sets the base speed everywhere.
-- Reduced motion: renders one still frame at 0.35x scale, no loop and no hold.
+- Reduced motion: the original renders one still frame at 0.35x scale, no loop and no hold.
+- Cell borders are never thinner than one device pixel, so small cells keep their grid.

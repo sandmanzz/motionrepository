@@ -11,7 +11,12 @@
  * Scrolling into the bio pops a bust out of the fog that turns and follows the
  * cursor; the bio lines rise, and hovered letters drop off the page.
  *
- * AsciiForm.mount(root, options) -> { destroy, ripple, skipIntro, state, cells }
+ * Another scene can replace all of that: `scene: { glsl, glyph, uniforms }` swaps the ray-cast scene and
+ * the melt for the caller's own GLSL and keeps the camera, material, ramp, lens, wake and shockwaves.
+ *
+ * AsciiForm.mount(root, options) -> { destroy, ripple, skipIntro, state, cells,
+ *                                     setLight, update, invalidate, wake, toWorld, toScreen }
+ * AsciiForm.pose(rx, ry, spin, face) -> { m, inv } rotation matrices (column-major) for a scene's uniforms
  */
 (function (global) {
   "use strict";
@@ -41,7 +46,14 @@
     figureOnMobile: false,   // the source drops the figure under 1024px
     intro: true,             // loader + dissolve reveal + zoom
     ink: null,               // glyph colour [r,g,b] 0-255; null = read --af-ink from CSS
-    maxDpr: 2
+    maxDpr: 2,
+    rowStep: 2,              // scene rows per character row
+    originX: null,           // x of column 0 in px; null = the source's -W * sceneScale / 10
+    lightDecay: 10,          // falloff exponent of the point light
+    rampSteps: null,         // density steps; null = ramp.length - 1 (a bigger atlas can hold several glyph sets)
+    drawGlyph: null,         // fn(ctx, i, w, h): draw atlas cell i instead of ramp[i]
+    scene: null,             // { glsl, glyph, uniforms() }: a custom scene, see README "Custom scenes"
+    onFrame: null            // fn(dt, t, { melt, idle, x, y, amount }) before each frame, dt in s; return true to force a render
   };
 
   // ---------- easing (GSAP names) ----------
@@ -59,7 +71,10 @@
   // ---------- shaders ----------
   var FULL_VS = "#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}";
 
-  var SCENE_FS = [
+  function glslFloat(v) { return v % 1 ? String(v) : v + "."; }
+
+  // uniforms and maths shared by the built-in scene and custom ones
+  function sceneCommon(o) { return [
     "#version 300 es",
     "precision highp float;",
     "uniform vec2 uRes; uniform float uAspect, uTanH, uTime;",
@@ -83,7 +98,7 @@
     "float shade(vec3 P, vec3 N, float base){",
     "  vec3 V=normalize(-P); if(dot(N,V)<0.) N=-N;",
     "  vec3 Lv=uLight-P; float d=length(Lv); vec3 L=Lv/d;",
-    "  float att=1./max(pow(d,10.),.01); float cut=clamp(1.-pow(d/100.,4.),0.,1.); att*=cut*cut;",
+    "  float att=1./max(pow(d," + glslFloat(o.lightDecay) + "),.01); float cut=clamp(1.-pow(d/100.,4.),0.,1.); att*=cut*cut;",
     "  float NL=clamp(dot(N,L),0.,1.); vec3 H=normalize(L+V);",
     "  float NH=clamp(dot(N,H),0.,1.), NV=clamp(dot(N,V),1e-3,1.), VH=clamp(dot(V,H),0.,1.);",
     "  float a2=.0625; float den=NH*NH*(a2-1.)+1.; float D=a2/(3.14159265*den*den);",
@@ -96,7 +111,10 @@
     "float sdE(vec3 p,vec3 r){float k0=length(p/r);float k1=length(p/(r*r));return k0*(k0-1.)/k1;}",
     "float sdC(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}",
     "float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}",
-    "float smax(float a,float b,float k){return -smin(-a,-b,k);}",
+    "float smax(float a,float b,float k){return -smin(-a,-b,k);}"
+  ]; }
+
+  var BUILTIN_SCENE = [
     // a plinth bust, about 0.95 units tall, origin near the collar
     "float bust(vec3 p){",
     "  vec3 q=vec3(abs(p.x),p.y,p.z);",
@@ -148,9 +166,24 @@
     "  }",
     "  o=vec4(col,1.);",
     "}"
-  ].join("\n");
+  ];
 
-  var GLYPH_VS = function (nRip, nTrail) {
+  // a custom scene gets the ray and the cell's position in CSS px, and returns
+  // (paper: 1 = empty cell .. 0 = densest glyph, then three free channels for its glyph hook)
+  function sceneFS(o) {
+    return sceneCommon(o).concat(o.scene ? [
+      "uniform vec2 uView, uTexel;",
+      o.scene.glsl,
+      "void main(){",
+      "  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)*uTexel;",
+      "  vec2 ndc=vec2(px.x/uView.x*2.-1.,1.-px.y/uView.y*2.);",
+      "  o=clamp(scene(normalize(vec3(ndc.x*uTanH*uAspect,ndc.y*uTanH,-1.)),px),0.,1.);",
+      "}"
+    ] : BUILTIN_SCENE).join("\n");
+  }
+
+  var GLYPH_VS = function (nRip, nTrail, o) {
+    var custom = o.scene;
     return [
       "#version 300 es",
       "precision highp float; precision highp int;",
@@ -159,14 +192,20 @@
       "uniform vec3 uPointer; uniform float uWobble, uMelt, uTime;",
       "uniform vec4 uRipples[" + nRip + "]; uniform vec3 uTrail[" + nTrail + "];",
       "out vec2 vUv; out float vAlpha;",
-      "float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}",
+      "float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}"
+    ].concat(custom ? ["uniform vec3 uColor; out vec3 vTint;", custom.glyph] : [], [
       "void main(){",
       "  int id=gl_InstanceID; vec2 aCell=vec2(float(id%uCols),float(id/uCols));",
       "  int vi=gl_VertexID; vec2 corner=vec2(float(vi==1||vi==4||vi==5),float(vi==2||vi==3||vi==5));",
       // only every other scene row becomes characters (row 0 = top)
-      "  ivec2 st=ivec2(int(aCell.x),uSceneSize.y-1-int(aCell.y)*2);",
+      "  ivec2 st=ivec2(int(aCell.x),uSceneSize.y-1-int(aCell.y)*" + o.rowStep + ");"
+    ], custom ? [
+      "  vec4 s=texelFetch(tScene,clamp(st,ivec2(0),uSceneSize-1),0);",
+      "  float brightness=s.r;"
+    ] : [
       "  vec3 color=texelFetch(tScene,clamp(st,ivec2(0),uSceneSize-1),0).rgb;",
-      "  float brightness=dot(color,vec3(.2126,.7152,.0722));",
+      "  float brightness=dot(color,vec3(.2126,.7152,.0722));"
+    ], [
       "  float idx=floor((1.-brightness)*uMaxIdx);",
       "  vec2 cellPos=vec2(uInitialX+aCell.x*uCharSpace,aCell.y*uLineHeight);",
       "  vec2 offset=vec2(sin(cellPos.y*.02+uTime*5.)*uWobble,0.);",
@@ -181,20 +220,23 @@
       "  offset+=tp*tf*48.;",
       // click shockwaves
       "  for(int i=0;i<" + nRip + ";i++){ vec4 r=uRipples[i]; if(r.w<=0.) continue; vec2 d=cellPos-r.xy; float len=max(length(d),1.);",
-      "    float band=(len-r.z)/60.; if(abs(band)<1.){ float w=(1.-band*band)*r.w; offset+=d/len*w*14.; boost+=w*5.; } }",
+      "    float band=(len-r.z)/60.; if(abs(band)<1.){ float w=(1.-band*band)*r.w; offset+=d/len*w*14.; boost+=w*5.; } }"
+    ], custom ? [] : [
       // idle melt
       "  if(uMelt>0.){ float c=hash(vec2(aCell.x,7.)); float drip=(.25+.75*c*c)*(.3+cellPos.y/uScreen.y);",
-      "    offset.y+=uMelt*drip*260.; offset.x+=sin(uTime*2.+aCell.x*.3)*uMelt*3.; }",
+      "    offset.y+=uMelt*drip*260.; offset.x+=sin(uTime*2.+aCell.x*.3)*uMelt*3.; }"
+    ], [
       "  vAlpha=1.;",
       "  if(idx<.5&&boost>0.){ vAlpha=smoothstep(0.,1.,boost); idx=min(uMaxIdx,ceil(boost)); }",
       "  else if(idx<.5&&tf>0.){ vAlpha=smoothstep(0.,.45,tf); idx=4.; }",
-      "  else { idx=min(uMaxIdx,idx+floor(boost+.5)); }",
+      "  else { idx=min(uMaxIdx,idx+floor(boost+.5)); }"
+    ], custom ? ["  vTint=uColor; glyph(aCell,cellPos,s,offset,idx,vAlpha,vTint);"] : [], [
       "  vUv=vec2((idx+corner.x)/uCharCount,corner.y);",
       "  vec2 p=cellPos+offset-uCellOrigin+corner*uCell;",
       "  gl_Position=vec4(p.x/uScreen.x*2.-1.,1.-p.y/uScreen.y*2.,0.,1.);",
       "  if(idx<.5) gl_Position=vec4(2.,2.,2.,1.);",
       "}"
-    ].join("\n");
+    ]).join("\n");
   };
 
   var GLYPH_FS = [
@@ -205,14 +247,36 @@
     "void main(){ float a=texture(tAtlas,vUv).a*vAlpha; o=vec4(uColor*a,a); }"
   ].join("\n");
 
+  // same, with the colour chosen per glyph by the custom scene
+  var TINT_FS = GLYPH_FS.replace("uniform vec3 uColor;", "in vec3 vTint;").replace("uColor*a", "vTint*a");
+
   var N_RIP = 4, N_TRAIL = 24;
+
+  // ---------- rotations (column-major 3x3) ----------
+  function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }
+  function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }
+  function mul(a, b) {
+    var r = new Array(9);
+    for (var c = 0; c < 3; c++) for (var rr = 0; rr < 3; rr++) {
+      r[c * 3 + rr] = a[rr] * b[c * 3] + a[3 + rr] * b[c * 3 + 1] + a[6 + rr] * b[c * 3 + 2];
+    }
+    return r;
+  }
+  function transpose(m) { return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]; }
+  // Euler XYZ (z = 0), then the model's own spin about its vertical axis. `face` turns the whole pose first:
+  // -atan(x / -z) squares an off-centre model to the camera, which otherwise sees it leaning over
+  function pose(rx, ry, spin, face) {
+    var m = mul(mul(rotX(rx), rotY(ry)), rotY(spin || 0));
+    if (face) m = mul(rotY(face), m);
+    return { m: m, inv: transpose(m) };
+  }
 
   function mount(root, options) {
     var o = Object.assign({}, DEFAULTS, options);
     var reduced = global.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var motion = !reduced;
     var ramp = Array.from(o.ramp);
-    var maxIdx = ramp.length - 1;
+    var maxIdx = o.rampSteps || ramp.length - 1;
     var listeners = [];
     var raf = 0, destroyed = false;
     function on(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); listeners.push([t, ev, fn, opt]); }
@@ -274,15 +338,34 @@
         return s;
       }
       var p = gl.createProgram();
-      gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+      var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+      gl.attachShader(p, v); gl.attachShader(p, f);
       gl.linkProgram(p);
+      gl.deleteShader(v); gl.deleteShader(f);                  // freed together with the program
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-      var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-      for (var i = 0; i < n; i++) { var info = gl.getActiveUniform(p, i); u[info.name.replace(/\[0\]$/, "")] = gl.getUniformLocation(p, info.name); }
-      return { p: p, u: u };
+      var u = {}, types = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (var i = 0; i < n; i++) {
+        var info = gl.getActiveUniform(p, i), name = info.name.replace(/\[0\]$/, "");
+        u[name] = gl.getUniformLocation(p, info.name); types[name] = info.type;
+      }
+      return { p: p, u: u, types: types };
     }
-    var scenePrg = compile(FULL_VS, SCENE_FS);
-    var glyphPrg = compile(GLYPH_VS(N_RIP, N_TRAIL), GLYPH_FS);
+    // a custom scene's values go to whichever of the two programs uses them (float, vec2-4, mat3 and arrays)
+    function setCustom(prg, values) {
+      for (var name in values) {
+        var loc = prg.u[name], v = values[name];
+        if (!loc) continue;
+        switch (prg.types[name]) {
+          case gl.FLOAT: if (typeof v === "number") gl.uniform1f(loc, v); else gl.uniform1fv(loc, v); break;
+          case gl.FLOAT_VEC2: gl.uniform2fv(loc, v); break;
+          case gl.FLOAT_VEC3: gl.uniform3fv(loc, v); break;
+          case gl.FLOAT_VEC4: gl.uniform4fv(loc, v); break;
+          case gl.FLOAT_MAT3: gl.uniformMatrix3fv(loc, false, v); break;
+        }
+      }
+    }
+    var scenePrg = compile(FULL_VS, sceneFS(o));
+    var glyphPrg = compile(GLYPH_VS(N_RIP, N_TRAIL, o), o.scene ? TINT_FS : GLYPH_FS);
     var vao = gl.createVertexArray();
 
     var sceneTex = gl.createTexture(), fbo = gl.createFramebuffer();
@@ -303,7 +386,13 @@
       c.width = o.cell[0] * ramp.length * ad; c.height = o.cell[1] * ad;
       x.setTransform(ad, 0, 0, ad, 0, 0);
       x.font = o.glyphFont; x.fillStyle = "#fff";
-      for (var i = 0; i < ramp.length; i++) x.fillText(ramp[i], i * o.cell[0] + o.cellOrigin[0], o.cellOrigin[1]);
+      for (var i = 0; i < ramp.length; i++) {
+        if (!o.drawGlyph) { x.fillText(ramp[i], i * o.cell[0] + o.cellOrigin[0], o.cellOrigin[1]); continue; }
+        x.save(); x.translate(i * o.cell[0], 0);
+        x.beginPath(); x.rect(0, 0, o.cell[0], o.cell[1]); x.clip();   // no bleeding into the neighbour cell
+        o.drawGlyph(x, i, o.cell[0], o.cell[1]);
+        x.restore();
+      }
       texParams(atlasTex, gl.LINEAR, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
@@ -340,7 +429,9 @@
     var maskAspect = o.maskSize[0] / o.maskSize[1];
     var fontsReady = (document.fonts && document.fonts.ready) || Promise.resolve();
     var maskReady;
-    if (o.mask) {
+    if (o.scene) {
+      maskReady = fontsReady;                                  // nothing samples the mask
+    } else if (o.mask) {
       maskReady = new Promise(function (res) {
         var img = new Image();
         img.onload = function () { maskAspect = img.naturalWidth / img.naturalHeight; o.maskSize = [img.naturalWidth, img.naturalHeight]; uploadMask(img); res(); };
@@ -369,7 +460,7 @@
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
       sceneW = Math.ceil(W * o.sceneScale); sceneH = Math.ceil(H * o.sceneScale);
-      cols = sceneW; rows = Math.ceil(sceneH / 2);
+      cols = sceneW; rows = Math.ceil(sceneH / o.rowStep);
       texParams(sceneTex, gl.NEAREST, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, sceneW, sceneH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -474,30 +565,25 @@
       }
     }
 
-    function rotX(a) { var c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }  // column-major
-    function rotY(a) { var c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }
-    function mul(a, b) {
-      var r = new Array(9);
-      for (var c = 0; c < 3; c++) for (var rr = 0; rr < 3; rr++) {
-        r[c * 3 + rr] = a[rr] * b[c * 3] + a[3 + rr] * b[c * 3 + 1] + a[6 + rr] * b[c * 3 + 2];
-      }
-      return r;
-    }
-    function transpose(m) { return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]; }
-
     // ---------- frame ----------
-    var lastT = now();
+    var lastT = now(), info = { melt: 0, idle: false, x: 0, y: 0, amount: 0 };
     function frame() {
       raf = requestAnimationFrame(frame);
       var t = now(), dt = Math.min(64, t - lastT); lastT = t;
       var k = dt / 16.667; // source runs these per 60 fps tick
       frameNo++;
       stepTweens(t);
+      var force = false;
+      if (o.onFrame) {
+        info.melt = melt.v; info.idle = melting; info.x = mouse.ex; info.y = mouse.ey; info.amount = pointerAmount;
+        force = o.onFrame(dt / 1000, t, info) === true;
+        if (destroyed) return;
+      }
       text.step(t);
 
       // scroll-driven triggers
       var sy = global.scrollY;
-      if (hero.armed) { if (sy <= heroTriggerEnd) showHero(); else hideHero(); }
+      if (hero.armed && !o.scene) { if (sy <= heroTriggerEnd) showHero(); else hideHero(); }
       if (introEl && sy >= romoStart && sy <= romoEnd) showRomo(); else hideRomo();
       var tp = clamp(sy / H, 0, 1), titleOp = 1 - E.power1Out(tp);
       for (var i = 0; i < heroTitles.length; i++) heroTitles[i].style.opacity = titleOp.toFixed(3);
@@ -520,14 +606,14 @@
         // light follows the cursor in the hero, and flares while the plane is still zoomed in
         var a = mouse.ex / W - 0.5, s = mouse.ey / H - 0.5;
         var base = baseScale(mobile), u = clamp((zoom.scale - base) / (o.introScale - base), 0, 1), d = Math.sqrt(u);
-        if (hero.shown) {
+        if (hero.shown && !o.scene) {
           var lx = (o.light[0] + a * 0.5) + (0.4 - (o.light[0] + a * 0.5)) * d;
           var ly = (o.light[1] - s * 0.5) + (0.4 - (o.light[1] - s * 0.5)) * d;
           var lr = 1 - Math.pow(1 - (0.03 + d * 0.2), k);
           light.x += (lx - light.x) * lr; light.y += (ly - light.y) * lr; light.z += (o.light[2] - light.z) * lr;
         }
         var li = o.lightIntensity * (1 + (hero.shown ? Math.min(1, pointerAmount) * 0.4 : 0) + d * 2.5);
-        light.i += (li - light.i) * (1 - Math.pow(1 - (li > light.i ? 0.08 : 0.02), k));
+        if (!o.scene) light.i += (li - light.i) * (1 - Math.pow(1 - (li > light.i ? 0.08 : 0.02), k));
         // the bust turns slowly and leans toward the cursor
         romo.ry += (a * 0.9 - romo.ry) * (1 - Math.pow(0.92, k));
         romo.rx += (s * 0.5 - romo.rx) * (1 - Math.pow(0.92, k));
@@ -536,10 +622,10 @@
         lastScrollY = sy;
         for (var r = ripples.length - 1; r >= 0; r--) if ((t - ripples[r].start) / 1000 > 1.6) ripples.splice(r, 1);
         // idle: render every other frame (source)
-        if (t - lastActivity > 2000 && !ripples.length && frameNo % 2) return;
+        if (!force && t - lastActivity > 2000 && !ripples.length && frameNo % 2) return;
         render(t);
       } else {
-        if (tweens.length || dirty || sy !== lastScrollY) { lastScrollY = sy; render(t); }
+        if (force || tweens.length || dirty || sy !== lastScrollY) { lastScrollY = sy; render(t); }
       }
     }
 
@@ -562,13 +648,15 @@
       var romoOn = figureAllowed() && romo.z < -0.5 && romo.z > -20;
       gl.uniform1f(U.uRomoOn, romoOn ? 1 : 0);
       if (romoOn) {
-        var rootR = mul(rotX(romo.rx), rotY(romo.ry));          // Euler XYZ (z = 0)
-        var full = mul(rootR, rotY(romo.spin));                 // model spins about its vertical axis
-        var inv = transpose(full);
-        for (var i = 0; i < 9; i++) romoInv[i] = inv[i];
+        romoInv.set(pose(romo.rx, romo.ry, romo.spin).inv);
         gl.uniformMatrix3fv(U.uRomoInv, false, romoInv);
         gl.uniform3f(U.uRomoPos, mobile ? 0 : o.figureX, 0, romo.z);
         gl.uniform1f(U.uFigAlbedo, o.figureAlbedo);
+      }
+      var custom = o.scene ? o.scene.uniforms() : null;
+      if (custom) {
+        gl.uniform2f(U.uView, W, H); gl.uniform2f(U.uTexel, 1 / o.sceneScale, 1 / o.sceneScale);
+        setCustom(scenePrg, custom);
       }
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -584,7 +672,7 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(U.tAtlas, 1);
       gl.uniform1i(U.uCols, cols); gl.uniform2i(U.uSceneSize, sceneW, sceneH);
       gl.uniform2f(U.uScreen, W, H); gl.uniform2f(U.uCell, o.cell[0], o.cell[1]); gl.uniform2f(U.uCellOrigin, o.cellOrigin[0], o.cellOrigin[1]);
-      gl.uniform1f(U.uInitialX, -W * o.sceneScale / 10); gl.uniform1f(U.uCharSpace, o.charSpace); gl.uniform1f(U.uLineHeight, o.lineHeight);
+      gl.uniform1f(U.uInitialX, o.originX == null ? -W * o.sceneScale / 10 : o.originX); gl.uniform1f(U.uCharSpace, o.charSpace); gl.uniform1f(U.uLineHeight, o.lineHeight);
       gl.uniform1f(U.uMaxIdx, maxIdx); gl.uniform1f(U.uCharCount, ramp.length);
       gl.uniform3f(U.uPointer, mouse.ex, mouse.ey, motion ? pointerAmount : 0);
       gl.uniform1f(U.uWobble, motion ? scrollVel : 0); gl.uniform1f(U.uMelt, motion ? melt.v : 0);
@@ -602,6 +690,7 @@
       }
       gl.uniform3fv(U.uTrail, trailArr);
       gl.uniform3f(U.uColor, ink[0] / 255, ink[1] / 255, ink[2] / 255);
+      if (custom) setCustom(glyphPrg, custom);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, cols * rows);
     }
 
@@ -612,6 +701,7 @@
     var loader = q("[data-af-loader]");
     var introDone = Promise.resolve();
     function runIntro() {
+      if (o.scene) return;                                     // a custom scene stages its own entrance
       if (!loader) { zoomIn(); return; }
       if (!motion || !o.intro) {
         loader.parentNode && loader.classList.add("is-done");
@@ -755,6 +845,19 @@
         if (loader) loader.classList.add("is-done");
         dirty = true;
       },
+      // --- for custom scenes: the light is the caller's, and px <-> scene units keep DOM and glyphs in register
+      setLight: function (x, y, z, i) { light.x = x; light.y = y; light.z = z; if (i != null) light.i = i; dirty = true; },
+      update: function (opts) { Object.assign(o, opts); measure(); },
+      invalidate: function () { dirty = true; },
+      wake: mark,                                              // counts as input: holds the idle melt off
+      toWorld: function (px, py, z) {
+        var h = Math.tan(o.fov * Math.PI / 360) * -z;
+        return [(px / W * 2 - 1) * h * W / H, (1 - py / H * 2) * h, z];
+      },
+      toScreen: function (p) {
+        var h = Math.tan(o.fov * Math.PI / 360) * -p[2];
+        return [(p[0] / (h * W / H) + 1) / 2 * W, (1 - p[1] / h) / 2 * H];
+      },
       state: function () {
         return {
           W: W, H: H, cols: cols, rows: rows, sceneW: sceneW, sceneH: sceneH,
@@ -777,7 +880,7 @@
           var y = sceneH - 1 - r * 2, line = "";
           for (var c = 0; c < cols; c++) {
             var i = (y * sceneW + c) * 4;
-            var l = (px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722) / 255;
+            var l = (o.scene ? px[i] : px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722) / 255;
             var idx = Math.floor((1 - l) * maxIdx);
             hist[idx]++; line += ramp[idx];
           }
@@ -921,5 +1024,5 @@
     };
   }
 
-  global.AsciiForm = { mount: mount };
+  global.AsciiForm = { mount: mount, pose: pose };
 })(window);

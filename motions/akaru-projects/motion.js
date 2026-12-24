@@ -11,7 +11,10 @@
  * Performance: all measurements are read once in measure() (resize/font load). The per-frame loop only
  * reads scrollY and then WRITES transforms — no layout reads mid-frame (no layout thrash).
  *
- * AkaruProjects.mount(root, options) → { destroy }
+ * AkaruProjects.mount(root, options) → { seek, destroy }
+ *
+ * The maths of the timeline is also exported on its own (ease, seg, lerp, catchUp, arrive, corner, follow), so
+ * another layout can run the same accordion on either axis, with any number of panels and from any input.
  */
 (function (global) {
   "use strict";
@@ -26,6 +29,51 @@
   function seg(t, a, d, e) { var p = clamp01((t - a) / d); return e ? e(p) : p; }
   function lerp(a, b, p) { return a + (b - a) * p; }
   function px(v) { return Math.round(v * 10) / 10; }
+
+  /* ---------- the accordion, free of markup ----------
+   * `ft` counts the panels that have arrived. Every panel starts moving at once and each has its own distance and its
+   * own time, so the later ones start tucked under or over their neighbours and catch up faster. */
+  function catchUp(from, ft, by) { return by > 0 ? lerp(from, 0, clamp01(ft / by)) : 0; }
+
+  /* the picture of panel i: it grows, drops (in rem, 1/144 of the screen width) and zooms out until its panel is in place */
+  var PICTURE = [[0.6, 5, 1.4], [0.4, 25, 1.6], [0.2, 35, 1.8]];         // later panels reuse the last row
+  function arrive(ft, i) {
+    var p = clamp01(ft / (i + 1)), from = PICTURE[Math.min(i, PICTURE.length - 1)];
+    return { p: p, scale: lerp(from[0], 1, p), drop: lerp(from[1], 0, p), zoom: lerp(from[2], 1, p) };
+  }
+
+  /* the whole scene shrinking into its transform-origin corner, d units long from t = a */
+  function corner(t, a, d, to) { return lerp(1, to, seg(t, a, d, ease.p1InOut)); }
+
+  /* Smoothed value that chases target() and calls render(value) only when it changed.
+   * smooth = lerp per frame at 60 fps, frame-rate independent (1 = none). tick(dt) runs on every frame, before the step. */
+  function follow(o) {
+    var cur = o.start != null ? o.start : o.target(), last = NaN, prev = 0, raf = 0;
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (o.skip && o.skip()) return;
+      var dt = prev ? Math.min(100, now - prev) : 16.7; prev = now;
+      if (o.tick) o.tick(dt / 1000);
+      var tg = o.target();
+      if (o.smooth >= 1) cur = tg;
+      else {
+        cur += (tg - cur) * (1 - Math.pow(1 - o.smooth, dt / 16.7));
+        if (Math.abs(tg - cur) < 0.0002) cur = tg;
+      }
+      if (Math.abs(cur - last) < 0.00005) return; // idle → write nothing
+      last = cur;
+      o.render(cur);
+    }
+    raf = requestAnimationFrame(frame);
+    return {
+      value: function () { return cur; },
+      jump: function (v) { cur = last = v; o.render(v); },
+      invalidate: function () { last = NaN; },
+      stop: function () { cancelAnimationFrame(raf); }
+    };
+  }
+
+  var TUCK = [0, -31, -87];   // vw the panels start tucked over their neighbour
 
   var DEFAULTS = {
     units: 14,     // timeline length used (0 → 14)
@@ -82,7 +130,7 @@
       var c = $(".ak__featContent");
       M.u = c ? c.offsetHeight : M.h * 0.34;
       F.forEach(function (f) { f.left = f.el.offsetLeft; });
-      last = -1; // force re-render
+      if (loop) loop.invalidate();
     }
 
     /* ---------- intro on load ---------- */
@@ -100,17 +148,15 @@
       // accordion 3 units, linear inside — but its progress runs with power3.out (measured from the original site:
       // the panel is almost done when the track is only 65% through)
       var ft = ease.p3Out(clamp01(t / 5)) * 3;
-      var sc = lerp(1, 0.5, seg(t, 5, 3, ease.p1InOut));                     // 5–8 scale to 0.5
+      var sc = corner(t, 5, 3, 0.5);                                   // 5–8 scale to 0.5
       for (var i = 0; i < F.length; i++) {
         var f = F[i];
-        var x = i === 1 ? lerp(-31, 0, clamp01(ft)) * M.vw
-              : i === 2 ? lerp(-87, 0, clamp01(ft / 2)) * M.vw : 0;
+        var x = catchUp(TUCK[i], ft, i) * M.vw;
         f.el.style.transform = "translate3d(" + px(x) + "px,0,0) scale(" + sc.toFixed(4) + ")";
 
-        var p = clamp01(ft / (i + 1));
-        var s0 = [0.6, 0.4, 0.2][i], y0 = [5, 25, 35][i], k0 = [1.4, 1.6, 1.8][i];
-        f.img.style.transform = "translate3d(0," + px(lerp(y0, 0, p) * M.rem) + "px,0) scale(" + lerp(s0, 1, p).toFixed(4) + ")";
-        f.pic.style.transform = "scale(" + lerp(k0, 1, p).toFixed(4) + ")";
+        var pic = arrive(ft, i), p = pic.p;
+        f.img.style.transform = "translate3d(0," + px(pic.drop * M.rem) + "px,0) scale(" + pic.scale.toFixed(4) + ")";
+        f.pic.style.transform = "scale(" + pic.zoom.toFixed(4) + ")";
         if (i === 2) {
           f.bg.style.transform = "scaleX(" + lerp(0.2, 1, p).toFixed(4) + ")";
           var sx = "translate3d(" + px(lerp(-70, 0, p) * M.rem) + "px,0,0)";
@@ -141,40 +187,26 @@
     }
 
     /* ---------- loop: read scrollY → lerp → write ---------- */
-    var cur = 0, last = -1, prev = 0, raf = 0, alive = true;
+    var loop = null;
     function target() { return clamp01((win.scrollY - M.top) / M.span) * o.units; }
-    function frame(now) {
-      if (!alive) return;
-      raf = requestAnimationFrame(frame);
-      if (M.mobile) return;
-      var dt = prev ? Math.min(100, now - prev) : 16.7; prev = now;
-      var tg = target();
-      if (reduced || o.smooth >= 1) cur = tg;
-      else {
-        cur += (tg - cur) * (1 - Math.pow(1 - o.smooth, dt / 16.7));
-        if (Math.abs(tg - cur) < 0.0002) cur = tg;
-      }
-      if (Math.abs(cur - last) < 0.00005) return; // idle → write nothing
-      last = cur;
-      render(cur);
-    }
 
     var rszT = 0;
     function onResize() { clearTimeout(rszT); rszT = setTimeout(measure, 80); }
 
     measure();
-    cur = M.mobile ? 0 : target();
+    loop = follow({
+      target: target, render: render, start: M.mobile ? 0 : target(),
+      smooth: reduced ? 1 : o.smooth, skip: function () { return M.mobile; }
+    });
     win.addEventListener("resize", onResize);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     win.addEventListener("load", measure);
-    raf = requestAnimationFrame(frame);
 
     return {
       // render directly at unit t (0..units) without smoothing — for debugging / external control
-      seek: function (t) { if (!M.mobile) { cur = last = t; render(t); } },
+      seek: function (t) { if (!M.mobile) loop.jump(t); },
       destroy: function () {
-        alive = false;
-        cancelAnimationFrame(raf);
+        loop.stop();
         clearTimeout(rszT);
         win.removeEventListener("resize", onResize);
         win.removeEventListener("load", measure);
@@ -184,5 +216,9 @@
     };
   }
 
-  global.AkaruProjects = { mount: mount };
+  global.AkaruProjects = {
+    mount: mount,
+    ease: ease, clamp01: clamp01, seg: seg, lerp: lerp, px: px,
+    catchUp: catchUp, arrive: arrive, corner: corner, follow: follow
+  };
 })(window);

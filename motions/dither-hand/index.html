@@ -5,29 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dither Hand — Stock Motion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;700&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="motion.css">
-  <style>html, body { margin: 0; background: #080808; }</style>
+  <link rel="stylesheet" href="switcher.css">
+  <link rel="stylesheet" href="variants.css">
+  <style>
+    html, body { margin: 0; }
+    body { transition: opacity .25s; }
+    body.is-swapping { opacity: 0; }
+  </style>
 </head>
 <body>
-
-  <!-- ====== MOTION: start copying here ====== -->
-  <section class="dh" data-motion aria-label="Rotating dithered hand in a warp field. Hold to speed up.">
-    <canvas class="dh-canvas" data-dh-canvas></canvas>
-    <div class="dh-hud dh-hud--top">
-      <div>@signal_ lab<span class="dh-sep"></span><span class="dh-bold">Learn more</span></div>
-      <div>Dither hand</div>
-    </div>
-    <div class="dh-hud dh-hud--bottom">
-      <div class="dh-num" data-dh-timer>00:00:000</div>
-      <div><button class="dh-speed" type="button" data-dh-speed>Hold for speed<span class="dh-sep"></span><span class="dh-num" data-dh-speed-value>1:00</span>x</button></div>
-    </div>
-  </section>
-  <!-- ====== MOTION: end of copy ====== -->
+  <!-- ====== MOTION: the engine needs any positioned box with a canvas; each variant brings its own ====== -->
+  <main data-motion></main>
+  <!-- ====== MOTION: end ====== -->
 
   <script src="motion.js"></script>
+  <script src="variants.js"></script>
+  <script src="switcher.js"></script>
   <script>
-    window.dh = DitherHand.mount(document.querySelector("[data-motion]"));
+    // Demo wiring: each concept brings its own markup and mounts the same engine on it.
+    (function () {
+      var host = document.querySelector("[data-motion]"), V = window.DitherHandVariants, cleanup = null, timer = 0, first = true;
+      function apply(v) {
+        if (cleanup) cleanup();
+        host.innerHTML = v.html;                       // own markup, trusted
+        document.body.dataset.variant = v.id;
+        scrollTo(0, 0);
+        cleanup = v.start(host);
+      }
+      VariantSwitcher.mount({
+        variants: V, value: "original", storageKey: "vs:dither-hand",
+        onChange: function (id) {
+          var v = V.filter(function (x) { return x.id === id; })[0];
+          clearTimeout(timer);
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          document.body.classList.add("is-swapping");
+          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

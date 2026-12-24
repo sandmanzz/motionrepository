@@ -22,7 +22,7 @@ The original renders the images in WebGL (planes + grayscale shader) with a DOM 
 
 ## Using it in a project
 1. Copy this folder.
-2. Paste the `<section class="bs" data-motion>` block from `index.html` (it fills the viewport).
+2. Add `<section class="bs" data-motion aria-label="Selected work"></section>` (it fills the viewport).
 3. Load `motion.css` + `motion.js`, then:
 
 ```js
@@ -38,6 +38,21 @@ bs.next();     // or ↓ / PageDown
 bs.destroy();
 ```
 
+To use the food or fashion version instead, copy its block from `variants.js` (with the helpers at the top) and its rules from `variants.css`. `switcher.*` is demo chrome.
+
+## Variants
+Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
+
+| Variant | Concept | What changes |
+| --- | --- | --- |
+| Original (`?v=original`) | Stock, design studio. A work index: a column of project photos, the nearest one glides into the brackets. | Rebuild of the Obys work page. |
+| Food (`?v=food`) | Patty Club, "Round the clock". The loop is the 24 hours of a day in half-hour slots, in huge numerals across the page. The hour in the brackets drives the street behind them: sky, sun, moon and stars, which windows are lit, the street lamps, and the dish in the shop window. Full slots are stamped and passed over in the direction of travel. Booking closes the brackets on the time as a sealed ticket, and the scooter leaves. | The strip runs sideways and its endlessness means something: midnight has no seam. The scroll position is a clock for a whole scene. The wrapping list is a stop's timetable. |
+| Fashion (`?v=fashion`) | Second Seam, "Contact sheet". Three rolls of half-frame 35 mm film lie slightly crooked on a light table. The brackets are red crop marks; the film in hand has a loupe between them that enlarges the frame. Circle three frames in red pencil and print: the film is pulled off the table and the three grow into a lookbook spread with captions and prices. "Back to the light table" starts again. | Three engines on one page. Drag moves one film, the wheel runs all three, neighbours in opposite directions. Selecting and the printed spread are new. |
+
+Keyboard: ← / → step the strip in both variants. Food: Enter on the strip books the slot. Fashion: ↑ / ↓ change film, Enter on a film circles its frame, Esc leaves the spread. Each strip is a `slider` that reads out the slot or frame; the wrapping lists repeat the same information for the mouse and stay out of the tab order. Focus moves to the confirmation or the spread, and back to the main button on restart.
+
+`prefers-reduced-motion`: no opening run and no glide, steps jump straight into the brackets, the scooter stays parked and the spread appears in place. Both endings work.
+
 ## Options
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -52,8 +67,23 @@ bs.destroy();
 | `startIndex` | middle | Project centred on load (source starts at the middle of the list) |
 | `intro` | `true` | Fade images in and spread the brackets on load |
 | `onSelect` | `null` | Called when the centred image is clicked; clicking any other image glides it in |
+| `axis` | `"y"` | `"x"` runs the strip sideways (← / → work too) |
+| `anchor` | `0.5` | Where the brackets sit along the axis, as a fraction of the view. It moves the snap point; place the drawn brackets with CSS |
+| `size(item, i, { W, H, unit })` | `null` | Returns `[w, h]` in px instead of the built-in shape pattern |
+| `render(item, i, el)` | `null` | Draws the item into `el` instead of the `<img>`. Return the part that should go grey (default: all of it). Drawn items are not links: a press without a drag selects them, and the drag captures the pointer |
+| `skip(item, i)` | `null` | `true` = the item may pass through the brackets but never stops in them; the strip carries on to the next free one in the direction of travel |
+| `fling` | `0` | ms of release speed that a drag throws on with |
+| `list` | `true` | `false` = no title list, an element = put it there |
+| `chrome` | `true` | Meta row and view toggle |
+| `wheel` | `true` | An element = listen there instead of on the root, `false` = off |
+| `keys` | `true` | Arrow and page keys anywhere on the page |
+| `onActive(i, item, el)` | `null` | Another item is nearest to the brackets (also while passing) |
+| `onFrame(dt, { cur, loop, nodes })` | `null` | After every render. `nodes[k]` has `idx`, `d` (px from the brackets) and `bw` (greyness) |
 
-API: `go(i)`, `next()`, `prev()`, `seek(px)`, `state()`, `destroy()`.
+The options from `axis` down were added for the variants. Their defaults leave the original unchanged.
+
+API: `go(i)`, `next()`, `prev()`, `seek(px)`, `push(px)`, `grab(pointerdownEvent)`, `lock(bool)`, `refresh()`, `state()`, `destroy()`.
+- `push(px)` acts like a wheel event. `grab(e)` starts a drag from an element outside the root (the loupe). `lock(true)` ignores all input. `refresh()` measures again.
 
 ## Input
 - Wheel / trackpad (source behaviour).
@@ -75,4 +105,7 @@ API: `go(i)`, `next()`, `prev()`, `seek(px)`, `state()`, `destroy()`.
 - Real-mouse smoothness and trackpad feel must be checked in a normal browser (the in-app pane is fps-throttled).
 
 ## Assets
-`assets/p01–p08, p15–p20.webp`: copied from `zoom-field` (Higgsfield-generated library photos).
+No Higgsfield credits were used for the variants.
+- `hour-*.webp` (food): crops of our own photos, `brush-cards/assets/menu-*.webp`, `iso-studio/assets/food-hero.webp` and `scatter-stats/assets/tex-fries.webp`. The street, sky and scooter are drawn in code.
+- `film-*.webp` (fashion): `outfit-loader/assets/look-01|02|03|04|06.webp`, `ascii-morph/assets/mended-shirt.webp`, `brush-cards/assets/northwool-knit.webp`, crops of `iso-studio/assets/fashion-hero.webp` and `c2-lenses/assets/fashion-*.webp`, and `product-swap/assets/model/bag|scarf.webp` on a plain backdrop. Film, perforations, loupe and pencil are drawn in code.
+- `p01–p08, p15–p20.webp`: copied from `zoom-field` (Higgsfield-generated library photos), used by the original.

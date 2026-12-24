@@ -92,12 +92,17 @@ window.STOCK_MOTIONS = [
     source: { name: "Romain Avalle", url: "https://romainavalle.dev/" },
     added: "2026-12-10",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "scenes.js", "switcher.js", "switcher.css"],
     notes: [
       "Scene rendered at 0.2x (288x164 at 1440x820); every other row becomes a row of 288 glyphs at 5.2 x 10 px from the ramp ' .,:;i1tL0@▒▓▓▓███' (index = floor((1 - luma) * 17)).",
       "Monogram = alpha-mapped plane at z -3 lit like MeshStandardMaterial (metalness .8, roughness .5) by a point light (200, decay 10) + ambient; intro scale 10 -> 1 over 6 s power3.out with the light flaring (x(1 + 2.5·sqrt(u))).",
       "Lens radius 160 + 40·speed, push 40; 24-point wake (650 ms); click ripples 900 px/s for 1.6 s; melt after 4 s idle (8 s power2.in).",
       "Our own content: a canvas-drawn 'Ms' monogram and an SDF bust replace the source's image and GLB portrait."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Portfolio hero: a monogram condenses out of character noise, and an idle page melts", business: "Mika Strand — interactive developer" },
+      { id: "food", label: "Food", concept: "Melt it: hold a heat lamp over the cheese and serve before it hits the board", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Knit from the chart: every character is a stitch, and it unravels if you stop", business: "Second Seam — buy, mend, resell" }
     ]
   },
   {
@@ -112,11 +117,16 @@ window.STOCK_MOTIONS = [
     source: { name: "Santalarch — Philosophy", url: "https://santalarch.com/#philosophy" },
     added: "2026-12-10",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "garments.js", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "11 layers (C = -4…6) of unit cubes with different shapes; 3 conveyor cycles move layer a to slot (a - k) mod 11, then the filler layers fade and the column stagger eases out into a 9-7-5-3-1 stepped pyramid. 1 timeline unit = 100vh; this part is 5.25 units.",
       "Camera arcs on a semicircle from (0,0,8) to (0,25,-4.5) over units 0.25-5.25 while zoom goes 1 → 0.6; fov = 2·atan(1/(zoom·dist)). Everything is one sorted instanced draw.",
       "The source's third part (camera dives into a cube that plays a video sequence) is not included."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Scroll story: wireframe cubes grow around one word, slide down like a conveyor and close into a pyramid", business: "+ Studio — design studio" },
+      { id: "food", label: "Food", concept: "Feed the office: slide up the mouths, named boxes drop into a stepped tower and the camera climbs over it", business: "Patty Club — smash-burger catering" },
+      { id: "fashion", label: "Fashion", concept: "The stockroom lift: ask for a piece and the cubbies cycle round like a paternoster until yours opens at the front", business: "Second Seam — circular resale & repair" }
     ]
   },
   {
@@ -131,10 +141,15 @@ window.STOCK_MOTIONS = [
     source: { name: "AstroDither — Robert Borghesi LAB", url: "https://astrodither.robertborghesi.is/" },
     added: "2026-12-10",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "Hand rebuilt procedurally (12 capsules + rounded box, smooth union) and ray-marched at one texel per 12px cell; luminance floor(lum·5) picks the glyph (plus, pink square, circle, outlined square, purple square).",
       "Camera fov 45 at z 10; rotation.y = t·0.65; hold eases time scale up to 20x, HUD shows scaled clock and speed."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "A dithered hand turns in a warp field; hold anywhere to speed time up, let go and it eases back", business: "Signal Lab — experiment page" },
+      { id: "food", label: "Food", concept: "Hold to blend. The glyphs get finer, and when you stop names the shake", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Foot on the pedal. Every stitch is real; rush the curve and they wander", business: "Second Seam — buy, mend, resell" }
     ]
   },
   {
@@ -149,10 +164,15 @@ window.STOCK_MOTIONS = [
     source: { name: "Obys Agency", url: "https://obys.agency/" },
     added: "2026-12-10",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "1rem = 1/144 vw; image sizes cycle the source pattern; wheel lerp 0.09, snap to the nearest image at 0.07 once idle.",
       "Endless loop: d = mod(c − scroll + L/2, L) − L/2, list repeated until L ≥ H + 2·tallest + 100. DOM + CSS filters instead of the original WebGL planes."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Work index: a column of project photos glides the nearest one into the brackets", business: "Stock — design studio" },
+      { id: "food", label: "Food", concept: "Round the clock: fling through the day and the street follows; the brackets close on your delivery slot", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Contact sheet: run film past the crop marks, circle three frames, get them back as a printed spread", business: "Second Seam — buy, mend, resell" }
     ]
   },
   {
@@ -514,12 +534,17 @@ window.STOCK_MOTIONS = [
     source: { name: "Yuusuke", url: "https://www.yuusuke.work/" },
     added: "2026-11-25",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/s*.webp", "assets/figure.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "Constants from the original three.js code: 13 panels, 3 rings, radius 4+2l, height 1+2l, ring speed ±(0.6..1.4)·0.1 rad/s + sine sway, panel width 2.4 units 16:9.",
       "Wheel: spinVelocity += deltaY·0.0008; offset += v; v ×= 0.8 per frame; adjacent rings get ±offset = counter-rotation (the tornado).",
       "Panels are bent along their ring (angle = θ + x/R) in the vertex shader; one shared strip mesh, depth-sorted, with an additive halo instead of bloom.",
       "The figure is a transparent Higgsfield cut-out drawn as a y-axis billboard (falls back to a drawn silhouette). The original uses a rigged GLB character + post FX."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Portfolio hero: project screens orbit a figure in counter-turning rings; scrolling spins them into a tornado", business: "Stock Motion — creative developer" },
+      { id: "food", label: "Food", concept: "The swirl: pull the lever, whirl soft serve onto a cone, top it and take it", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Give it a twirl: spin a skirt of remnants until the hem shows its mend", business: "Second Seam — circular resale & repair" }
     ]
   },
   {
@@ -616,12 +641,17 @@ window.STOCK_MOTIONS = [
     source: { name: "Carter Ogunsola", url: "https://carterogunsola.com/" },
     added: "2026-11-20",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/w*.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "sides.js", "garments.js", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "Left: items at (cos θ, sin θ)·R rotated by θ. Right: angle π − θ → same y position → both wheels move up and down together.",
       "9 slots per turn, items beyond ±4 slots fade out; the notched wheel always settles on a detent after 260 ms of calm.",
       "Notched mouse wheel (≥60 px, gap >40 ms) = exactly one item; trackpad = continuous 0.0011 rad/px; drag 0.0034 rad/px + flick.",
       "The original uses WebGL (cloth bent by velocity, embossed chrome plates, depth map). Here it is CSS 3D: skew from velocity, radial sheen, conic-gradient ring, background-clip chrome monogram."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Portfolio as a printing press: project cards and logo plates turn together and meet at the headline", business: "Studio portfolio" },
+      { id: "food", label: "Food", concept: "Dip school: sides hang above, sauces ride below. Hold one wheel, turn the other, dip", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "The swap rails: turn yours, the other brings round its match in value, swap the two", business: "Second Seam — circular resale & repair" }
     ]
   },
   {
@@ -664,12 +694,17 @@ window.STOCK_MOTIONS = [
     source: { name: "Santioni Spirits (lightweight 2D version)", url: "https://santionispirits.com/" },
     added: "2026-11-19",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/wanderer.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "sauce.js", "note.js", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "The original is real-time 3D (rigged model + hatching shader). Here it is 2D: a single full-screen fragment shader engraves a transparent PNG/WebP photo.",
       "The hand-drawn feel = time quantized to floor(t*8)/8 for lines/edges, floor(t*24)/24 for clouds.",
       "The close-up panel = a crop of the same photo; the crop ratio must equal the panel ratio (default 0.55).",
       "The cloaked wanderer figure is generated with Higgsfield (GPT Image 2.6, transparent, 1 credit). Dark photos are normalized first via the levels option."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Comic page: a wanderer engraved from one photo, panels and a typed caption arrive on scroll", business: "Wanderer — spirits story" },
+      { id: "food", label: "Food", concept: "Hot sauce: a heat slider sets the engraving on fire, then its label is pressed on", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Old clothes on the counter engrave a credit note; light it, sign it, cut it out", business: "Second Seam — buy, mend, resell" }
     ]
   },
   {
@@ -740,13 +775,18 @@ window.STOCK_MOTIONS = [
     source: { name: "Akaru", url: "https://www.akaru.fr/" },
     added: "2026-11-19",
     status: "ready",
-    files: ["index.html", "motion.css", "motion.js", "assets/*.webp"],
+    files: ["index.html", "motion.css", "motion.js", "variants.js", "variants.css", "haberdashery.js", "switcher.js", "switcher.css", "assets/*"],
     notes: [
       "A single 14-unit timeline (1 unit = 1 screen height of scroll), copied from the original GSAP and run manually.",
       "Panels 2 & 3 start offset by -31vw / -87vw and then catch up; each panel's photo starts small (0.6 / 0.4 / 0.2) and drops.",
       "Phase 2: the last panel + list are scaled 0.5 from the top-left corner → become the left column that scrolls with photo parallax.",
       "Below 900px it becomes a static stacked layout.",
       "Photos are generated with Higgsfield (GPT Image 2.6)."
+    ],
+    variants: [
+      { id: "original", label: "Original", concept: "Three project panels slide in like an accordion and shrink into the list", business: "Stock Motion — studio portfolio" },
+      { id: "food", label: "Food", concept: "The counter opens up as you push your tray along it; the till prints what you took", business: "Patty Club — smash-burger delivery" },
+      { id: "fashion", label: "Fashion", concept: "Scroll runs three drawers out of a chest; what you take is laid out as a mending kit", business: "Second Seam — buy, mend, resell" }
     ]
   },
   {

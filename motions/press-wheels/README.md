@@ -40,6 +40,21 @@ The original is three.js with very detailed shaders. This is CSS 3D with no libr
 </script>
 ```
 
+To use a food or fashion version, copy its block from `variants.js` and its rules from `variants.css`; food also needs `sides.js`, fashion needs `garments.js` and the `tex-*` assets. `switcher.*` is demo chrome.
+
+## Variants
+Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
+
+| Variant | Concept | What changes |
+| --- | --- | --- |
+| Original (`?v=original`) | Studio portfolio as a printing press. Project cards left, logo plates right, headline at the nip. | Rebuild of the Carter Ogunsola homepage. |
+| Food (`?v=food`) | Patty Club, "Dip school". The pair is turned by 90°: eight sides hang from a wheel above, twelve pots of six sauces ride one below. Hold or lock a wheel and only the other one turns. Press at the nip and the side plunges into the pot and comes up coated; the drums give that exact pairing its name and verdict (48 of them). Keep three and the wheels roll apart on a dip box with a price. | Vertical nip, independent wheels, a physical action at the nip, a collection as the ending. |
+| Fashion (`?v=fashion`) | Second Seam, "The swap rails". Two round clothes rails in perspective, garments swinging on their hangers. They are geared by value: turn either rail and the other brings round the piece worth the most nearly the same. "Swap" makes the two garments cross over and hang on each other's rail. Any difference is shown in the sum and settled on the swap slip, with drop-off details. | Horizontal rings, a gear with a changing ratio, items that change wheels, a two-way trade as the ending. |
+
+**Keyboard.** The wheels are one slider: arrows turn, Enter presses at the nip (dip, or swap). Locks, "Keep it", the kept dips (press to take one out), and the endings are real buttons. Focus moves to the box or slip at the end and back to the main button on restart. Without a keyboard: wheel, drag, click any item to bring it round, or hold one wheel with a finger and drag the other.
+
+**`prefers-reduced-motion`.** No roll-in, swing, plunge or crossing: the wheels step, the dip and the swap happen at once, and both endings work.
+
 ## Main options
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -52,9 +67,38 @@ The original is three.js with very detailed shaders. This is CSS 3D with no libr
 | `damp` / `calm` | `0.08` / `260` | Rotation smoothness, pause before settling (ms) |
 | `drift` / `dim` / `shear` | `0.15` / `0.22` / `9` | Active card shift, dimming of other items, skew per velocity |
 
+Options for other layouts. They are off by default and leave the original unchanged:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `place(k, dt)` | `null` | Switches the built-in drawing off. Called per item per frame with `{ el, side, i, item, n, f, vis, th, spin }`: distance from the nip in notches, focus 0–1, visibility, angle (rad), wheel speed (rad/s). You write the transform |
+| `renderA(item, i)` / `renderB(item, i)` | `null` | Return the element for the first / second wheel (required with `place`) |
+| `itemsB` | `null` | Items of the second wheel, any number (at least `slots` if the whole turn is visible) |
+| `gear(side, i)` | `null` | Index on the other wheel that belongs to item `i`. Between notches the other wheel travels between the two matches, so one notch can turn it by 0, 1, 2 … |
+| `brake` | `false` | Press and hold a wheel (or keep a finger on it) and only the other one turns |
+| `start` / `intro` | `0` / `0` | First active item, and notches to roll in from |
+| `input` | `root` | Element that listens to wheel, pointer and keys |
+| `sideAt(x, y)` | `null` | Which wheel is under the pointer (0 or 1); needed by `gear` and `brake` |
+| `dragPx(dx, dy, side)` | `dx - dy` | Pixels of turn for a drag |
+| `touch` | `0` | rad per px for fingers; 0 = one notch per 90 px |
+| `wheelX` | `false` | Sideways scrolling turns too |
+| `label` | `"Projects"` | Accessible name |
+| `onMeasure(w, h, { stage, wheels })`, `onFrame(dt)`, `onActive(iA, iB, dirA, dirB)`, `onPick(side, i)`, `onBrake(side, refused)` | `null` | Hooks |
+
+API: `{ go(i, side), turn(notches, side), open, close, lock(side), freeze(bool), exchange(a, b), still(), tune(options), angle(side), active(side), destroy }`. `exchange` moves item `a` of the first wheel and `b` of the second onto each other's wheel, elements included.
+
+`PressWheels.drum(node, axis)` returns `set(text, dir)`, the rolling text on its own; give the node the class `pw__drum`. Axis `"x"` rolls sideways.
+
 Theme: `--pw-paper`, `--pw-ink`, `--pw-muted`, `--pw-font`, `--pw-mono`.
 
 ## Notes
-- The demo uses 14 library photos. The HUD, nav, and "guest" cursors in `index.html` are decoration only (mimicking the original site's multiplayer presence) and are not part of the motion.
+- The demo uses 14 library photos. The HUD, nav, and "guest" cursors in `variants.js` are decoration only (mimicking the original site's multiplayer presence) and are not part of the motion.
 - Wheel events inside the container call `preventDefault`, so this motion is meant to be full-screen like the original.
+- The variants fill the screen and need about 560 px of height.
 - `prefers-reduced-motion`: no smoothing, text swaps instantly; input still works.
+
+## Assets
+No Higgsfield credits were used for the variants.
+- `w*.webp`: the 14 library photos of the original.
+- `tex-tartan|houndstooth|denim|darn.webp` are copied from `pack-rings/assets`, `tex-wool|satin.webp` from `outfit-loader/assets/fab-*`.
+- The garments are drawn in `garments.js` (front, thin side and haze silhouette per piece); the sides, sauce and pots are SVG from `sides.js`.

@@ -8,7 +8,11 @@
  * blur turns everything near the edges into rainbow streaks.
  * Hold the pointer (or Space) to speed time up to 20x; release to ease back.
  *
- * DitherHand.mount(root, options) -> { destroy, seek, setSpeed, state, levels }
+ * The hand is only the default model: `scene` swaps in any SDF (GLSL + uniforms + wireframe), `palette` gives
+ * its materials their own glyph colours, and `layers` put flat canvases behind it.
+ *
+ * DitherHand.mount(root, options) -> { destroy, seek, setSpeed, hold, setCell, render, project, state, levels }
+ * DitherHand.wire -> line builders for a scene's wireframe
  */
 (function (global) {
   "use strict";
@@ -29,6 +33,25 @@
     streak: 4.5,           // multiplier on the barrel offset (ours; the source streaks read longer than its formula)
     shardSize: 2.4,        // shard geometry radius (stand-in for the source's dust.glb)
     maxDpr: 1.5,
+    // ---- for other models and other businesses; the defaults are the hand ----
+    scene: null,           // { glsl, declare, uniforms(), place, wire, bounds, steps, ambient, glass } (see README)
+    palette: null,         // per material { border, paper, line, mid, fill } as [r,g,b], or null = see-through
+    layers: [],            // { canvas, rect: [x, y, w, h] in CSS px, dirty } drawn behind the model
+    fit: null,             // function({ w, h, unit }) -> { scale, x, y } in world units (+ streak, 0-1); read every frame
+    yaw: null,             // function(elapsed) -> radians, instead of the steady turn
+    pitch: 0,              // camera looks down on the model by this much (radians)
+    cellMin: null,         // smallest cell setCell() may ask for (sizes the ray texture once)
+    baseSpeed: 1,          // clock speed when nobody holds
+    holdRate: [0.02, 0.6], // how fast the target climbs while held: gentle start, then the kick
+    holdTime: 1,           // smooth time of the clock while held (s)
+    releaseTime: 1,        // and while it eases back (s)
+    input: true,           // false = the caller decides what counts as holding, through hold()
+    onFrame: null,         // function(dt, state) after the clock moved, before drawing
+    shard: null,           // { verts: [x, y, z, shade]..., cull } solid triangles instead of the wire octahedron
+    dustColors: null,      // shard colours; default = random
+    dustBox: [8, 6],       // half width and half height the shards are spread over
+    streakGain: 0.45,      // extra barrel strength per 1x of speed
+    wireColor: null,       // [r,g,b], default the source's over-bright grey
     colors: {
       border: [0x4a, 0x13, 0x49],
       grey: [0xc0, 0xc0, 0xc0],
@@ -73,70 +96,106 @@
   // ---------- shaders ----------
   var VS_FULL = "#version 300 es\nlayout(location=0) in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
 
-  function handFS(nCaps) {
-    return "#version 300 es\nprecision highp float;\n" +
-      "#define NC " + nCaps + "\n" +
-      "uniform vec4 uCapA[NC]; uniform vec4 uCapB[NC];\n" +
-      "uniform vec3 uPalmC; uniform vec3 uPalmH; uniform float uPalmR;\n" +
-      "uniform vec2 uView; uniform float uCell; uniform float uTan; uniform float uTheta; uniform float uS; uniform float uOffY;\n" +
+  // The hand as a scene: this is the shape `options.scene` has to follow.
+  function handScene() {
+    var capA = new Float32Array(CAPS.length * 4), capB = new Float32Array(CAPS.length * 4);
+    CAPS.forEach(function (c, k) { capA.set([c[0], c[1], c[2], c[6]], k * 4); capB.set([c[3], c[4], c[5], 0], k * 4); });
+    var still = { uCapA: capA, uCapB: capB, uPalmC: PALM.c, uPalmH: PALM.h, uPalmR: PALM.r };
+    return {
+      declare: "#define NC " + CAPS.length + "\nuniform vec4 uCapA[NC]; uniform vec4 uCapB[NC]; uniform vec3 uPalmC; uniform vec3 uPalmH; uniform float uPalmR;\n",
+      glsl: "float map(vec3 p){ float d = rbox(p-uPalmC, uPalmH, uPalmR);\n" +
+        "  for(int i=0;i<NC;i++){ d = smin(d, cap(p, uCapA[i].xyz, uCapB[i].xyz, uCapA[i].w), 0.045); } return d; }\n" +
+        "float material(vec3 p){ return 0.; }\n",
+      uniforms: function () { return still; },
+      wire: buildWire(),
+      bounds: [[-0.6, -0.2, -0.4], [0.6, 1.8, 0.45]]
+    };
+  }
+
+  // model <-> world: turn round y, then tip towards the camera, then scale and offset
+  var GLSL_POSE = "uniform float uTheta, uPitch, uS; uniform vec3 uOff;\n" +
+    "vec3 rotY(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(c*v.x+s*v.z, v.y, -s*v.x+c*v.z); }\n" +
+    "vec3 rotX(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(v.x, c*v.y-s*v.z, s*v.y+c*v.z); }\n" +
+    "vec3 turnOut(vec3 v){ return rotX(rotY(v, uTheta), uPitch); }\n" +
+    "vec3 turnIn(vec3 v){ return rotY(rotX(v, -uPitch), -uTheta); }\n";
+
+  function modelFS(sc) {
+    var glass = sc.glass != null;
+    return "#version 300 es\nprecision highp float;\n" + (sc.declare || "") + GLSL_POSE +
+      "uniform vec2 uView; uniform float uCell; uniform float uTan; uniform vec3 uBMin, uBMax; uniform float uAmbient;\n" +
       "out vec4 o;\n" +
       "float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }\n" +
       "float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 pa=p-a, ba=b-a; float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); return length(pa-ba*h)-r; }\n" +
       "float rbox(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }\n" +
-      "float map(vec3 p){ float d = rbox(p-uPalmC, uPalmH, uPalmR);\n" +
-      "  for(int i=0;i<NC;i++){ d = smin(d, cap(p, uCapA[i].xyz, uCapB[i].xyz, uCapA[i].w), 0.045); } return d; }\n" +
+      sc.glsl +
       "vec3 nrm(vec3 p){ vec2 e=vec2(.002,0.); return normalize(vec3(map(p+e.xyy)-map(p-e.xyy), map(p+e.yxy)-map(p-e.yxy), map(p+e.yyx)-map(p-e.yyx))); }\n" +
-      "vec3 rotY(vec3 v, float a){ float c=cos(a), s=sin(a); return vec3(c*v.x+s*v.z, v.y, -s*v.x+c*v.z); }\n" +
+      (glass ? "vec3 gnrm(vec3 p){ vec2 e=vec2(.002,0.); return normalize(vec3(glass(p+e.xyy)-glass(p-e.xyy), glass(p+e.yxy)-glass(p-e.yxy), glass(p+e.yyx)-glass(p-e.yyx))); }\n" : "") +
       "void main(){\n" +
       "  vec2 px = (gl_FragCoord.xy - .5) * uCell + .5*uCell;\n" + // cell centre in CSS px (bottom-left origin)
       "  vec2 ndc = px / uView * 2. - 1.;\n" +
       "  vec3 rd = normalize(vec3(ndc.x*uTan*uView.x/uView.y, ndc.y*uTan, -1.));\n" +
       "  vec3 ro = vec3(0.,0.,10.);\n" +
-      "  vec3 lo = rotY(ro - vec3(0.,uOffY,0.), -uTheta) / uS;\n" +
-      "  vec3 ld = rotY(rd, -uTheta);\n" +
-      // bounding box of the hand
-      "  vec3 bmin=vec3(-.6,-.2,-.4), bmax=vec3(.6,1.8,.45);\n" +
-      "  vec3 inv=1./ld; vec3 t0=(bmin-lo)*inv, t1=(bmax-lo)*inv; vec3 tn=min(t0,t1), tf=max(t0,t1);\n" +
+      "  vec3 lo = turnIn(ro - uOff) / uS;\n" +
+      "  vec3 ld = turnIn(rd);\n" +
+      // bounding box of the model
+      "  vec3 inv=1./ld; vec3 t0=(uBMin-lo)*inv, t1=(uBMax-lo)*inv; vec3 tn=min(t0,t1), tf=max(t0,t1);\n" +
       "  float tN=max(max(tn.x,tn.y),tn.z), tF=min(min(tf.x,tf.y),tf.z);\n" +
       "  if(tF<0. || tN>tF){ o=vec4(0.); return; }\n" +
       "  float t=max(tN,0.); bool hit=false;\n" +
-      "  for(int i=0;i<72;i++){ vec3 p=lo+ld*t; float d=map(p); if(d<.0015){hit=true;break;} t+=d; if(t>tF) break; }\n" +
+      "  for(int i=0;i<" + (sc.steps || 72) + ";i++){ vec3 p=lo+ld*t; float d=map(p); if(d<.0015){hit=true;break;} t+=d; if(t>tF) break; }\n" +
+      // glass is what a ray meets when it hits nothing solid: only its rim is bright, its middle stays almost empty
+      (glass ?
+        "  if(!hit){ t=max(tN,0.);\n" +
+        "    for(int i=0;i<48;i++){ vec3 p=lo+ld*t; float d=glass(p); if(d<.002){hit=true;break;} t+=d; if(t>tF) break; }\n" +
+        "    if(hit){ float rim=1.-abs(dot(gnrm(lo+ld*t), ld)); o=vec4(rim*rim, " + sc.glass.toFixed(1) + "/255., 0., 1.); return; } }\n" : "") +
       "  if(!hit){ o=vec4(0.); return; }\n" +
       "  vec3 p=lo+ld*t; vec3 n=nrm(p);\n" +
-      "  vec3 wp = rotY(p*uS, uTheta) + vec3(0.,uOffY,0.);\n" +
-      "  vec3 wn = rotY(n, uTheta);\n" +
+      "  vec3 wp = turnOut(p*uS) + uOff;\n" +
+      "  vec3 wn = turnOut(n);\n" +
       // the three source point lights (positions), used as rim/side lights
       "  vec3 l1=normalize(vec3(3.,16.,-1.)-wp), l2=normalize(vec3(-12.,2.,-2.)-wp), l3=normalize(vec3(0.,-4.,1.)-wp);\n" +
       "  float ao=clamp(map(p+n*.05)/.05,0.,1.)*.5+clamp(map(p+n*.12)/.12,0.,1.)*.5;\n" +
-      "  float lum = .66 + .55*max(dot(wn,l1),0.) + .5*max(dot(wn,l2),0.) + .28*max(dot(wn,l3),0.);\n" +
+      "  float lum = uAmbient + .55*max(dot(wn,l1),0.) + .5*max(dot(wn,l2),0.) + .28*max(dot(wn,l3),0.);\n" +
       "  lum *= mix(.45, 1., ao);\n" +
-      "  o = vec4(clamp(lum,0.,1.), 0., 0., 1.);\n" +
+      "  o = vec4(clamp(lum,0.,1.), material(p)/255., 0., 1.);\n" +
       "}";
   }
 
-  var FS_GLYPH = "#version 300 es\nprecision highp float;\n" +
-    "uniform sampler2D uHand; uniform float uCellPx; uniform float uShades;\n" +
-    "uniform vec3 uBorder, uGrey, uPink, uPurple;\n" +
-    "out vec4 o;\n" +
-    "void main(){\n" +
-    "  vec2 g = gl_FragCoord.xy / uCellPx; ivec2 ci = ivec2(floor(g));\n" +
-    "  vec4 h = texelFetch(uHand, ci, 0);\n" +
-    "  if(h.a < .025) discard;\n" +
-    "  float lv = clamp(floor(h.r*uShades), 0., uShades-1.);\n" +
-    "  vec2 f = fract(g); float e = 1./12.;\n" +
-    "  if(f.x<e || f.x>1.-e || f.y<e || f.y>1.-e){ o=vec4(uBorder,1.); return; }\n" +
-    "  vec2 q = (f-e)/(1.-2.*e); vec3 c = vec3(0.);\n" +
-    "  if(lv<.5){ vec2 a=abs(q-.5); if((a.x<.056 && q.y>.01 && q.y<.98) || (a.y<.056 && q.x>.02 && q.x<.97)) c=uGrey; }\n" +
-    "  else if(lv<1.5){ c=uPink; }\n" +
-    "  else if(lv<2.5){ if(length(q-.5)<.43) c=uGrey; }\n" +
-    "  else if(lv<3.5){ if(q.x<.16||q.x>.84||q.y<.16||q.y>.84) c=uGrey; }\n" +
-    "  else { c=uPurple; }\n" +
-    "  o = vec4(c,1.);\n" +
-    "}";
+  // uPal holds five colours per material: border, paper, line, mid, fill. Alpha 0 = leave the cell see-through there.
+  function glyphFS(nMat) {
+    return "#version 300 es\nprecision highp float;\n" +
+      "uniform sampler2D uHand; uniform float uCellPx; uniform float uShades; uniform vec4 uPal[" + nMat * 5 + "];\n" +
+      "out vec4 o;\n" +
+      "void main(){\n" +
+      "  vec2 g = gl_FragCoord.xy / uCellPx; ivec2 ci = ivec2(floor(g));\n" +
+      "  vec4 h = texelFetch(uHand, ci, 0);\n" +
+      "  if(h.a < .025) discard;\n" +
+      "  float lv = clamp(floor(h.r*uShades), 0., uShades-1.);\n" +
+      "  int m = int(h.g*255.+.5)*5;\n" +
+      "  vec2 f = fract(g); float e = max(1./12., 1./uCellPx);\n" +   // never thinner than a pixel, for small cells
+      "  vec4 c = uPal[m+1];\n" +
+      "  if(f.x<e || f.x>1.-e || f.y<e || f.y>1.-e) c = uPal[m];\n" +
+      "  else {\n" +
+      "    vec2 q = (f-e)/(1.-2.*e);\n" +
+      "    if(lv<.5){ vec2 a=abs(q-.5); if((a.x<.056 && q.y>.01 && q.y<.98) || (a.y<.056 && q.x>.02 && q.x<.97)) c=uPal[m+2]; }\n" +
+      "    else if(lv<1.5){ c=uPal[m+3]; }\n" +
+      "    else if(lv<2.5){ if(length(q-.5)<.43) c=uPal[m+2]; }\n" +
+      "    else if(lv<3.5){ if(q.x<.16||q.x>.84||q.y<.16||q.y>.84) c=uPal[m+2]; }\n" +
+      "    else { c=uPal[m+4]; }\n" +
+      "  }\n" +
+      "  if(c.a < .5) discard;\n" +
+      "  o = vec4(c.rgb,1.);\n" +
+      "}";
+  }
+
+  var VS_LAYER = "#version 300 es\nlayout(location=0) in vec2 p; uniform vec4 uRect; out vec2 vUv;\n" +
+    "void main(){ vec2 q = p*.5+.5; vUv = vec2(q.x, 1.-q.y); gl_Position = vec4(uRect.xy + q*uRect.zw, 0., 1.); }";
+  var FS_LAYER = "#version 300 es\nprecision highp float; in vec2 vUv; uniform sampler2D uT; out vec4 o;\n" +
+    "void main(){ vec2 s=step(vec2(0.),vUv)*step(vUv,vec2(1.)); o = texture(uT, vUv)*s.x*s.y; }";
 
   var VS_DUST = "#version 300 es\n" +
-    "layout(location=0) in vec3 aV; layout(location=1) in vec3 aRand; layout(location=2) in vec3 aPos;\n" +
-    "uniform mat4 uPV; uniform float uTime, uScale, uOpen, uZ0, uZ1;\n" +
+    "layout(location=0) in vec4 aV; layout(location=1) in vec3 aRand; layout(location=2) in vec3 aPos; layout(location=3) in vec3 aTint;\n" +
+    "uniform mat4 uPV; uniform float uTime, uScale, uOpen, uZ0, uZ1, uTinted;\n" +
     "out vec3 vC;\n" +
     "float hash(float n){ return fract(sin(n)*43758.5453); }\n" +
     "void main(){\n" +
@@ -145,21 +204,21 @@
     "  float h = fract(g + aRand.x);\n" +
     "  float B = smoothstep(0.,.2,h)*(c*.3+1.)*uOpen;\n" +
     "  float a = g*920.; float cs=cos(a), sn=sin(a);\n" +
-    "  vec3 v = aV*B; v = vec3(cs*v.x - sn*v.y, sn*v.x + cs*v.y, v.z);\n" +
+    "  vec3 v = aV.xyz*B; v = vec3(cs*v.x - sn*v.y, sn*v.x + cs*v.y, v.z);\n" +
     "  vec3 w = v*aPos.z + vec3(aPos.xy, 0.); w.z += mix(uZ0, uZ1, h);\n" +
     "  float sel = step(.98, hash(aRand.x*1e4));\n" +
-    "  vC = aRand * (1. + max(uScale-1.,0.)*sel);\n" +
+    "  vC = uTinted > .5 ? aTint*aV.w : aRand * (1. + max(uScale-1.,0.)*sel);\n" +
     "  gl_Position = uPV * vec4(w,1.);\n" +
     "}";
   var FS_COL = "#version 300 es\nprecision highp float; in vec3 vC; out vec4 o; void main(){ o=vec4(vC,1.); }";
 
-  var VS_WIRE = "#version 300 es\n" +
-    "layout(location=0) in vec3 aV;\n" +
-    "uniform mat4 uPV; uniform float uTheta, uS, uOffY;\n" +
-    "void main(){ vec3 p=aV*uS; float c=cos(uTheta), s=sin(uTheta);\n" +
-    "  p = vec3(c*p.x+s*p.z, p.y, -s*p.x+c*p.z) + vec3(0.,uOffY,0.);\n" +
-    "  gl_Position = uPV*vec4(p,1.); }";
-  var FS_WIRE = "#version 300 es\nprecision highp float; uniform float uA; out vec4 o; void main(){ o=vec4(vec3(.94*1.8), uA); }";
+  // each wire vertex carries the number of the part it belongs to, so `place` can move parts on their own
+  function wireVS(sc) {
+    return "#version 300 es\nprecision highp float;\nlayout(location=0) in vec4 aV;\n" + (sc.place ? sc.declare || "" : "") + GLSL_POSE +
+      "uniform mat4 uPV;\n" + (sc.place || "vec3 place(vec3 p, float part){ return p; }\n") +
+      "void main(){ gl_Position = uPV*vec4(turnOut(place(aV.xyz, aV.w)*uS) + uOff, 1.); }";
+  }
+  var FS_WIRE = "#version 300 es\nprecision highp float; uniform float uA; uniform vec3 uInk; out vec4 o; void main(){ o=vec4(uInk, uA); }";
 
   // bloom: bright pass + 9-tap blur (direction uDir), quarter resolution
   var FS_BLUR = "#version 300 es\nprecision highp float;\n" +
@@ -192,13 +251,22 @@
   }
   function program(gl, vs, fs) {
     var p = gl.createProgram();
-    gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+    var a = compile(gl, gl.VERTEX_SHADER, vs), b = compile(gl, gl.FRAGMENT_SHADER, fs);
+    gl.attachShader(p, a); gl.attachShader(p, b);
     gl.linkProgram(p);
+    gl.deleteShader(a); gl.deleteShader(b);      // they live on until the program goes
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (var i = 0; i < n; i++) { var info = gl.getActiveUniform(p, i), name = info.name.replace(/\[0\]$/, ""); u[name] = gl.getUniformLocation(p, info.name); }
-    return { p: p, u: u };
+    var u = {}, types = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (var i = 0; i < n; i++) { var info = gl.getActiveUniform(p, i), name = info.name.replace(/\[0\]$/, ""); u[name] = gl.getUniformLocation(p, info.name); types[name] = info.type; }
+    return { p: p, u: u, types: types };
+  }
+  // write a { name: number | array } bag into whichever of those uniforms the program really uses
+  function setAll(gl, prog, bag) {
+    for (var k in bag) {
+      if (!prog.u[k]) continue;
+      var v = bag[k], arr = typeof v === "number" ? [v] : v, t = prog.types[k];
+      gl[t === gl.FLOAT_VEC4 ? "uniform4fv" : t === gl.FLOAT_VEC3 ? "uniform3fv" : t === gl.FLOAT_VEC2 ? "uniform2fv" : "uniform1fv"](prog.u[k], arr);
+    }
   }
   function target(gl, w, h, fmt) {
     var t = gl.createTexture();
@@ -233,11 +301,12 @@
     st.v = out;
   }
 
-  // wireframe lines for capsules + palm (local units)
-  function buildWire() {
-    var L = [];
-    function seg(a, b) { L.push(a[0], a[1], a[2], b[0], b[1], b[2]); }
-    CAPS.forEach(function (c) {
+  // ---------- wireframe builders ----------
+  // Every builder returns [x, y, z, part]... line vertices in model units; part goes to the scene's `place()`.
+  var wireKit = {
+    capsule: function (c, part) {
+      var L = [];
+      function seg(a, b) { L.push(a[0], a[1], a[2], part || 0, b[0], b[1], b[2], part || 0); }
       var a = [c[0], c[1], c[2]], b = [c[3], c[4], c[5]], r = c[6];
       var ax = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(ax[0], ax[1], ax[2]);
       ax = ax.map(function (v) { return v / len; });
@@ -265,22 +334,49 @@
         }
       });
       for (var i = 0; i < SEG; i++) { seg(p0, rings[0][i]); seg(p1, rings[rings.length - 1][i]); }
-    });
-    // palm: subdivided box faces, triangulated grid
-    var c = PALM.c, h = PALM.h, N = 3;
-    function P(x, y, z) { return [c[0] + x * h[0], c[1] + y * h[1], c[2] + z * h[2]]; }
-    [[0, 1, 2], [1, 0, 2], [2, 0, 1]].forEach(function (ax) {
-      [-1, 1].forEach(function (side) {
-        for (var i = 0; i <= N; i++) for (var j = 0; j <= N; j++) {
-          var s = -1 + 2 * i / N, t = -1 + 2 * j / N, s2 = -1 + 2 * (i + 1) / N, t2 = -1 + 2 * (j + 1) / N;
-          function at(sv, tv) { var v = [0, 0, 0]; v[ax[0]] = side; v[ax[1]] = sv; v[ax[2]] = tv; return P(v[0], v[1], v[2]); }
-          if (i < N) seg(at(s, t), at(s2, t));
-          if (j < N) seg(at(s, t), at(s, t2));
-          if (i < N && j < N) seg(at(s, t), at(s2, t2));
+      return L;
+    },
+    // box faces as a triangulated grid; c = centre, h = half sizes, n = divisions
+    box: function (c, h, part, n) {
+      var L = [], N = n || 3;
+      function seg(a, b) { L.push(a[0], a[1], a[2], part || 0, b[0], b[1], b[2], part || 0); }
+      function P(x, y, z) { return [c[0] + x * h[0], c[1] + y * h[1], c[2] + z * h[2]]; }
+      [[0, 1, 2], [1, 0, 2], [2, 0, 1]].forEach(function (ax) {
+        [-1, 1].forEach(function (side) {
+          for (var i = 0; i <= N; i++) for (var j = 0; j <= N; j++) {
+            var s = -1 + 2 * i / N, t = -1 + 2 * j / N, s2 = -1 + 2 * (i + 1) / N, t2 = -1 + 2 * (j + 1) / N;
+            function at(sv, tv) { var v = [0, 0, 0]; v[ax[0]] = side; v[ax[1]] = sv; v[ax[2]] = tv; return P(v[0], v[1], v[2]); }
+            if (i < N) seg(at(s, t), at(s2, t));
+            if (j < N) seg(at(s, t), at(s, t2));
+            if (i < N && j < N) seg(at(s, t), at(s2, t2));
+          }
+        });
+      });
+      return L;
+    },
+    // surface of revolution round y through c: profile = [[radius, y], ...]
+    lathe: function (c, profile, segs, part) {
+      var L = [], pt = part || 0;
+      function at(q, k) { var a = k / segs * Math.PI * 2; return [c[0] + Math.cos(a) * q[0], c[1] + q[1], c[2] + Math.sin(a) * q[0], pt]; }
+      profile.forEach(function (q, r) {
+        for (var k = 0; k < segs; k++) {
+          L.push.apply(L, at(q, k).concat(at(q, k + 1)));
+          if (r < profile.length - 1) L.push.apply(L, at(q, k).concat(at(profile[r + 1], k)));
         }
       });
-    });
-    return new Float32Array(L);
+      return L;
+    },
+    lines: function (pts, part) {
+      var L = [];
+      for (var i = 1; i < pts.length; i++) L.push.apply(L, pts[i - 1].concat(part || 0, pts[i], part || 0));
+      return L;
+    }
+  };
+
+  function buildWire() {
+    var L = [];
+    CAPS.forEach(function (c) { L = L.concat(wireKit.capsule(c)); });
+    return new Float32Array(L.concat(wireKit.box(PALM.c, PALM.h)));
   }
 
   // octahedron edges (dust shard, wireframe like the source's dust.glb)
@@ -297,6 +393,17 @@
     return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
   }
 
+  var TAN = Math.tan(22.5 * Math.PI / 180), CAM_Z = 10;
+
+  // no WebGL2: the page still works, it just has no picture
+  function noGL() {
+    function nothing() {}
+    return {
+      still: true, destroy: nothing, seek: nothing, setSpeed: nothing, hold: nothing, setCell: nothing, render: nothing,
+      project: function () { return [0, 0]; }, state: function () { return { elapsed: 0, scale: 0, target: 0, holding: false }; }
+    };
+  }
+
   // ---------- mount ----------
   function mount(root, options) {
     var o = Object.assign({}, DEFAULTS, options);
@@ -309,16 +416,19 @@
     var elSpeedVal = root.querySelector("[data-dh-speed-value]");
 
     var gl = canvas.getContext("webgl2", { antialias: true, alpha: false, premultipliedAlpha: false });
-    if (!gl) { root.classList.add("dh-nogl", "is-on"); return { destroy: function () {} }; }
+    if (!gl) { root.classList.add("dh-nogl", "is-on"); return noGL(); }
     var half = gl.getExtension("EXT_color_buffer_float") ? { internal: gl.RGBA16F, type: gl.HALF_FLOAT, filter: gl.LINEAR } : { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR };
     var byte = { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE, filter: gl.NEAREST };
 
-    var pHand = program(gl, VS_FULL, handFS(CAPS.length));
-    var pGlyph = program(gl, VS_FULL, FS_GLYPH);
+    var scene = o.scene || handScene();
+    var palette = o.palette || [{ border: o.colors.border, paper: [0, 0, 0], line: o.colors.grey, mid: o.colors.pink, fill: o.colors.purple }];
+    var pHand = program(gl, VS_FULL, modelFS(scene));
+    var pGlyph = program(gl, VS_FULL, glyphFS(palette.length));
     var pDust = program(gl, VS_DUST, FS_COL);
-    var pWire = program(gl, VS_WIRE, FS_WIRE);
+    var pWire = program(gl, wireVS(scene), FS_WIRE);
     var pBlur = program(gl, VS_FULL, FS_BLUR);
     var pFinal = program(gl, VS_FULL, FS_FINAL);
+    var pLayer = o.layers.length ? program(gl, VS_LAYER, FS_LAYER) : null;
 
     // geometry
     var triVao = gl.createVertexArray(); gl.bindVertexArray(triVao);
@@ -326,49 +436,61 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    var wire = buildWire();
+    var wire = scene.wire;
     var wireVao = gl.createVertexArray(); gl.bindVertexArray(wireVao);
     var wireBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, wireBuf);
     gl.bufferData(gl.ARRAY_BUFFER, wire, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-    var wireCount = wire.length / 3;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    var wireCount = wire.length / 4;
 
-    var shard = shardLines().map(function (v) { return v * o.shardSize; }), nDust = o.dust;
+    var shardLen = o.shard ? 4 : 3, nDust = o.dust;
+    var shard = new Float32Array(o.shard ? o.shard.verts : shardLines()).map(function (v, k) { return k % 4 === 3 && o.shard ? v : v * o.shardSize; });
     var inst = new Float32Array(nDust * 6);
     for (var i = 0; i < nDust; i++) {
       inst[i * 6] = Math.random(); inst[i * 6 + 1] = Math.random(); inst[i * 6 + 2] = Math.random();
-      inst[i * 6 + 3] = -8 + Math.random() * 16;      // x  (source randFloat(-8, 8))
-      inst[i * 6 + 4] = -6 + Math.random() * 12;      // y  (source randFloat(-6, 6))
+      inst[i * 6 + 3] = o.dustBox[0] * (Math.random() * 2 - 1); // x  (source randFloat(-8, 8))
+      inst[i * 6 + 4] = o.dustBox[1] * (Math.random() * 2 - 1); // y  (source randFloat(-6, 6))
       inst[i * 6 + 5] = 0.015 + Math.random() * 0.018; // scale (source .015-.033)
     }
     var dustVao = gl.createVertexArray(); gl.bindVertexArray(dustVao);
     var shardBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, shardBuf);
     gl.bufferData(gl.ARRAY_BUFFER, shard, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, shardLen, gl.FLOAT, false, 0, 0);
     var instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
     gl.bufferData(gl.ARRAY_BUFFER, inst, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribDivisor(1, 1);
     gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 12); gl.vertexAttribDivisor(2, 1);
+    var tintBuf = null;
+    if (o.dustColors) {
+      var tint = new Float32Array(nDust * 3);
+      for (i = 0; i < nDust; i++) tint.set(rgb(o.dustColors[i % o.dustColors.length]), i * 3);
+      tintBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, tint, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(3, 1);
+    }
     gl.bindVertexArray(null);
-    var shardCount = shard.length / 3;
+    var shardCount = shard.length / shardLen;
 
     // static uniforms
-    var capA = new Float32Array(CAPS.length * 4), capB = new Float32Array(CAPS.length * 4);
-    CAPS.forEach(function (c, k) { capA.set([c[0], c[1], c[2], c[6]], k * 4); capB.set([c[3], c[4], c[5], 0], k * 4); });
     gl.useProgram(pHand.p);
-    gl.uniform4fv(pHand.u.uCapA, capA); gl.uniform4fv(pHand.u.uCapB, capB);
-    gl.uniform3fv(pHand.u.uPalmC, PALM.c); gl.uniform3fv(pHand.u.uPalmH, PALM.h); gl.uniform1f(pHand.u.uPalmR, PALM.r);
-    gl.uniform1f(pHand.u.uTan, Math.tan(22.5 * Math.PI / 180));
+    gl.uniform1f(pHand.u.uTan, TAN);
+    gl.uniform3fv(pHand.u.uBMin, scene.bounds[0]); gl.uniform3fv(pHand.u.uBMax, scene.bounds[1]);
+    gl.uniform1f(pHand.u.uAmbient, scene.ambient == null ? 0.66 : scene.ambient);
+    var pal = new Float32Array(palette.length * 20);
+    palette.forEach(function (m, k) {
+      [m.border, m.paper, m.line, m.mid, m.fill].forEach(function (c, j) { if (c) pal.set(rgb(c).concat(1), k * 20 + j * 4); });
+    });
     gl.useProgram(pGlyph.p);
-    gl.uniform3fv(pGlyph.u.uBorder, rgb(o.colors.border)); gl.uniform3fv(pGlyph.u.uGrey, rgb(o.colors.grey));
-    gl.uniform3fv(pGlyph.u.uPink, rgb(o.colors.pink)); gl.uniform3fv(pGlyph.u.uPurple, rgb(o.colors.purple));
+    gl.uniform4fv(pGlyph.u.uPal, pal);
     gl.uniform1f(pGlyph.u.uShades, o.shades);
 
     // ---------- state ----------
     var W = 1, H = 1, dpr = 1, handRT, sceneRT, bloomA, bloomB, PV, handS = 1, handY = o.handY;
-    var time = { elapsed: 0, scale: { v: reduced ? 0.35 : 1, vel: 0 }, target: reduced ? 0.35 : 1, base: 1, frames: 0 };
+    var cell = o.cell, cellMin = Math.min(o.cellMin || o.cell, o.cell), gridW = 1, gridH = 1, pose = { scale: 1, x: 0, y: 0, streak: 1 };
+    var rest = reduced ? 0.35 * o.baseSpeed : o.baseSpeed;
+    var time = { elapsed: 0, scale: { v: rest, vel: 0 }, target: rest, base: o.baseSpeed, frames: 0 };
     var holding = false, speedIdx = 0, lastSpeedText = "", openStart = performance.now();
-    var raf = 0, last = performance.now(), visible = true, lastTimerFrame = -1;
+    var raf = 0, layerTex = [], last = performance.now(), visible = true, lastTimerFrame = -1;
 
     function measure() {
       var r = root.getBoundingClientRect();
@@ -376,7 +498,7 @@
       dpr = Math.min(global.devicePixelRatio || 1, o.maxDpr);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       freeTarget(gl, handRT); freeTarget(gl, sceneRT); freeTarget(gl, bloomA); freeTarget(gl, bloomB);
-      handRT = target(gl, Math.ceil(W / o.cell), Math.ceil(H / o.cell), byte);
+      handRT = target(gl, Math.ceil(W / cellMin), Math.ceil(H / cellMin), byte);
       sceneRT = target(gl, canvas.width, canvas.height, half);
       var bw = Math.max(1, canvas.width >> 2), bh = Math.max(1, canvas.height >> 2);
       bloomA = target(gl, bw, bh, half); bloomB = target(gl, bw, bh, half);
@@ -391,43 +513,42 @@
       PV = P;
     }
 
-    function render() {
-      var theta = time.elapsed * o.rotationSpeed;
-      var open = reduced ? 1 : power1InOut(Math.min((performance.now() - openStart) / 3000, 1));
-      gl.disable(gl.DEPTH_TEST);
-
-      // 1) hand: one ray per dither cell
-      gl.bindFramebuffer(gl.FRAMEBUFFER, handRT.fb); gl.viewport(0, 0, handRT.w, handRT.h);
+    // where the model stands this frame
+    function place() {
+      if (o.fit) { var f = o.fit({ w: W, h: H, unit: 2 * TAN * CAM_Z / H }); pose.scale = f.scale; pose.x = f.x; pose.y = f.y; pose.streak = f.streak == null ? 1 : f.streak; }
+      else { pose.scale = handS; pose.y = handY; }
+      pose.theta = o.yaw ? o.yaw(time.elapsed) : time.elapsed * o.rotationSpeed;
+      gridW = Math.ceil(W / cell); gridH = Math.ceil(H / cell);
+    }
+    function setPose(prog) {
+      gl.uniform1f(prog.u.uTheta, pose.theta); gl.uniform1f(prog.u.uPitch, o.pitch);
+      gl.uniform1f(prog.u.uS, pose.scale); gl.uniform3f(prog.u.uOff, pose.x, pose.y, 0);
+    }
+    function drawLayers() {
+      gl.useProgram(pLayer.p); gl.uniform1i(pLayer.u.uT, 0); gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      o.layers.forEach(function (l, k) {
+        var t = layerTex[k], r = l.rect;
+        if (!t) {
+          t = layerTex[k] = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, t);
+          [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); });
+          [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (f) { gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); });
+          l.dirty = true;
+        } else gl.bindTexture(gl.TEXTURE_2D, t);
+        if (l.dirty) {
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, l.canvas);
+          l.dirty = false;
+        }
+        gl.uniform4f(pLayer.u.uRect, r[0] / W * 2 - 1, 1 - (r[1] + r[3]) / H * 2, r[2] / W * 2, r[3] / H * 2);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      });
       gl.disable(gl.BLEND);
-      gl.useProgram(pHand.p);
-      gl.uniform2f(pHand.u.uView, W, H); gl.uniform1f(pHand.u.uCell, o.cell);
-      gl.uniform1f(pHand.u.uTheta, theta); gl.uniform1f(pHand.u.uS, handS); gl.uniform1f(pHand.u.uOffY, handY);
-      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
-      // 2) scene: bg, glyph hand, dust, wireframe (source render order)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, sceneRT.fb); gl.viewport(0, 0, sceneRT.w, sceneRT.h);
-      var bg = rgb(o.colors.bg); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.useProgram(pGlyph.p);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, handRT.tex);
-      gl.uniform1i(pGlyph.u.uHand, 0); gl.uniform1f(pGlyph.u.uCellPx, o.cell * dpr);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      gl.useProgram(pDust.p);
-      gl.uniformMatrix4fv(pDust.u.uPV, false, PV);
-      gl.uniform1f(pDust.u.uTime, time.elapsed); gl.uniform1f(pDust.u.uScale, time.scale.v);
-      gl.uniform1f(pDust.u.uOpen, open); gl.uniform1f(pDust.u.uZ0, o.dustRange[0]); gl.uniform1f(pDust.u.uZ1, o.dustRange[1]);
-      gl.bindVertexArray(dustVao); gl.drawArraysInstanced(gl.LINES, 0, shardCount, nDust);
-
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(pWire.p);
-      gl.uniformMatrix4fv(pWire.u.uPV, false, PV);
-      gl.uniform1f(pWire.u.uTheta, theta); gl.uniform1f(pWire.u.uS, handS); gl.uniform1f(pWire.u.uOffY, handY);
-      gl.uniform1f(pWire.u.uA, o.wireAlpha);
-      gl.bindVertexArray(wireVao); gl.drawArrays(gl.LINES, 0, wireCount);
-      gl.disable(gl.BLEND);
-
-      // 3) bloom (quarter res)
-      gl.useProgram(pBlur.p); gl.bindVertexArray(triVao);
+    function drawBloom() {
+      gl.useProgram(pBlur.p);
       gl.uniform1i(pBlur.u.uT, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fb); gl.viewport(0, 0, bloomA.w, bloomA.h);
       gl.bindTexture(gl.TEXTURE_2D, sceneRT.tex);
@@ -438,6 +559,52 @@
       gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
       gl.uniform2f(pBlur.u.uDir, 0, 1); gl.uniform1f(pBlur.u.uThr, -1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function render() {
+      place();
+      var bag = scene.uniforms ? scene.uniforms() : {};
+      var open = reduced ? 1 : power1InOut(Math.min((performance.now() - openStart) / 3000, 1));
+      gl.disable(gl.DEPTH_TEST);
+
+      // 1) hand: one ray per dither cell
+      gl.bindFramebuffer(gl.FRAMEBUFFER, handRT.fb); gl.viewport(0, 0, gridW, gridH);
+      gl.disable(gl.BLEND);
+      gl.useProgram(pHand.p);
+      gl.uniform2f(pHand.u.uView, W, H); gl.uniform1f(pHand.u.uCell, cell);
+      setPose(pHand); setAll(gl, pHand, bag);
+      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // 2) scene: bg, glyph hand, dust, wireframe (source render order)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sceneRT.fb); gl.viewport(0, 0, sceneRT.w, sceneRT.h);
+      var bg = rgb(o.colors.bg); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (pLayer) drawLayers();
+      gl.useProgram(pGlyph.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, handRT.tex);
+      gl.uniform1i(pGlyph.u.uHand, 0); gl.uniform1f(pGlyph.u.uCellPx, cell * dpr);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(pDust.p);
+      gl.uniformMatrix4fv(pDust.u.uPV, false, PV);
+      gl.uniform1f(pDust.u.uTime, time.elapsed); gl.uniform1f(pDust.u.uScale, time.scale.v);
+      gl.uniform1f(pDust.u.uOpen, open); gl.uniform1f(pDust.u.uZ0, o.dustRange[0]); gl.uniform1f(pDust.u.uZ1, o.dustRange[1]);
+      gl.uniform1f(pDust.u.uTinted, o.dustColors ? 1 : 0);
+      if (o.shard && o.shard.cull) gl.enable(gl.CULL_FACE);
+      gl.bindVertexArray(dustVao); gl.drawArraysInstanced(o.shard ? gl.TRIANGLES : gl.LINES, 0, shardCount, nDust);
+      gl.disable(gl.CULL_FACE);
+
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(pWire.p);
+      gl.uniformMatrix4fv(pWire.u.uPV, false, PV);
+      setPose(pWire); if (scene.place) setAll(gl, pWire, bag);
+      gl.uniform1f(pWire.u.uA, o.wireAlpha);
+      gl.uniform3fv(pWire.u.uInk, o.wireColor ? rgb(o.wireColor) : [0.94 * 1.8, 0.94 * 1.8, 0.94 * 1.8]);
+      gl.bindVertexArray(wireVao); gl.drawArrays(gl.LINES, 0, wireCount);
+      gl.disable(gl.BLEND);
+
+      // 3) bloom (quarter res); off on light pages, where everything would pass as bright
+      gl.bindVertexArray(triVao);
+      if (o.bloom > 0) drawBloom();
 
       // 4) spectral barrel blur to screen
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
@@ -446,7 +613,7 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloomB.tex);
       gl.uniform1i(pFinal.u.uScene, 0); gl.uniform1i(pFinal.u.uBloom, 1);
       gl.uniform2f(pFinal.u.uOut, canvas.width, canvas.height);
-      gl.uniform1f(pFinal.u.uAmt, o.streak * (o.aberration + Math.max(time.scale.v - 1, 0) * 0.45));
+      gl.uniform1f(pFinal.u.uAmt, o.streak * pose.streak * (o.aberration + Math.max(time.scale.v - 1, 0) * o.streakGain));
       gl.uniform1f(pFinal.u.uBloomK, o.bloom);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.activeTexture(gl.TEXTURE0);
@@ -467,10 +634,10 @@
       if (!reduced) {
         if (holding) {
           // source: +lerp(.02, .6, smoothstep(scale, 4, 8)) per 60 fps frame, clamp 0..20
-          time.target += (0.02 + (0.6 - 0.02) * smoothstep(4, 8, time.scale.v)) * (dt * 60);
+          time.target += (o.holdRate[0] + (o.holdRate[1] - o.holdRate[0]) * smoothstep(4, 8, time.scale.v)) * (dt * 60);
           time.target = Math.min(Math.max(time.target, 0), o.maxSpeed);
         } else time.target = time.base;
-        if (Math.abs(time.scale.v - time.target) > 0.01) damp(time.scale, time.target, 1, dt, 5);
+        if (Math.abs(time.scale.v - time.target) > 0.01) damp(time.scale, time.target, holding ? o.holdTime : o.releaseTime, dt, 5);
         else { time.scale.v = time.target; time.scale.vel = 0; }
       }
       time.elapsed += dt * time.scale.v;
@@ -481,11 +648,14 @@
       raf = 0;
       var dt = Math.min((now - last) / 1000, 0.1); last = now;
       step(dt);
+      if (o.onFrame) o.onFrame(dt, state());
       render();
       hud(false);
       if (visible && !reduced) raf = requestAnimationFrame(frame);
     }
     function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+
+    function state() { return { elapsed: time.elapsed, scale: time.scale.v, target: time.target, holding: holding, cells: [gridW, gridH], handScale: pose.scale, handY: pose.y }; }
 
     // ---------- input ----------
     function down(e) { if (e.button != null && e.button > 2) return; holding = true; }
@@ -498,12 +668,14 @@
       time.base = o.speeds[speedIdx % o.speeds.length];
       if (reduced) { time.scale.v = time.base * 0.35; render(); hud(true); }
     }
-    root.addEventListener("pointerdown", down);
+    if (o.input) {
+      root.addEventListener("pointerdown", down);
+      root.addEventListener("keydown", key); root.addEventListener("keyup", key);
+      if (!root.hasAttribute("tabindex")) root.tabIndex = 0;
+    }
     global.addEventListener("pointerup", up);
     global.addEventListener("pointercancel", up);
     global.addEventListener("blur", up);
-    root.addEventListener("keydown", key); root.addEventListener("keyup", key);
-    if (!root.hasAttribute("tabindex")) root.tabIndex = 0;
     if (elSpeedBtn) elSpeedBtn.addEventListener("click", clickSpeed);
 
     var ro = new ResizeObserver(function () { measure(); if (!raf) { render(); } });
@@ -527,8 +699,9 @@
         root.removeEventListener("keydown", key); root.removeEventListener("keyup", key);
         if (elSpeedBtn) elSpeedBtn.removeEventListener("click", clickSpeed);
         freeTarget(gl, handRT); freeTarget(gl, sceneRT); freeTarget(gl, bloomA); freeTarget(gl, bloomB);
-        [pHand, pGlyph, pDust, pWire, pBlur, pFinal].forEach(function (p) { gl.deleteProgram(p.p); });
-        [triBuf, wireBuf, shardBuf, instBuf].forEach(function (b) { gl.deleteBuffer(b); });
+        [pHand, pGlyph, pDust, pWire, pBlur, pFinal].concat(pLayer || []).forEach(function (p) { gl.deleteProgram(p.p); });
+        layerTex.forEach(function (t) { gl.deleteTexture(t); });
+        [triBuf, wireBuf, shardBuf, instBuf].concat(tintBuf || []).forEach(function (b) { gl.deleteBuffer(b); });
         [triVao, wireVao, dustVao].forEach(function (v) { gl.deleteVertexArray(v); });
         root.classList.remove("is-on");
       },
@@ -536,25 +709,38 @@
       seek: function (t) { time.elapsed = t; render(); hud(true); },
       setSpeed: function (v) { time.base = v; if (reduced) time.scale.v = v; },
       hold: function (on) { holding = !!on; },
-      state: function () { return { elapsed: time.elapsed, scale: time.scale.v, target: time.target, holding: holding, cells: [handRT.w, handRT.h], handScale: handS, handY: handY }; },
+      // dither cell in CSS px, any time; never below cellMin
+      setCell: function (v) { cell = Math.max(v, cellMin); },
+      // draw one frame now, for pages that stand still (reduced motion)
+      render: function () { render(); hud(true); },
+      // model point -> [x, y] in CSS px of the root, to hang real buttons and labels on the model
+      project: function (p) {
+        place();
+        var c = Math.cos(pose.theta), n = Math.sin(pose.theta), cp = Math.cos(o.pitch), sp = Math.sin(o.pitch);
+        var x = c * p[0] + n * p[2], z = -n * p[0] + c * p[2], y = cp * p[1] - sp * z;
+        z = sp * p[1] + cp * z;
+        var k = H / 2 / (TAN * (CAM_Z - z * pose.scale));
+        return [W / 2 + (x * pose.scale + pose.x) * k, H / 2 - (y * pose.scale + pose.y) * k];
+      },
+      state: state,
       // glyph-level histogram of the current hand pass (verification helper)
       levels: function () {
-        var px = new Uint8Array(handRT.w * handRT.h * 4);
+        var px = new Uint8Array(gridW * gridH * 4);
         gl.bindFramebuffer(gl.FRAMEBUFFER, handRT.fb);
-        gl.readPixels(0, 0, handRT.w, handRT.h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        gl.readPixels(0, 0, gridW, gridH, gl.RGBA, gl.UNSIGNED_BYTE, px);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         var hist = [0, 0, 0, 0, 0], minY = 1e9, maxY = -1, minX = 1e9, maxX = -1;
         for (var k = 0; k < px.length; k += 4) {
           if (px[k + 3] < 7) continue;
           hist[Math.min(Math.floor(px[k] / 255 * o.shades), o.shades - 1)]++;
-          var idx = k / 4, x = idx % handRT.w, y = idx / handRT.w | 0;
+          var idx = k / 4, x = idx % gridW, y = idx / gridW | 0;
           minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
         }
         // bbox in CSS px, top-left origin
-        return { hist: hist, bbox: { left: minX * o.cell, right: (maxX + 1) * o.cell, top: H - (maxY + 1) * o.cell, bottom: H - minY * o.cell } };
+        return { hist: hist, bbox: { left: minX * cell, right: (maxX + 1) * cell, top: H - (maxY + 1) * cell, bottom: H - minY * cell } };
       }
     };
   }
 
-  global.DitherHand = { mount: mount };
+  global.DitherHand = { mount: mount, wire: wireKit };
 })(window);

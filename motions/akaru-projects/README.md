@@ -20,7 +20,7 @@ All `rem` offsets use the original site's rem: **1rem = 1/144 of the screen widt
 On load: panels slide in from the right (power4.out, 1.2s) and the hero wordmark rises from a mask.
 
 ## Usage
-Copy the `<section class="ak">` block from `index.html`, then:
+Copy `motion.css`, `motion.js` and the `<section class="ak">` block (`original.html` in `variants.js`), then:
 ```js
 AkaruProjects.mount(document.querySelector(".ak"), { units: 14, smooth: 0.12, mobile: 900 });
 ```
@@ -40,10 +40,44 @@ Markup rules:
 - `.ak__list` can contain any number of `.ak__card`; the list height determines how far the column scrolls.
 - The reveal delay of the right-hand text is set via `--d` (seconds) on each element.
 
+### The accordion without the markup
+The maths is exported too, so another layout can run the same effect on either axis, with any number of panels and from any input. Both variants are built this way. The original runs on the same functions with its old numbers.
+
+| Export | Purpose |
+| --- | --- |
+| `catchUp(from, ft, by)` | Offset of a panel that starts `from` away and is in place once `ft` panels have arrived = `by`. `0` when `by` is 0 |
+| `arrive(ft, i)` | `{ p, scale, drop, zoom }` of panel `i`'s picture. `drop` is in rem (1/144 of the screen width). Panels after the third reuse its numbers |
+| `corner(t, from, length, to)` | Scale of the whole scene while it shrinks into its `transform-origin` corner |
+| `follow({ target, render, tick, skip, start, smooth })` | The smoothed loop. Renders only when the value changed; `tick(dt)` runs every frame. Returns `{ value, jump, invalidate, stop }` |
+| `ease`, `clamp01`, `seg`, `lerp`, `px` | Small helpers |
+
+## Variants
+Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
+
+| Variant | Concept | What changes |
+| --- | --- | --- |
+| Original (`?v=original`) | Stock Motion, studio portfolio. Three project panels slide in and shrink into the first column of the list. | Rebuild of the Akaru opening, scrubbed by page scroll. |
+| Food (`?v=food`) | Patty Club, "Slide your tray". A cafeteria counter: push the tray along its rail and the grill, fryer, sauces, shakes and till open as overlapping hatches. What you take drops on the tray and slides about as it moves. Past the till the counter shrinks into the corner, the tray tips up as a laid table and the bill prints line by line. | Five panels driven by hand (drag, wheel, arrow keys), with no page scroll. The list is the bill, made of what you took. You can go back to the counter until you pay. |
+| Fashion (`?v=fashion`) | Second Seam, "Three drawers". Scroll runs three drawers out of a chest, one under the other: threads, buttons, patches. Contents lag and slide on to the front when a drawer stops. The chest then closes and shrinks into the corner, and what you took is laid on cloth as a mending kit: numbered, priced, with what each thing fixes. | The accordion on its side, with one run and one stop per drawer. The list grows from the visitor's picks, and cloth and list share the numbers. |
+
+Keyboard: every control is a real button and the tray is a slider (arrows, Page Up/Down, Home, End). Hidden stations and closed drawers are `inert`. Focus moves to the kit's title at the end, and back to the tray or the first drawer on restart.
+
+`prefers-reduced-motion`: no smoothing, no loose contents, no flights. The counter goes straight from stop to stop, the drawers follow the scroll exactly, and the bill appears complete. Both endings work.
+
+Things that slide (`loose()` in `variants.js`): each item is a spring pushed by the *change* in its carrier's speed, so it lags at the start, runs on at the stop and settles by itself.
+
 ## Theme
 `--ak-bg`, `--ak-ink`, `--ak-accent`, `--ak-w` (panel width, default 66.667vw), `--ak-font`, `--ak-display`.
 
 ## Notes
 - The original fonts (Alliance Neue + a custom display face) are replaced with Inter Tight + Anton from Google Fonts.
-- All photos are generated with Higgsfield (GPT Image 2.6); source files are in `_raw/akaru-projects/`.
+- The original's photos are generated with Higgsfield (GPT Image 2.6); source files are in `_raw/akaru-projects/`.
 - `prefers-reduced-motion`: no smoothing and no CSS transitions; the timeline still follows scroll.
+
+## Assets of the variants
+No Higgsfield credits were used. Everything is cut or cropped from photos already in this repo.
+- `cut-double`, `cut-fries`, `cut-mayo`, `cut-shake`, `at-shakes`, `at-sauces`: `brush-cards/assets/menu-*.webp`. The steel cup under the fries is drawn. `cut-ketchup` and `cut-mustard` are the mayo recoloured, `cut-vanilla` is the shake recoloured and mirrored.
+- `cut-honey`: `iso-studio/assets/food-card1.webp`; `at-grill`: `iso-studio/assets/food-hero.webp`; `at-till`: `c2-lenses/assets/food-host.webp`.
+- `cut-sharing` (in a drawn card boat) and `at-fryer`: `scatter-stats/assets/tex-fries.webp`.
+- `tex-tartan`, `tex-houndstooth`, `tex-darn`: from `pack-rings`; `tex-wool`, `tex-satin`: from `press-wheels`; `tex-denim`: a crop of `outfit-loader/assets/fab-denim.webp`.
+- Spools, buttons and toggles are canvas drawings, and patches are those fabrics cut with pinking shears, all in `haberdashery.js`.

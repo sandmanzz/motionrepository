@@ -16,7 +16,7 @@ Read order before your first task: **this file → [README.md](README.md) → [P
 - **Language:**
   - All repo content is **English only**: docs, code comments, demo copy, registry, alt text, `<html lang="en">`. No Indonesian in files.
   - The owner writes in **Indonesian**, so reply to them in Indonesian.
-- **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F.
+- **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F. Every motion now ships an Original, a Food and a Fashion version, and a new motion is expected to get them too (§3b).
 - Replace the original brand, logos, photos and copy with our own: neutral demo copy, library photos, or Higgsfield images (see §6).
 
 ---
@@ -29,7 +29,7 @@ Read order before your first task: **this file → [README.md](README.md) → [P
 | Stack | Pure front-end. No build, no npm dependencies, no frameworks. Vanilla JS, CSS, Canvas 2D, WebGL2, SVG. |
 | Dev server | `node server.js` → http://localhost:4173 (also `.claude/launch.json` → `stock-motion`). Never use `python -m http.server`: scrubbed video needs HTTP Range, and WebGL can't read from `file://`. |
 | Gallery | `index.html` reads `motions/registry.js` and shows a live preview per motion. |
-| Viewer | `viewer.html?m=<id>` loads the demo in an iframe. |
+| Viewer | `viewer.html?m=<id>&v=<original\|food\|fashion>` loads the demo in an iframe. The demo alone: `motions/<id>/index.html?v=food`. |
 | Git remote | `origin` = https://github.com/sandmanzz/motionrepository.git, branch `main` |
 | Raw sources | `_raw/<id>/`: original generated PNG/MP4. Not used by the site. |
 
@@ -52,7 +52,18 @@ Folder layout and the current motion list are in [README.md](README.md).
    - The rAF `frame()` reads scrollY/input, computes targets and lerps, then **only writes** transforms and opacity. Never call `getBoundingClientRect` after writing in a frame.
    - Lerp is frame-rate independent: `cur += (target-cur) * (1 - Math.pow(1-k, dt/16.7))`.
    - Skip rendering when idle. A timeline is a pure function of `t`, so scrolling backwards just works.
-10. **Responsive:** check at 1440×820 (the reference size) and give it a sensible layout under 1024px.
+10. **Responsive:** check at 1440×820 (the reference size) and give it a sensible layout under 1024px, down to 375×812.
+11. **WebGL2 can be missing.** `mount` then returns early with a smaller API, so a variant that calls anything beyond `destroy()` must check first and show one plain sentence instead (see `without()` in the `variants.js` of `screen-tornado`, `ascii-form` or `ink-comic`).
+
+---
+
+## 3b. Concept variants: how they are built
+
+- Before building, write one line per variant: *the effect acts on ___, laid out as ___, the user does ___, and it ends with ___.* If it could be described as "the same page in other colours", start again. Every variant has a beginning, something to do, an ending (an order, a price, a kit, a booking) and a way to start over.
+- Brands, the same everywhere: **Patty Club** (food) and **Second Seam** (fashion). Colours and fonts are at the end of PATTERNS.md §3F.
+- Files in the motion folder: `variants.js` (`window.<Name>Variants`, a list with the original first), `variants.css`, `switcher.js` + `switcher.css` (byte-identical copies in every folder; never edit just one), and drawing helpers such as `garments.js` or `sauce.js` where needed.
+- Engine changes for a variant are **additive options** in `motion.js`. With the defaults the original must look and move exactly as before.
+- Register: `variants` and `files` in `motions/registry.js`, "(+ Food, Fashion variants)" in README.md and PATTERNS.md §1, a row in the README variants table, new techniques in PATTERNS.md §3F, and a variants section in the motion's own README.
 
 ---
 
@@ -111,6 +122,8 @@ Folder layout and the current motion list are in [README.md](README.md).
 - **The in-app browser pane is fps-throttled (≈7 fps) and sometimes hidden.** Screenshots lag or freeze transitions, and rAF may stop.
   - Verify **numerically**: computed styles, `getBoundingClientRect`, the motion's `seek(t)`, and comparing positions with the original at the same scroll points (target < 30px difference).
   - For a stopped rAF, test with a polyfill: `requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16)`.
+- **Better for anything that moves:** drive a headless Chromium over the DevTools protocol from a small Node script kept outside the repo. It runs at full frame rate and takes real mouse, wheel, key and touch events, so a story can be played to its ending. Run one browser at a time, give it a kill timer of about a minute, and stop only browsers you started.
+- Play every variant **to its ending and through its restart**, and also: click as fast as you can during transitions, run it with WebGL disabled, and look at 375×812. Those four checks found most of the bugs in the last round (a tap swallowed by an invisible layer, controls frozen by a fast click, crashes without WebGL2).
 - Always check the **console for errors**, both on the demo page and in the gallery (`index.html` must show `N / N MOTIONS`).
 - Run `node --check motions/<id>/motion.js`.
 - Check the viewer (`viewer.html?m=<id>`). If sticky or 100vh breaks there, the entry needs `frame: "viewport"`.
@@ -164,9 +177,28 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 
 ---
 
-## 10. Current state
+## 10. Current state (2026-12-25)
 
-- 30 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
-- The latest motions are `dither-hand`, `bracket-scroll` and `tilt-stack`.
+- 35 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
+- **All 35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). The last eight to get them were `word-blocks`, `dither-hand`, `screen-tornado`, `press-wheels`, `ascii-form`, `bracket-scroll`, `ink-comic` and `akaru-projects`.
+- The newest motions are `split-gate`, `o-portal` and `hop-block`.
 - `docs/` holds the cross-motion knowledge: `fundamentals.md` (machinery) and `recipes.md` (request → blocks). Per-motion numbers stay in each motion's README.
-- Run `git status` to see what is committed.
+- No Higgsfield budget is open. The last eight pairs of variants used no new images.
+- Run `git status` and `git log origin/main..main` to see what is committed and pushed.
+
+### Tested in the last round
+The last eight pairs were played in Chromium at 1280×800 and opened at 375×812, and all 24 versions open in the viewer without console errors. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
+
+### Known issues, none of them blocking
+- `akaru-projects`, original: on phones the project titles overlap their small text (reported while building the variants, there before them, not fixed).
+- `akaru-projects`, Food: a very fast flick can skip a station. With four or more items, tall food overlaps on the laid tray.
+- `akaru-projects`, Fashion: on phones the finished kit scrolls its title off the top.
+- `bracket-scroll`, original: inactive photos now show at their intended 0.7 opacity (they stayed almost invisible after the intro before). The small header text is harder to read while a photo passes behind it.
+- `ink-comic`, original: compared with the engine before the variants, about 1,100 of 4.7 million colour values differ once the small panels are in. Not visible side by side; the cause was not traced.
+- The floating switcher can cover the bottom of a scene at some sizes. It is demo chrome and can be dragged away.
+
+### Sensible next steps
+1. The owner looks through the new variants in a real browser and on a phone, and says which feel wrong.
+2. Fix the `akaru-projects` titles on phones.
+3. Add the five motions that [docs/recipes.md](docs/recipes.md) does not mention yet: `ascii-form`, `word-blocks`, `hop-block`, `o-portal`, `split-gate`.
+4. A new reference site: follow §4, then add its two variants (§3b).
