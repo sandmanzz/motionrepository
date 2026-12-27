@@ -53,6 +53,7 @@ Read from the Framer bundle (component code + props), then measured in the live 
   - Use `.ss-counter[data-counter]` with `.ss-stick > .ss-card` (one `.ss-win` per digit plus the `.ss-photo` images), followed by `.ss-blocks > .ss-block[data-stat="NN"]`.
   - Put `data-lines` on text that should reveal line by line.
 - **More digits**: add a `.ss-win` and give it a position (`.ss-win:nth-of-type(3)`). The values are left-padded with zeros.
+- **Fixed stage** (used by Food and Fashion): put one `.ss-panel[data-panel]` per block inside `.ss-stick`. Picture and text then stay in place and switch with the number, and the `[data-stat]` blocks are empty scroll length.
 - **More states**: add a `.ss-block`. Photos cycle if there are fewer photos than blocks.
 - **API**:
   - `ss.seek(partIndex, value)`: for the scatter part `value` is progress 0..1; for the counter part it is the state index.
@@ -84,14 +85,18 @@ Theme: `--ss-bg`, `--ss-ink`, `--ss-muted`, `--ss-font`, `--ss-margin`.
 - `prefers-reduced-motion`: words are already assembled, digits jump without rolling, and reveals have no transitions.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` with its own layout (`variants.css`); `variants.js` holds the theme and the texture painters for inside the digits. The engine is unchanged: it already supports any number of digit windows and any layout around them.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` with its own layout (`variants.css`); `variants.js` holds the theme.
 
-Same silk, different garment: words that fly in from a seeded scatter, and a sticky odometer whose digits are windows onto a texture (lighten blend). What the words assemble into and what the number means change.
+Same silk, different garment: words that fly in from a seeded scatter, and a sticky odometer whose digits are windows onto a photo (lighten blend). What the words assemble into and what the number means change. Every version opens on a full-screen photo (the scattered words come out from under it) and ends on a closing screen with a way back to the top.
 
-| | Original | Food — "Receipt + pickup board" | Fashion — "Care label + size tag" |
+| | Original | Food: receipt + pickup board | Fashion: care label + size tag |
 | --- | --- | --- | --- |
-| The scattered words land in | a wide manifesto paragraph | a narrow **till receipt** (torn edge, header, Space Mono caps): the order prints itself | a woven **care label ribbon** with laundry symbols: the garment's life story |
-| The odometer is | a big two-digit number beside the text | a **"NOW SERVING" pickup board** with **three digits** in a dark bezel, centred at the top | a **size tag** on a punched hang tag, tilted, on the left |
-| What the number means | a statistic (awards, clients) | the **order number** being called (042 → 118 → 207) | the **size** of the garment you are trying on (38 → 40 → 42) |
-| The text blocks | stat explanations, left | **order tickets** under the board (what is in the bag) | **garment cards** on the right (cut, repairs, fit) |
-| Inside the digits | team photos | gingham, sesame bun, burger print | houndstooth, mended denim, tartan |
+| First screen | the team at the table, full bleed | a double smash under "Take a number." | a clothes rail |
+| The scattered words land in | a wide manifesto paragraph | a narrow **till receipt** beside the order it lists | a woven **care label** on houndstooth cloth |
+| The odometer is | a big two-digit number beside the text | a **pickup board** with **three digits** | a **size tag** hanging on the left |
+| What the number means | a statistic (awards, clients) | the **order** being called: double, box for four, last single | the **size** of the garment in the middle |
+| Beside the number | the explanation | a photo of that order, wiped in from the top | the garment and its history |
+| Inside the digits | team photos | seared crust, fries, sesame bun | houndstooth, darned denim, tartan |
+| Last screen | team at work, "Number 84 could be yours." | the folded bag, "That was 207." | the three garments with size and price |
+
+Photos inside the digits (`assets/in-*.webp`) are clamped to the card colour per channel. With `lighten` the card then stays perfectly flat outside the digits, also on cream and linen.

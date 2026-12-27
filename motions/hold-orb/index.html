@@ -87,6 +87,8 @@
         }
       }
       function onComplete() { var p = host.querySelector("[data-panel]"); if (p) p.classList.add("is-complete"); }
+      // the photographed pieces follow the level on every frame
+      function onFrame(level, time, az, el) { var p = current && current.frame && host.querySelector("[data-panel]"); if (p) current.frame(p, level, time, az, el); }
       // folding back resets the panel
       host.addEventListener("click", function (e) {
         if (!e.target.closest("[data-ho-replay]")) return;
@@ -115,9 +117,9 @@
           var look = theme(v);
           current = v;
           host.dataset.variant = v.theme;
-          var old = host.querySelector("[data-panel]"); if (old) old.remove();
+          var old = host.querySelector("[data-panel]"); if (old) { if (old._set) old._set.ro.disconnect(); old.remove(); }
           if (v.panel) { var wrap = document.createElement("div"); wrap.setAttribute("data-panel", ""); wrap.innerHTML = v.panel; host.appendChild(wrap); }   // own markup, trusted
-          look.onLatch = onLatch; look.onComplete = onComplete;
+          look.onLatch = onLatch; look.onComplete = onComplete; look.onFrame = onFrame;
           if (!orb) {
             orb = window.holdOrb = HoldOrb.mount(host, Object.assign({ shape: v.shape, shapes: B.shapes }, look));
           } else {

@@ -11,7 +11,8 @@
  *   }) → { set(id), destroy() }
  *
  * Drag anywhere on the pill (4px threshold, so clicks on the buttons still work); the grip also moves
- * with the arrow keys. On release the pill eases back inside the viewport and its position is remembered.
+ * with the arrow keys. The caption (concept, business) floats above the pill on hover, on focus and for 3 s
+ * after a choice, so the pill covers as little of the page as possible. On release the pill eases back inside the viewport and its position is remembered.
  */
 (function (global) {
   "use strict";
@@ -65,18 +66,24 @@
       if (v.business) info.appendChild(el("span", "", v.business));
       root.dataset.variant = current;
     }
+    var tellTimer = 0;
+    function tell() {
+      root.classList.add("is-telling");
+      clearTimeout(tellTimer);
+      tellTimer = setTimeout(function () { root.classList.remove("is-telling"); }, 3000);
+    }
     function set(id, user) {
       if (ids.indexOf(id) < 0 || id === current && !user) return;
       var changed = id !== current;
       current = id;
       paint();
       if (user) {
+        tell();
         var u = new URL(global.location.href);
         if (id === ids[0]) u.searchParams.delete("v"); else u.searchParams.set("v", id);
         try { global.history.replaceState(null, "", u); } catch (e) {}
       }
       if (changed || !user) o.onChange(current);
-      setTimeout(settle, 0);                   // the pill width may change with the caption
     }
 
     /* ---------- position (top-left corner, px) ---------- */
@@ -89,6 +96,7 @@
     }
     function place(x, y) {
       pos = { x: x, y: y };
+      root.classList.toggle("is-low", y > 120);  // room above: the caption goes there, else below
       root.style.transform = "translate3d(" + Math.round(x) + "px," + Math.round(y) + "px,0)";
     }
     function settle(animate) {
@@ -156,6 +164,7 @@
       get value() { return current; },
       set: function (id) { set(id, true); },
       destroy: function () {
+        clearTimeout(tellTimer);
         global.removeEventListener("resize", onResize);
         root.remove();
       }

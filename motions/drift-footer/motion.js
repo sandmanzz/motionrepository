@@ -1,6 +1,6 @@
 /*
  * Drift Footer
- * Line-art footer: line illustrations shift horizontally with scroll until they "land" in place
+ * Footer with things that stand on its lines: they shift horizontally with scroll until they "land" in place
  * (scrub, linear), divider lines grow from the left, and text appears in sequence.
  *
  * Copied from the Floema footer (GSAP ScrollTrigger) and made generic via data attributes:
@@ -9,7 +9,8 @@
  *                                  ends when the trigger's BOTTOM is at 0% (exits at the top). Floema chair: "1,1".
  *   data-fd-trigger                on the ancestor that acts as the trigger (default: the direct parent)
  *   data-fd-line                   line that grows 0 → 100% when its top passes 98% of the viewport
- *   data-fd-reveal                 group; its children appear (fade + rise) in sequence when the group top is at 80% of the viewport
+ *   data-fd-reveal                 group; its children appear (fade + rise) in sequence when the group top is at 80% of the viewport,
+ *                                  or at the end of the page, whichever comes first
  *
  * DriftFooter.mount(root, options) → { destroy }
  */
@@ -54,6 +55,7 @@
 
     function update() {
       var vh = win.innerHeight;
+      var last = win.scrollY + vh >= root.ownerDocument.documentElement.scrollHeight - 2;   // end of the page: nothing can come higher
 
       drifts.forEach(function (d) {
         var r = d.trigger.getBoundingClientRect();
@@ -72,7 +74,7 @@
       groups.forEach(function (g) {
         if (g.done) return;
         var r = g.el.getBoundingClientRect();
-        if (r.top <= vh * o.revealAt && r.bottom >= 0) {
+        if ((r.top <= vh * o.revealAt || last) && r.bottom >= 0) {
           g.done = true;
           g.kids.forEach(function (k) { k.classList.add("is-in"); });
         }

@@ -43,6 +43,9 @@ Must be served over http(s). Images from another domain need CORS headers.
 | `brush` | `0.14` | Hover brush radius (fraction of image height) |
 | `trailDecay` | `0.7` | How long the trail lasts (seconds) |
 | `titleDim` | `0.5` | Dimming behind the title |
+| `offsetX` | `0` | Horizontal offset, fraction of the hero width |
+| `tone` | `0` | 0 to 1: how far a base particle's opacity follows its pixel |
+| `drift` | `1` | Wander distance; lower = sharper |
 | `source` | `null` | Instead of `image`: a canvas, or a function returning one, drawn by the same rules (bright relief on black, pure `#ff0000` = accent). Lets the subject be drawn in code |
 
 CSS theme on `.ph`: `--ph-bg`, `--ph-bg-glow`, `--ph-ink`, `--ph-gold`, `--ph-serif`, `--ph-sans`.
@@ -51,20 +54,27 @@ The demo fonts (Bodoni Moda, Space Grotesk) are loaded from Google Fonts in `ind
 ## Assets
 - `assets/relief.webp` (920×515) — used for sampling and as the fallback when WebGL is unavailable.
 - Original PNG: `/_raw/particle-hero/relief.png`.
+- `assets/city-relief.webp` (1400×1000), made by `tools/city_relief.py` from `_raw/cutouts/lib/city.webp`: local contrast for the roofs, a green mask for the parks, light along the photo's own streets, then a camera projection. The route is the same as in `flight-path` Food.
+- `assets/coat-relief.webp` (1240×1000) and `coat-relief-phone.webp`, made by `tools/coat_relief.py` from `_raw/cutouts/lib/g-trench.webp` and `needle.webp`. Only the thread and the light on the cut edges are added.
 
 ### Making your own source image (Higgsfield, GPT Image 2.6, 16:9, `background: opaque`)
 Core prompt: a side-profile subject, "rendered as a luminous bas-relief sculpture in bright polished gold with strong tonal modelling", the accent part "painted in pure saturated red (#ff0000), flat", "background perfectly flat pure black, no glow, no shadow", with a black margin on all sides.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Variants live in `variants.js` (code-drawn sources, theme, copy, options) and `variants.css` (layout). Sampling, birth, drift and hover are unchanged; there are no image assets.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Variants live in `variants.js` (sources, theme, copy, options) and `variants.css` (layout). Sampling, birth, drift and hover are unchanged. Both sample a photo that was turned into a relief once (see Assets); `small` holds the options under 768px.
 
 Same silk, different garment: an image becomes ~90k particles, a pure-red accent, a hover brush that leaves a trail. What the particles *depict* and what the page is for change.
 
-| | Original | Food — "Delivery check" | Fashion — "Pattern sheet" |
+| | Original | Food — "Delivery check" | Fashion — "Unpicked" |
 | --- | --- | --- | --- |
-| The particles form | a gold bird relief, centred behind a huge title | a **city map**: blocks, main roads, river, park, a dashed delivery radius | a **sewing pattern sheet**: five pattern pieces (back, front, sleeve, collar, pocket) with grain arrows |
-| The red accent is | the crest and wing tips | the **delivery route** from the kitchen pin to your door pin | the **dashed cut lines** around every piece |
-| Layout | centred title over the subject | map on the right (`offsetX .2`), the answer on the left: "25 MIN", "you are inside the zone", rider ETA | pattern on the right (`offsetX .19`), the pattern name and piece list on the left |
-| The hover brush means | polishing the gold | lighting up the streets | tracing the pieces |
+| The particles form | a gold bird relief, centred behind a huge title | a **city at night, seen from a low plane** (an aerial photo): streets are rivers of light with beads of traffic, roofs keep their texture, parks stay dark | a **trench coat** (photo), hanging almost as tall as the page, unpicked at both armholes and the waist: folds, lapels, belt, buckles and buttons are readable |
+| The red accent is | the crest and wing tips | the **delivery route** along real streets and the park's footpath, with a column of light over the kitchen and over your door | the **thread**: tacks across the open seams, one loose end running to a needle (photo) |
+| Layout | centred title over the subject | the city runs off the right side (`offsetX .17`), the answer on the left: "25 MIN", "you are inside the zone", rider ETA | the coat right of centre (`offsetX .19`), the name and the list of pieces on the left; phones use `coat-relief-phone.webp` (no needle) |
+| The hover brush means | polishing the gold | lighting up the streets | feeling the cloth |
 
-Engine addition (default keeps the original): `offsetX`, a horizontal offset as a fraction of the hero width (the pointer mapping follows it).
+Engine additions (the defaults keep the original):
+- `offsetX`: a horizontal offset as a fraction of the hero width (the pointer mapping follows it).
+- `tone`: how far a particle's opacity follows its pixel. Density alone carries a bold shape, but not the greys of a photo.
+- `drift`: how far particles wander. At `1` a dot moves about 5 px, which hides roofs and buttons; the photo reliefs use `.16`.
+
+**Recipe for a photo relief:** `sampleWidth` = the picture's width (1240 to 1400), `count` 300k or more at `size` ≈ 1.5, `gamma` just above 1, `tone` .85 to 1, `drift` ≤ .2.

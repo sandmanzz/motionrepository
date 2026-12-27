@@ -57,8 +57,8 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Stock Motion, studio portfolio. Three project panels slide in and shrink into the first column of the list. | Rebuild of the Akaru opening, scrubbed by page scroll. |
-| Food (`?v=food`) | Patty Club, "Slide your tray". A cafeteria counter: push the tray along its rail and the grill, fryer, sauces, shakes and till open as overlapping hatches. What you take drops on the tray and slides about as it moves. Past the till the counter shrinks into the corner, the tray tips up as a laid table and the bill prints line by line. | Five panels driven by hand (drag, wheel, arrow keys), with no page scroll. The list is the bill, made of what you took. You can go back to the counter until you pay. |
-| Fashion (`?v=fashion`) | Second Seam, "Three drawers". Scroll runs three drawers out of a chest, one under the other: threads, buttons, patches. Contents lag and slide on to the front when a drawer stops. The chest then closes and shrinks into the corner, and what you took is laid on cloth as a mending kit: numbered, priced, with what each thing fixes. | The accordion on its side, with one run and one stop per drawer. The list grows from the visitor's picks, and cloth and list share the numbers. |
+| Food (`?v=food`) | Patty Club, "Slide your tray". A cafeteria counter in glazed tile with a steel top: push the walnut tray along its rail and the grill, fryer, sauces, shakes and till open as overlapping hatches. What you take drops on the tray and slides about as it moves. Past the till the counter shrinks into the corner, the tray tips up as a laid table and the bill prints line by line. | Five panels driven by hand (drag, wheel, arrow keys), with no page scroll. The list is the bill, made of what you took. You can go back to the counter until you pay. |
+| Fashion (`?v=fashion`) | Second Seam, "Three drawers". Scroll runs three felt-lined drawers out of an antique walnut chest, a folded pile waiting on its shelf, one under the other: threads, buttons, patches. Contents lag and slide on to the front when a drawer stops. The chest then closes and shrinks into the corner, and what you took is laid on cloth as a mending kit: numbered, priced, with what each thing fixes. | The accordion on its side, with one run and one stop per drawer. The list grows from the visitor's picks, and cloth and list share the numbers. |
 
 Keyboard: every control is a real button and the tray is a slider (arrows, Page Up/Down, Home, End). Hidden stations and closed drawers are `inert`. Focus moves to the kit's title at the end, and back to the tray or the first drawer on restart.
 
@@ -75,9 +75,13 @@ Things that slide (`loose()` in `variants.js`): each item is a spring pushed by 
 - `prefers-reduced-motion`: no smoothing and no CSS transitions; the timeline still follows scroll.
 
 ## Assets of the variants
-No Higgsfield credits were used. Everything is cut or cropped from photos already in this repo.
-- `cut-double`, `cut-fries`, `cut-mayo`, `cut-shake`, `at-shakes`, `at-sauces`: `brush-cards/assets/menu-*.webp`. The steel cup under the fries is drawn. `cut-ketchup` and `cut-mustard` are the mayo recoloured, `cut-vanilla` is the shake recoloured and mirrored.
-- `cut-honey`: `iso-studio/assets/food-card1.webp`; `at-grill`: `iso-studio/assets/food-hero.webp`; `at-till`: `c2-lenses/assets/food-host.webp`.
-- `cut-sharing` (in a drawn card boat) and `at-fryer`: `scatter-stats/assets/tex-fries.webp`.
-- `tex-tartan`, `tex-houndstooth`, `tex-darn`: from `pack-rings`; `tex-wool`, `tex-satin`: from `press-wheels`; `tex-denim`: a crop of `outfit-loader/assets/fab-denim.webp`.
-- Spools, buttons and toggles are canvas drawings, and patches are those fabrics cut with pinking shears, all in `haberdashery.js`.
+No Higgsfield credits were used. The page waits for its pictures (at most 3 s) before it fades in.
+- `cut-*`, `at-*`: photos. Burgers, fries, onion rings, sauce pots and shakes are cut-outs; the hatches are crops of our own food photos.
+- `tiles`: sixteen photographed zellige tiles, laid again in a shuffled 8 × 6 field that repeats without a seam. The file holds only their light and shade (black and white with alpha), so it lies over a flat colour and turns it into glaze. One file makes all five station colours, and the headline and station names are painted under the same glaze. `--tile` sets the size of one tile.
+- `rail`: one length of the photographed tray rail, post to post, its ends crossfaded. It is fixed to the counter and moves with it. `steel`: the counter top and front edge of our kitchen-pass photo, mirrored once. `hatch-frame`: the same edge, mitred into a nine-slice.
+- `tray`: the walnut tray photo. The darker copy under it is its side. `table`: the red enamel photo in mustard. `paper`: crumpled paper for the bill and every price card.
+- `chest-top`, `chest-body`, `front-*`: one front-view photo of the chest cut into its top, its carcass and three drawer fronts, all placed in pixels of that photo (`--u`), so the closed chest lines up again. `chest-top` is a nine-slice and its panel gives with the window. The shelf under the pile is a strip of the tray's walnut with the chest's own base moulding in front.
+- `well-*`: the photo of the open drawer; its green felt is kept for the buttons and retoned to sand and slate for the other two. Every chest file has an `-m` twin, a narrow cut for phones.
+- `kit-*` (480 × 384, shadows included): spools (one photo, its thread retoned four times), buttons (four photos, laid out in sets), patches (our fabric photos cut with a pinked edge), and two needles on felt.
+- `pile`: four folded-clothes photos, stacked. `cloth`: a linen photo with its frayed end. `linen`: the wall behind the chest.
+- Drawn in CSS: type, rules, buttons, contact shadows, the arrow to the tables.

@@ -1,5 +1,5 @@
 /*
- * Flight Path — a sticker plane flies along a dashed route as you scroll, and city postcards pop up as it
+ * Flight Path — a plane seen from above flies along a dashed route as you scroll, and city postcards pop up as it
  * passes them. Throw a postcard with the mouse and it swings back.
  * Source: cravburgers.shop "Quality that travels with you" (GSAP MotionPathPlugin + ScrollTrigger + Inertia),
  * rebuilt without libraries.
@@ -9,7 +9,8 @@
  *   followed with an exponential lerp, τ 0.33 s   (≈ scrub: 1)
  *   plane centre = path point at p·L (ease none); rotation = path tangent + autoRotate (90° here, nose up;
  *   the original uses −90° because its plane.png points down)
- *   The route SVG (viewBox 1728 × 2176) is drawn with preserveAspectRatio "meet" and centred in a box 163vw tall.
+ *   The route SVG (viewBox 1728 × 2176) is 100vw wide and centred in a box 163vw tall. With preserveAspectRatio="none"
+ *   the page may stretch it (taller on phones); position and rotation follow the stretched line.
  * Postcards: each has a threshold (.14 .28 .5 .68 .91). Crossing it forward pops it in
  *   (opacity 0 → 1, scale .8 → 1.08, rotate random ±15° → random ±5°, .45 s back.out(2.2));
  *   crossing back hides it (.28 s back.in(1.2)).
@@ -53,16 +54,17 @@
         s: { o: 0, sc: 0.8, r: 0 }, tx: 0, ty: 0, vx: 0, vy: 0, rr: 0, vr: 0, lx: 0, ly: 0, dx: 0, dy: 0 };
     });
 
-    var L = 1, T = 0, H = 1, scale = 1, offX = 0, offY = 0, cur = -1, target = 0, raf = 0, last = 0;
+    var L = 1, T = 0, H = 1, sx = 1, sy = 1, offX = 0, offY = 0, cur = -1, target = 0, raf = 0, last = 0;
 
     function measure() {
       L = path.getTotalLength();
       var r = track.getBoundingClientRect(), rr = root.getBoundingClientRect();
       T = r.top + window.scrollY; H = r.height;
       var vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect();
-      scale = Math.min(sr.width / vb.width, sr.height / vb.height);
-      offX = sr.left - rr.left + (sr.width - vb.width * scale) / 2;
-      offY = sr.top - rr.top + (sr.height - vb.height * scale) / 2;
+      sx = sr.width / vb.width; sy = sr.height / vb.height;
+      if (svg.preserveAspectRatio.baseVal.align !== 1) sx = sy = Math.min(sx, sy);          // 1 = "none": the route may be stretched
+      offX = sr.left - rr.left + (sr.width - vb.width * sx) / 2;
+      offY = sr.top - rr.top + (sr.height - vb.height * sy) / 2;
       cur = -1;
       onScroll();
     }
@@ -73,8 +75,8 @@
 
     function place(p) {
       var d = p * L, a = path.getPointAtLength(Math.max(0, d - 1)), b = path.getPointAtLength(Math.min(L, d + 1)), c = path.getPointAtLength(d);
-      var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + o.autoRotate;
-      plane.style.transform = "translate3d(" + (offX + c.x * scale) + "px," + (offY + c.y * scale) + "px,0) translate(-50%,-50%) rotate(" + ang + "deg)";
+      var ang = Math.atan2((b.y - a.y) * sy, (b.x - a.x) * sx) * 180 / Math.PI + o.autoRotate;
+      plane.style.transform = "translate3d(" + (offX + c.x * sx) + "px," + (offY + c.y * sy) + "px,0) translate(-50%,-50%) rotate(" + ang + "deg)";
       if (typeof o.onProgress === "function") o.onProgress(p, c.x, c.y, ang);
       cards.forEach(function (cd) {
         if (p >= cd.th && !cd.shown) { cd.shown = true; tween(cd, true); }

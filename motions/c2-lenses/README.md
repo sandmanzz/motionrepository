@@ -31,6 +31,7 @@ C2Lenses.mount(document.querySelector(".c2"), { radius: 125, zoomFrom: 2, camFro
 | `colors` | 3 colors | Circle gradient, bottom → top |
 | `logo` | `null` | `[[x, y], …]` world positions of the shapes (y up, same scale as the C2 logo); `null` = the 26-circle C2 logo |
 | `drawShape` | `null` | Custom shape `function (ctx, R, index, gradient, options)`, drawn centred at 0,0 inside the camera/pulse transform |
+| `stagger` | `0.1` | Seconds between two shapes on load (the pulse runs at .8 of it) |
 | `composite` | `"lighter"` | Canvas compositing between shapes (`"source-over"` for solid objects) |
 
 CSS hooks on `.c2` (defaults = original): `--c2-logo-blend` (`difference`), `--c2-fig` (CTA figure gradient), `--c2-hl-ink` (highlight text).
@@ -45,19 +46,23 @@ Text with `data-split` is split into letters automatically. The value is the bas
 - `prefers-reduced-motion`: no intro or pulse, and the camera follows scroll directly.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (copy, its own photos in `assets/`) plus a theme class in `variants.css` and canvas options in `variants.js`. Camera zoom, cursor push, reveal stagger, pulse, 3D word ring and the lighten mask are unchanged.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (copy, its own photos in `assets/`) plus a theme class in `variants.css` and canvas options in `variants.js` (`options`, or `prepare()` when photos must load first). Camera zoom, cursor push, reveal stagger, pulse, 3D word ring and the lighten mask are unchanged.
 
-Same silk, different garment: in the original the shapes form a **monogram**. In the variants they build an **object**, and the camera's opening close-up is one of its parts.
+Same silk, different garment: in the original the shapes form a **monogram**. In the variants they build an **object** out of photographs, and the camera's opening close-up is one part of it.
 
 | | Original | Food | Fashion |
 | --- | --- | --- | --- |
-| The shapes build | the "C2" logo (26 gradient lenses) | a **giant burger cross-section**, layer by layer (44 pieces): sesame-bun dome, cheese, patties, lettuce, bottom bun | a **shirt** (36 pieces): buttons and spools along the collar, shoulders, sleeves and hem, plus a row of buttons down the placket |
-| The opening close-up | the curve of the C (2×) | **one sesame seed** (3.2×, aimed at the top of the bun) | **one button** at the collar (3×) |
-| The cursor | pushes lenses apart | scatters the ingredients, which fall back into the stack | spills the buttons, which sew themselves back |
+| The shapes build | the "C2" logo (26 gradient lenses) | **one giant burger**: 44 glass lenses over a single photo, each holding and slightly enlarging its own piece | a **shirt** filled with about 440 photographed buttons: navy cloth, pearl collar, cuffs and hem, a terracotta placket, one mustard patch |
+| The opening close-up | the curve of the C (2×) | the **sesame crust** of the bun (1.7×) | **buttons at full size** (6.2×) |
+| The cursor | pushes lenses apart | pulls the burger to pieces, which slide back into one photo | spills the buttons, which sew themselves back |
 | Word ring | Share. Connect. Learn. | the build order: **Bun. Patty. Cheese.** | the garment parts: **Collar. Cuff. Hem.** |
-| Masked headline | "Combined lenses bring the world into sharper focus" | "Forty-four pieces become one burger, built in front of you" | "Thirty-six buttons become one shirt, sewn back to life" |
+| Masked headline | "Combined lenses bring the world into sharper focus" | "Forty-four pieces become one burger, built in front of you" | "Four hundred buttons become one shirt, sewn back to life" |
 
 Notes:
-- **Lighten rule**: with `mix-blend-mode: lighten`, any shape colour lighter than the masked card (`--c2-light`) would show on the card itself. Every variant colour is kept at or below the card colour per channel (sesame seeds = the cream card colour; bone buttons `#e4dccd` under a `#f3eee4` card).
-- The buns and buttons are drawn as objects (`composite: "source-over"`, `--c2-logo-blend: normal`); additive light and `difference` made them read as glows instead of things.
-- The switcher clones a fresh `.c2` block, scrolls to the top, waits for the variant's fonts (letters are split and measured on mount), then mounts.
+- **Sprites**: `prepare()` loads the photos and paints every lens or button once to its own small canvas (with its rim, glass and shadow); a frame only calls `drawImage`. The shapes are sorted by distance from where the camera starts, so the first screen fills at once.
+- **Lighten rule**: with `mix-blend-mode: lighten`, any shape colour lighter than the masked card (`--c2-light`) would show on the card itself. The pearl buttons are tinted down for this reason.
+- The photos are drawn as objects (`composite: "source-over"`, `--c2-logo-blend: normal`); additive light and `difference` made them read as glows instead of things.
+- The page uses `overflow-x: clip`. With `hidden` on both `html` and `body`, the body becomes a scroller and the sticky word ring scrolls away before its words are read.
+- The switcher clones a fresh `.c2` block, scrolls to the top, waits for the variant's fonts and photos (letters are split and measured on mount), then mounts.
+
+Assets: `burger-tall.webp` is stacked from the layer cut-outs; `button-*.webp` are cut-out photos.

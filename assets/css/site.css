@@ -208,11 +208,10 @@ code {
 .viewer__frame {
   background: #fff;
   border-bottom: 1px solid var(--line);
-  height: min(86vh, 1000px);   /* fallback; viewer.js matches the demo height */
+  height: calc(100vh - 64px);   /* one screen under the bar; the demo scrolls inside */
+  height: calc(100svh - 64px);
   min-height: 480px;
-  max-height: none;
 }
-.viewer__frame--viewport { height: calc(100vh - 64px); height: calc(100svh - 64px); }
 .viewer__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 .viewer__info {
   display: grid;

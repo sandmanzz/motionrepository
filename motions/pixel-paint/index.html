@@ -67,12 +67,12 @@
               <li data-line><span>Triple for the table</span><i>06</i></li>
             </ol>
             <div class="pf-count"><span>PATTIES SERVED</span><b data-count>00</b></div>
-            <div class="pf-up" data-orderup>ORDER UP!</div>
+            <div class="pf-up" data-orderup><img src="assets/burger-double.webp" alt=""><b>Order up.</b></div>
           </div>
         </div>
         <div class="pf-station">
-          <div class="pf-plate"><div class="pf-grill" data-pp></div></div>
-          <div class="pf-panel"><div class="pf-knobs"><i></i><i></i><i></i></div><span>Hover = press · <em>raw → crust in 4–7 s</em></span></div>
+          <div class="pf-grill" data-pp></div>
+          <div class="pf-panel"><span>Hover = press · <em>raw → crust in 5–9 s</em></span></div>
         </div>
       </div>
     </section>
@@ -81,8 +81,11 @@
   <template id="tpl-fashion">
     <section class="pk">
       <div class="pk-stage">
-        <div class="pk-rail"></div><div class="pk-hook"></div>
-        <div class="pk-knit" data-pp></div>
+        <div class="pk-rail"></div>
+        <div class="pk-hang">
+          <img class="pk-shadow" src="assets/jumper-shadow.webp" alt=""><img class="pk-hanger" src="assets/hanger.webp" alt="">
+          <div class="pk-knit" data-pp></div>
+        </div>
         <span class="pk-tag">Archive No. 014 · hand-darned</span>
       </div>
       <div class="pk-info">
@@ -94,7 +97,7 @@
           <dt>Owners so far</dt><dd>4</dd>
           <dt>Darns today</dt><dd><b data-count>0</b></dd>
         </dl>
-        <div class="pk-yarn">Basket <span style="--c:#d9472b"></span><span style="--c:#2f5fb0"></span><span style="--c:#e3a21a"></span><span style="--c:#3c8c5a"></span><span style="--c:#c95d97"></span></div>
+        <div class="pk-yarn"><img src="assets/spool-1.webp" alt=""><img src="assets/spool-2.webp" alt=""><img src="assets/spool-3.webp" alt=""><img src="assets/spool-4.webp" alt=""><img src="assets/spool-5.webp" alt=""><span>In the basket today</span></div>
         <a class="pk-buy" href="#">Adopt it <span>€140</span></a>
       </div>
     </section>
@@ -107,9 +110,28 @@
     // Demo wiring: each variant swaps the WHOLE markup (its own layout) and mounts the same motion on its target.
     (function () {
       var stage = document.getElementById("stage"), original = stage.innerHTML;
-      var V = window.PixelPaintVariants, pixel = null, cleanup = null, timer = 0, first = true;
+      var V = window.PixelPaintVariants, pixel = null, cleanup = null, timer = 0, first = true, turn = 0;
+
+      /* load every photo of a variant (those the engine reads, and those in its markup) before it shows; 2.5 s at most */
+      function ready(v) {
+        var out = {}, srcs = Object.keys(v.images || {});
+        var jobs = srcs.map(function (k) { var im = out[k] = new Image(); im.src = v.images[k]; return im.decode(); });
+        if (v.template) document.getElementById(v.template).content.querySelectorAll("img").forEach(function (i) {
+          var im = new Image(); im.src = i.getAttribute("src"); jobs.push(im.decode().catch(function () {}));
+        });
+        var fonts = document.fonts ? document.fonts.ready : null;
+        return Promise.race([Promise.all(jobs.concat(fonts)), new Promise(function (r) { setTimeout(r, 2500); })])
+          .catch(function () {}).then(function () { return out; });
+      }
 
       function apply(v) {
+        var my = ++turn;
+        if (!v.images) { show(v, {}); return; }
+        ready(v).then(function (img) { if (my === turn) show(v, img); });
+      }
+
+      function show(v, img) {
+        document.body.classList.remove("is-swapping");
         if (pixel) pixel.destroy();
         if (cleanup) cleanup();
         pixel = cleanup = null;
@@ -117,7 +139,7 @@
         document.body.dataset.variant = v.id;
         var hooks = {};
         cleanup = v.setup ? v.setup(stage, hooks) : null;
-        var opts = Object.assign({}, v.options, {
+        var opts = Object.assign({}, typeof v.options === "function" ? v.options(img) : v.options, {
           onSpawn: hooks.onSpawn || null, onExpire: hooks.onExpire || null
         });
         var target = opts.target ? stage.querySelector(opts.target) : stage.querySelector("[data-motion]");
@@ -133,9 +155,9 @@
         onChange: function (id) {
           var v = V.filter(function (x) { return x.id === id; })[0];
           clearTimeout(timer);
-          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
+          if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; if (v.images) document.body.classList.add("is-swapping"); apply(v); return; }
           document.body.classList.add("is-swapping");
-          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+          timer = setTimeout(function () { apply(v); }, 250);
         }
       });
     })();

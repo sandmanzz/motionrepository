@@ -15,7 +15,11 @@
     .demo-nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 20px var(--iso-margin); font: 500 16px Inter, sans-serif; mix-blend-mode: difference; color: #f0efe9; pointer-events: none; }
     .demo-nav b { font-weight: 800; letter-spacing: -0.02em; font-size: 20px; }
     .demo-nav nav { display: flex; gap: 18px; }
-    .demo-end { height: 60vh; display: grid; place-items: center; background: #121211; color: #555; font: 500 12px "JetBrains Mono", monospace; letter-spacing: .08em; }
+    .demo-nav nav { transition: opacity .3s; }
+    /* over the closing photograph the bar turns plain, and the links make way for the picture */
+    body:not(.iso--fashion) .demo-nav.is-end { mix-blend-mode: normal; }
+    body:not(.iso--fashion) .demo-nav.is-end nav { opacity: 0; }
+    @media (max-width: 767px) { .demo-nav nav { display: none; } }
   </style>
 </head>
 <body class="iso">
@@ -58,7 +62,7 @@
       </div>
     </section>
 
-    <section class="iso-stats" data-iso-stats>
+    <section class="iso-stats iso-stats--scrub" data-iso-stats>
       <div class="iso-stats__grid">
         <div class="iso-statement" data-statement>
           <p data-reveal>A two-person studio that blends design and technology. From strategy to launch, with no middlemen and no unnecessary overhead. We work efficiently while protecting quality, architecture, and application security.</p>
@@ -66,22 +70,35 @@
         </div>
         <div class="iso-statAside">
           <div class="iso-statSticky">
-            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">15</span><span class="iso-stat__l">Brands that trust us</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">40+</span><span class="iso-stat__l">Projects completed</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">6 yrs</span><span class="iso-stat__l">Years in the industry</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">15</span><span class="iso-stat__l">Brands that trust us</span>
+              <div class="iso-fig"><canvas aria-hidden="true"></canvas></div></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">40+</span><span class="iso-stat__l">Projects completed</span>
+              <div class="iso-fig"><canvas aria-hidden="true"></canvas></div></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">6 yrs</span><span class="iso-stat__l">Years in the industry</span>
+              <div class="iso-fig"><canvas aria-hidden="true"></canvas></div></div>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="iso-end">
+      <img src="assets/hero.webp" alt="The studio desk, ready for the next project">
+      <div class="iso-end__in">
+        <h2>Bring us the thing that looks like everyone else's.</h2>
+        <p>First call is thirty minutes, with the two people who will build it.</p>
+        <p class="iso-end__act"><a class="iso-btn" href="#">Book a call <span>↗</span></a><a class="iso-again" href="#" data-iso-top>Back to the top</a></p>
       </div>
     </section>
   </div>
   <!-- ====== MOTION: end here ====== -->
 
-  <!-- ====== Concept variants: same structure, new copy; photos come from assets/, mapped in variants.js ====== -->
+  <!-- ====== Concept variants: same structure, new copy, new photos ====== -->
   <template data-variant="food">
   <div data-motion>
     <section class="iso-hero" data-iso-hero>
       <canvas class="iso-trail" aria-hidden="true"></canvas>
       <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas></div></div>
+
+      <img class="iso-dish iso-fade" style="--i:3" src="assets/food-double.webp" alt="The double smash of order 0412">
 
       <aside class="iso-aside">
         <div class="iso-aside__top">
@@ -100,16 +117,15 @@
           <span class="iso-wordMask"><span class="iso-word" style="--i:3"><span data-morph="now.|now.|now.|now.|go!"></span></span></span>
         </h1>
         <div class="iso-media" data-hero-media>
-          <img data-img="hero" alt="A smash patty pressed flat on the griddle">
           <div class="iso-cards">
-            <a class="iso-card" style="--i:0" href="#"><img data-img="card1" alt=""><span><strong>0413 · Hot Honey, no onion</strong><small>Waiting · 2 min</small></span></a>
-            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img data-img="card2" alt=""><span><strong>0414 · Club box ×4</strong><small>Rider in 6 min</small></span></a>
+            <a class="iso-card" style="--i:0" href="#"><img src="assets/food-card1.webp" alt=""><span><strong>0413 · Hot Honey, no onion</strong><small>Waiting · 2 min</small></span></a>
+            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img src="assets/food-card2.webp" alt=""><span><strong>0414 · Club box ×4</strong><small>Rider in 6 min</small></span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="iso-stats" data-iso-stats>
+    <section class="iso-stats iso-stats--scrub" data-iso-stats>
       <div class="iso-stats__grid">
         <div class="iso-statement" data-statement>
           <p data-reveal>A small kitchen with one flat-top grill. Every patty is pressed by hand the moment the ticket prints, never before. We keep the menu short so every burger leaves the pass hot.</p>
@@ -117,11 +133,22 @@
         </div>
         <div class="iso-statAside">
           <div class="iso-statSticky">
-            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">6</span><span class="iso-stat__l">Smashes on the menu</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">48k</span><span class="iso-stat__l">Burgers smashed this year</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">12'</span><span class="iso-stat__l">Minutes per ticket, on average</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">6</span><span class="iso-stat__l">Smashes on the menu</span>
+              <div class="iso-fig"><div class="iso-photo iso-photo--cut iso-plate" data-stat-plate aria-hidden="true"><img src="assets/heat-double.webp" alt=""></div><div class="iso-photo iso-photo--cut" data-stat-photo><img src="assets/food-double.webp" alt="Double smash: two patties, two slices, one bun"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">48k</span><span class="iso-stat__l">Burgers smashed this year</span>
+              <div class="iso-fig"><div class="iso-photo iso-plate" data-stat-plate aria-hidden="true"><img src="assets/heat-hero.webp" alt=""></div><div class="iso-photo" data-stat-photo><img src="assets/food-hero.webp" alt="A patty pressed flat on the griddle beside one under melting cheese"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">12'</span><span class="iso-stat__l">Minutes per ticket, on average</span>
+              <div class="iso-fig"><div class="iso-photo iso-plate" data-stat-plate aria-hidden="true"><img src="assets/heat-pass.webp" alt=""></div><div class="iso-photo" data-stat-photo><img src="assets/food-pass.webp" alt="Four orders bagged under the heat lamps at the pass"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
           </div>
         </div>
+      </div>
+    </section>
+    <section class="iso-end">
+      <img src="assets/food-host.webp" alt="The cook at the pass, holding out a double smash">
+      <div class="iso-end__in">
+        <h2>0412 is ready.</h2>
+        <p>Double smash, fries, pickles. Pick it up while the cheese still moves.</p>
+        <p class="iso-end__act"><a class="iso-btn" href="#">Order yours <span>→</span></a><a class="iso-again" href="#" data-iso-top>Fire the next ticket</a></p>
       </div>
     </section>
   </div>
@@ -130,7 +157,7 @@
   <div data-motion>
     <section class="iso-hero" data-iso-hero>
       <canvas class="iso-trail" aria-hidden="true"></canvas>
-      <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas></div></div>
+      <div class="iso-raysWrap" aria-hidden="true"><div class="iso-raysSticky"><canvas class="iso-rays"></canvas><img class="iso-pins" src="assets/fashion-pins.webp" alt=""></div></div>
 
       <aside class="iso-aside">
         <div class="iso-aside__top">
@@ -148,16 +175,16 @@
           <span class="iso-wordMask"><span class="iso-word" style="--i:3"><span class="iso-thr">by hand.</span></span></span>
         </h1>
         <div class="iso-media" data-hero-media>
-          <img data-img="hero" alt="A linen patch darned onto worn denim with terracotta thread">
+          <img src="assets/fashion-hero.webp" alt="A linen patch darned onto worn denim with terracotta thread">
           <div class="iso-cards">
-            <a class="iso-card" style="--i:0" href="#"><img data-img="card1" alt=""><span><strong>Field Trench — mended hem, second life</strong><small>Resale · €140</small></span></a>
-            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img data-img="card2" alt=""><span><strong>Repair Room — your first mend is free</strong><small>Atelier · Tue–Sat</small></span></a>
+            <a class="iso-card" style="--i:0" href="#"><img src="assets/fashion-card1.webp" alt=""><span><strong>Field Trench — mended hem, second life</strong><small>Resale · €140</small></span></a>
+            <a class="iso-card iso-card--muted" style="--i:1" href="#"><img src="assets/fashion-card2.webp" alt=""><span><strong>Repair Room — your first mend is free</strong><small>Atelier · Tue–Sat</small></span></a>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="iso-stats" data-iso-stats>
+    <section class="iso-stats iso-stats--scrub" data-iso-stats>
       <div class="iso-stats__grid">
         <div class="iso-statement" data-statement>
           <p data-reveal>A two-room atelier: one for mending, one for the rail. Every garment is checked, repaired by hand and tagged with its story before it goes back out.</p>
@@ -165,17 +192,27 @@
         </div>
         <div class="iso-statAside">
           <div class="iso-statSticky">
-            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">4.2k</span><span class="iso-stat__l">Garments mended</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">60%</span><span class="iso-stat__l">Paid back to sellers</span><canvas aria-hidden="true"></canvas></div>
-            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">2nd</span><span class="iso-stat__l">Life, at the very least</span><canvas aria-hidden="true"></canvas></div>
+            <div class="iso-stat" data-stat data-scene="0"><span class="iso-stat__v">4.2k</span><span class="iso-stat__l">Garments mended</span>
+              <div class="iso-fig"><div class="iso-photo iso-photo--cut iso-plate" data-stat-plate aria-hidden="true"><img src="assets/blue-stack.webp" alt=""></div><div class="iso-photo iso-photo--cut" data-stat-photo><img src="assets/fashion-stack.webp" alt="A folded stack: cable jumper, tartan and rust shirts, cardigan, jeans and cords"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
+            <div class="iso-stat" data-stat data-scene="1"><span class="iso-stat__v">60%</span><span class="iso-stat__l">Paid back to sellers</span>
+              <div class="iso-fig"><div class="iso-photo iso-photo--rail iso-plate" data-stat-plate aria-hidden="true"><img src="assets/blue-rail.webp" alt=""></div><div class="iso-photo iso-photo--rail" data-stat-photo><img src="assets/fashion-rail.webp" alt="A rail with a camel coat, an oxford shirt, a houndstooth coat, a rust shirt and a cable jumper"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
+            <div class="iso-stat" data-stat data-scene="2"><span class="iso-stat__v">2nd</span><span class="iso-stat__l">Life, at the very least</span>
+              <div class="iso-fig"><div class="iso-photo iso-plate" data-stat-plate aria-hidden="true"><img src="assets/blue-table.webp" alt=""></div><div class="iso-photo" data-stat-photo><img src="assets/fashion-table.webp" alt="A tailor mending a tweed jacket at an old sewing machine"></div><i class="iso-scan" data-stat-scan aria-hidden="true"></i></div></div>
           </div>
         </div>
       </div>
     </section>
+    <section class="iso-end">
+      <img src="assets/fashion-trench.webp" alt="Garment 214, a camel trench coat, finished">
+      <div class="iso-end__in">
+        <p class="iso-end__no">Nº 214 — closed</p>
+        <h2>One trench, relined and back on the rail.</h2>
+        <p>Hem let down, two buttons replaced, new cotton lining. €140, and 60% of it goes to the person who sold it to us.</p>
+        <p class="iso-end__act"><a class="iso-btn" href="#">Take it home <span>→</span></a><a class="iso-again" href="#" data-iso-top>Turn back to page one</a></p>
+      </div>
+    </section>
   </div>
   </template>
-
-  <div class="demo-end">— END OF DEMO —</div>
 
   <script src="motion.js"></script>
   <script src="variants.js"></script>
@@ -183,17 +220,13 @@
   <script>
     // Demo wiring: swap the markup + body theme for the chosen concept and re-mount. The motion only sees options.
     (function () {
-      var V = window.IsoStudioVariants, original = document.querySelector("[data-motion]").cloneNode(true), iso = null, cache = {}, seq = 0;
+      var V = window.IsoStudioVariants, original = document.querySelector("[data-motion]").cloneNode(true), iso = null, seq = 0, ending = null;
 
       function apply(v) {
         if (iso) { iso.destroy(); iso = null; }
         var my = ++seq;
         var next = v.id === "original" ? original.cloneNode(true)
           : document.querySelector('template[data-variant="' + v.id + '"]').content.firstElementChild.cloneNode(true);
-        if (v.images) {
-          var imgs = cache[v.id] || (cache[v.id] = v.images());
-          next.querySelectorAll("[data-img]").forEach(function (im) { im.src = imgs[im.getAttribute("data-img")]; });
-        }
         document.querySelector("[data-motion]").replaceWith(next);
         document.body.classList.remove("iso--food", "iso--fashion");
         if (v.id !== "original") document.body.classList.add("iso--" + v.id);
@@ -204,11 +237,19 @@
         v.nav.links.forEach(function (l) { var s = document.createElement("span"); s.textContent = l; links.appendChild(s); });
         var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
         window.scrollTo(0, 0);
+        if (ending) ending.disconnect();
+        ending = new IntersectionObserver(function (es) { nav.classList.toggle("is-end", es[es.length - 1].isIntersecting); }, { rootMargin: "0px 0px -92% 0px" });   // the strip behind the bar
+        ending.observe(next.querySelector(".iso-end"));
+        next.querySelector("[data-iso-top]").addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
         var go = function () { if (my === seq) iso = window.iso = IsoStudio.mount(next, v.options); };   // ignore stale switches
-        if (document.fonts && document.fonts.load && v.id !== "original") {           // morph widths & rays measure the font
-          var fam = v.id === "food" ? ["116px 'Archivo Black'", "11px 'Space Mono'"] : ["italic 156px 'Instrument Serif'", "11px 'IBM Plex Mono'"];
-          Promise.all(fam.map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(go);
-        } else go();
+        // the pictures of the first screen and the faces of the wireframe, then the fonts (morph widths & rays measure them)
+        var wait = Array.prototype.slice.call(next.querySelectorAll(".iso-hero img")).concat(v.preload ? v.preload() : [])
+          .map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; });
+        if (document.fonts && document.fonts.load && v.id !== "original") {
+          (v.id === "food" ? ["116px 'Archivo Black'", "11px 'Space Mono'"] : ["italic 156px 'Instrument Serif'", "11px 'IBM Plex Mono'"])
+            .forEach(function (f) { wait.push(document.fonts.load(f).catch(function () {})); });
+        }
+        Promise.race([Promise.all(wait), new Promise(function (r) { setTimeout(r, 1800); })]).then(go);
       }
 
       VariantSwitcher.mount({

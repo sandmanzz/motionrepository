@@ -1,72 +1,132 @@
 /* Flight Path — concept layouts (demo only). The engine needs [data-fp-plane], [data-fp-track] > svg[data-fp-route] path, [data-fp-card]. */
+/* while the pictures load, the headline is already there (as soon as its font is in) */
+#stage.is-loading { visibility: hidden; transition: none; }
+#stage.is-loading.is-type :is(.fp-copy, .fpf-intro, .fpx-intro > div:first-child) { visibility: visible; }
 
 /* ================= ORIGINAL — travel postcards ================= */
-body[data-variant="original"] { background: #ffd24d; }
-.demo-top { height: 60vh; display: grid; place-items: center; font: 400 5vw/1 "Mouse Memoirs", sans-serif; text-transform: uppercase; color: #e3262b; }
-.demo-end { height: 60vh; background: #f5e3cd; }
+body[data-variant="original"] { background: #84543a; }
+body[data-variant="original"] .fp { background: url(assets/ground.webp) 50% 0 / max(1200px, 100vw) auto, #84543a; }
+/* pouches of beans: photos with their contact shadow, the last one in front */
+.fp-pouches { display: flex; justify-content: center; }
+.fp-pouches img { display: block; min-width: 0; }
+.fp-track .fp-pouches { position: absolute; left: 37vw; top: 19.5vw; }
+.fp-track .fp-pouches img { width: 23vw; }
+.fp-track .fp-pouches img + img { margin: 4vw 0 0 -7.2vw; }
+.fp-end { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; column-gap: 3vw; padding: 0 5vw 130px; }
+.fp-end .fp-pouches img { width: 24vw; }
+.fp-end .fp-pouches img + img { margin-left: -6.5vw; }
+.fp-end h2 { margin: 0; font-weight: 340; font-size: 5.4vw; line-height: .96; letter-spacing: -.045em; }
+.fp-end a { display: inline-block; margin-top: 2.6vw; padding: 18px 34px; border-radius: 999px; background: #fbf3e6; color: #2a160c; font: 400 15px "IBM Plex Mono", monospace; text-decoration: none; transition: background .2s, color .2s; }
+.fp-end a:hover { background: #2a160c; color: #fbf3e6; }
 
 /* ================= FOOD — track your order (Patty Club) ================= */
-body[data-variant="food"] { background: #fff3df; color: #1d1410; }
-.fpf { --fp-bg: #fbe8c9; background: #fbe8c9; }
-.fpf-intro, .fpf-end { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 0 20px; }
-.fpf-intro b { font: 400 16px "Archivo Black", sans-serif; color: #d7261e; text-transform: uppercase; }
-.fpf-intro h1 { margin: 0; font: 400 clamp(48px, 8vw, 120px)/.88 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
-.fpf-intro p, .fpf-end p { margin: 0; font: 400 14px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
-.fpf-end a { padding: 16px 26px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 18px "Archivo Black", sans-serif; text-decoration: none; text-transform: uppercase; }
+body[data-variant="food"] { background: #180d08; color: #fff3df; }
+.fpf { --fp-bg: #180d08; --t: min(100vw, 1100px); --intro: clamp(330px, 31vw, 470px); color: #fff3df; }
+/* the photo runs under the headline and past both sides of the track (2400 × 2900 of its units, the track is 1200 wide); its fades are in the picture */
+.fpf-map { position: absolute; left: 50%; top: calc(var(--intro) - var(--t) * 620 / 1200); width: calc(var(--t) * 2); max-width: none; margin-left: calc(var(--t) * -1); }
+.fpf-intro { position: relative; z-index: 1; box-sizing: border-box; height: var(--intro); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 20px 20px; }
+.fpf-intro b { font: 400 18px "Archivo Black", sans-serif; color: #f2b705; }
+.fpf-intro h1 { margin: 0; font: 400 clamp(48px, 9vw, 138px)/.88 "Archivo Black", sans-serif; letter-spacing: -.045em; }
+.fpf-intro p { margin: 0; font: 400 15px/1.6 "Space Mono", monospace; text-shadow: 0 0 14px #180d08, 0 0 5px #180d08; }
+.fpf-end p { margin: 0; font: 400 clamp(23px, 4vw, 52px)/1 "Archivo Black", sans-serif; letter-spacing: -.035em; }
+.fpf-end { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: clamp(80px, 13vw, 170px) 20px 150px; text-align: center; }
+.fpf-end a { padding: 20px 36px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 19px "Archivo Black", sans-serif; text-decoration: none; transition: background .2s; }
+.fpf-end a:hover { background: #a9170f; }
 
-/* the track takes the map's aspect ratio (1200 × 2000), so stop positions in % land on the streets */
-.fpf .fp-track { width: min(100%, 1100px); margin: 0 auto; height: calc(min(100vw, 1100px) * 2000 / 1200); }
-.fpf-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fpf .fp-route path { stroke: #fff; stroke-opacity: 1; stroke-width: 54; stroke-dasharray: none; }
-.fpf .fp-route path + path { stroke: #d7261e; stroke-width: 14; stroke-linecap: round; }
-.fpf-scooter { width: clamp(44px, 6.5vw, 96px); }
-.fpf-scooter svg { filter: drop-shadow(0 .5vw .5vw rgba(29, 20, 16, .3)); }
+/* the track takes the route's aspect ratio (1200 × 2000), so stop positions in % land on the streets */
+.fpf .fp-track { width: var(--t); margin: 0 auto; height: calc(var(--t) * 2000 / 1200); }
+.fpf .fp-route, .fpx .fp-route { top: 0; height: 100%; }
+.fpf .fp-route path, .fpx .fp-route path { vector-effect: none; }
+.fpf-stop, .fpx-note, .fpx-label { left: var(--x); top: var(--y); }
+.fpf .fp-route path { stroke: #fff3df; stroke-opacity: .8; stroke-width: 6; stroke-dasharray: 1 20; }
+/* the lit road: a soft shade that sets it into the street, two wide washes of light on the asphalt, the line and its hot centre */
+.fpf .fp-route .fpf-done { stroke: #e3281c; stroke-opacity: 1; stroke-width: 11; }
+.fpf .fp-route .fpf-done--shade { stroke: #0d0503; stroke-opacity: .5; stroke-width: 19; }
+.fpf .fp-route .fpf-done--halo { stroke: #ff5a34; stroke-opacity: .05; stroke-width: 74; }
+.fpf .fp-route .fpf-done--halo2 { stroke: #ff5a34; stroke-opacity: .07; stroke-width: 54; }
+.fpf .fp-route .fpf-done--glow { stroke: #ff4426; stroke-opacity: .1; stroke-width: 38; }
+.fpf .fp-route .fpf-done--glow2 { stroke: #ff4426; stroke-opacity: .16; stroke-width: 25; }
+.fpf .fp-route .fpf-done--core { stroke: #ff8a66; stroke-opacity: .7; stroke-width: 2.5; }
+.fpf-scooter { width: clamp(27px, 4.4vw, 48px); font-size: clamp(3px, .5vw, 5.5px); }
+.fpf-scooter .fp-shadow { opacity: .8; }
+/* its headlight on the road ahead (up in the picture is forward) */
+.fpf-beam { position: absolute; left: 50%; bottom: 86%; width: 340%; aspect-ratio: 1; margin-left: -170%; background: conic-gradient(from -34deg at 50% 100%, rgba(255, 222, 150, 0), rgba(255, 222, 150, .55) 34deg, rgba(255, 222, 150, 0) 68deg, rgba(255, 222, 150, 0) 0);
+  -webkit-mask-image: radial-gradient(circle at 50% 100%, #000 8%, rgba(0, 0, 0, .35) 45%, transparent 88%); mask-image: radial-gradient(circle at 50% 100%, #000 8%, rgba(0, 0, 0, .35) 45%, transparent 88%); }
 
-.fpf .fpf-stop { flex-direction: column; align-items: flex-start; gap: 4px; width: clamp(150px, 26vw, 380px); padding: clamp(10px, 1.4vw, 20px) clamp(12px, 1.6vw, 24px);
-  box-sizing: border-box; border-radius: 18px 18px 18px 4px; background: #1d1410; color: #fff3df; box-shadow: 0 10px 24px rgba(29, 20, 16, .25); transform-origin: 0 100%; }
-.fpf-stop time { font: 700 clamp(11px, 1.1vw, 15px) "Space Mono", monospace; color: #f2b705; }
-.fpf-stop p { margin: 0; font: 400 clamp(16px, 2.2vw, 32px)/1 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.02em; }
-.fpf .fpf-stop--door { background: #d7261e; }
-.fpf-stop--door time { color: #fff3df; }
+.fpf .fpf-stop { box-sizing: border-box; width: clamp(140px, 27.5vw, 300px); padding: 8px 8px 16px; border-radius: 16px; color: #2b1610; background: #fffaf0; box-shadow: 0 1px 2px rgba(8, 3, 1, .5), 0 10px 18px -6px rgba(8, 3, 1, .55), 0 34px 54px -14px rgba(8, 3, 1, .85); transform-origin: 0 100%; }
+.fpf-stop img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; pointer-events: none; }
+.fpf-stop time { display: block; margin: 12px 8px 0; font: 400 clamp(11px, 1.1vw, 13px) "Space Mono", monospace; color: #7a5a48; }
+.fpf-stop p { margin: 3px 8px 0; font: 400 clamp(14px, 1.8vw, 21px)/1.08 "Archivo Black", sans-serif; letter-spacing: -.03em; }
+.fpf-stop--door p { color: #c21d15; }
 
 /* fixed ETA chip, only while the ride is on screen */
-.fpf-eta { position: fixed; top: 16px; left: 50%; z-index: 20; margin: 0; padding: 10px 18px; border-radius: 999px; background: #f2b705; color: #1d1410;
-  font: 700 14px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; transform: translate(-50%, -80px); transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+
+.fpf-eta { position: fixed; top: 16px; left: 50%; z-index: 20; margin: 0; padding: 10px 20px; border-radius: 999px; background: #f2b705; color: #2b1610; box-shadow: 0 14px 28px -10px rgba(8, 3, 1, .8);
+  font: 700 14px "Space Mono", monospace; transform: translate(-50%, -80px); transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
 .fpf-eta b { font: 400 22px "Archivo Black", sans-serif; }
 .fpf-eta.is-on { transform: translate(-50%, 0); }
-.fpf-eta.is-done { transform: translate(-50%, -80px); }
 
 /* ================= FASHION — follow the seam (Second Seam) ================= */
-body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.fpx { --fp-bg: #f4f1ea; background: radial-gradient(#cfc6b4 1.4px, transparent 1.6px) 0 0 / 2.4vw 2.4vw, #f4f1ea; }
-.fpx-intro, .fpx-end { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; padding: 0 8vw; }
-.fpx-intro p, .fpx-end p { margin: 0; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
-.fpx-intro h1 { margin: 16px 0 0; font: 400 clamp(56px, 9vw, 144px)/.88 "Instrument Serif", serif; letter-spacing: -.02em; }
-.fpx-intro em { color: #b5532f; }
-.fpx-end { align-items: center; text-align: center; }
+body[data-variant="fashion"] { background: #2b2928; color: #e9e1d2; }
+.fpx { --fp-bg: #2b2928; --t: min(100vw, 1100px); color: #e9e1d2; background: url(assets/wool.webp) 50% 0 / 760px, #2b2928; }
+.fpx-intro { box-sizing: border-box; width: min(100%, 1240px); margin: 0 auto; padding: clamp(40px, 5vw, 84px) 36px 0; display: grid; grid-template-columns: 1fr 1fr; }
+.fpx-intro p { margin: 0; font: 400 14px/1.6 "IBM Plex Mono", monospace; }
+.fpx-intro h1 { margin: 18px 0 0; font: 400 clamp(64px, 11.5vw, 178px)/.84 "Instrument Serif", serif; letter-spacing: -.03em; }
+.fpx-intro em { color: #e07a4f; }
+.fpx-still { position: relative; }
+.fpx-still img { position: absolute; }
+.fpx-still img:nth-child(1) { right: 2%; top: -14%; width: 66%; }
+.fpx-still img:nth-child(2) { right: 66%; top: 34%; width: 38%; }
+.fpx-still img:nth-child(3) { right: -8%; top: 78%; width: 30%; }
 
-.fpx .fp-track { width: min(100%, 1100px); margin: 0 auto; height: calc(min(100vw, 1100px) * 2000 / 1200); }
-.fpx-sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fpx .fp-route path { stroke: #1f1d1b; stroke-opacity: .55; stroke-width: 3; stroke-dasharray: 18 12; }    /* the cut line, still to sew */
-.fpx .fp-route .fpx-thread { stroke: #b5532f; stroke-opacity: 1; stroke-width: 7; stroke-dasharray: 22 14; stroke-linecap: round; }   /* running stitch */
-.fpx-needle { width: clamp(16px, 2vw, 30px); }
-.fpx-needle svg { filter: drop-shadow(.3vw .5vw .3vw rgba(31, 29, 27, .3)); }
+.fpx .fp-track { width: var(--t); margin: 0 auto; height: calc(var(--t) * 2000 / 1200); }
+.fpx-cloth, .fpx-prop { position: absolute; max-width: none; pointer-events: none; }
+.fpx-mark { position: absolute; margin: 0; font: 400 clamp(11px, 1.7vw, 19px)/1.5 "IBM Plex Mono", monospace; color: #4a4036; }
+.fpx-mark small { display: block; font-size: .72em; }
+.fpx .fp-route path { stroke: #4a4036; stroke-opacity: .55; stroke-width: 2.5; stroke-dasharray: 3 13; }    /* the pencil line, still to sew */
+.fpx .fp-route .fpx-sewn { stroke: #fff; stroke-opacity: 1; stroke-width: 34; }
+.fpx .fp-route .fpx-thread { stroke: #b5432a; stroke-opacity: 1; stroke-width: 7; stroke-dasharray: 20 15; stroke-linecap: round; }   /* running stitch */
+.fpx .fp-route .fpx-thread--shade { stroke: #1a100a; stroke-opacity: .45; transform: translate(2.5px, 4px); }
+.fpx .fp-route .fpx-thread--light { stroke: #ee9a78; stroke-opacity: .8; stroke-width: 1.8; transform: translate(-1px, -1.6px); }
+/* the needle's tip is the centre of the element, so it is the tip that rides the seam */
+.fpx-needle { width: clamp(26px, 4vw, 50px); aspect-ratio: 110 / 1268; font-size: clamp(6px, 1vw, 12px); }
+.fpx-needle .fp-rider { position: absolute; left: 38.2%; bottom: 49%; }
+.fpx-needle .fp-shadow { left: 88.2%; top: 25.5%; width: 172.7%; opacity: .6; }
 
-.fpx .fpx-note { position: absolute; display: block; width: clamp(140px, 22vw, 320px); padding: clamp(10px, 1.3vw, 18px) clamp(12px, 1.4vw, 20px); box-sizing: border-box;
-  background: #fffdf7; box-shadow: 0 6px 14px rgba(31, 29, 27, .18); transform-origin: 50% 0; }
-.fpx-note b { display: block; font: 400 clamp(11px, 1vw, 14px) "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: #b5532f; }
-.fpx-note p { margin: 4px 0 0; font: italic 400 clamp(18px, 2.3vw, 34px)/1 "Instrument Serif", serif; }
-.fpx-pin { position: absolute; top: -8px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #b5532f; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
-.fpx .fpx-label { flex-direction: column; align-items: center; gap: 4px; width: clamp(170px, 24vw, 340px); padding: clamp(12px, 1.4vw, 20px); box-sizing: border-box; background: #1f1d1b; color: #e4dccd;
-  outline: 2px dashed #b5532f; outline-offset: -8px; text-align: center; }
-.fpx-label b { font: italic 400 clamp(24px, 3vw, 44px)/1 "Instrument Serif", serif; }
-.fpx-label span { font: 400 clamp(10px, .9vw, 13px) "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.fpx .fpx-note { box-sizing: border-box; width: clamp(128px, 23vw, 262px); padding: clamp(20px, 2.4vw, 30px) clamp(12px, 1.6vw, 20px) clamp(12px, 1.5vw, 18px); background: #faf6ec; color: #1f1d1b; box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 22px 36px -12px rgba(0, 0, 0, .65); transform-origin: 50% 0; }
+.fpx-note b { display: block; font: 400 clamp(11px, 1vw, 13px) "IBM Plex Mono", monospace; color: #a3431f; }
+.fpx-note p { margin: 5px 0 0; font: 400 clamp(18px, 2.4vw, 28px)/1.02 "Instrument Serif", serif; letter-spacing: -.01em; }
+.fpx-pin { position: absolute; top: clamp(-20px, -1.6vw, -12px); left: 50%; width: clamp(28px, 3.4vw, 40px); transform: translateX(-50%); }
+.fpx .fpx-label { box-sizing: border-box; width: clamp(190px, 30vw, 340px); padding: clamp(14px, 2vw, 26px); display: flex; flex-direction: column; align-items: center; gap: 6px; background: #eee4d0 url(assets/label.webp) 50% / cover; color: #1f1d1b; box-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 22px 36px -12px rgba(0, 0, 0, .65); outline: 2px dashed #b5432a; outline-offset: -10px; text-align: center; }
+.fpx-label b { font: 400 clamp(26px, 3.6vw, 44px)/1 "Instrument Serif", serif; letter-spacing: -.02em; }
+.fpx-label span { font: 400 clamp(10px, 1vw, 12px) "IBM Plex Mono", monospace; }
+.fpx-end { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 20px 150px; text-align: center; }
+.fpx-end img { width: min(82vw, 440px); }
+.fpx-end p { max-width: 15em; margin: 0; font: 400 clamp(28px, 3.4vw, 44px)/1.04 "Instrument Serif", serif; letter-spacing: -.015em; text-wrap: balance; }
 
 @media (max-width: 767px) {
-  .fpf .fpf-stop { width: 36vw; padding: 8px 10px; border-radius: 12px 12px 12px 3px; }
-  .fpf-stop p { font-size: 14px; }
-  .fpx .fpx-note { width: 36vw; padding: 8px 10px; }
-  .fpx-note p { font-size: 15px; }
-  .fpx .fpx-label { width: 40vw; padding: 10px; }
-  .fpx-label b { font-size: 20px; }
+  .fp-track .fp-pouches { left: 0; top: 80vw; }
+  .fp-track .fp-pouches img { width: 40vw; }
+  .fp-track .fp-pouches img + img { margin: 7vw 0 0 -12.5vw; }
+  .fp-end { grid-template-columns: 1fr; row-gap: 20px; padding: 0 20px 130px; }
+  .fp-end h2 { font-size: 13vw; }
+  .fp-end .fp-pouches img { width: 36vw; }
+  .fp-end .fp-pouches img + img { margin-left: -10vw; }
+  #stage:has(.fpf) { overflow-x: clip; }
+  .fpf { --t: 172vw; --intro: 340px; width: var(--t); }                      /* a wide city: the camera follows the scooter, see startFood */
+  .fpf-intro, .fpf-end { box-sizing: border-box; width: 100vw; }
+  .fpf-stop, .fpx-note, .fpx-label { left: var(--px); top: var(--py); }
+  .fpf .fpf-stop { width: 40vw; padding: 5px 5px 9px; border-radius: 12px; }
+  .fpf-stop img { aspect-ratio: 2; border-radius: 7px; }
+  .fpf-stop time { margin: 5px 5px 0; }
+  .fpf-stop p { margin: 2px 5px 0; font-size: 13px; }
+  .fpf-scooter { width: 29px; font-size: 3.4px; }
+  .fpx .fpx-note { width: 33vw; padding: 15px 9px 8px; }
+  .fpx-note p { font-size: 16px; }
+  .fpx .fpx-label { width: 58vw; }
+  .fpx-intro { grid-template-columns: 1fr; padding: 48px 20px 20px; }
+  .fpx-still { height: 62vw; }
+  .fpx-still img:nth-child(1) { top: 0; width: 56%; }
+  .fpx-still img:nth-child(2) { right: 58%; top: 12%; }
+  .fpx-still img:nth-child(3) { right: 34%; top: 56%; width: 26%; }
 }

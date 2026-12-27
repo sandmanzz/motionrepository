@@ -17,6 +17,9 @@
  * fast at 120 Hz); cells that can never cross the threshold are pre-rendered once to an offscreen canvas,
  * and only the shimmering edge cells + blocks are drawn per frame; the loop pauses off-screen.
  *
+ * Photo options (additive, off by default): `photo` colours the field cells from a picture (one sample per cell, two
+ * per knit stitch) and can take its alpha as the shape; `blockPhoto` prints a picture on round blocks and cooks it.
+ *
  * PixelPaint.mount(root, options) → { destroy, paint(x, y), regenerate(seed?) }
  */
 (function (global) {
@@ -62,6 +65,10 @@
     mask: null,              // { path: "M…", viewBox: [w, h] }: the field only exists inside this shape (fit: contain)
     onlyOnHoles: false,      // blocks snap to the nearest empty field cell and only fill empty cells (darning)
     holeSearch: 6,           // cells to search for a hole around the cursor
+    photo: null,             // { image, fit: "cover"|"contain", mask: bool, contrast: 1, gain: 1, under: 0..1 }: cells take
+                             // their colour from a loaded image; under = brightness of the same photo below the cells
+    blockPhoto: null,        // { image, raw: ["#dark", "#light"] }: disc blocks show this picture, tinted raw at first
+    spacing: 0,              // > 0: disc blocks keep this share of their radii apart (1 = never overlap)
     onSpawn: null,           // function(block)
     onExpire: null           // function(block)
   };
@@ -129,6 +136,16 @@
     return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * k) + "," + Math.round(a[1] + (b[1] - a[1]) * k) + "," + Math.round(a[2] + (b[2] - a[2]) * k) + ")";
   }
 
+  /* one stitch with its two legs in their own colours */
+  function stitch(g, x, y, S, left, right) {
+    var m = S / 2;
+    g.fillStyle = left; g.beginPath();
+    g.moveTo(x, y); g.lineTo(x + m * 0.55, y); g.lineTo(x + m, y + S * 0.62); g.lineTo(x + m, y + S); g.closePath(); g.fill();
+    g.fillStyle = right; g.beginPath();
+    g.moveTo(x + S, y); g.lineTo(x + S - m * 0.55, y); g.lineTo(x + m, y + S * 0.62); g.lineTo(x + m, y + S); g.closePath(); g.fill();
+  }
+  function rgb(r, g, b) { return "rgb(" + Math.min(255, r | 0) + "," + Math.min(255, g | 0) + "," + Math.min(255, b | 0) + ")"; }
+
   function mount(root, options) {
     var o = Object.assign({}, DEFAULTS, options);
     o.hole = Object.assign({}, DEFAULTS.hole, options && options.hole);
@@ -151,6 +168,8 @@
     var W = 0, H = 0, dpr = 1, cols = 0, rows = 0, mobile = false;
     var edge = [];          // [index, density, phase, colour] for cells near the threshold
     var maskGrid = null;    // 1 = cell is inside the mask shape
+    var tone = null;        // photo colours: 3 numbers per half cell (two halves per cell)
+    var toneMean = 128;     // average brightness of the photo, so darns keep their own colour
     var solid = null;       // 1 = cell is always on (used by onlyOnHoles)
     var blocks = [];
     var rnd = Math.random;
@@ -163,10 +182,18 @@
       var h = o.hole, rx = mobile ? h.mobileRx : h.rx;
       edge = [];
       rasterMask();
+      samplePhoto();
       solid = new Uint8Array(cols * rows);
       sctx.setTransform(1, 0, 0, 1, 0, 0);
       sctx.clearRect(0, 0, stat.width, stat.height);
       sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (o.photo && o.photo.under) {
+        var pr = photoRect();
+        sctx.drawImage(o.photo.image, pr[0], pr[1], pr[2], pr[3]);
+        sctx.globalCompositeOperation = "source-atop";
+        sctx.fillStyle = "rgba(24,14,6," + (1 - o.photo.under) + ")"; sctx.fillRect(0, 0, W, H);
+        sctx.globalCompositeOperation = "source-over";
+      }
       for (var y = 0; y < rows; y++) {
         for (var x = 0; x < cols; x++) {
           if (maskGrid && !maskGrid[y * cols + x]) continue;
@@ -177,9 +204,105 @@
           var cv = nC(x, y);
           var col = cv < 0.3 ? ramp.light : cv < 0.58 ? ramp.mid : cv < 0.82 ? ramp.deep : ramp.ink;
           var ph = r() * Math.PI * 2;
-          if (d - amp > thr) { solid[y * cols + x] = 1; sctx.fillStyle = col; cellDraw(sctx, o.fieldShape, x * C, y * C, S); }   // always on
-          else if (d + amp > thr) edge.push(x * C, y * C, d, ph, col);                           // shimmers
+          if (tone) col = cellTone(x, y, null);
+          if (d - amp > thr) { solid[y * cols + x] = 1; fieldCell(sctx, x * C, y * C, S, col); }   // always on
+          else {
+            if (tone && maskGrid) { sctx.fillStyle = "rgba(26,15,7,.66)"; sctx.fillRect(x * C, y * C, C + 0.5, C + 0.5); }   // a hole is dark inside
+            if (d + amp > thr) edge.push(x * C, y * C, d, ph, col);                              // shimmers
+          }
         }
+      }
+    }
+
+    /* ---------- photo cells ---------- */
+    function photoRect() {
+      var im = o.photo.image, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      var k = o.photo.fit === "contain" ? Math.min(W / iw, H / ih) : Math.max(W / iw, H / ih);
+      return [(W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k];
+    }
+    function samplePhoto() {
+      tone = null;
+      if (!o.photo) return;
+      var c = document.createElement("canvas"); c.width = cols * 2; c.height = rows;
+      var g = c.getContext("2d", { willReadFrequently: true }), r = photoRect(), C = o.cell;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(o.photo.image, r[0] / C * 2, r[1] / C, r[2] / C * 2, r[3] / C);
+      var px = g.getImageData(0, 0, cols * 2, rows).data, n = cols * 2 * rows, con = o.photo.contrast || 1, gain = o.photo.gain || 1;
+      if (o.photo.mask) {
+        maskGrid = new Uint8Array(cols * rows);
+        for (var m = 0; m < maskGrid.length; m++) maskGrid[m] = px[m * 8 + 3] + px[m * 8 + 7] > 300 ? 1 : 0;
+      }
+      tone = new Float32Array(n * 3);
+      var sum = 0, cnt = 0;
+      for (var i = 0; i < n; i++) if (px[i * 4 + 3] > 8) { sum += px[i * 4] + px[i * 4 + 1] + px[i * 4 + 2]; cnt++; }
+      toneMean = sum / 3 / Math.max(1, cnt);
+      for (i = 0; i < n; i++) for (var q = 0; q < 3; q++)
+        tone[i * 3 + q] = Math.max(0, ((px[i * 4 + q] - toneMean) * con + toneMean) * gain);
+    }
+    /* colour of a cell: from the photo, or `dye` (rgb) under the light of the photo. Knit cells get [left, right]. */
+    function cellTone(x, y, dye) {
+      var i = (y * cols * 2 + x * 2) * 3, a = [0, 0, 0], b = [0, 0, 0], q;
+      for (q = 0; q < 3; q++) { a[q] = tone[i + q]; b[q] = tone[i + 3 + q]; }
+      if (dye) {
+        var la = Math.pow((a[0] + a[1] + a[2]) / 3 / toneMean, 1.25), lb = Math.pow((b[0] + b[1] + b[2]) / 3 / toneMean, 1.25);
+        for (q = 0; q < 3; q++) { a[q] = dye[q] * la * 1.08; b[q] = dye[q] * lb * 0.94; }
+      }
+      if (o.fieldShape === "knit") return [rgb(a[0], a[1], a[2]), rgb(b[0], b[1], b[2])];
+      return rgb((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    }
+    function fieldCell(g, x, y, S, col) {
+      if (typeof col === "string") { g.fillStyle = col; cellDraw(g, o.fieldShape, x, y, S); }
+      else stitch(g, x, y, S, col[0], col[1]);
+    }
+
+    /* a round block with a picture on it: raw and seared pictures, drawn once in cells, crossfaded over its life */
+    var crust = null;
+    function pressPhoto(k) {
+      var im = o.blockPhoto.image;
+      if (!crust) {
+        crust = document.createElement("canvas"); crust.width = im.naturalWidth || im.width; crust.height = im.naturalHeight || im.height;
+        crust.getContext("2d").drawImage(im, 0, 0);
+      }
+      var n = k.w, pad = 3, N = n + pad * 2, C = o.cell, S = C - o.gap, i, x, y;
+      var small = document.createElement("canvas"); small.width = small.height = n;
+      var g = small.getContext("2d", { willReadFrequently: true }), span = Math.min(crust.width, crust.height) * 0.72;
+      g.imageSmoothingQuality = "high";
+      g.translate(n / 2, n / 2); g.rotate(rnd() * 6.283); g.scale(k.flip ? -1 : 1, 1);
+      g.drawImage(crust, (crust.width - span) * rnd(), (crust.height - span) * rnd(), span, span, -n * 0.72, -n * 0.72, n * 1.44, n * 1.44);
+      var px = g.getImageData(0, 0, n, n).data;
+      var ph = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3], lo = hexRgb(o.blockPhoto.raw[0]), hi = hexRgb(o.blockPhoto.raw[1]);
+      function sheet() { var c = document.createElement("canvas"); c.width = c.height = Math.ceil(N * C * dpr); var q = c.getContext("2d"); q.scale(dpr, dpr); return { c: c, g: q }; }
+      var raw = sheet(), done = sheet();
+      for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+        var dx = (x + 0.5 - N / 2) / (n / 2), dy = (y + 0.5 - N / 2) / (n / 2), an = Math.atan2(dy, dx), d = Math.sqrt(dx * dx + dy * dy);
+        var rim = 0.93 + 0.035 * Math.sin(an * 5 + ph[0]) + 0.025 * Math.sin(an * 11 + ph[1]) + 0.02 * Math.sin(an * 19 + ph[2]);
+        if (d > rim) {                                       // hot fat and shadow around the patty, heavier to the lower right
+          var sh = 1 - (d - rim - (dx + dy) * 0.05) / 0.2;
+          if (sh > 0) { raw.g.fillStyle = "rgba(10,5,2," + Math.min(0.7, sh * 0.7) + ")"; raw.g.fillRect(x * C, y * C, S, S); }
+          continue;
+        }
+        i = (Math.min(n - 1, Math.max(0, y - pad)) * n + Math.min(n - 1, Math.max(0, x - pad))) * 4;
+        var edgeL = d > rim - 0.12 ? 0.72 : 1, l = (1.06 - (dx + dy) * 0.17) * edgeL;   // light from the upper left, darker rim
+        var lum = Math.min(1, (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 150);
+        raw.g.fillStyle = rgb((lo[0] + (hi[0] - lo[0]) * lum) * l, (lo[1] + (hi[1] - lo[1]) * lum) * l, (lo[2] + (hi[2] - lo[2]) * lum) * l);
+        raw.g.fillRect(x * C, y * C, S, S);
+        done.g.fillStyle = rgb(px[i] * l * 1.1, px[i + 1] * l * 1.05, px[i + 2] * l);
+        done.g.fillRect(x * C, y * C, S, S);
+      }
+      k.raw = raw.c; k.done = done.c; k.pad = pad;
+    }
+    function drawPressed(k, a, age) {
+      var C = o.cell, N = k.w + k.pad * 2, x0 = (k.x - k.pad) * C, y0 = (k.y - k.pad) * C, p = Math.max(0, Math.min(1, (age / k.total - 0.08) / 0.62));
+      var gs = o.grow > 0 && age < o.grow ? 0.4 + 0.6 * (1 - Math.pow(1 - age / o.grow, 3)) : 1;
+      p = p * p * (3 - 2 * p);
+      if (gs === 1) {
+        ctx.drawImage(k.raw, x0, y0, N * C, N * C);
+        if (p) { ctx.globalAlpha = a * p; ctx.drawImage(k.done, x0, y0, N * C, N * C); }
+        return;
+      }
+      for (var r = 0; r < N; r++) {                          // still spreading: one strip of whole cells per row
+        var v = r + 0.5 - N / 2, h = Math.floor(Math.sqrt(Math.max(0, Math.pow(N / 2 * gs, 2) - v * v)));
+        if (h) ctx.drawImage(k.raw, (N / 2 - h) * C * dpr, r * C * dpr, h * 2 * C * dpr, C * dpr, x0 + (N / 2 - h) * C, y0 + r * C, h * 2 * C, C);
       }
     }
 
@@ -246,6 +369,9 @@
         if (!best) return false;
         cx0 = best[0]; cy0 = best[1];
       }
+      if (o.spacing && blocks.some(function (q) {
+        return Math.hypot(q.x + q.w / 2 - cx0, q.y + q.h / 2 - cy0) < (q.w + bw) / 2 * o.spacing;
+      })) return false;
       var x = cx0 - Math.floor(bw / 2), y = cy0 - Math.floor(bh / 2);
       if (blocked(x * C, y * C, (x + bw) * C, (y + bh) * C)) return false;
       var life = between(mobile ? o.mobileLife : o.life);
@@ -255,6 +381,13 @@
         life: life, total: life,
         born: calm ? 0 : -1                                  // ≥ 0 = 1 s fade-in (phones)
       };
+      if (tone && o.onlyOnHoles) {                           // yarn under the light of the photo, worked out once
+        var dye = hexRgb(blk.color);
+        blk.cells = [];
+        for (var yy = Math.max(y, 0); yy < y + bh && yy < rows; yy++) for (var xx = Math.max(x, 0); xx < x + bw && xx < cols; xx++)
+          if (isHole(xx, yy)) blk.cells.push(xx * C, yy * C, cellTone(xx, yy, dye));
+      }
+      if (o.blockPhoto) pressPhoto(blk);
       blocks.push(blk);
       if (o.onSpawn) o.onSpawn(blk);
       return true;
@@ -269,7 +402,7 @@
       ctx.drawImage(stat, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       for (var i = 0; i < edge.length; i += 5) {
-        if (edge[i + 2] + amp * Math.sin(t * o.shimmerSpeed + edge[i + 3]) > thr) { ctx.fillStyle = edge[i + 4]; cellDraw(ctx, o.fieldShape, edge[i], edge[i + 1], S); }
+        if (edge[i + 2] + amp * Math.sin(t * o.shimmerSpeed + edge[i + 3]) > thr) fieldCell(ctx, edge[i], edge[i + 1], S, edge[i + 4]);
       }
       for (var b = 0; b < blocks.length; b++) {
         var k = blocks[b], a = k.life < o.fade ? k.life / o.fade : 1;
@@ -285,6 +418,8 @@
           continue;
         }
         var age = k.total - k.life;
+        if (k.raw) { drawPressed(k, ctx.globalAlpha, age); continue; }
+        if (k.cells) { for (var kc = 0; kc < k.cells.length; kc += 3) fieldCell(ctx, k.cells[kc], k.cells[kc + 1], S, k.cells[kc + 2]); continue; }
         ctx.fillStyle = lifeStops ? lifeColor(lifeStops, age / k.total) : k.color;
         var disc = o.blockForm === "disc", r2 = 0, ccx = k.x + k.w / 2, ccy = k.y + k.h / 2;
         if (disc) {

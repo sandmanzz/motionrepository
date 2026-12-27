@@ -29,8 +29,11 @@
     airFriction: 0.03,   // per 60 Hz step, like Matter's frictionAir
     dragStiffness: 0.2,
     mobileBreakpoint: 768,
+    spawnAngle: 0.75,    // rad, full width of the random start angle
+    upright: 0,          // rad/s², turns every awake chip back to level (things with a right way up)
+    spawnX: null,        // [0..1 of the pile width] per chip, for an ordered drop; wins over spawnSpread
     spawnSpread: null,   // null = original spawn (rand·W/2 + w/1.75); a number = centred, ±spread·W/2
-    dividers: []         // static walls inside the pile: [{ x: 0..1 of width, h: 0..1 of height }]
+    dividers: []         // static walls inside the pile: [{ x: 0..1 of width, h: 0..1 of height, w: px (default 8) }]
   };
 
   // ---------- easing / timeline helpers ----------
@@ -140,7 +143,7 @@
 
   function World(o) {
     this.bodies = [];
-    this.g = o.gravity; this.air = o.airFriction;
+    this.g = o.gravity; this.air = o.airFriction; this.up = o.upright;
     this.drag = null;  // { body, lx, ly, px, py, k }
     this.cache = {};   // warm starting: last step's impulses per body pair
   }
@@ -151,6 +154,7 @@
       b.vx = (b.vx + this.g.x * dt) * damp;
       b.vy = (b.vy + this.g.y * dt) * damp;
       b.w *= damp;
+      if (this.up) b.w = b.w * (1 - 6 * dt) - Math.sin(b.a) * this.up * dt;
     }
     // contacts
     var cs = [], mans = [], cache = this.cache, next = {};
@@ -342,17 +346,17 @@
         new Body(W + t / 2, H / 2, t, H * 4, 0, { isStatic: true })
       ];
       (o.dividers || []).forEach(function (d) {
-        var dh = d.h * H, wall = new Body(d.x * W, H - dh / 2, 8, dh, 0, { isStatic: true, friction: 0.4 });
+        var dh = d.h * H, wall = new Body(d.x * W, H - dh / 2, d.w || 8, dh, 0, { isStatic: true, friction: 0.4 });
         wall.div = d; walls.push(wall);
       });
       walls.forEach(function (w) { world.bodies.push(w); });
       bodies = chips.map(function (el, i) {
         var w = el.offsetWidth, h = el.offsetHeight;
-        var x = o.spawnSpread == null
+        var x = o.spawnX ? o.spawnX[i % o.spawnX.length] * W : o.spawnSpread == null
           ? Math.min(W - w / 2, Math.random() * (W * 0.5) + w / 1.75)
           : Math.max(w / 2, Math.min(W - w / 2, W / 2 + (Math.random() - 0.5) * W * o.spawnSpread));
         var y = -50 - Math.random() * 100 - i * 55;
-        var b = new Body(x, y, w, h, (Math.random() - 0.5) * 0.75, { restitution: o.restitution, friction: o.friction });
+        var b = new Body(x, y, w, h, (Math.random() - 0.5) * o.spawnAngle, { restitution: o.restitution, friction: o.friction });
         b.el = el; b.cw = w; b.ch = h;
         world.bodies.push(b);
         return b;

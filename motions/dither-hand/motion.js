@@ -10,6 +10,8 @@
  *
  * The hand is only the default model: `scene` swaps in any SDF (GLSL + uniforms + wireframe), `palette` gives
  * its materials their own glyph colours, and `layers` put flat canvases behind it.
+ * `photos` replaces the model altogether: a picture, cut into the same glyph cells, that resolves cell by cell into
+ * the photograph itself.
  *
  * DitherHand.mount(root, options) -> { destroy, seek, setSpeed, hold, setCell, render, project, state, levels }
  * DitherHand.wire -> line builders for a scene's wireframe
@@ -37,6 +39,7 @@
     scene: null,           // { glsl, declare, uniforms(), place, wire, bounds, steps, ambient, glass } (see README)
     palette: null,         // per material { border, paper, line, mid, fill } as [r,g,b], or null = see-through
     layers: [],            // { canvas, rect: [x, y, w, h] in CSS px, dirty } drawn behind the model
+    photos: [],            // { textures, glsl, declare, uniforms(), at, paper, gamma }: photographs instead of a model (see README)
     fit: null,             // function({ w, h, unit }) -> { scale, x, y } in world units (+ streak, 0-1); read every frame
     yaw: null,             // function(elapsed) -> radians, instead of the steady turn
     pitch: 0,              // camera looks down on the model by this much (radians)
@@ -243,6 +246,36 @@
     "    acc += wgt*(texture(uScene,c).rgb + texture(uBloom,c).rgb*uBloomK); }\n" +
     "  o = vec4(acc/sum, 1.); }";
 
+  // A photograph in glyph cells. The caller's GLSL says what stands at a point (`photo`, premultiplied colour) and how far
+  // it has come through there (`reveal`, 0-1); each cell flips from its glyph to the real picture at its own moment.
+  // Points are in CSS px from the top left. `pic` picks the mip level for whatever one sample has to cover.
+  function photoFS(ph) {
+    return "#version 300 es\nprecision highp float;\n" +
+      "uniform vec2 uView; uniform float uDpr, uCell, uShades, uPaper, uGamma; out vec4 o;\n" +
+      "float grain;\n" +                                              // CSS px covered by the sample being taken
+      "float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n" +
+      "float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }\n" +
+      "vec4 pic(sampler2D s, vec2 uv, float k){ vec2 a=step(vec2(0.),uv)*step(uv,vec2(1.)); return textureLod(s, uv, log2(max(grain*k,1.)))*a.x*a.y; }\n" +
+      "vec4 over(vec4 a, vec4 b){ return a+b*(1.-a.a); }\n" +
+      (ph.declare || "") + ph.glsl +
+      "void main(){\n" +
+      "  vec2 px = vec2(gl_FragCoord.x, uView.y*uDpr-gl_FragCoord.y)/uDpr, g = px/uCell, id = floor(g), f = fract(g), at = (id+.5)*uCell;\n" +
+      "  float th = .1+.8*hash(id*.731+3.), k = smoothstep(th-.09, th+.09, reveal(at));\n" +
+      "  vec4 real = vec4(0.), mark = vec4(0.);\n" +
+      "  if(k>.001){ grain = 1./uDpr; real = photo(px); }\n" +
+      "  if(k<.999){ grain = uCell; vec4 c = photo(at);\n" +
+      "    if(c.a>.3){ vec3 v = pow(c.rgb/c.a, vec3(uGamma)); float lv = clamp(floor(pow(dot(v,vec3(.3,.59,.11)),.7)*uShades), 0., uShades-1.);\n" +
+      "      float e = max(1./12., 1./(uCell*uDpr)); vec2 q = (f-e)/(1.-2.*e), a = abs(q-.5); float on;\n" +
+      "      if(lv<.5) on = max(step(a.x,.07)*step(a.y,.42), step(a.y,.07)*step(a.x,.42));\n" +      // the same five glyphs: plus,
+      "      else if(lv<1.5) on = step(max(a.x,a.y),.24);\n" +                                        // small square,
+      "      else if(lv<2.5) on = 1.-smoothstep(.40,.46,length(q-.5));\n" +                             // circle,
+      "      else if(lv<3.5) on = step(max(a.x,a.y),.5)*(1.-.45*step(max(a.x,a.y),.3));\n" +          // outlined square,
+      "      else on = step(max(a.x,a.y),.5);\n" +                                                    // full square
+      "      mark = mix(vec4(v*.3,1.)*uPaper, vec4(min(v*1.12+.02,1.),1.), on)*c.a; } }\n" +
+      "  o = mix(mark, real, k);\n" +
+      "}";
+  }
+
   // ---------- helpers ----------
   function compile(gl, type, src) {
     var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -420,12 +453,14 @@
     var half = gl.getExtension("EXT_color_buffer_float") ? { internal: gl.RGBA16F, type: gl.HALF_FLOAT, filter: gl.LINEAR } : { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR };
     var byte = { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE, filter: gl.NEAREST };
 
-    var scene = o.scene || handScene();
+    var photos = o.photos.map(function (ph) { return { p: program(gl, VS_FULL, photoFS(ph)), ph: ph, tex: {}, up: {}, at: ph.at == null ? o.layers.length : ph.at }; });
+    var model = !photos.length;                              // photographs take the place of the model, its glyphs and its wireframe
+    var scene = model ? o.scene || handScene() : { bounds: [[0, 0, 0], [0, 0, 0]], wire: new Float32Array(0), uniforms: function () { return {}; } };
     var palette = o.palette || [{ border: o.colors.border, paper: [0, 0, 0], line: o.colors.grey, mid: o.colors.pink, fill: o.colors.purple }];
-    var pHand = program(gl, VS_FULL, modelFS(scene));
-    var pGlyph = program(gl, VS_FULL, glyphFS(palette.length));
+    var pHand = model ? program(gl, VS_FULL, modelFS(scene)) : null;
+    var pGlyph = model ? program(gl, VS_FULL, glyphFS(palette.length)) : null;
     var pDust = program(gl, VS_DUST, FS_COL);
-    var pWire = program(gl, wireVS(scene), FS_WIRE);
+    var pWire = model ? program(gl, wireVS(scene), FS_WIRE) : null;
     var pBlur = program(gl, VS_FULL, FS_BLUR);
     var pFinal = program(gl, VS_FULL, FS_FINAL);
     var pLayer = o.layers.length ? program(gl, VS_LAYER, FS_LAYER) : null;
@@ -472,17 +507,19 @@
     var shardCount = shard.length / shardLen;
 
     // static uniforms
-    gl.useProgram(pHand.p);
-    gl.uniform1f(pHand.u.uTan, TAN);
-    gl.uniform3fv(pHand.u.uBMin, scene.bounds[0]); gl.uniform3fv(pHand.u.uBMax, scene.bounds[1]);
-    gl.uniform1f(pHand.u.uAmbient, scene.ambient == null ? 0.66 : scene.ambient);
-    var pal = new Float32Array(palette.length * 20);
-    palette.forEach(function (m, k) {
-      [m.border, m.paper, m.line, m.mid, m.fill].forEach(function (c, j) { if (c) pal.set(rgb(c).concat(1), k * 20 + j * 4); });
-    });
-    gl.useProgram(pGlyph.p);
-    gl.uniform4fv(pGlyph.u.uPal, pal);
-    gl.uniform1f(pGlyph.u.uShades, o.shades);
+    if (model) {
+      gl.useProgram(pHand.p);
+      gl.uniform1f(pHand.u.uTan, TAN);
+      gl.uniform3fv(pHand.u.uBMin, scene.bounds[0]); gl.uniform3fv(pHand.u.uBMax, scene.bounds[1]);
+      gl.uniform1f(pHand.u.uAmbient, scene.ambient == null ? 0.66 : scene.ambient);
+      var pal = new Float32Array(palette.length * 20);
+      palette.forEach(function (m, k) {
+        [m.border, m.paper, m.line, m.mid, m.fill].forEach(function (c, j) { if (c) pal.set(rgb(c).concat(1), k * 20 + j * 4); });
+      });
+      gl.useProgram(pGlyph.p);
+      gl.uniform4fv(pGlyph.u.uPal, pal);
+      gl.uniform1f(pGlyph.u.uShades, o.shades);
+    }
 
     // ---------- state ----------
     var W = 1, H = 1, dpr = 1, handRT, sceneRT, bloomA, bloomB, PV, handS = 1, handY = o.handY;
@@ -524,10 +561,40 @@
       gl.uniform1f(prog.u.uTheta, pose.theta); gl.uniform1f(prog.u.uPitch, o.pitch);
       gl.uniform1f(prog.u.uS, pose.scale); gl.uniform3f(prog.u.uOff, pose.x, pose.y, 0);
     }
-    function drawLayers() {
+    // one photograph: its textures go up when they change, then every pixel asks it what stands there
+    function drawPhoto(P) {
+      var n = 0;
+      gl.useProgram(P.p.p);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      Object.keys(P.ph.textures).forEach(function (name) {
+        var t = P.ph.textures[name], had = P.tex[name];
+        gl.activeTexture(gl.TEXTURE0 + n);
+        if (!had) {
+          P.tex[name] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, P.tex[name]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        } else gl.bindTexture(gl.TEXTURE_2D, had);
+        if (t.source && P.up[name] !== t.source) {
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.source);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          P.up[name] = t.source;
+        }
+        gl.uniform1i(P.p.u[name], n++);
+      });
+      gl.uniform2f(P.p.u.uView, W, H); gl.uniform1f(P.p.u.uDpr, dpr); gl.uniform1f(P.p.u.uCell, cell); gl.uniform1f(P.p.u.uShades, o.shades);
+      gl.uniform1f(P.p.u.uPaper, P.ph.paper == null ? 1 : P.ph.paper); gl.uniform1f(P.p.u.uGamma, P.ph.gamma || 1);
+      setAll(gl, P.p, P.ph.uniforms ? P.ph.uniforms() : {});
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
+    }
+    function drawLayers(from, to) {
+      if (from >= to) return;
       gl.useProgram(pLayer.p); gl.uniform1i(pLayer.u.uT, 0); gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       o.layers.forEach(function (l, k) {
+        if (k < from || k >= to) return;
         var t = layerTex[k], r = l.rect;
         if (!t) {
           t = layerTex[k] = gl.createTexture();
@@ -568,21 +635,28 @@
       gl.disable(gl.DEPTH_TEST);
 
       // 1) hand: one ray per dither cell
-      gl.bindFramebuffer(gl.FRAMEBUFFER, handRT.fb); gl.viewport(0, 0, gridW, gridH);
-      gl.disable(gl.BLEND);
-      gl.useProgram(pHand.p);
-      gl.uniform2f(pHand.u.uView, W, H); gl.uniform1f(pHand.u.uCell, cell);
-      setPose(pHand); setAll(gl, pHand, bag);
-      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(triVao);
+      if (model) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, handRT.fb); gl.viewport(0, 0, gridW, gridH);
+        gl.disable(gl.BLEND);
+        gl.useProgram(pHand.p);
+        gl.uniform2f(pHand.u.uView, W, H); gl.uniform1f(pHand.u.uCell, cell);
+        setPose(pHand); setAll(gl, pHand, bag);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
 
       // 2) scene: bg, glyph hand, dust, wireframe (source render order)
       gl.bindFramebuffer(gl.FRAMEBUFFER, sceneRT.fb); gl.viewport(0, 0, sceneRT.w, sceneRT.h);
       var bg = rgb(o.colors.bg); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (pLayer) drawLayers();
-      gl.useProgram(pGlyph.p);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, handRT.tex);
-      gl.uniform1i(pGlyph.u.uHand, 0); gl.uniform1f(pGlyph.u.uCellPx, cell * dpr);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      var under = 0;
+      photos.forEach(function (P) { drawLayers(under, P.at); under = P.at; drawPhoto(P); });
+      if (pLayer) drawLayers(under, o.layers.length);
+      if (model) {
+        gl.useProgram(pGlyph.p);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, handRT.tex);
+        gl.uniform1i(pGlyph.u.uHand, 0); gl.uniform1f(pGlyph.u.uCellPx, cell * dpr);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
 
       gl.useProgram(pDust.p);
       gl.uniformMatrix4fv(pDust.u.uPV, false, PV);
@@ -593,14 +667,16 @@
       gl.bindVertexArray(dustVao); gl.drawArraysInstanced(o.shard ? gl.TRIANGLES : gl.LINES, 0, shardCount, nDust);
       gl.disable(gl.CULL_FACE);
 
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(pWire.p);
-      gl.uniformMatrix4fv(pWire.u.uPV, false, PV);
-      setPose(pWire); if (scene.place) setAll(gl, pWire, bag);
-      gl.uniform1f(pWire.u.uA, o.wireAlpha);
-      gl.uniform3fv(pWire.u.uInk, o.wireColor ? rgb(o.wireColor) : [0.94 * 1.8, 0.94 * 1.8, 0.94 * 1.8]);
-      gl.bindVertexArray(wireVao); gl.drawArrays(gl.LINES, 0, wireCount);
-      gl.disable(gl.BLEND);
+      if (model) {
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(pWire.p);
+        gl.uniformMatrix4fv(pWire.u.uPV, false, PV);
+        setPose(pWire); if (scene.place) setAll(gl, pWire, bag);
+        gl.uniform1f(pWire.u.uA, o.wireAlpha);
+        gl.uniform3fv(pWire.u.uInk, o.wireColor ? rgb(o.wireColor) : [0.94 * 1.8, 0.94 * 1.8, 0.94 * 1.8]);
+        gl.bindVertexArray(wireVao); gl.drawArrays(gl.LINES, 0, wireCount);
+        gl.disable(gl.BLEND);
+      }
 
       // 3) bloom (quarter res); off on light pages, where everything would pass as bright
       gl.bindVertexArray(triVao);
@@ -699,7 +775,8 @@
         root.removeEventListener("keydown", key); root.removeEventListener("keyup", key);
         if (elSpeedBtn) elSpeedBtn.removeEventListener("click", clickSpeed);
         freeTarget(gl, handRT); freeTarget(gl, sceneRT); freeTarget(gl, bloomA); freeTarget(gl, bloomB);
-        [pHand, pGlyph, pDust, pWire, pBlur, pFinal].concat(pLayer || []).forEach(function (p) { gl.deleteProgram(p.p); });
+        [pHand, pGlyph, pDust, pWire, pBlur, pFinal, pLayer].concat(photos.map(function (P) { return P.p; })).forEach(function (p) { if (p) gl.deleteProgram(p.p); });
+        photos.forEach(function (P) { for (var k in P.tex) gl.deleteTexture(P.tex[k]); });
         layerTex.forEach(function (t) { gl.deleteTexture(t); });
         [triBuf, wireBuf, shardBuf, instBuf].concat(tintBuf || []).forEach(function (b) { gl.deleteBuffer(b); });
         [triVao, wireVao, dustVao].forEach(function (v) { gl.deleteVertexArray(v); });

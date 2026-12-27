@@ -40,7 +40,7 @@ The original is three.js with very detailed shaders. This is CSS 3D with no libr
 </script>
 ```
 
-To use a food or fashion version, copy its block from `variants.js` and its rules from `variants.css`; food also needs `sides.js`, fashion needs `garments.js` and the `tex-*` assets. `switcher.*` is demo chrome.
+To use a food or fashion version, copy its block from `variants.js` and its rules from `variants.css`; food also needs `sides.js` and the `bite-*`, `pot-*`, `drop-*`, `tray-*`, `skewer` and `kraft` assets, fashion needs `garments.js` and the `rail-*` and `rack-*` assets. `switcher.*` is demo chrome.
 
 ## Variants
 Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
@@ -48,8 +48,8 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Studio portfolio as a printing press. Project cards left, logo plates right, headline at the nip. | Rebuild of the Carter Ogunsola homepage. |
-| Food (`?v=food`) | Patty Club, "Dip school". The pair is turned by 90°: eight sides hang from a wheel above, twelve pots of six sauces ride one below. Hold or lock a wheel and only the other one turns. Press at the nip and the side plunges into the pot and comes up coated; the drums give that exact pairing its name and verdict (48 of them). Keep three and the wheels roll apart on a dip box with a price. | Vertical nip, independent wheels, a physical action at the nip, a collection as the ending. |
-| Fashion (`?v=fashion`) | Second Seam, "The swap rails". Two round clothes rails in perspective, garments swinging on their hangers. They are geared by value: turn either rail and the other brings round the piece worth the most nearly the same. "Swap" makes the two garments cross over and hang on each other's rail. Any difference is shown in the sum and settled on the swap slip, with drop-off details. | Horizontal rings, a gear with a changing ratio, items that change wheels, a two-way trade as the ending. |
+| Food (`?v=food`) | Patty Club, "Dip school". The pair is turned by 90°: eight sides hang on steel skewers from a yellow enamel tray above, twelve pots of six sauces ride a red one below. Hold or lock a wheel and only the other one turns. Press at the nip and the side plunges into the pot and comes up coated; the drums give that exact pairing its name and verdict (48 of them). Keep three and the wheels roll apart on a dip box with a price. | Vertical nip, independent wheels, a physical action at the nip, a collection as the ending. |
+| Fashion (`?v=fashion`) | Second Seam, "The swap rails". Two round steel clothes racks, garments swinging on their hangers. They are geared by value: turn either rail and the other brings round the piece worth the most nearly the same. "Swap" makes the two garments cross over and hang on each other's rail. Any difference is shown in the sum and settled on the swap slip, with drop-off details. | Horizontal rings, a gear with a changing ratio, items that change wheels, a two-way trade as the ending. |
 
 **Keyboard.** The wheels are one slider: arrows turn, Enter presses at the nip (dip, or swap). Locks, "Keep it", the kept dips (press to take one out), and the endings are real buttons. Focus moves to the box or slip at the end and back to the main button on restart. Without a keyboard: wheel, drag, click any item to bring it round, or hold one wheel with a finger and drag the other.
 
@@ -100,5 +100,9 @@ Theme: `--pw-paper`, `--pw-ink`, `--pw-muted`, `--pw-font`, `--pw-mono`.
 ## Assets
 No Higgsfield credits were used for the variants.
 - `w*.webp`: the 14 library photos of the original.
-- `tex-tartan|houndstooth|denim|darn.webp` are copied from `pack-rings/assets`, `tex-wool|satin.webp` from `outfit-loader/assets/fab-*`.
-- The garments are drawn in `garments.js` (front, thin side and haze silhouette per piece); the sides, sauce and pots are SVG from `sides.js`.
+- Food: `bite-*` (the sides), `pot-*` (the sauces), `kraft.webp` (the ground of the box) are photos. The near half of a pot is the same photo, cut along its sauce, so a side sinks into it. `drop-*` (the splash) are cut from the sauce in the same photos. `skewer.webp` is a steel rod with its swivel; it is longer than you ever see, so it stays behind the tray while a side is dipped.
+- Both wheels are one photo of an enamel tray, `tray-ketchup.webp` and `tray-mustard.webp`, taken apart into what may turn and what may not. The tray with its light stands still. `tray-marks.webp` (chips, scratches) and `tray-letters.webp` (lettering worn like print on enamel, left out on small screens) turn. `tray-window.webp`, the window reflected in the red one, lies still on top. `tray-slot.webp` is the same tray in white, for the three places at the top right.
+- The sauce on a dipped side is computed once per pairing by `sides.js` (about 7 ms) from the photo of the side: its outline, crumbs and edges become a height map that is lit from the upper left.
+- Fashion: `rail-*.webp`, one photo per garment on a wooden hanger, all in the same 300 : 440 box with the hook at the top centre; trousers and skirts hang from photographed pegs. `garments.js` makes the edge-on view and the haze silhouette from the same photo, and hangs the price tag.
+- The racks are one photo, cut into `rack-ring.webp` (the whole ring, behind the garments), `rack-front.webp` (its near half, over the hooks), `rack-pole.webp` and `rack-base.webp`. `RACK` in `variants.js` holds the camera of that photo (radius, tilt, perspective, thickness of the tube); the garments are placed with the same numbers, so every hook rides on the photographed tube. Measure it again if you change the photo.
+- Both variants wait until their pictures are decoded, at most 3 s.

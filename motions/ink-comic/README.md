@@ -25,8 +25,8 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Wanderer, a spirits story. A comic page: the figure stands in the mist, two close-up panels and the typed caption arrive on scroll. | Rebuild of the Santioni scene. |
-| Food (`?v=food`) | Patty Club, "Name your poison". The engraving is the label of a hot sauce, with a chilli drawn in code, beside its bottle. One heat slider drives the ink: at mild the lines are fine, slow and orderly and the chilli is half asleep; towards lava the hatching thickens and buckles, the boil goes from 4 to 16 fps, the colours print out of register, the clouds turn to smoke and flame, and the panel tilts and rattles. Sauce name, price and typed warning change with it, and you can put a name on the label. "Press the label" slams it onto the bottle, where it wraps round the glass, gets its number and price, and can be ordered. | The panel is an object that ends up on another object. The shader's settings are the interaction. No scroll. |
-| Fashion (`?v=fashion`) | Second Seam, "Paid in cloth". The page is an uncut sheet of credit notes. Tap or drag old garments onto it and the note is engraved for their value: the sum climbs, guilloche, border and serial are laid down, the last garment is stamped in the small panel, and the portrait goes from a crude woodcut to fine line. Tilt it with the cursor, or hold it to the light, for the watermark and the security thread. Sign it, cut it off the sheet with scissors, then spend it on repairs. | A flat document seen in perspective, with a printed layer under the panels. Value drives line quality, the opposite direction to the food variant. It ends as something you own. |
+| Food (`?v=food`) | Patty Club, "Name your poison". The engraving is the label of a hot sauce, printed on cotton paper with gold foil, waiting beside a photo of its bottle. One heat slider decides the recipe: one green chilli at mild, five red ones at lava, each drawn from stalk to tip as you slide. Every new recipe is inked again: the pen work comes first, then the photograph soaks in over it in patches until only the photo is left. The room burns down from yellow to embers. Sauce name, price and typed warning change with it, and you can put a name on the label. "Press the label" slams it onto the bottle, where it wraps round the glass, gets its number and price, and can be ordered. | The panel is an object that ends up on another object. The ink is a moment, the photo is the result. No scroll. |
+| Fashion (`?v=fashion`) | Second Seam, "Paid in cloth". The page is an uncut sheet of credit notes on cotton paper, above a walnut counter. Tap or drag old garments (photos) onto it and the note is printed for their value: the sum climbs, guilloche, border and serial are laid down, the last garment appears as a small duotone, and the portrait, a photograph of a camel coat, goes from a coarse line screen to bank-grade line. Tilt it with the cursor, or hold it to the light, for the watermark and the security thread. Sign it, cut it off the sheet with a pair of shears, then spend it on repairs. | A flat document seen in perspective, with a printed layer under the panels. Value drives line quality. It ends as something you own. |
 
 Both openings play a short demonstration (the heat rises by itself, the first garment goes down by itself) and give way as soon as you move the slider or a garment yourself.
 
@@ -67,7 +67,11 @@ Scene state, all optional (the defaults are the comic page's values):
 | --- | --- | --- |
 | `panel` | whole stage | Main panel corners `[TL, TR, BR, BL]` |
 | `figure` / `figureCrop` | none / whole image | Where the figure stands (x, y, w, h in px) and which part of the image it is |
-| `label` | none | Small panel that turns with its picture: `{ x, y, w, h, rot, curve, sag, t, crop, sky }` (centre and size in px, `curve` 0..1 wraps it round a cylinder, `sky` puts clouds behind it) |
+| `label` | none | Small panel that turns with its picture: `{ x, y, w, h, rot, curve, sag, t, crop, sky, line, shadow }` (centre and size in px, `curve` 0..1 wraps it round a cylinder, `sky` puts clouds behind it, `line` is the outline in px with `0` for a clean paper edge, `shadow` 0..1 lets it float above the page, `soak` as below, `bare` leaves the ground of the panel out so only the picture prints) |
+| `soak` | `0` | How far the photo has soaked in over the pen work: `0` is the engraving, `1` the print. It spreads in patches with a darker wet edge. The print comes straight from `plate`; without one it is a duotone in ink, tan and paper |
+| `screen` | `[3, .45]` | That duotone: line spacing in px, and how much of the tone the lines carry (the rest is smooth) |
+| `photo` | `0` | `1` prints the figure as the photo on `plate`, not engraved |
+| `bare` | `0` | `1` leaves out sky and ground, so the paper and `page` show behind the figure |
 | `horizon` / `clouds` | `.52` / `1` | Horizon in the panel (above 1 = only sky), amount of cloud |
 | `hatch` | `[1, 1, 0, 1]` | Line spacing ×, wobble ×, added weight, boil shift × |
 | `boil` | `8` | Ink frames per second |
@@ -89,8 +93,10 @@ Returns `{ destroy(), refresh(which), type(lines), measure() }`. `refresh("image
 - `prefers-reduced-motion`: time is frozen (no boil), the intro jumps to its end state, and the text is not typed.
 
 ## Files and assets of the variants
-- `sauce.js`: chilli, bottle and label, drawn in code on two canvases (a tone plate and a colour plate). Redrawn at the boil rate, so the character moves "on twos" while the panel moves at 60 fps.
-- `note.js`: the credit note (guilloche rosettes, braided border, lettering, signature), the uncut sheet and the garments. The garment drawings follow `pack-rings/garments.js`.
-- `assets/tex-denim|tartan|houndstooth|knit.webp`: our own fabric photos, copied from `pack-rings/assets`.
-- The portrait and the watermark are both a crop of `wanderer.webp`. No new images were generated.
+- `sauce.js`: lays the label and the bottle out on two canvases, a tone plate for the pen and a colour plate for the finished print. The five chillies are one photo, each bent a little differently. The heat shifts only the hue of the photos, so light and gloss stay real. Redrawn only when something changes.
+- `note.js`: the credit note (guilloche rosettes, braided border, lettering, signature), the uncut sheet, plus the garments: the plain photo for the counter, and a grey one, evened out in tone, for the printer.
+- `assets/chilli|hot-sauce|g-*|shears.webp`: our own cut-out photos. The shears are one photo used twice, once for each arm, so they can open and close.
+- `assets/paper.webp`: the blank paper on the bottle, evened out into a seamless tile. Label, note and sheet are all on it.
+- `assets/foil.webp`: light on a brushed steel counter, regraded to gold. `assets/walnut.webp`: the floor of a walnut tray.
+- `assets/portrait.webp`: collar and buttons of a camel coat. It is the portrait on the note and, seen from behind, the watermark. No new images were generated.
 - The note is a shop credit: no currency portrait, emblem or bank wording.

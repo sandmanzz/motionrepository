@@ -3,41 +3,43 @@
 /* ================= ORIGINAL — agency work grid ================= */
 body[data-variant="original"] { background: #f8eee8; }
 .demo-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 72px 32px 40px; font-family: "Inter Tight", Arial, sans-serif; }
-.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
+.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: 1.04; text-transform: uppercase; }
 .demo-head span { font-size: 18px; text-transform: uppercase; }
 
 /* ================= FOOD — sauce the menu (Patty Club) ================= */
 body[data-variant="food"] { background: #fff3df; }
-.bcf { --bc-bg: #fff3df; --bc-text: #1d1410; --bc-accent: #d7261e; --bc-display: "Archivo Black", sans-serif; --bc-body: "Space Mono", monospace;
-  display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 0 48px; padding: 48px 4vw 0; min-height: 100vh; box-sizing: border-box; }
+.bcf { --bc-bg: #fff3df; --bc-text: #2b1610; --bc-accent: #d7261e; --bc-display: "Archivo Black", sans-serif; --bc-body: "Space Mono", monospace;
+  display: grid; grid-template-columns: minmax(260px, 1fr) 2.3fr; gap: 0 56px; padding: 44px 4vw 0; min-height: 100vh; box-sizing: border-box; }
 .bcf-head { position: sticky; top: 48px; align-self: start; padding-bottom: 48px; }
 .bcf-head b { font: 400 16px var(--bc-display); color: var(--bc-accent); text-transform: uppercase; }
-.bcf-head h2 { margin: 18px 0; font: 400 clamp(56px, 8vw, 128px)/.86 var(--bc-display); letter-spacing: -.04em; text-transform: uppercase; }
+.bcf-head h2 { margin: 18px 0; font: 400 clamp(56px, 6.9vw, 124px)/.88 var(--bc-display); letter-spacing: -.04em; text-transform: uppercase; }
 .bcf-head p { margin: 0; max-width: 26ch; font-size: 14px; line-height: 1.5; }
 
-.bcf-list { grid-template-columns: 1fr; gap: 0; border-top: 3px solid #1d1410; }
-.bcf .bcf-row { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; height: auto; padding: 22px 0; border-bottom: 3px solid #1d1410; cursor: pointer; }
-.bcf .bcf-row .bc-media { flex: none; aspect-ratio: 1200 / 560; border-radius: 6px; background: #e6cfa6; }
+.bcf-list { grid-template-columns: 1fr; gap: 0; border-top: 1px solid rgba(43, 22, 16, .35); }
+.bcf .bcf-row { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px; height: auto; padding: 24px 0; border-bottom: 1px solid rgba(43, 22, 16, .35); cursor: pointer; }
+.bcf .bcf-row .bc-media { flex: none; aspect-ratio: 1200 / 560; border-radius: 4px; background: #b8926f; }
+.bcf .bcf-row .bc-media > * { opacity: 0; transition: opacity .5s; }
+.bcf.is-ready .bcf-row .bc-media > * { opacity: 1; }
 .bcf .bcf-row .bc-base { object-position: 50% 50%; }
 .bcf .bcf-row .bc-detail { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr auto; align-items: end; gap: 10px 14px; padding: 0; }
 .bcf .bc-logo { grid-row: 1; align-self: start; width: auto; height: auto; margin: 0; border-radius: 0; background: none; color: var(--bc-accent); font: 700 14px var(--bc-body); }
 .bcf .bc-name { grid-column: 1 / 3; grid-row: 2; }
 .bcf .bc-name b { font-size: clamp(26px, 2.6vw, 40px); line-height: .95; letter-spacing: -.02em; }
-.bcf .bc-name small { color: #1d1410; font: 400 13px var(--bc-body); text-transform: none; }
-.bcf-price { grid-column: 3; grid-row: 1; align-self: start; font: 400 clamp(26px, 2.4vw, 36px) var(--bc-display); }
-.bcf .bc-arrow { grid-column: 3; grid-row: 2; width: 52px; height: 52px; padding: 14px; font-size: 1em; background: #1d1410; }
+.bcf .bc-name small { color: #2b1610; font: 400 13px var(--bc-body); text-transform: none; }
+.bcf-price { justify-self: end; grid-column: 3; grid-row: 1; align-self: start; font: 400 clamp(26px, 2.4vw, 36px) var(--bc-display); }
+.bcf .bc-arrow { justify-self: end; grid-column: 3; grid-row: 2; width: 52px; height: 52px; padding: 14px; font-size: 1em; background: #2b1610; }
 .bcf .bcf-row:hover .bc-arrow { background: var(--bc-accent); }
 
 .bcf-tray { grid-column: 1 / -1; position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 18px; margin: 40px -4vw 0; padding: 14px 4vw;
-  background: #1d1410; color: #fff3df; font: 400 13px var(--bc-body); }
+  background: #2b1610; color: #fff3df; font: 400 13px var(--bc-body); }
 .bcf-tray-label { text-transform: uppercase; letter-spacing: .08em; color: #f2b705; }
-.bcf-items { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.bcf-items li { padding: 4px 10px; border-radius: 999px; background: #fff3df; color: #1d1410; animation: bcf-pop .35s cubic-bezier(.34, 1.8, .64, 1); }
+.bcf-items { flex: 0 1 auto; max-width: calc(50vw - 190px - 4vw - 110px); margin-right: auto !important; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.bcf-items li { padding: 4px 10px; border-radius: 999px; background: #fff3df; color: #2b1610; animation: bcf-pop .3s cubic-bezier(.2, .8, .2, 1); }
 .bcf-items .bcf-empty { background: none; color: rgba(255, 243, 223, .6); animation: none; }
-@keyframes bcf-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes bcf-pop { from { transform: scale(.9); opacity: 0; } }
 .bcf-go { padding: 12px 18px; border: 0; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 15px "Archivo Black", sans-serif; text-transform: uppercase; cursor: pointer; }
 .bcf-go:disabled { background: #4a3a33; color: rgba(255, 243, 223, .5); cursor: default; }
-.bcf.is-sent .bcf-go { background: #f2b705; color: #1d1410; }
+.bcf.is-sent .bcf-go { background: #f2b705; color: #2b1610; }
 
 @media (max-width: 1023px) {
   .bcf { grid-template-columns: 1fr; padding-top: 32px; }
@@ -46,42 +48,55 @@ body[data-variant="food"] { background: #fff3df; }
 }
 @media (max-width: 640px) {
   .bcf .bcf-row { grid-template-columns: 1fr; gap: 14px; }
-  .bcf-tray { flex-wrap: wrap; }
+  .bcf-tray { flex-wrap: wrap; padding-bottom: 92px; }
+  .bcf-items { max-width: none; flex: 1; }
   .bcf-go { width: 100%; }
 }
 
 /* ================= FASHION — mend the quilt (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; }
-.bcx { --bc-bg: #e4dccd; --bc-text: #1f1d1b; --bc-accent: #b5532f; --bc-display: "Instrument Serif", serif; --bc-body: "IBM Plex Mono", monospace;
+.bcx { --bc-bg: radial-gradient(90% 90% at 30% 12%, #efe8db, #e4dccd 55%, #d5cab6); --bc-text: #1f1d1b; --bc-accent: #b5532f; --bc-display: "Instrument Serif", serif; --bc-body: "IBM Plex Mono", monospace;
   display: grid; grid-template-columns: 1fr minmax(0, 1.25fr); gap: 6vw; align-items: center; min-height: 100vh; padding: 48px 6vw; box-sizing: border-box; }
 .bcx-k { margin: 0; font: 400 12px var(--bc-body); text-transform: uppercase; letter-spacing: .08em; }
-.bcx-side h2 { margin: 20px 0; font: 400 clamp(48px, 6.4vw, 104px)/.9 var(--bc-display); letter-spacing: -.02em; }
+.bcx-side h2 { outline: none; margin: 20px 0; font: 400 clamp(48px, 6.4vw, 104px)/.9 var(--bc-display); letter-spacing: -.02em; }
 .bcx-side h2 em { color: var(--bc-accent); }
 .bcx-side p { max-width: 32ch; font: 400 14px/1.5 var(--bc-body); }
-.bcx-count { font-size: 13px !important; text-transform: uppercase; letter-spacing: .08em; }
+.bcx-side .bcx-count { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .bcx-count b { font: italic 400 56px var(--bc-display); letter-spacing: 0; color: var(--bc-accent); vertical-align: -6px; }
 
-.bcx-stage { position: relative; }
-/* the quilt: one square of nine offcuts, seams instead of gaps */
-.bcx-quilt { grid-template-columns: repeat(3, 1fr); gap: 4px; width: min(100%, 78vh); margin: 0 auto; aspect-ratio: 1; padding: 4px; background: #1f1d1b;
-  clip-path: polygon(30% 0%, 50% 0%, 70% 0%, 100% 0%, 100% 56%, 100% 58%, 100% 100%, 50% 100%, 0% 100%, 0% 58%, 0% 56%, 0% 0%);
-  transition: clip-path 1.2s cubic-bezier(.7, 0, .2, 1), transform 1.2s cubic-bezier(.7, 0, .2, 1); }
-.bcx .bcx-sq { position: relative; height: auto; aspect-ratio: 1; outline: none; }
-.bcx .bcx-sq .bc-media { border-radius: 0; background: #d8cdb8; }
-.bcx .bcx-sq:focus-visible { z-index: 1; box-shadow: 0 0 0 3px var(--bc-accent); }
-.bcx-tag { position: absolute; left: 8px; bottom: 8px; z-index: 4; padding: 2px 6px; background: #f4f1ea; font: 400 10px var(--bc-body); text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
-.bcx-sq.is-mended .bcx-tag::after { content: " · mended"; color: var(--bc-accent); }
-.bcx-done { position: absolute; left: 0; right: 0; bottom: -1.6em; margin: 0; text-align: center; font: italic 400 clamp(22px, 2.2vw, 32px) var(--bc-display);
-  opacity: 0; transform: translateY(12px); transition: opacity .6s .9s, transform .6s .9s; }
+.bcx-steps { display: grid; }
+.bcx-work, .bcx-done { grid-area: 1 / 1; transition: opacity .5s; }
+.bcx-done { z-index: 1; opacity: 0; }
+.bcx-done p { max-width: 24ch; margin: 0 0 22px; text-wrap: balance; font: italic 400 clamp(22px, 2vw, 30px)/1.2 var(--bc-display); }
+.bcx-again { min-height: 46px; padding: 0 24px; border: 1px solid #1f1d1b; border-radius: 23px; background: #1f1d1b; color: #f6f0e4; font: 400 13px var(--bc-body); cursor: pointer; transition: background-color .2s; }
+.bcx-again:hover { background: #8f3e21; }
+.bcx-again:focus-visible { outline: 2px solid var(--bc-accent); outline-offset: 3px; }
 
-/* the ending: the finished quilt is cut into a chore coat (same 12-point polygon, so it tweens) */
-.bcx.is-coat .bcx-quilt { transform: scale(.9) translateY(-4%);
-  clip-path: polygon(30% 0%, 50% 9%, 70% 0%, 100% 12%, 100% 56%, 82% 58%, 82% 100%, 50% 100%, 18% 100%, 18% 58%, 0% 56%, 0% 12%); }
-.bcx.is-coat .bcx-done { opacity: 1; transform: none; }
-.bcx.is-coat .bcx-tag { opacity: 0; transition: opacity .4s; }
+.bcx-stage { position: relative; width: min(100%, 82vh); aspect-ratio: 1; margin: 0 auto; opacity: 0; transition: opacity .5s; }
+.is-ready .bcx-stage { opacity: 1; }
+.bcx-shade { position: absolute; inset: 0; box-shadow: 0 2px 5px rgba(52, 38, 24, .3), 14px 26px 60px -8px rgba(52, 38, 24, .42); transition: opacity .3s; }
+/* the quilt: one square of nine offcuts, seams instead of gaps. Both outlines have 72 points, so the square can turn into the coat */
+.bcx-quilt { position: relative; grid-template-columns: repeat(3, 1fr); gap: 1px; height: 100%; background: #2a221b;
+  clip-path: polygon(0% 0%, 5.6% 0%, 11.1% 0%, 16.7% 0%, 22.2% 0%, 27.8% 0%, 33.3% 0%, 38.9% 0%, 44.4% 0%, 50% 0%, 55.6% 0%, 61.1% 0%, 66.7% 0%, 72.2% 0%, 77.8% 0%, 83.3% 0%, 88.9% 0%, 94.4% 0%, 100% 0%, 100% 5.6%, 100% 11.1%, 100% 16.7%, 100% 22.2%, 100% 27.8%, 100% 33.3%, 100% 38.9%, 100% 44.4%, 100% 50%, 100% 55.6%, 100% 61.1%, 100% 66.7%, 100% 72.2%, 100% 77.8%, 100% 83.3%, 100% 88.9%, 100% 94.4%, 100% 100%, 94.4% 100%, 88.9% 100%, 83.3% 100%, 77.8% 100%, 72.2% 100%, 66.7% 100%, 61.1% 100%, 55.6% 100%, 50% 100%, 44.4% 100%, 38.9% 100%, 33.3% 100%, 27.8% 100%, 22.2% 100%, 16.7% 100%, 11.1% 100%, 5.6% 100%, 0% 100%, 0% 94.4%, 0% 88.9%, 0% 83.3%, 0% 77.8%, 0% 72.2%, 0% 66.7%, 0% 61.1%, 0% 55.6%, 0% 50%, 0% 44.4%, 0% 38.9%, 0% 33.3%, 0% 27.8%, 0% 22.2%, 0% 16.7%, 0% 11.1%, 0% 5.6%);
+  transition: clip-path 1.2s cubic-bezier(.7, 0, .2, 1), opacity .35s 1.35s; }
+.bcx .bcx-sq { position: relative; height: auto; outline: none; }
+.bcx .bcx-sq .bc-media { border-radius: 0; background: #d8cdb8; }
+.bcx .bcx-sq .bc-media::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 14px rgba(30, 20, 10, .42), inset 0 0 3px rgba(30, 20, 10, .5); }   /* the cloth dips into the seam */
+.bcx .bcx-sq:focus-visible { z-index: 1; box-shadow: 0 0 0 3px var(--bc-accent); }
+.bcx-tag { position: absolute; left: 10px; bottom: 10px; z-index: 5; padding: 4px 8px; background: #f6f1e6; font: 400 10px/1.2 var(--bc-body); text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.bcx-sq.is-mended .bcx-tag::after { content: " · mended"; color: #8f3e21; }
+/* the ending: the finished quilt is cut into a chore coat; the photo of the sewn coat takes over when the cut has landed */
+.bcx-coat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; filter: drop-shadow(16px 26px 26px rgba(52, 38, 24, .38)); transition: opacity .3s; }
+.bcx.is-coat .bcx-quilt { opacity: 0; pointer-events: none; clip-path: polygon(19.5% 19.5%, 20.6% 16.9%, 22.3% 14.4%, 25.1% 12.7%, 28.3% 10.9%, 31.9% 9.2%, 35.8% 7.4%, 39.5% 2.9%, 44.5% 0.9%, 50% 0.9%, 55.5% 0.9%, 60.3% 3.5%, 64.1% 7.6%, 68% 9.5%, 71.6% 11.2%, 74.8% 12.8%, 77.5% 14.6%, 79% 17.3%, 80% 20%, 80.8% 22.6%, 81.5% 25.5%, 82.2% 28.6%, 82.7% 31.8%, 83.3% 35.2%, 84% 38.7%, 84.5% 42.3%, 85.1% 46.1%, 85.7% 50%, 86.2% 54%, 86.5% 58.1%, 86.9% 62.3%, 87% 66.4%, 87.1% 70.6%, 87.1% 74.7%, 86.9% 78.7%, 86.9% 82.8%, 86.8% 86.8%, 86.2% 90.7%, 81.9% 91%, 77.4% 91.1%, 75.2% 95.3%, 71.2% 97.7%, 66.1% 98.4%, 60.8% 98.6%, 55.4% 98.9%, 50% 99%, 44.6% 98.7%, 39.2% 98.7%, 33.9% 98.4%, 28.8% 97.8%, 24.7% 95.5%, 22.5% 91.2%, 18% 91.1%, 13.8% 90.7%, 13.4% 86.7%, 13.2% 82.7%, 13.2% 78.7%, 13.1% 74.6%, 13.1% 70.5%, 13% 66.4%, 13.1% 62.3%, 13.2% 58.2%, 13.7% 54%, 14.1% 50%, 14.7% 46.1%, 15.2% 42.3%, 15.8% 38.6%, 16.2% 35%, 16.9% 31.6%, 17.5% 28.3%, 18.1% 25.2%, 18.8% 22.2%); }
+.bcx.is-coat .bcx-shade { opacity: 0; }
+.bcx.is-coat .bcx-coat { opacity: 1; transition: opacity .5s 1.05s; }
+.bcx.is-coat .bcx-tag { opacity: 0; transition: opacity .3s; }
+.bcx.is-coat .bcx-work { opacity: 0; pointer-events: none; }
+.bcx.is-coat .bcx-done { opacity: 1; transition-delay: 1.2s; }
 
 @media (max-width: 1023px) {
   .bcx { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
-  .bcx-quilt { width: min(100%, 70vh); }
+  .bcx-stage { width: min(100%, 70vh); }
 }
-@media (prefers-reduced-motion: reduce) { .bcx-quilt, .bcx-done { transition: none; } }
+@media (max-width: 640px) { .bcx { padding: 28px 16px 130px; } .bcx-tag { left: 5px; bottom: 5px; padding: 3px 5px; font-size: 9px; } .bcx-sq.is-mended .bcx-tag::after { content: " ✓"; } }
+@media (prefers-reduced-motion: reduce) { .bcx *, .bcx.is-coat * { transition: none !important; } }

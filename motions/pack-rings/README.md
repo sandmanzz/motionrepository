@@ -29,7 +29,7 @@ Three concentric rings of coffee pouches surround the quiz headline. They are no
 
 ### Differences from the original
 - No GSAP. One rAF loop steps the same timelines with real `dt`; GSAP's `deltaRatio(120)` becomes `dt·120`.
-- The pouches are drawn in code (`packs.js`, 9 fictional "Stock Roast" origins) instead of product photos.
+- The packs are photos of ten pouches of a fictional roaster, "Stock Roast", taller than the original's packs (`packSize`).
 - The loop pauses off-screen.
 - Touch drag on the section also pushes the tunnel; the original only listens to `wheel`.
 - `prefers-reduced-motion`: the rings are drawn once at rest, with no loop, wheel or intro.
@@ -37,7 +37,7 @@ Three concentric rings of coffee pouches surround the quiz headline. They are no
 ## Using it in a project
 1. Copy this folder.
 2. Add a section. Any positioned box works, and its children sit above the rings.
-3. Load `motion.css` and `motion.js` (plus `packs.js` only for the demo pouches), then:
+3. Load `motion.css` and `motion.js`, then:
 ```html
 <section data-motion>
   <h2>What is your coffee profile?</h2>
@@ -45,12 +45,12 @@ Three concentric rings of coffee pouches surround the quiz headline. They are no
 </section>
 <script>
   const rings = PackRings.mount(document.querySelector("[data-motion]"), {
-    packs: [{ src: "pack-1.webp" }, { src: "pack-2.webp" } /* … */],   // or PackRingsPacks()
+    packs: [{ src: "pack-1.webp" }, { src: "pack-2.webp" } /* … */],
     cta: document.querySelector(".demo-cta")
   });
 </script>
 ```
-Section background: `--pr-bg` (default `#f5ebdd`). To use a food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css`; fashion also needs `garments.js` and the `tex-*` assets. `switcher.*` is demo chrome.
+Section background: `--pr-bg` (default `#f5ebdd`). To use a food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css`; food also needs the `plate-*` and `tray*` assets, fashion `garments.js` and the `g-*`, `tex-darn`, `door`, `frame`, `drum*`, `glass`, `knob*`, `water-*` and `foam` assets. `switcher.*` is demo chrome.
 
 ## Variants
 Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
@@ -58,7 +58,7 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Stock Roast, coffee roaster. Quiz block: pouches zoom out past the headline, and the wheel and the button push the tunnel. | Rebuild of the Delta Cafés section. |
-| Food (`?v=food`) | Patty Club, "The big table". A turntable runs out of the kitchen wall, with its centre on the wall line, so you see the half you are sitting at. Plates come out of the hatch, ride outward and fall off the edge. Drag the table clockwise and they come faster; wind it back and they return. Click a plate, or use the "Grab …" button for the one in front of you, and it flies to a tray with room for four. Ordering winds the rest back into the kitchen and prints the ticket. | The rings are contained by an object and turn by hand. Items are picked and taken off the ring; the kitchen refills the gap on the next lap. The tunnel running backwards is the ending. |
+| Food (`?v=food`) | Patty Club, "The big table". A red enamel tray runs out of the kitchen wall, with its centre on the wall line, so you see the half you are sitting at. Plates come out of the hatch, ride outward and are lifted off at the rim. Drag the table clockwise and they come faster; wind it back and they return. Click a plate, or use the "Grab …" button for the one in front of you, and it flies to a walnut tray with room for four. Ordering winds the rest back into the kitchen and prints the ticket. | The rings are contained by an object and turn by hand. Items are picked and taken off the ring; the kitchen refills the gap on the next lap. The tunnel running backwards is the ending. |
 | Fashion (`?v=fashion`) | Second Seam, "Wash cycle". The tunnel is the drum behind a washing machine door. A timer dial runs a 15 s programme: wash tumbles both ways, rinse pulls everything inwards, spin throws it out. The mud fades as the dial moves. Turning the dial by hand skips ahead and pushes the drum. At "Open" the door swings away on one mended pair of jeans, £62, to reserve. | One value (the dial) drives speed, direction, water and dirt. Each stage is a different way of running the same tunnel. |
 
 Keyboard: every control is a real button, and the dial is a slider (arrows, Page Up/Down, Home, End, and Enter to run or pause). Focus moves to the ticket or the jeans at the end, and back to the controls on restart.
@@ -80,16 +80,18 @@ Keyboard: every control is a real button, and the dial is a slider (arrows, Page
 | `hoverBoost` | `24` | Spin time while the CTA is hovered |
 | `cta` | `null` | Element: hover = spin-up, click = breath |
 | `intro` | `true` | Scale/fade the field in on mount |
+| `introFade` | `true` | `false` = the intro only scales, the items are solid from the first frame |
+| `birth` | `1/6` | Share of the zoom pass in which a new ring fades in; `0` = solid at once, for rings that come out from under something |
 | `render(pack, r, i)` | `null` | Returns the element to show instead of the `<img>` |
 | `restScale` | `.92` | Field scale at rest |
 | `blur` | `4` | Blur in px that a new ring starts with (`0` = none) |
-| `exit` / `exitScale` | `0` / `1` | Last share of the zoom pass over which items fade out, and their scale at the end of it. For rings that end on screen |
+| `exit` / `exitScale` / `exitFade` | `0` / `1` / `true` | Last share of the zoom pass over which items leave, their scale at the end of it, and whether they fade meanwhile (`false` with `exitScale: 0` = solid items that shrink away). For rings that end on screen |
 | `stack` | `false` | Keeps bigger rings on top, for items that overlap |
 | `touch` | `true` | Touch drag pushes the tunnel; turn it off when dragging means something else |
 | `onLap(r, dir)` | `null` | A ring wrapped round: `1` = reborn in the middle, `−1` = came back in from the edge |
 | `onFrame(dt)` | `null` | Runs after every rendered frame |
 
-The options from `render` down were added for the variants. Their defaults leave the original unchanged.
+`introFade`, `birth` and the options from `render` down were added for the variants. Their defaults leave the original unchanged.
 
 API: `{ destroy(), boost(), breathe(), push(deltaY), turn(turns), speed(rates, s), where(r, i), seek(t), state() }`.
 - `seek(t)` renders as if *t* s passed with no input, and `state()` returns each ring's progress, scale and angle.
@@ -98,8 +100,11 @@ API: `{ destroy(), boost(), breathe(), push(deltaY), turn(turns), speed(rates, s
 - `where(r, i)` returns an item's `{ x, y, scale, p }` from the field's centre, computed without reading layout.
 
 ## Assets
-No Higgsfield credits were used.
-- Original: none. The pouches are canvas drawings in `packs.js`.
-- `dish-*.webp` (food): square crops of our own photos, `brush-cards/assets/menu-*.webp` and `scatter-stats/assets/tex-fries|crust|sesame.webp`.
-- `tex-*.webp` (fashion): fabric crops from `scatter-stats/assets/tex-*.webp`, and the knit from `brush-cards/assets/northwool-knit.webp`. `tex-denim` is a bare strip of the denim photo and `tex-darn` is its red darning.
-- The garments are drawn in `garments.js`: a silhouette filled with one of those fabrics, plus a separate dirt layer.
+- `pouch-*.webp` (original): generated product photos, soft shadow baked in (light from the upper left).
+- `tray.webp`, `tray-marks.webp` (food): a photo of a red enamel tray, brought to a true circle. The tray with its light stands still, only its chips and scratches turn.
+- `plate-*.webp` (food): food photos set on the same tray in white enamel. `tray-walnut.webp` is the photo of the tray you fill, stretched as a nine-slice border.
+- `door.webp`, `frame.webp`, `drum.webp` (fashion): one photo of a steel porthole door, mirrored so the hinge is on the right. It is the door; without hinge and handle it is the frame behind it; and its brushed steel, drawn in to the middle and darkened, is the back of the drum. `drum-bolts.webp` (screws from a photo) is the layer that turns, `glass.webp` a window reflected in the glass.
+- `water-dirty.webp`, `water-clear.webp`, `foam.webp` (fashion): a photo of water with foam, straightened out and graded twice. The two waters share one level and cross-fade.
+- `knob.webp`, `knob-ring.webp` (fashion): the programme knob. The bezel keeps its reflections while the knob turns. The ticks and words round it are print.
+- `g-*.webp` (fashion): garment photos. `garments.js` adds a dirt layer cut to each photo and sews `tex-darn.webp`, a photo of real darning, on the jeans.
+- Sources and the cutting script: `_raw/cutouts/`.

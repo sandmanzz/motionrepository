@@ -146,7 +146,7 @@ Run free while input is active, then retarget to the nearest slot once calm:
 - **Sticky piles**: each item in its own full-height absolute layer with `padding-top: (i+1)·100vh` and a sticky 100vh pin → items pin one after another and stay until the section ends ([tilt-stack](../motions/tilt-stack/README.md)); `margin-top: −100vh` overlays a sticky layer on n blocks ([scatter-stats](../motions/scatter-stats/README.md)).
 - **Active index from scroll**: `floor((scrollY + vh/2 − top) / blockH)` ≈ Framer's 50 % visibility rule.
 - **Scroll speed** for sensation: `speed = (scrollY − lastScrollY)/dt`, smoothed; drive shake/zoom/blur from it ([arunika-park](../projects/arunika-park/README.md), [iso-studio](../motions/iso-studio/motion.js) beam rotation).
-- **In iframes** (the viewer), sticky and `vh` only work with `frame: "viewport"` in the registry.
+- **In iframes** (the viewer), sticky and `vh` only work because the frame is one screen high and never sized to its content.
 
 ### 5.2 Wheel (no page scroll)
 `addEventListener("wheel", fn, { passive: false })` + `preventDefault()`. Normalise: `deltaMode 1` (lines) ×33, `deltaMode 2` (pages) ×height ([bracket-scroll](../motions/bracket-scroll/motion.js) `onWheel`). Then either feed a target (bracket-scroll: raw px), a velocity (screen-tornado, pack-rings), or a notch counter (press-wheels: mouse notch = 1 item, trackpad continuous). Give touch an equivalent (drag) — the source sites often don't.

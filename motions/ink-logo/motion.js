@@ -15,6 +15,7 @@
  *   Render: ink mask (logo blurred 16 px) read bicubic and thresholded at .5 → crisp liquid edges at any size.
  * Scroll takeover (e 0→1): ink front = signed distance to the logo < 1.3·H·e^1.7 with low-frequency lobes,
  *   a smoky grey wash ahead of it, and full black from e ≈ .82 → .97.
+ * Optional relief (a small map of the surface under the ink): the logo bends over its folds and the flood runs along them.
  */
 (function (global) {
   "use strict";
@@ -106,7 +107,7 @@
     // final image: liquid logo + (optional) scroll takeover from the signed distance field
     render: HEAD + NOISE +
       "uniform sampler2D uInk, uSdf; uniform vec2 uRes; uniform float uS, uZoom, uE, uFlow, uInverse, uCy;\n" +
-      "uniform vec3 uPaper, uWash, uCore, uWashInv;\n" +
+      "uniform vec3 uPaper, uWash, uCore, uWashInv; uniform sampler2D uRel; uniform vec4 uRelK, uRelW;\n" +
       "float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n" +
       "float n(vec2 p){ vec2 i = floor(p), q = fract(p); q = q*q*(3.-2.*q); return mix(mix(h(i), h(i+vec2(1,0)), q.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), q.x), q.y); }\n" +
       "vec4 wts(float v){ vec4 n = vec4(1., 2., 3., 4.) - v, s = n * n * n; float x = s.x, y = s.y - 4. * s.x, z = s.z - 4. * s.y + 6. * s.x; return vec4(x, y, z, 6. - x - y - z) / 6.; }\n" +
@@ -118,14 +119,18 @@
       "float dist(vec2 pw){ vec2 q = pw / (uS * uZoom), qc = clamp(q, -.5, .5); return (texture(uSdf, qc + .5).r + (length(q) - length(qc))) * uS * uZoom; }\n" +
       "void main(){\n" +
       "  vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y), c = px - vec2(uRes.x * .5, uRes.y * uCy); float H = uRes.y;\n" +
+      "  vec3 rel = vec3(0.);\n" +                                // relief of the thing the ink lies on: folds, grain, slope of the folds
+      "  if (uRelK.x > 0.) { rel = texture(uRel, vec2(px.x / uRes.x, 1. - (uRes.y - px.y) / (uRes.x * uRelK.x))).rgb - .5; c += vec2(rel.b, rel.r) * uRelK.y * uRes.x; }\n" +
       "  vec2 q = c / (uS * uZoom);\n" +
-      "  float a0 = bicubic(uInk, clamp(q, -.5, .5) + .5, vec2(1024.));\n" +
+      "  float a0 = bicubic(uInk, clamp(q, -.5, .5) + .5, vec2(1024.)) + rel.g * uRelW.x;\n" +
       "  float aa = max(fwidth(a0) * .75, .002);\n" +
       "  float k = smoothstep(.5 - aa, .5 + aa, a0) * step(max(abs(q.x), abs(q.y)), .5);\n" +
+      "  k *= 1. - uRelW.y * smoothstep(.0, .42, rel.g) * (1. - smoothstep(0., .25, uE));\n" +   // worn print: the grain shows through
       "  if (uE > 0.) {\n" +
       "    vec2 u = c / H; float sd = dist(c), Rf = 1.3 * H * pow(uE, 1.7);\n" +
+      "    if (uRelW.z > 0.) { float up = (uRes.y - px.y) * uRelW.z, m = clamp(.5 + .5 * (sd - up) / (.12 * H), 0., 1.); sd = mix(sd, up, m) - .12 * H * m * (1. - m); }\n" +   // ink also climbs from the lower edge
       "    float lobes = .6 * n(u * 2.4 + vec2(1.7, 4.1 + uFlow * .05)) + .4 * n(u * 4.6 + vec2(8.3 - uFlow * .04, 2.8));\n" +
-      "    float arg = Rf - sd + (lobes - .5) * (.03 + .12 * uE) * H * smoothstep(0., .1, uE);\n" +
+      "    float arg = Rf - sd + (lobes - .5) * (.03 + .12 * uE) * H * smoothstep(0., .1, uE) + (rel.g * uRelW.w - rel.r * uRelK.z) * H * smoothstep(0., .1, uE);\n" +
       "    float D = smoothstep(0., H * (.006 + .035 * uE), arg);\n" +                                   // smoky front
       "    D = max(D, (1. - smoothstep(0., H * (.03 + .1 * uE), -arg)) * .2 * smoothstep(.03, .15, uE));\n" + // pale wash ahead
       "    D *= .6 + .4 * smoothstep(0., H * (.03 + .1 * uE), arg);\n" +
@@ -151,6 +156,18 @@
       var vb = opts.viewBox || [0, 0, 100, 100], s = box / Math.max(vb[2], vb[3]);
       t.setTransform(s, 0, 0, s, M / 2 - (vb[0] + vb[2] / 2) * s, M / 2 - (vb[1] + vb[3] / 2) * s);
       t.fill(new Path2D(opts.path));
+    } else if (/\n/.test(opts.text)) {
+      // several lines, each set to the full width of the box
+      t.font = opts.font; t.textBaseline = "alphabetic";
+      var gap = opts.leading * box, rows = opts.text.split("\n").map(function (s) {
+        var m = t.measureText(s), w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, k = box / w;
+        return { s: s, k: k, l: m.actualBoundingBoxLeft, up: m.actualBoundingBoxAscent, h: (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * k };
+      });
+      var tall = rows.reduce(function (a, r) { return a + r.h; }, gap * (rows.length - 1)), fit = Math.min(1, box / tall), top = M / 2 - tall * fit / 2;
+      rows.forEach(function (r) {
+        t.setTransform(r.k * fit, 0, 0, r.k * fit, M / 2 - box * fit / 2 + r.l * r.k * fit, top + r.up * r.k * fit); t.fillText(r.s, 0, 0);
+        top += (r.h + gap) * fit;
+      });
     } else {
       // text logo: measure, then scale its real ink bounds into the box
       t.font = opts.font; t.textBaseline = "alphabetic";
@@ -173,6 +190,9 @@
       pull: 2.2,          // reform speed (1/s)
       curl: 2.2,          // vorticity confinement
       radius: 0.04,       // brush radius (fraction of the logo box), grows to ×2 with speed
+      size: 1,            // scales the logo box
+      leading: 0.045,     // text with line breaks: gap between the lines, as a fraction of the box
+      relief: null,       // { src, aspect, bend, lead, wick, fray, wear, rise }: the ink follows the thing it lies on, see README
       colors: null        // { paper, ink, wash, washInverse } as hex; null = the original cream/black/blue-black
     }, options);
     var C = Object.assign({ paper: "#f6f5f2", ink: "#050505", wash: "#292b33", washInverse: "#b3b3ad" }, o.colors);
@@ -211,7 +231,7 @@
     function pingpong(w, h) { return { r: target(w, h), w: target(w, h), swap: function () { var t = this.r; this.r = this.w; this.w = t; } }; }
 
     var M = 1024, SIM = 128, NS = 512;
-    var shape, shapeTex, sdfTex;
+    var shape, shapeTex, sdfTex, relTex = null, dead = false, R = o.relief;
     function buildShape() {
       var mask = drawMask(M, o);
       if (shapeTex) gl.deleteTexture(shapeTex);
@@ -266,7 +286,7 @@
       DPR = Math.max(1, Math.min(global.devicePixelRatio || 1, Math.sqrt(9e6 / Math.max(W * H, 1))));
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
       // logo box (original): 46 % of the width (62 % in portrait), max 95 % of the height, −20 % on large desktops
-      S = Math.min(W * (W < H ? 0.62 : 0.46), H * 0.95) * (W >= 1440 && W >= H ? 0.8 : 1) / 0.625;
+      S = Math.min(W * (W < H ? 0.62 : 0.46), H * 0.95) * (W >= 1440 && W >= H ? 0.8 : 1) / 0.625 * o.size;
     }
     var mx = -1e4, my = -1e4, moved = false, lx = 0, ly = 0, px = 0, py = 0, last = 0, first = true;
     function onMove(e) {
@@ -278,6 +298,11 @@
     global.addEventListener("pointermove", onMove, { passive: true });
 
     buildShape(); resize();
+    if (R) (function () {
+      var im = new Image();
+      im.onload = function () { if (!dead) relTex = tex(0, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); };
+      im.src = R.src;
+    })();
 
     var api = {
       resize: resize,
@@ -303,7 +328,9 @@
           } else if (last) { copy(ink.r); last = 0; }
         }
         var u = use("render", null);
-        bind(0, ink.r.tex, u.uInk); bind(1, sdfTex, u.uSdf);
+        bind(0, ink.r.tex, u.uInk); bind(1, sdfTex, u.uSdf); bind(2, relTex || sdfTex, u.uRel);
+        gl.uniform4f(u.uRelK, relTex ? R.aspect || 1 : 0, R && R.bend || 0, R && R.lead || 0, 0);
+        gl.uniform4f(u.uRelW, relTex ? R.fray || 0 : 0, relTex ? R.wear || 0 : 0, R && R.rise || 0, R && R.wick || 0);
         gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uS, S * DPR); gl.uniform1f(u.uZoom, 1);
         gl.uniform1f(u.uE, e); gl.uniform1f(u.uFlow, flow); gl.uniform1f(u.uInverse, inverse); gl.uniform1f(u.uCy, o.centerY);
         gl.uniform3fv(u.uPaper, COL.paper); gl.uniform3fv(u.uCore, COL.ink); gl.uniform3fv(u.uWash, COL.wash); gl.uniform3fv(u.uWashInv, COL.washInv);
@@ -311,7 +338,7 @@
         return !!last;
       },
       destroy: function () {
-        global.removeEventListener("pointermove", onMove);
+        dead = true; global.removeEventListener("pointermove", onMove);
         textures.forEach(function (t) { gl.deleteTexture(t); }); fbs.forEach(function (f) { gl.deleteFramebuffer(f); });
         Object.keys(progs).forEach(function (k) { gl.deleteProgram(progs[k].p); });
         var lc = gl.getExtension("WEBGL_lose_context"); if (lc) lc.loseContext();   // free the context right away (re-mounts)

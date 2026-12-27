@@ -19,7 +19,7 @@
 
   var DEFAULTS = {
     base: "",            // model photo without a product (shown before any selection)
-    products: [],        // { key, label, image (card cutout), worn (model wearing the product) }
+    products: [],        // { key, label, image (card cutout), worn (model wearing the product), chip (short chip text, default label) }
     speed: 1 / 2.9,      // flow speed, in "card widths per second"
     focusOffset: 0.9,    // focus point = stage center + focusOffset * card width
     waveTop: 0.03,       // wave peak position (fraction of stage height)
@@ -161,7 +161,7 @@
         c.type = "button";
         c.className = "ps__chip";
         c.dataset.psChip = p.key;
-        c.textContent = p.label;
+        c.textContent = p.chip || p.label;
         controls.appendChild(c);
       });
       paintChips();

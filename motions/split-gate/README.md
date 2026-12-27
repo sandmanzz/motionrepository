@@ -57,10 +57,17 @@ Returns `{ progress, measure(), destroy() }`. Also exported for click and drag v
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Longwave, documentary studio. The valley rises over "Quiet places, out loud", then splits at its rule and "Small crews go further than big trucks" opens from the middle. | Rebuild of the Monument sequence. |
-| Food (`?v=food`) | Patty Club, "Between the buns". The screen is a shut burger. Each filling you pick tears open its own ragged band in the middle, with its layers climbing, and pushes the bun halves (and the words OPEN / WIDE) apart. "Close it up" slams it shut into an order. | Click-driven, no scroll. Up to five tears stack up and can be closed one by one; the ending is a total and an order. |
-| Fashion (`?v=fashion`) | Second Seam, "Unzip it". Pull the zip down a houndstooth coat and the front opens in a V on a tartan lining, a woven label and a price tag at three depths. Past 80% the coat falls open by itself. "Zip it back up" closes it. | Drag-driven (or arrow keys: the zip is a slider). The tear runs top to bottom instead of across. |
+| Food (`?v=food`) | Patty Club, "Between the buns". The screen is a shut burger, photographed close up. Each filling you pick tears open its own ragged band in the middle, with its layers climbing, and pushes the bun halves (and the words OPEN / WIDE) apart. "Close it up" slams it shut into an order. | Click-driven, no scroll. The words fade once two fillings need their place. Up to five tears stack up and can be closed one by one; the ending is a total and an order. |
+| Fashion (`?v=fashion`) | Second Seam, "Unzip it". Pull the brass zip down a houndstooth coat, photographed close up, and the front opens in a V on a tartan lining, a sewn-in label and a price tag at three depths. The cloth moves aside with its folds, and the tapes with their teeth follow the edge. Past 80% the coat falls open by itself. "Zip it back up" closes it. | Drag-driven (or arrow keys: the zip is a slider). The tear runs top to bottom instead of across. |
 
 ## Assets
 
 - `valley-full/far/mid/near.webp`: our own generated photo (`_raw/akaru-projects/5-valley.png`), cut into layers with hand-placed ridge lines refined to the nearest edge.
-- `tex-*.webp`: from scatter-stats, also our own generated images. Cheddar, pickles and slaw are drawn in SVG.
+- Food: `band-*.webp` are the fillings, cut out and set side by side from our own generated photos. The `-back` files are the further row that climbs behind the front one. `tex-crumb.webp` is the toasted face of the lower bun.
+- Fashion: everything is a photograph.
+  - `coat-left/right.webp`: the two fronts, cut from one photo of a houndstooth overcoat (`_raw/cutouts/lib/coat-front.webp`). The buttonholes were covered with pieces of the same cloth; the left front got the mirrored stitched edge of the right one.
+  - `zip-shut.webp` (the closed chain) and `zip-left/right.webp` (the open tapes): tiles of exactly ten teeth, so they repeat without a seam. `zip-pull.webp` is the slider with its leather tab.
+  - `label.webp` is linen, dyed charcoal. `tex-tartan.webp` and `folds.webp` make the lining, `coat.webp` is on the tag.
+
+**The bent coat (Fashion).** One canvas over the lining draws both fronts. Every 2 px row of cloth is moved aside by the distance the edge has moved. Next to the zip it follows the edge exactly; further out it follows an ever smoother version of it (`FAR`), so the V fades into soft drape. The tapes are laid along the edge in 3 px slices, counted from the slider up, and below the slider the shut chain is laid whole. About 1,500 to 3,000 `drawImage` calls per frame, only while the zip moves.
+- Food and Fashion wait for their pictures (at most 2.5 s) before they fade in.

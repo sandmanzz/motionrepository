@@ -102,6 +102,7 @@
   // ribbon: a fluted tube along an arc; uCap rounds its two ends off (a full cap at both ends makes a ball)
   var TUBE_VS = SOLID_HEAD +
     "uniform vec3 uCap; uniform vec4 uFlute;\n" +
+    "float ridge(vec2 q){ float c = cos(q.y*3.14159*uFlute.y + .5*mix(uFlute.z, uFlute.w, q.x)); return c*c; }\n" +
     "vec3 C(float u){ float a = uTheta + (u - .5)*uArc, r = q3(uR, u); return vec3(cos(a)*r, q3(uY, u), sin(a)*r); }\n" +
     "float cap(float d, float k){ float x = 1. - clamp(d / uCap.z, 0., 1.); return mix(1., sqrt(max(1. - x*x, 0.)), k); }\n" +
     "vec3 P(vec2 q){\n" +
@@ -109,7 +110,7 @@
     "  vec3 t = normalize(C(u + .01) - C(u - .01)), r = vec3(cos(a), 0., sin(a));\n" +
     "  if (abs(dot(r, t)) > .95) r = vec3(0., 1., 0.);\n" +
     "  vec3 n = normalize(r - dot(r, t)*t), b = cross(t, n);\n" +
-    "  float w = q3(uT, u) * cap(u, uCap.x) * cap(1. - u, uCap.y) * (1. + uFlute.x*cos(f*uFlute.y + mix(uFlute.z, uFlute.w, u)));\n" +
+    "  float w = q3(uT, u) * cap(u, uCap.x) * cap(1. - u, uCap.y) * (1. + uFlute.x*(ridge(vec2(u, q.y))*2. - 1.));\n" +
     "  return bend(C(u) + (n*cos(f) + b*sin(f)) * w);\n" +
     "}\n" + SOLID_MAIN;
   // cloth: a strip hanging between two circles, with folds pushed out along the strip's own normal
@@ -126,20 +127,51 @@
     "in vec3 aPos, aNor; in vec2 aUV; uniform mat4 uVP; uniform vec4 uPlace; out vec3 vN, vW; out vec2 vUV; out float vSide;\n" +   // uPlace: yaw, y, scale xz
     "void main(){ float c = cos(uPlace.x), s = sin(uPlace.x); mat3 m = mat3(c, 0., s, 0., 1., 0., -s, 0., c);\n" +
     "  vec3 p = m * aPos; p.xz *= uPlace.z; p.y += uPlace.y; vN = m * aNor; vW = p; vUV = aUV; vSide = 0.; gl_Position = uVP * vec4(p, 1.); }";
-  var SOLID_FS = "#version 300 es\nprecision highp float;\n" +
-    "in vec3 vN, vW; in vec2 vUV; in float vSide; out vec4 o; uniform vec3 uEye, uLight, uSun, uSky, uGround;\n" +
-    "vec3 shade(vec3 c, vec3 n, vec3 v, float soft, float gloss, float ao){\n" +
-    "  float w = clamp((dot(n, uLight) + soft) / (1. + soft), 0., 1.);\n" +
-    "  vec3 l = (mix(uGround, uSky, n.y*.5 + .5) + uSun*w) * ao;\n" +
-    "  vec3 lit = pow(c, mix(vec3(1.4), vec3(1.), clamp(l, 0., 1.))) * l;\n" +                         // shadows keep the hue instead of going grey
-    "  return lit + pow(max(dot(n, normalize(uLight + v)), 0.), 38.) * gloss * ao; }\n";
+  // One light setup for everything: a soft key light with a real shadow map, sky and floor light, and a studio
+  // (a softbox upper left, a strip on the right) that shiny things mirror. Colours are worked out in linear light.
+  var SOLID_FS = "#version 300 es\nprecision highp float; precision highp sampler2DShadow;\n" +
+    "in vec3 vN, vW; in vec2 vUV; in float vSide; out vec4 o; uniform vec3 uEye, uLight, uSun, uSky, uGround; uniform sampler2DShadow uShade; uniform mat4 uShadeVP; uniform vec2 uShadeK;\n" +   // uShadeK: strength, blur in map units
+    "float h1(vec3 p){ p = fract(p*.3183099 + .1); p *= 17.; return fract(p.x*p.y*p.z*(p.x + p.y + p.z)); }\n" +
+    "float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3. - 2.*f);\n" +
+    "  return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }\n" +
+    "float shaded(vec3 w){ if (uShadeK.x <= 0.) return 1.; vec4 q = uShadeVP * vec4(w, 1.); vec3 c = q.xyz*.5 + .5; if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;\n" +
+    "  float a = h1(vec3(gl_FragCoord.xy, 1.))*6.283, t = 0.; for (int i = 0; i < 16; i++) { float r = sqrt((float(i) + .5)/16.)*uShadeK.y, b = a + float(i)*2.39996; t += texture(uShade, vec3(c.xy + vec2(cos(b), sin(b))*r, c.z)); }\n" +
+    "  vec2 m = min(c.xy, 1. - c.xy);\n" +
+    "  return mix(1., t/16., uShadeK.x*smoothstep(0., .1, min(m.x, m.y))); }\n" +
+    "float panel(vec3 r, vec3 c, vec3 u, vec3 w, vec2 s, float soft){ vec3 n = normalize(cross(u, w)); float t = dot(c, n)/dot(r, n); if (t < 0.) return 0.; vec3 q = r*t - c; vec2 k = abs(vec2(dot(q, u), dot(q, w))) - s; return smoothstep(soft, -soft, max(k.x, k.y)); }\n" +
+    "vec3 studio(vec3 r, float rough){ float s = .25 + rough*1.6;\n" +
+    "  vec3 c = mix(vec3(.30,.25,.20), vec3(.86,.83,.78), smoothstep(-.6, .7, r.y));\n" +
+    "  c += vec3(2.6,2.5,2.35) * panel(r, vec3(-2.6,1.9,1.9), normalize(vec3(.6,0.,.8)), vec3(0.,1.,0.), vec2(.75,2.2), s);\n" +
+    "  c += vec3(1.2,1.15,1.05) * panel(r, vec3(3.,.8,1.2), normalize(vec3(-.4,0.,1.)), vec3(0.,1.,0.), vec2(.35,2.6), s);\n" +
+    "  return c * mix(.55, 1., smoothstep(-.25, .15, r.y + r.x*.05)); }\n" +
+    // soft: how far light bleeds round and through the material; rough 0 mirror to 1 matt
+    "vec3 lit(vec3 c, vec3 n, vec3 v, float soft, float rough, float ao, float sh){\n" +
+    "  float l = dot(n, uLight), w = .6*soft, d = clamp((l + w)/(1. + w), 0., 1.); d *= mix(sh, 1., soft*.25);\n" +
+    "  vec3 body = c*(mix(uGround, uSky, n.y*.5 + .5)*ao + uSun*d*mix(ao, 1., .5)) + c*c*uSun*soft*.3*(1. - d)*ao;\n" +
+    "  float nv = max(dot(n, v), 0.), f = .04 + .5*(1. - rough)*pow(1. - nv, 5.); vec3 h = normalize(uLight + v); float a = max(rough*rough, .003), k = max(dot(n, h), 0.), q = k*k*(a*a - 1.) + 1.;\n" +
+    "  float glint = min(a*a/(3.1416*q*q), 14.)*max(l, 0.)*sh; vec3 e = studio(reflect(-v, n), rough);\n" +
+    "  return body*(1. - f) + (e*f*(1. - rough*.6) + uSun*glint*.05)*ao; }\n" +
+    "vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }\n" +
+    "vec4 film(vec3 c){ c = c*(2.51*c + .03)/(c*(2.43*c + .59) + .14); return vec4(pow(clamp(c, 0., 1.), vec3(1./2.2)), 1.); }\n";
+  // the ribbon wears a photograph: a rope of soft serve, unrolled so that one row is one angle round it (0 = facing out).
+  // The picture covers -62 to 46 degrees; beyond that it is folded back, shifted so that its six ridges run on round the
+  // rope. The light in the picture stays; only the shape's own shade, the shadows and the contact between turns are added
   var TUBE_FS = SOLID_FS +
-    "uniform vec3 uColA, uColB; uniform vec4 uMix; uniform float uAO, uGloss;\n" +                      // uMix: share of B at start/end, twist of the split
-    "void main(){ vec3 n = normalize(vN), v = normalize(uEye - vW);\n" +
-    "  float k = mix(uMix.x, uMix.y, vUV.x)*2.6 - 1.3, f = cos(vUV.y*6.28318 + mix(uMix.z, uMix.w, vUV.x));\n" +
-    "  vec3 c = mix(uColA, uColB, smoothstep(-.12, .12, f + k));\n" +
-    "  float ao = 1. - uAO*(.4*smoothstep(-.1, -.95, vSide) + .28*smoothstep(.6, 1., vSide));\n" +
-    "  o = vec4(shade(c, n, v, .7, uGloss, ao), 1.); }";
+    "uniform sampler2D uTex; uniform vec3 uColA, uColB; uniform vec4 uMix; uniform vec2 uRope; uniform float uAO;\n" +   // uMix: share of B at start and end; uRope: ridges at start and end
+    "const vec3 W = vec3(.2126, .7152, .0722), CREAM = vec3(.701, .586, .394);\n" +                     // CREAM: the mean of the photograph, in linear light
+    "vec3 flavour(vec3 c, vec3 col){ vec3 m = lin(col); float l = max(dot(c, W)/dot(CREAM, W), .01), d = dot(m, W), own = smoothstep(.45, .1, distance(m/d, CREAM/dot(CREAM, W)));\n" +
+    "  return m*pow(l, mix(1.7, 1.12 - .12*own, smoothstep(.05, .4, d)))*mix(vec3(1.), c/CREAM/l, .2 + .8*own) + max(l - 1.2, 0.)*.08*(1. - own); }\n" +
+    "void main(){ vec3 n = normalize(vN), v = normalize(uEye - vW); const float LO = -62., HI = 46.;\n" +
+    "  float f = (vUV.y > .5 ? vUV.y - 1. : vUV.y)*360., x = mix(uRope.x, uRope.y, vUV.x), g = f;\n" +
+    "  if (g > HI) { g = 2.*HI - g; if (g < LO) g = 2.*LO - g; } else if (g < LO) { g = 2.*LO - g; if (g > HI) g = 2.*HI - g; }\n" +
+    "  float turn = f == g ? 0. : 12.; vec2 dx = vec2(dFdx(x) - turn*dFdx(vUV.y), 3.14*dFdx(vUV.y)), dy = vec2(dFdy(x) - turn*dFdy(vUV.y), 3.14*dFdy(vUV.y)), k = vec2(.125, 1.)*.75;\n" +
+    "  vec3 c = lin(textureGrad(uTex, vec2((x - (f - g)/60.)*.125, .5 - .5*sin(radians(g))), dx*k, dy*k).rgb);\n" +
+    "  float b = smoothstep(-.13, .13, cos(radians(f - 60.*x)) + mix(uMix.x, uMix.y, vUV.x)*2.6 - 1.3);\n" +   // two flavours meet in a valley between the ridges
+    "  c = mix(flavour(c, uColA), flavour(c, uColB), b);\n" +
+    "  float sh = shaded(vW + n*.03), l = dot(n, uLight), ao = 1. - uAO*(.55*smoothstep(-.1, -.95, vSide) + .3*smoothstep(.55, 1., vSide));\n" +
+    "  float k1 = mix(.56, 1.13, clamp(l*.5 + .5, 0., 1.)*mix(.5, 1., sh))*ao; c = pow(c, vec3(1. + .3*max(1. - k1, 0.)))*k1;\n" +
+    "  c += vec3(1., .97, .9)*pow(max(dot(n, normalize(uLight + v)), 0.), 38.)*.09*sh;\n" +
+    "  o = vec4(pow(clamp(c, 0., 1.), vec3(1./2.2)), 1.); }";
   var CLOTH_FS = SOLID_FS +
     "uniform sampler2D uTex, uLining; uniform vec4 uCrop; uniform float uUseLining, uHi; uniform vec3 uThread;\n" +
     "void main(){ vec3 n = -normalize(vN), v = normalize(uEye - vW); bool under = dot(n, v) < 0.; if (under) n = -n;\n" +
@@ -147,18 +179,33 @@
     "  vec3 c = texture(uTex, st).rgb, li = texture(uLining, vec2(1. - vUV.x, 1. - vUV.y)).rgb;\n" +
     "  if (under) c = uUseLining > .5 ? li : mix(c, vec3(dot(c, vec3(.33))), .35)*.86;\n" +              // wrong side of the cloth
     "  float edge = min(vUV.x, 1. - vUV.x), px = fwidth(vUV.x), py = fwidth(vUV.y);\n" +
-    "  c *= mix(.62, 1., smoothstep(0., .035, edge));\n" +                                              // seam
-    "  float dv = step(.45, fract(vUV.y*22.)), du = step(.45, fract(vUV.x*18.));\n" +
-    "  float st1 = (1. - smoothstep(.006, .006 + px*1.5, abs(edge - .06))) * dv;\n" +
-    "  float st2 = (1. - smoothstep(.007, .007 + py*1.5, abs(vUV.y - .95))) * du;\n" +
-    "  float sel = 1. - smoothstep(.018, .018 + px*1.5, abs(edge - .06)); sel = max(sel, 1. - smoothstep(.022, .022 + py*1.5, abs(vUV.y - .93))); sel = max(sel, 1. - smoothstep(.022, .022 + py*1.5, abs(vUV.y - .22)));\n" +
-    "  if (!under) { c = mix(c, uThread, max(st1, st2)*.85); c = mix(c, uThread, sel*uHi*step(.2, vUV.y)); }\n" +
-    "  float ao = mix(.55, 1., smoothstep(0., .34, vUV.y)); if (under) { ao = mix(.62, 1.08, vUV.y); n.y = abs(n.y)*.5; n = normalize(n); }   // light bounced off the floor\n" +
-    "  o = vec4(shade(c, n, v, .45, .03, ao), 1.); }";
+    "  c *= mix(.5, 1., smoothstep(0., .03, edge)) * mix(1., .82, smoothstep(.055, .035, edge)*step(.03, edge));\n" +   // seam, and the shade beside its ridge
+    "  c *= mix(1., .8, smoothstep(.93, .955, vUV.y)*smoothstep(1., .975, vUV.y));\n" +                // turned hem
+    "  float dv = step(.4, fract(vUV.y*30.)), du = step(.4, fract(vUV.x*26.));\n" +
+    "  float st1 = (1. - smoothstep(.0035, .0035 + px*1.4, abs(edge - .055))) * dv;\n" +
+    "  float st2 = (1. - smoothstep(.0045, .0045 + py*1.4, abs(vUV.y - .952))) * du;\n" +
+    "  float sel = 1. - smoothstep(.012, .012 + px*1.5, abs(edge - .055)); sel = max(sel, 1. - smoothstep(.016, .016 + py*1.5, abs(vUV.y - .93))); sel = max(sel, 1. - smoothstep(.016, .016 + py*1.5, abs(vUV.y - .22)));\n" +
+    "  if (!under) { c = mix(c, uThread, max(st1, st2)*.6); c = mix(c, uThread, sel*uHi*step(.2, vUV.y)); }\n" +
+    "  float ao = mix(.5, 1., smoothstep(0., .3, vUV.y)); if (under) { ao = mix(.62, 1.08, vUV.y); n.y = abs(n.y)*.5; n = normalize(n); }   // light bounced off the floor\n" +
+    "  o = film(lit(lin(c), n, v, .35, .82, ao, under ? mix(shaded(vW), 1., .5) : shaded(vW + n*.03))); }";
+  // turned props
   var LATHE_FS = SOLID_FS +
-    "uniform sampler2D uTex; uniform float uFlat, uAlpha, uGloss;\n" +
-    "void main(){ vec4 c = texture(uTex, vUV); if (uFlat > .5) { o = vec4(c.rgb*c.a, c.a)*uAlpha; return; }\n" +
-    "  o = vec4(shade(c.rgb, normalize(vN), normalize(uEye - vW), .4, uGloss, 1.), 1.); }";
+    "uniform sampler2D uTex; uniform float uRough;\n" +
+    "void main(){ vec3 n = normalize(vN); o = film(lit(lin(texture(uTex, vUV).rgb), n, normalize(uEye - vW), .35, uRough, 1., shaded(vW + n*.03))); }";
+  // the floor: invisible, but it takes the shadow and hides what is under it. A photo: a flat cut-out standing on the axis
+  var FLAT_VS = "#version 300 es\nin vec2 aUV; uniform mat4 uVP; uniform vec4 uBox; uniform float uLie; out vec3 vN, vW; out vec2 vUV; out float vSide;\n" +   // uBox: lying down half size, -, y, - ; standing left, bottom, width, height
+    "void main(){ vec2 q = (aUV - .5)*2.*uBox.x; vW = uLie > .5 ? vec3(q.x, uBox.z, q.y) : vec3(uBox.x + aUV.x*uBox.z, uBox.y + aUV.y*uBox.w, 0.); vUV = aUV; vN = vec3(0., 1., 0.); vSide = 0.; gl_Position = uVP*vec4(vW, 1.); }";
+  var FLAT_FS = SOLID_FS +
+    "uniform sampler2D uTex; uniform float uLie, uAlpha; uniform vec2 uContact; uniform vec3 uTint;\n" +   // uContact: radius and strength of the dark under what stands on the axis
+    "void main(){ if (uLie > .5) { float r = length(vW.xz)/max(uContact.x, .001), a = max(1. - shaded(vW), uContact.y*exp(-r*r*2.2))*uAlpha*smoothstep(1., .5, length(vUV - .5)*2.); o = vec4(uTint*a, a); return; }\n" +
+    "  vec4 c = texture(uTex, vec2(vUV.x, 1. - vUV.y)); if (c.a < .02) discard; o = vec4(c.rgb*c.a, c.a); }";
+  // cards: photographed cut-outs that face the camera, at any depth. uPush moves only their place in the depth order
+  var CARD_VS = "#version 300 es\nin vec2 aUV; uniform mat4 uVP; uniform vec3 uAt, uRight, uUp, uNear; uniform vec4 uBox; uniform vec2 uTurn; uniform float uPush; out vec2 vUV;\n" +   // uBox: left, bottom, width, height from the pivot
+    "void main(){ vec2 q = uBox.xy + aUV*uBox.zw; q = vec2(q.x*uTurn.x - q.y*uTurn.y, q.x*uTurn.y + q.y*uTurn.x); vec3 p = uAt + uRight*q.x + uUp*q.y; vUV = aUV;\n" +
+    "  vec4 c = uVP*vec4(p, 1.), d = uVP*vec4(p + uNear*uPush, 1.); c.z = d.z/d.w*c.w; gl_Position = c; }";
+  var CARD_FS = "#version 300 es\nprecision highp float;\nin vec2 vUV; uniform sampler2D uTex; uniform vec4 uTint; out vec4 o;\n" +
+    "void main(){ vec4 c = texture(uTex, vec2(vUV.x, 1. - vUV.y), -.6); if (c.a < .02) discard; o = vec4(c.rgb*uTint.rgb, c.a)*uTint.a; }";
+  var DEPTH_FS = "#version 300 es\nprecision mediump float;\nvoid main(){}";
   var PICK_FS = "#version 300 es\nprecision highp float;\nin vec3 vN, vW; in vec2 vUV; in float vSide; uniform float uId; out vec4 o;\n" +
     "void main(){ o = vec4(uId / 255., 0., 0., 1.); }";
 
@@ -207,6 +254,7 @@
     }
     var p = gl.createProgram();
     gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
+    ["aPos", "aNor", "aUV"].forEach(function (n, i) { gl.bindAttribLocation(p, i, n); });   // the shadow pass reuses the same meshes
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
@@ -227,9 +275,9 @@
     gl.bindVertexArray(null);
     return { vao: vao, count: idx.length };
   }
-  function canvasTexture(gl, cv, wrap) {
+  function canvasTexture(gl, cv, wrap, premultiply) {
     var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premultiply);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -289,8 +337,12 @@
       layout: null,               // (panel) edits a panel's ring, angle, radius… once, on mount
       scene: "screens",           // or "solid": lit panels, no stars, floor, figure or glow
       place: null,                // solid: (panel, pose, state) the pose of every panel, every frame
-      solids: [],                 // solid: turned props, { points, round, squash, texture, flat, gloss, yaw, y, scale, alpha }
-      light: { dir: [-0.5, 0.75, 0.6], sun: [0.52, 0.5, 0.46], sky: [0.62, 0.63, 0.66], ground: [0.5, 0.45, 0.44] }
+      solids: [],                 // solid: turned props, { points, round, squash, texture, rough, ghost (casts no shadow), unseen (casts one and nothing else), yaw, y, scale, alpha }
+      cards: [],                  // solid: photographed cut-outs facing the camera, see api.card()
+      floor: null,                // solid: { y, size, alpha, tint, contact: [radius, strength] } takes the shadows and hides what is below it
+      photo: null,                // solid: { image, box: [left, bottom, width, height] } a cut-out standing on the axis
+      shadow: { at: [0, 1, 0], reach: 3.2, blur: 0.012, strength: 1 },   // solid: what the shadow map covers
+      light: { dir: [-0.5, 0.75, 0.6], sun: [1.5, 1.42, 1.3], sky: [0.55, 0.55, 0.56], ground: [0.34, 0.29, 0.25] }
     }, options);
     var reduced = global.matchMedia("(prefers-reduced-motion: reduce)").matches, solid = o.scene === "solid";
 
@@ -372,7 +424,7 @@
     var clock = 0, rotPhase = 0, spinOffset = 0, spinVel = 0;
     var burstT = o.burst && !reduced ? 0 : null;
     var idleRate = 1, idleGoal = 1;
-    var W = 0, H = 0, dpr = 1, VP = null, right = [1, 0, 0];
+    var W = 0, H = 0, dpr = 1, VP = null, right = [1, 0, 0], up = [0, 1, 0], near = [0, 0, 1];
 
     function resize() {
       dpr = Math.min(global.devicePixelRatio || 1, 2);
@@ -385,7 +437,9 @@
       if (solid) {                                              // framed by the page: no pull-back, optional tilt and shift (NDC)
         var sh = cam.shift || [0, 0], lens = perspective(cam.fov * Math.PI / 180, aspect, 0.1, 200);
         lens[8] = -sh[0]; lens[9] = -sh[1];
-        VP = mul(lens, lookAt(cam.pos, cam.target, cam.up || [0, 1, 0]));
+        var look = lookAt(cam.pos, cam.target, cam.up || [0, 1, 0]);
+        VP = mul(lens, look);
+        right = [look[0], look[4], look[8]]; up = [look[1], look[5], look[9]]; near = [look[2], look[6], look[10]];
         return;
       }
       // portrait: pull the camera back so the widest ring still fits
@@ -519,21 +573,53 @@
     }
 
     // ---------- solid scene ----------
-    var T, C, L, K = null, tubeMesh, plainMesh, clothMesh, props = [], pickBuffer = null;
+    var T, C, L, Q, B, K = null, skin = null, cards = [], tubeMesh, plainMesh, clothMesh, flatMesh, props = [], pickBuffer = null, floor = o.floor && Object.assign({ size: 6, alpha: 0.4, tint: [0.2, 0.12, 0.07], contact: [0, 0] }, o.floor);
+    var DEPTH = 2048, shade = {}, sunVP = null, photoTex = null;
     if (solid) {
-      T = compile(gl, TUBE_VS, TUBE_FS); C = compile(gl, CLOTH_VS, CLOTH_FS); L = compile(gl, LATHE_VS, LATHE_FS);
-      tubeMesh = grid(gl, T, 26, 84); plainMesh = grid(gl, T, 10, 10);   // flutes need many points round the rope, crumbs do not
+      T = compile(gl, TUBE_VS, TUBE_FS); C = compile(gl, CLOTH_VS, CLOTH_FS); L = compile(gl, LATHE_VS, LATHE_FS); Q = compile(gl, FLAT_VS, FLAT_FS); B = compile(gl, CARD_VS, CARD_FS);
+      shade.T = compile(gl, TUBE_VS, DEPTH_FS); shade.C = compile(gl, CLOTH_VS, DEPTH_FS); shade.L = compile(gl, LATHE_VS, DEPTH_FS);
+      flatMesh = grid(gl, Q, 1, 1);
+      shade.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shade.tex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, DEPTH, DEPTH);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k[0], k[1]); });
+      shade.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shade.fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shade.tex, 0); gl.drawBuffers([gl.NONE]);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      (function () {                                            // parallel light: a box looking along it
+        var d = norm(o.light.dir), h = o.shadow, r = h.reach, c = h.at, eye = [c[0] + d[0] * r * 2, c[1] + d[1] * r * 2, c[2] + d[2] * r * 2];
+        sunVP = mul([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, -1 / (2 * r), 0, 0, 0, -1, 1], lookAt(eye, c, [0, 1, 0]));
+      })();
+      if (o.photo) photoTex = canvasTexture(gl, o.photo.image);
+      tubeMesh = grid(gl, T, 84, 72); plainMesh = grid(gl, T, 10, 10);   // ridges need many points along and round the rope
       clothMesh = grid(gl, C, 22, 16);
-      props = o.solids.map(function (d) { return Object.assign({ squash: 1, flat: false, gloss: 0, yaw: 0, y: 0, scale: 1, alpha: 1 }, d, { mesh: lathe(gl, L, d.points, d.squash || 1, d.round), tex: canvasTexture(gl, d.texture, d.flat ? 0 : gl.REPEAT) }); });
+      props = o.solids.map(function (d) { return Object.assign({ squash: 1, rough: 0.9, yaw: 0, y: 0, scale: 1, alpha: 1 }, d, { mesh: lathe(gl, L, d.points, d.squash || 1, d.round), tex: d.texture ? canvasTexture(gl, d.texture, gl.REPEAT) : null }); });
       panels.forEach(function (p) { p.pose = newPose(); });
+      o.cards.forEach(card);
     }
     // every field a panel can be drawn with; place() overwrites what it needs
     function newPose() {
       return {
         kind: "tube", hide: false, th: 0, arc: 0.5, R: [1, 1, 1], Y: [0, 0, 0], T: [0.2, 0.2, 0.2], bend: [0, 0, 0, 0], bendDir: 1,
-        cap: [1, 1, 0.3], flute: [0, 6, 0, 0], colA: [1, 1, 1], colB: [1, 1, 1], mix: [0, 0, 0, 0], ao: 0, gloss: 0.3,
-        fold: [0, 12, 0, 0], twist: 0, local: 0, tex: null, crop: [1, 1, 0, 0], lining: null, hi: 0
+        cap: [1, 1, 0.3], flute: [0, 6, 0, 0], colA: [1, 1, 1], colB: [1, 1, 1], mix: [0, 0, 0, 0], ao: 0, rope: [0, 1],
+        fold: [0, 12, 0, 0], twist: 0, local: 0, ghost: false, tex: null, crop: [1, 1, 0, 0], lining: null, hi: 0
       };
+    }
+    // a photographed cut-out: `at` is where its pivot (share of width and height from the lower left) stands in the world
+    function card(d) {
+      d = Object.assign({ at: [0, 0, 0], w: 1, h: 1, pivot: [0.5, 0.5], turn: 0, sx: 1, sy: 1, push: 0, alpha: 1, tint: [1, 1, 1], tex: null }, d);
+      if (d.image) d.tex = canvasTexture(gl, d.image, 0, true);
+      cards.push(d); return d;
+    }
+    function drawCards() {
+      gl.useProgram(B.p); gl.uniformMatrix4fv(B.u.uVP, false, VP); gl.uniform1i(B.u.uTex, 0); gl.bindVertexArray(flatMesh.vao);
+      gl.uniform3fv(B.u.uRight, right); gl.uniform3fv(B.u.uUp, up); gl.uniform3fv(B.u.uNear, near);
+      cards.slice().sort(function (a, b) { return dot(a.at, near) + a.push - dot(b.at, near) - b.push; }).forEach(function (d) {   // far to near
+        if (!d.tex || !d.alpha) return;
+        var w = d.w * d.sx, h = d.h * d.sy;
+        gl.uniform3fv(B.u.uAt, d.at); gl.uniform4f(B.u.uBox, -d.pivot[0] * w, -d.pivot[1] * h, w, h);
+        gl.uniform2f(B.u.uTurn, Math.cos(d.turn), Math.sin(d.turn)); gl.uniform1f(B.u.uPush, d.push); gl.uniform4f(B.u.uTint, d.tint[0], d.tint[1], d.tint[2], d.alpha);
+        gl.bindTexture(gl.TEXTURE_2D, d.tex); gl.drawElements(gl.TRIANGLES, flatMesh.count, gl.UNSIGNED_SHORT, 0);
+      });
     }
     function eachPose(m, S, fn) {
       panels.forEach(function (p) {
@@ -551,42 +637,76 @@
       if (q.kind === "tube") { gl.uniform3fv(u.uT, q.T); gl.uniform3fv(u.uCap, q.cap); gl.uniform4fv(u.uFlute, q.flute); }
       else { gl.uniform4fv(u.uFold, q.fold); gl.uniform1f(u.uTwist, q.twist); gl.uniform1f(u.uLocal, q.local); }
     }
+    /* everything once more, seen from the light */
+    function drawShade(tube, cloth) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shade.fbo); gl.viewport(0, 0, DEPTH, DEPTH);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+      gl.useProgram(shade.L.p); gl.uniformMatrix4fv(shade.L.u.uVP, false, sunVP);
+      props.forEach(function (d) {
+        if (!d.alpha || d.ghost) return;
+        gl.uniform4f(shade.L.u.uPlace, d.yaw, d.y, d.scale, 0); gl.bindVertexArray(d.mesh.vao); gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_SHORT, 0);
+      });
+      [[shade.T, tube], [shade.C, cloth]].forEach(function (g) {
+        if (!g[1].length) return;
+        gl.useProgram(g[0].p); gl.uniformMatrix4fv(g[0].u.uVP, false, sunVP);
+        g[1].forEach(function (q) {
+          if (q.ghost) return;
+          var mesh = q.kind === "cloth" ? clothMesh : q.flute[0] ? tubeMesh : plainMesh;
+          gl.bindVertexArray(mesh.vao); sendPose(g[0].u, q); gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+        });
+      });
+      gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, shade.tex); gl.activeTexture(gl.TEXTURE0);
+    }
     function useSolid(prog) {
       var l = o.light;
       gl.useProgram(prog.p); gl.uniformMatrix4fv(prog.u.uVP, false, VP);
       gl.uniform3fv(prog.u.uEye, o.camera.pos); gl.uniform3fv(prog.u.uLight, norm(l.dir));
       gl.uniform3fv(prog.u.uSun, l.sun); gl.uniform3fv(prog.u.uSky, l.sky); gl.uniform3fv(prog.u.uGround, l.ground);
+      gl.uniform1i(prog.u.uShade, 3); gl.uniformMatrix4fv(prog.u.uShadeVP, false, sunVP); gl.uniform2f(prog.u.uShadeK, o.shadow.strength, o.shadow.blur);
     }
     function drawSolid(dt) {
       var m = rings(), S = state(), cloth = [], tube = [];
       S.dt = dt; S.grow = m.grow; S.rise = m.rise; S.appear = m.appear;
       if (o.onFrame) o.onFrame(dt, S);
       eachPose(m, S, function (p, q) { (q.kind === "tube" ? tube : cloth).push(q); });
+      drawShade(tube, cloth);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.activeTexture(gl.TEXTURE0);
 
+      if (floor || photoTex) {
+        useSolid(Q); gl.uniform1i(Q.u.uTex, 0); gl.bindVertexArray(flatMesh.vao);
+        if (floor) {
+          gl.uniform1f(Q.u.uLie, 1); gl.uniform4f(Q.u.uBox, floor.size, 0, floor.y, 0); gl.uniform1f(Q.u.uAlpha, floor.alpha); gl.uniform2fv(Q.u.uContact, floor.contact); gl.uniform3fv(Q.u.uTint, floor.tint);
+          gl.drawElements(gl.TRIANGLES, flatMesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+        if (photoTex) {
+          gl.uniform1f(Q.u.uLie, 0); gl.uniform4fv(Q.u.uBox, o.photo.box); gl.bindTexture(gl.TEXTURE_2D, photoTex);
+          gl.drawElements(gl.TRIANGLES, flatMesh.count, gl.UNSIGNED_SHORT, 0);
+        }
+      }
+
       useSolid(L); gl.uniform1i(L.u.uTex, 0);
       props.forEach(function (d) {
-        if (!d.alpha) return;
-        gl.depthMask(!d.flat);
-        gl.uniform4f(L.u.uPlace, d.yaw, d.y, d.scale, 0); gl.uniform1f(L.u.uFlat, d.flat ? 1 : 0);
-        gl.uniform1f(L.u.uAlpha, d.alpha); gl.uniform1f(L.u.uGloss, d.gloss);
+        if (!d.alpha || d.unseen) return;
+        gl.uniform4f(L.u.uPlace, d.yaw, d.y, d.scale, 0);
+        gl.uniform1f(L.u.uRough, d.rough);
         gl.bindTexture(gl.TEXTURE_2D, d.tex); gl.bindVertexArray(d.mesh.vao);
         gl.drawElements(gl.TRIANGLES, d.mesh.count, gl.UNSIGNED_SHORT, 0);
       });
-      gl.depthMask(true);
 
-      if (tube.length) {
-        useSolid(T);
+      if (tube.length && skin) {                                // no photograph yet, no ribbon
+        useSolid(T); gl.uniform1i(T.u.uTex, 0); gl.bindTexture(gl.TEXTURE_2D, skin);
         tube.forEach(function (q) {
           var mesh = q.flute[0] ? tubeMesh : plainMesh;
           gl.bindVertexArray(mesh.vao);
           sendPose(T.u, q);
           gl.uniform3fv(T.u.uColA, q.colA); gl.uniform3fv(T.u.uColB, q.colB); gl.uniform4fv(T.u.uMix, q.mix);
-          gl.uniform1f(T.u.uAO, q.ao); gl.uniform1f(T.u.uGloss, q.gloss);
+          gl.uniform1f(T.u.uAO, q.ao); gl.uniform2fv(T.u.uRope, q.rope);
           gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
         });
       }
@@ -602,6 +722,7 @@
           gl.drawElements(gl.TRIANGLES, clothMesh.count, gl.UNSIGNED_SHORT, 0);
         });
       }
+      if (cards.length) drawCards();                            // last: their soft edges blend with whatever is behind them
     }
     // which cloth panel is under a point? The one pixel is drawn again with panel numbers as colours, so folds and
     // overlaps are exact and no geometry is repeated on the CPU
@@ -636,13 +757,17 @@
     raf = requestAnimationFrame(frame);
 
     return {
-      panels: panels, solids: props,
+      panels: panels, solids: props, floor: floor,
       spin: push,
       turn: function (rad) { spinOffset += rad; },              // rigid, no inertia
       idle: function (rate) { idleGoal = rate; },               // 1 = normal drift and sway, 0 = eases to a stop
       add: function (p) { p.pose = newPose(); panels.push(p); return p; },
       remove: function (p) { var i = panels.indexOf(p); if (i > -1) panels.splice(i, 1); },
-      texture: function (source, repeat) { return canvasTexture(gl, source, repeat ? gl.MIRRORED_REPEAT : 0); },
+      texture: function (source, repeat, cutout) { return canvasTexture(gl, source, repeat ? gl.MIRRORED_REPEAT : 0, cutout); },   // cutout: for a card, soft edges without a dark rim
+      skin: function (image) { skin = canvasTexture(gl, image, gl.REPEAT); },   // the photograph every ribbon wears
+      card: function (d) { return solid ? card(d) : null; },
+      uncard: function (d) { var i = cards.indexOf(d); if (i > -1) cards.splice(i, 1); },
+      photo: function (image) { photoTex = canvasTexture(gl, image); },   // swaps the picture of the standing cut-out
       camera: function (cam) { Object.assign(o.camera, cam); aim(); },
       project: function (p) {                                   // world point → px in the root
         var w = VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15];

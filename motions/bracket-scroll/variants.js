@@ -2,8 +2,8 @@
  * Bracket Scroll — concept variants. Same engine (an endless strip you fling, which runs freely, settles and then
  * glides the nearest item into a fixed pair of brackets, where it turns from grey to colour), new forms:
  *   original  a studio's work index: a vertical column of project photos (Obys rebuild)
- *   food      round the clock: the loop is the 24 hours of a day. Sky, windows and the kitchen's pick follow the hour
- *             in the brackets, full slots are passed over, and the brackets close on the booked time (Patty Club)
+ *   food      round the clock: the loop is the 24 hours of a day. The light on a photographed street, the lamps in
+ *             its windows and the kitchen's pick follow the hour in the brackets, full slots are passed over, and the brackets close on the booked time (Patty Club)
  *   fashion   contact sheet: three strips of film on a light table. The frame between the crop marks sits under the
  *             loupe; circle three in red pencil and they come back printed as a lookbook spread (Second Seam)
  *
@@ -86,19 +86,18 @@
   ];
   // hour, sky top, sky middle, sky at the rooftops, darkness of the street (0 day … 1 night)
   var SKY = [
-    [0,    [11, 15, 43],    [23, 27, 72],    [44, 38, 92],    1],
-    [4.5,  [15, 20, 56],    [34, 38, 92],    [70, 54, 116],   .96],
-    [6,    [58, 62, 124],   [196, 112, 140], [255, 176, 120], .5],
-    [7.5,  [130, 192, 222], [255, 222, 168], [255, 236, 204], .08],
-    [12,   [74, 176, 228],  [156, 216, 240], [224, 244, 246], 0],
-    [16,   [98, 180, 218],  [196, 224, 220], [255, 230, 184], 0],
-    [17,   [96, 150, 196],  [240, 196, 160], [255, 190, 126], .14],
-    [18.2, [66, 58, 126],   [190, 84, 122],  [255, 148, 84],  .5],
-    [19.5, [36, 32, 88],    [112, 48, 116],  [228, 98, 62],   .78],
-    [21,   [17, 21, 64],    [42, 36, 96],    [92, 50, 112],   .96],
-    [24,   [11, 15, 43],    [23, 27, 72],    [44, 38, 92],    1]
+    [0,    [6, 9, 18],      [13, 18, 33],    [38, 40, 56],    1],
+    [4.5,  [9, 13, 27],     [22, 30, 52],    [58, 58, 76],    .97],
+    [6,    [40, 56, 92],    [112, 112, 140], [214, 160, 132], .55],
+    [7.5,  [66, 106, 148],  [122, 154, 178], [220, 200, 172], .12],
+    [12,   [44, 100, 154],  [92, 146, 188],  [164, 196, 214], 0],
+    [16,   [54, 104, 152],  [106, 150, 184], [194, 200, 194], 0],
+    [17,   [58, 90, 136],   [124, 138, 162], [224, 184, 148], .2],
+    [18.2, [36, 48, 88],    [104, 88, 116],  [222, 142, 98],  .58],
+    [19.5, [18, 26, 52],    [48, 52, 84],    [132, 90, 86],   .86],
+    [21,   [8, 12, 25],     [18, 24, 44],    [48, 46, 62],    .98],
+    [24,   [6, 9, 18],      [13, 18, 33],    [38, 40, 56],    1]
   ];
-  var INK = [43, 22, 16], FACADES = ["#c9744f", "#e0b487", "#8f4a35", "#d39a58", "#a85c48", "#b98a72"];
 
   function clockOf(slot) { slot = mod(slot, SLOTS); return String(slot >> 1).padStart(2, "0") + (slot % 2 ? ":30" : ":00"); }
   function feeOf(slot) { return slot < 12 || slot >= 44 ? 2.9 : 1.9; }
@@ -112,169 +111,165 @@
   /* small seeded generator: the street has to be the same one after a resize */
   function seeded(s) { return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
-  /* The street behind the shop: everything here is a pure function of the hour. */
-  function Street(canvas) {
-    var ctx = canvas.getContext("2d"), W = 0, H = 0, ground = 0, dpr = 1, day, night, windows = [], stars = [], far = [];
+  /* The street is one photograph, taken at dusk with the lamps on. On load it is graded twice, for noon and for
+     midnight, and its lamplight is lifted off as a layer of its own. What is on screen is a pure function of the
+     hour: the two grades crossfade, and each house gets its lamplight back between its own two hours. */
+  // houses in shares of the photo: x0, x1, y0, y1, lights on, lights off (hours, past 24 = after midnight)
+  var LAMPS = [
+    [.032, .084, .23, .45, 17.6, 23.6], [.114, .166, .23, .45, 18.4, 21.6], [.01, .121, .49, .75, 16.9, 25.4], [.123, .19, .5, .83, 17, 30],
+    [.217, .268, .23, .45, 19.2, 22.4], [.284, .334, .23, .45, 18.8, 24.6], [.215, .268, .53, .75, 17.3, 23.1], [.281, .337, .53, .75, 17.3, 23.1],
+    [.39, .447, .23, .45, 18, 24.9], [.475, .532, .23, .45, 17.8, 26.4], [.56, .617, .23, .45, 18.1, 24.2],
+    [.69, .744, .23, .45, 18.6, 22.9], [.778, .838, .23, .45, 17.4, 25.8], [.67, .79, .5, .75, 17.1, 24.1], [.793, .867, .5, .83, 17, 30],
+    [.892, .944, .23, .45, 18.2, 23.3], [.97, 1, .23, .45, 17.7, 25.1], [.87, .995, .5, .75, 16.8, 26.9]
+  ];
+  var SHOP = [.343, .667, .4, .885];                         // open round the clock
+  function Street(skyCanvas, canvas, photo) {
+    var sky = skyCanvas.getContext("2d"), ctx = canvas.getContext("2d"), W = 0, H = 0, dpr = 1, box = null, stars = [], day, night, lamps, grain;
+    var ready = photo.complete && photo.naturalWidth > 0;
 
-    function layer(paint) {
-      var c = document.createElement("canvas");
-      c.width = canvas.width; c.height = canvas.height;
-      var g = c.getContext("2d");
-      g.scale(dpr, dpr);
-      paint(g);
-      return c;
+    function sheet(w, h, paint) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); paint(c.getContext("2d", { willReadFrequently: w === 600 }), c.width, c.height); return c; }
+
+    /* the name on the blank sign board, lit by the three lamps over it */
+    function sign(g, w, h, lit) {
+      var x = w * .5035, y = h * .5035, f = h * .046, grad = g.createLinearGradient(w * .4, 0, w * .61, 0);
+      [["0", .8], [".08", 1], [".28", .84], [".5", 1], [".72", .84], [".92", 1], ["1", .8]].forEach(function (k) { grad.addColorStop(+k[0], rgb([255, 236, 208], k[1])); });
+      g.font = "400 " + f.toFixed(1) + "px 'Archivo Black', Impact, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      if ("letterSpacing" in g) g.letterSpacing = (f * .02).toFixed(2) + "px";
+      if (!lit) { g.fillStyle = "rgba(0,0,0,.55)"; g.fillText("Patty Club", x + f * .03, y + f * .06); }
+      g.fillStyle = grad; g.fillText("Patty Club", x, y);
     }
 
-    function resize(w, h, groundY, skyline) {
-      var rnd = seeded(77), houses = [], x = -20;
-      W = w; H = h; ground = groundY;
-      dpr = Math.min(global.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      windows = []; stars = []; far = [];
-      var room = ground - skyline, unit = clamp(W / 11, 78, 132);
-      while (x < W + 20) {
-        var bw = unit * (.75 + rnd() * .6), bh = room * (.5 + rnd() * .5);
-        houses.push({ x: x, y: ground - bh, w: bw, h: bh, c: FACADES[Math.floor(rnd() * FACADES.length)], roof: rnd() });
-        var cols = Math.max(2, Math.round(bw / 36)), pitch = bw / cols, ww = pitch * .46, wh = ww * 1.45, row = wh * 1.75;
-        for (var wy = ground - bh + row * .55; wy < ground - row * 1.1; wy += row) {
-          for (var k = 0; k < cols; k++) {
-            // people come home, go to bed; a few get up early and a few never sleep
-            var owl = rnd() < .09, out = rnd() < .1, home = 16.8 + rnd() * 2.8;
-            windows.push({
-              x: x + k * pitch + (pitch - ww) / 2, y: wy, w: ww, h: wh,
-              on: out ? 25 : home, off: owl ? 29.5 : 21.2 + rnd() * 4, early: rnd() < .4 ? 5.2 + rnd() * 1.4 : 25
-            });
-          }
+    /* where the photo is warm and bright, there is a lamp: that becomes the alpha of the lamplight layer */
+    function warmth() {
+      return sheet(600, 253, function (g, w, h) {
+        g.drawImage(photo, 0, 0, w, h);
+        var d = g.getImageData(0, 0, w, h), p = d.data, i, l, a;
+        for (i = 0; i < p.length; i += 4) {
+          l = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
+          a = clamp((p[i] - p[i + 2] - 46) / 60, 0, 1) * clamp((l - 62) / 64, 0, 1);
+          p[i + 3] = p[i + 3] * a;
         }
-        x += bw;
-      }
-      for (var s = 0; s < 90; s++) stars.push([rnd() * W, rnd() * ground * .62, .5 + rnd() * 1.1, rnd()]);
-      for (x = -10; x < W + 10;) { var fw = 40 + rnd() * 90; far.push([x, room * (.72 + rnd() * .5), fw]); x += fw; }
+        g.putImageData(d, 0, 0);
+      });
+    }
 
-      function paintHouses(g, tint) {
-        houses.forEach(function (b) {
-          g.fillStyle = b.c; g.fillRect(b.x, b.y, b.w + 1, b.h);
-          g.fillStyle = "rgba(43,22,16,.16)"; g.fillRect(b.x, b.y, 5, b.h);             // the party wall's shadow
-          g.fillStyle = "rgba(255,243,223,.55)"; g.fillRect(b.x, b.y, b.w + 1, 5);      // cornice
-          if (b.roof > .55) { g.fillStyle = b.c; g.fillRect(b.x + b.w * .2, b.y - 22, 16, 24); g.fillStyle = "rgba(43,22,16,.35)"; g.fillRect(b.x + b.w * .2, b.y - 24, 16, 5); }
-          if (tint) { g.fillStyle = tint; g.fillRect(b.x, b.y - 24 * (b.roof > .55), b.w + 1, b.h + 24); }
-        });
-        windows.forEach(function (v) {
-          g.fillStyle = tint ? "#171a40" : "#7fa7b4"; g.fillRect(v.x, v.y, v.w, v.h);
-          g.fillStyle = tint ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.35)"; g.fillRect(v.x, v.y, v.w, v.h * .3);
-          g.fillStyle = "rgba(43,22,16,.3)"; g.fillRect(v.x - 2, v.y + v.h, v.w + 4, 3);
-        });
-      }
-      day = layer(function (g) { paintHouses(g, null); });
-      // the chimney tint would leave a box in the sky, so night is painted over the same silhouettes only
-      night = layer(function (g) { paintHouses(g, null); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(20,22,66,.78)"; g.fillRect(0, 0, W, H); });
+    function grade() {
+      var w = box.w * dpr, h = box.h * dpr;
+      function base(g, gw, gh) { g.imageSmoothingQuality = "high"; g.drawImage(photo, 0, 0, gw, gh); sign(g, gw, gh); g.globalCompositeOperation = "source-atop"; }
+      function wash(g, mode, colour) { g.globalCompositeOperation = mode; g.fillStyle = colour; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
+      // blend modes also paint where the photo is clear, so every grade is cut back to the photo at the end
+      function trim(g, gw, gh) { g.globalCompositeOperation = "destination-in"; g.drawImage(photo, 0, 0, gw, gh); }
+      day = sheet(w, h, function (g, gw, gh) {
+        base(g, gw, gh);
+        wash(g, "color-dodge", "rgb(92,92,92)"); wash(g, "soft-light", "rgba(255,250,240,.3)"); wash(g, "color", "rgba(150,158,168,.16)");       // two thirds of a stop more light
+        trim(g, gw, gh);
+      });
+      night = sheet(w, h, function (g, gw, gh) { base(g, gw, gh); wash(g, "color", "rgba(58,68,92,.5)"); wash(g, "multiply", "rgb(62,70,94)"); trim(g, gw, gh); });
+      lamps = sheet(w, h, function (g, gw, gh) {
+        var m = warmth();
+        g.imageSmoothingQuality = "high"; g.drawImage(m, 0, 0, gw, gh); g.drawImage(m, 0, 0, gw, gh);
+        // the light of the shop falls on its own front, awning and pavement
+        var s = g.createRadialGradient(gw * .505, gh * .72, 0, gw * .505, gh * .72, gw * .19);
+        s.addColorStop(0, "rgba(0,0,0,.8)"); s.addColorStop(.55, "rgba(0,0,0,.55)"); s.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = s; g.fillRect(gw * .3, gh * .38, gw * .41, gh * .62);
+        g.globalCompositeOperation = "source-in"; g.drawImage(photo, 0, 0, gw, gh);
+        g.globalCompositeOperation = "source-over"; sign(g, gw, gh, true);
+      });
+    }
+
+    function resize(w, h, base) {
+      var rnd = seeded(77);
+      W = w; H = h; dpr = Math.min(global.devicePixelRatio || 1, 1.5);
+      skyCanvas.width = canvas.width = Math.round(W * dpr); skyCanvas.height = canvas.height = Math.round(H * dpr);
+      // the photo fills the width and leaves a quarter of the height to the sky and the time
+      var room = H - base, bw = Math.max(W, room * .74 * 2.3724), bh = bw / 2.3724;
+      box = { x: (W - bw) / 2, y: Math.max(room - bh * .965, room * .24), w: bw, h: bh };
+      stars = [];
+      for (var s = 0; s < 130; s++) stars.push([rnd() * W, Math.pow(rnd(), 1.4) * (box.y + bh * .1), .5 + rnd() * .7, rnd()]);
+      grain = grain || sheet(160, 160, function (g, gw, gh) { var d = g.createImageData(gw, gh); for (var i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = rnd() * 255; d.data[i + 3] = 9; } g.putImageData(d, 0, 0); });
+      if (ready) grade();
+      return box;
     }
 
     function lit(v, h) {
       var late = h < 12 ? h + 24 : h;                        // the evening runs on past midnight
-      if (late > v.on && late < v.off) return clamp((late - v.on) / .12, 0, 1) * clamp((v.off - late) / .12, 0, 1);
-      return h > v.early && h < 7.6 ? clamp((h - v.early) / .12, 0, 1) * clamp((7.6 - h) / .3, 0, 1) : 0;
+      return clamp((late - v[4]) / .3, 0, 1) * clamp((v[5] - late) / .3, 0, 1);
     }
-    function disc(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
     function glow(x, y, r, c, a) {
-      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, rgb(c, a)); g.addColorStop(1, rgb(c, 0));
-      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      var g = sky.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgb(c, a)); g.addColorStop(.35, rgb(c, a * .38)); g.addColorStop(1, rgb(c, 0));
+      sky.globalCompositeOperation = "screen"; sky.fillStyle = g; sky.fillRect(0, 0, W, H); sky.globalCompositeOperation = "source-over";
     }
-    /* sun and moon travel the same arc, from one end of the street to the other */
-    function arc(p) { return { x: W * (-.06 + 1.12 * p), y: ground * (.86 - .72 * Math.sin(Math.PI * p)) }; }
 
     function draw(h) {
-      var s = skyAt(h), r = clamp(W * .045, 26, 64), g, p, i;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g = ctx.createLinearGradient(0, 0, 0, ground);
-      g.addColorStop(0, rgb(s.top)); g.addColorStop(.55, rgb(s.mid)); g.addColorStop(1, rgb(s.low));
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-
-      if (s.dark > .55) {
-        ctx.fillStyle = "#fff3df";
-        for (i = 0; i < stars.length; i++) {
-          ctx.globalAlpha = (s.dark - .55) / .45 * (.35 + .65 * stars[i][3]);
-          ctx.fillRect(stars[i][0], stars[i][1], stars[i][2] * 1.6, stars[i][2] * 1.6);
-        }
-        ctx.globalAlpha = 1;
+      var s = skyAt(h), roofs = box.y + box.h * .2, i, g, p;
+      sky.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g = sky.createLinearGradient(0, 0, 0, roofs);
+      g.addColorStop(0, rgb(s.top)); g.addColorStop(.3, rgb(mix(s.top, s.mid, .55))); g.addColorStop(.62, rgb(mix(s.mid, s.low, .3))); g.addColorStop(1, rgb(s.low));
+      sky.fillStyle = g; sky.fillRect(0, 0, W, H);
+      // no disc: the sun is where the air is bright. Up at 05:00 on the left, down at 19:30 on the right
+      p = (h - 5) / 14.5;
+      if (p > 0 && p < 1) glow(W * (.02 + .96 * p), roofs * (1 - .85 * Math.sin(Math.PI * p)), Math.max(W * .42, roofs * 1.6), mix([255, 176, 112], [214, 226, 232], Math.sin(Math.PI * p)), .46 - .1 * Math.sin(Math.PI * p));
+      if (s.dark > .7) {
+        sky.fillStyle = "#e8ecf6";
+        for (i = 0; i < stars.length; i++) { sky.globalAlpha = (s.dark - .7) / .3 * (.15 + .6 * stars[i][3]) * (1 - stars[i][1] / roofs * .8); sky.fillRect(stars[i][0], stars[i][1], stars[i][2], stars[i][2]); }
+        sky.globalAlpha = 1;
       }
-      p = (h - 5.4) / 13.6;                                   // up at 05:24, down at 19:00
-      if (p > 0 && p < 1) { p = arc(p); glow(p.x, p.y, r * 4.5, [255, 226, 150], .5); disc(p.x, p.y, r, s.dark > .3 ? "#ffcf6b" : "#fff0b8"); }
-      p = (mod(h - 18.6, 24)) / 12;                           // the moon takes over
-      if (p < 1) { p = arc(p); glow(p.x, p.y, r * 3.4, [255, 243, 223], .22); disc(p.x, p.y, r * .74, "#fff3df"); disc(p.x + r * .3, p.y - r * .16, r * .6, rgb(mix(s.top, s.mid, clamp(p.y / ground / .55, 0, 1)))); }
+      sky.fillStyle = sky.createPattern(grain, "repeat"); sky.fillRect(0, 0, W, H);        // keeps the gradient from banding
 
-      // clouds go round a whole number of times a day, so midnight has no jump
-      for (i = 0; i < 4; i++) {
-        var span = W + 420, cx = mod(i * span * .29 + (i % 2 ? 2 : 1) * h / 24 * span, span) - 210, cy = ground * [.2, .5, .1, .38][i], cr = r * [.5, .42, .36, .56][i];
-        ctx.fillStyle = rgb(mix([255, 255, 255], s.mid, .25 + s.dark * .55), .62 - s.dark * .3);
-        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 7); ctx.arc(cx + cr * 1.3, cy - cr * .5, cr * 1.25, 0, 7); ctx.arc(cx + cr * 2.9, cy, cr * .95, 0, 7); ctx.rect(cx, cy, cr * 2.9, cr * .97); ctx.fill();
-      }
-
-      ctx.fillStyle = rgb(mix(s.low, mix(s.top, INK, .4), .42));
-      for (i = 0; i < far.length; i++) ctx.fillRect(far[i][0], ground - far[i][1], far[i][2] + 1, far[i][1]);
-      ctx.drawImage(day, 0, 0, W, H);
-      if (s.dark > 0) { ctx.globalAlpha = s.dark; ctx.drawImage(night, 0, 0, W, H); ctx.globalAlpha = 1; }
-      for (i = 0; i < windows.length; i++) {
-        var v = windows[i], a = lit(v, h);
-        if (!a) continue;
-        ctx.globalAlpha = a; ctx.fillStyle = i % 5 ? "#ffd166" : "#ffab5e"; ctx.fillRect(v.x, v.y, v.w, v.h);
-        ctx.globalAlpha = a * .5; ctx.fillStyle = "#fff3df"; ctx.fillRect(v.x, v.y, v.w, v.h * .28);
-        ctx.globalAlpha = 1;
-      }
-
-      // pavement, road and street lamps
-      ctx.fillStyle = rgb(mix([226, 200, 168], [52, 44, 84], s.dark)); ctx.fillRect(0, ground, W, 16);
-      ctx.fillStyle = rgb(mix([92, 74, 70], [22, 19, 44], s.dark)); ctx.fillRect(0, ground + 16, W, H - ground);
-      ctx.fillStyle = rgb([255, 243, 223], .5 - s.dark * .25);
-      for (i = 0; i < W; i += 92) ctx.fillRect(i, ground + 16 + (H - ground - 16) * .52, 46, 4);
-      var on = clamp((s.dark - .38) / .14, 0, 1), step = Math.max(300, W / 4);
-      for (i = step * .32; i < W; i += step) {
-        ctx.fillStyle = "#2b1610"; ctx.fillRect(i - 2, ground - 118, 4, 124); ctx.fillRect(i - 2, ground - 118, 24, 4); ctx.fillRect(i + 12, ground - 116, 14, 6);
-        if (on) { glow(i + 19, ground - 106, 92, [255, 205, 110], .55 * on); glow(i + 19, ground + 14, 120, [255, 205, 110], .28 * on); }
-      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#16140f"; ctx.fillRect(0, box.y + box.h - 2, W, H);
+      if (!ready) return s.dark;
+      ctx.drawImage(day, box.x, box.y, box.w, box.h);
+      if (s.dark > 0) { ctx.globalAlpha = s.dark; ctx.drawImage(night, box.x, box.y, box.w, box.h); }
+      for (i = 0; i < LAMPS.length; i++) part(LAMPS[i], lit(LAMPS[i], h));
+      part(SHOP, clamp(.2 + s.dark, 0, 1)); part([0, 1, .885, 1], clamp(s.dark * 1.3 - .2, 0, 1));                 // the shop, the wet road
+      ctx.globalAlpha = 1;
       return s.dark;
     }
-    return { resize: resize, draw: draw };
+    function part(v, a) {
+      if (a <= 0) return;
+      var lw = lamps.width, lh = lamps.height, sx = Math.round(v[0] * lw), sy = Math.round(v[2] * lh), sw = Math.round(v[1] * lw) - sx, sh = Math.round(v[3] * lh) - sy;
+      ctx.globalAlpha = a; ctx.drawImage(lamps, sx, sy, sw, sh, box.x + sx / lw * box.w, box.y + sy / lh * box.h, sw / lw * box.w, sh / lh * box.h);
+    }
+    return { resize: resize, draw: draw, load: function () { ready = photo.naturalWidth > 0; if (ready && box) grade(); } };
   }
-
-  var SCOOTER = '<svg viewBox="0 0 150 116" aria-hidden="true">' +
-    '<circle cx="34" cy="96" r="17" fill="#2b1610"/><circle cx="34" cy="96" r="7" fill="#fff3df"/><circle cx="122" cy="96" r="17" fill="#2b1610"/><circle cx="122" cy="96" r="7" fill="#fff3df"/>' +
-    '<path d="M12 84c2-20 18-28 36-26l10 22h26l14-44h12l12 44c4 2 6 5 8 10l-16-2-16 6H54c-2-14-20-20-32-10z" fill="#d7261e"/><path d="M94 38l-6-12h16" fill="none" stroke="#2b1610" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M46 60c-2-20 4-34 16-36 10 0 14 8 14 16l16-4 2 7-24 9 4 12 14 4 4 20H76l-4-14-18-4z" fill="#fff3df" stroke="#2b1610" stroke-width="2.5" stroke-linejoin="round"/><circle cx="70" cy="15" r="13" fill="#f2b705"/><path d="M72 13h13v6H72z" fill="#2b1610"/>' +
-    '<rect x="4" y="22" width="40" height="36" rx="4" fill="#f2b705"/><path d="M4 34h40" stroke="#2b1610" stroke-width="3"/><circle cx="126" cy="66" r="6" fill="#fff3df"/></svg>';
 
   var food = {
     id: "food", label: "Food",
     concept: "Round the clock: fling through the day and the street follows; the brackets close on your delivery slot",
     business: "Patty Club — smash-burger delivery",
     html:
-      '<div class="rc" data-rc data-light="day">' +
-        '<canvas class="rc-street" data-street aria-hidden="true"></canvas>' +
+      '<div class="rc" data-rc>' +
+        '<canvas class="rc-sky" data-sky aria-hidden="true"></canvas>' +
         '<header class="rc-head"><span class="rc-logo">Patty Club</span><h1>Pick an hour. We’re up.</h1></header>' +
-        '<div class="rc-board" data-board></div>' +
-        '<section class="rc-shop" aria-label="From the kitchen">' +
-          '<div class="rc-sign" aria-hidden="true"><b>Patty Club</b><i>24h</i></div><div class="rc-awning" aria-hidden="true"></div>' +
-          '<div class="rc-front"><div class="rc-window" data-window></div>' +
-            '<div class="rc-chalk"><h2 data-dish></h2><p data-line></p><b data-price></b></div></div>' +
-          '<div class="rc-dusk" data-dusk aria-hidden="true"></div>' +
-        '</section>' +
-        '<div class="rc-bike" data-bike>' + SCOOTER + '</div>' +
         '<div class="rc-clock"><span class="rc-seal" aria-hidden="true"></span><span class="rc-probe" data-probe aria-hidden="true">00:00</span>' +
           '<div class="rc-strip" data-strip role="slider" tabindex="0" aria-label="Delivery time" aria-valuemin="0" aria-valuemax="47"></div></div>' +
-        '<div class="rc-pick" data-pick>' +
-          '<button type="button" class="rc-step" data-step="-1" aria-label="Earlier slot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6 10l6.5 6"/></svg></button>' +
-          '<button type="button" class="rc-book" data-book>Book <span data-time></span></button>' +
-          '<button type="button" class="rc-step" data-step="1" aria-label="Later slot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 14 10l-6.5 6"/></svg></button>' +
+        '<canvas class="rc-street" data-street aria-hidden="true"></canvas>' +
+        '<div class="rc-bike" data-bike><i class="rc-beam" data-beam></i><img src="assets/scooter-side.webp" alt="" width="474" height="423" draggable="false"></div>' +
+        '<div class="rc-cards">' +
+          '<section class="rc-card rc-kitchen" aria-label="From the kitchen">' +
+            '<div class="rc-window" data-window></div>' +
+            '<div class="rc-dish"><h2 data-dish></h2><p data-line></p><b data-price></b></div>' +
+          '</section>' +
+          '<div class="rc-card rc-order">' +
+            '<div class="rc-board" data-board></div>' +
+            '<div class="rc-pick" data-pick>' +
+              '<button type="button" class="rc-step" data-step="-1" aria-label="Earlier slot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6 10l6.5 6"/></svg></button>' +
+              '<button type="button" class="rc-book" data-book>Book <span data-time></span></button>' +
+              '<button type="button" class="rc-step" data-step="1" aria-label="Later slot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 14 10l-6.5 6"/></svg></button>' +
+            '</div>' +
+            '<section class="rc-done" data-done hidden><h2 tabindex="-1" data-done-title></h2><p data-done-line></p>' +
+              '<button type="button" data-change>Change the time</button></section>' +
+          '</div>' +
         '</div>' +
-        '<section class="rc-done" data-done hidden><h2 tabindex="-1" data-done-title></h2><p data-done-line></p>' +
-          '<button type="button" data-change>Change the time</button></section>' +
         '<p class="rc-sr" role="status" data-status></p>' +
       '</div>',
     start: function (host) {
       function q(s) { return host.querySelector(s); }
-      var root = q("[data-rc]"), strip = q("[data-strip]"), probe = q("[data-probe]"), pick = q("[data-pick]"), done = q("[data-done]"), bike = q("[data-bike]"), dusk = q("[data-dusk]");
-      var reduced = isReduced(), sc = scope(), street = Street(q("[data-street]")), G = {};
+      var root = q("[data-rc]"), strip = q("[data-strip]"), probe = q("[data-probe]"), pick = q("[data-pick]"), done = q("[data-done]"), bike = q("[data-bike]"), beam = q("[data-beam]");
+      var photo = new Image(); photo.src = "assets/street.webp";
+      var reduced = isReduced(), sc = scope(), street = Street(q("[data-sky]"), q("[data-street]"), photo), G = {}, gone = false;
       var slot = 0, dish = null, hour = -1, booked = false, api = null, activeEl = null;
 
       var shots = KITCHEN.map(function (k) {
@@ -286,24 +281,24 @@
 
       /* ---------- layout: read on load, resize and fonts-ready ---------- */
       function fit() {
-        var f = parseFloat(getComputedStyle(probe).fontSize), box = strip.getBoundingClientRect(), shop = q(".rc-shop").getBoundingClientRect(), top = root.getBoundingClientRect().top;
+        var f = parseFloat(getComputedStyle(probe).fontSize), base = parseFloat(getComputedStyle(root).paddingBottom);
         G.f = f; G.text = probe.offsetWidth;
         root.style.setProperty("--rc-text", G.text + "px");
-        street.resize(root.clientWidth, root.clientHeight, Math.round(shop.bottom - top), Math.min(shop.top - top, box.bottom - top + f * .2));
+        street.resize(root.clientWidth, root.clientHeight, base);
         hour = -1;
       }
       fit();
       sc.on(global, "resize", fit);                          // before the engine's own, which reads G
       if (document.fonts) document.fonts.ready.then(function () { if (api) { fit(); api.refresh(); } });
+      // the street comes up once its photo is in, not in pieces
+      photo.decode().catch(function () {}).then(function () { if (gone) return; street.load(); var h = hour; hour = -1; if (h >= 0) paint(h); root.classList.add("is-lit"); });
 
       /* ---------- the hour in the brackets drives everything else ---------- */
       function paint(h) {
         if (Math.abs(h - hour) < .003) return;
         hour = h;
         var dark = street.draw(h);
-        dusk.style.opacity = (dark * .5).toFixed(3);
-        var light = dark > .3 ? "night" : "day";
-        if (root.dataset.light !== light) root.dataset.light = light;
+        beam.style.opacity = clamp(dark * 1.4 - .3, 0, 1).toFixed(3);
       }
       function kitchenAt(h) {
         var k = KITCHEN[KITCHEN.length - 1];                 // before the first entry it is still last night
@@ -335,10 +330,9 @@
         skip: function (item, i) { return !!FULL[i]; },
         size: function () { return [G.text + G.f * .62, G.f * 1.4]; },
         render: function (item, i, el) {
-          var night = i < 13 || i > 33;
           el.classList.add("rc-slot");
           if (FULL[i]) el.classList.add("is-full");
-          el.innerHTML = '<span class="rc-num ' + (night ? "is-late" : "is-day") + '">' + item.title + '</span>' + (FULL[i] ? '<em>Full</em>' : '<small>' + money(feeOf(i)) + ' delivery</small>');
+          el.innerHTML = '<span class="rc-num">' + item.title + '</span>' + (FULL[i] ? '<em>Full</em>' : '');
           return el.firstChild;
         },
         onActive: onActive,
@@ -351,7 +345,7 @@
         b.insertAdjacentHTML("beforeend", "<span>" + (FULL[i] ? "Full" : money(feeOf(i))) + "</span>");
       });
       mouseOnly(board);
-      if (!reduced) sc.later(function () { api.go(37); }, 700);           // the first thing you see: the sun going down to 18:30
+      if (!reduced) { arrive(); sc.later(function () { api.go(37); }, 700); }           // the first thing you see: the lamps coming on, 18:30
 
       /* ---------- booking: the brackets close on the time ---------- */
       function book() {
@@ -365,7 +359,7 @@
         strip.tabIndex = -1; strip.setAttribute("aria-disabled", "true");
         pick.hidden = true; done.hidden = false;
         q("[data-done-title]").focus({ preventScroll: true });
-        ride([{ transform: "none" }, { transform: "translateX(-14px) rotate(-3deg)", offset: .16 }, { transform: "translateX(110vw)" }], "cubic-bezier(.5,0,.8,.6)");
+        ride([{ transform: "none" }, { transform: "translateX(110vw)" }], "cubic-bezier(.55,0,.85,.55)", 2200);
       }
       function change() {
         booked = false;
@@ -374,11 +368,12 @@
         strip.tabIndex = 0; strip.removeAttribute("aria-disabled");
         done.hidden = true; pick.hidden = false;
         q("[data-book]").focus({ preventScroll: true });
-        ride([{ transform: "translateX(-110vw)" }, { transform: "none" }], "cubic-bezier(.2,.7,.3,1)");
+        arrive();
       }
-      function ride(frames, easing) {
+      function arrive() { ride([{ transform: "translateX(-110vw)" }, { transform: "none" }], "cubic-bezier(.15,.55,.3,1)", 2600); }
+      function ride(frames, easing, ms) {
         bike.getAnimations().forEach(function (a) { a.cancel(); });
-        if (!reduced) bike.animate(frames, { duration: 1900, easing: easing, fill: "forwards" });
+        if (!reduced) bike.animate(frames, { duration: ms, easing: easing, fill: "forwards" });
       }
 
       sc.on(pick, "click", function (e) {
@@ -394,7 +389,7 @@
         if (b) q("[data-status]").textContent = "That slot is full. Moving to the next free one.";
       });
 
-      return function () { var a = api; api = null; sc.end(); a.destroy(); };
+      return function () { var a = api; gone = true; api = null; sc.end(); a.destroy(); };
     }
   };
 

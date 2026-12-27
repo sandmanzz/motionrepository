@@ -1,37 +1,56 @@
 /* Card Helix — concept variant layouts (demo only). Same helix, new forms. */
 
+body:not([data-variant="original"]) .ch__canvas { opacity: 0; transition: opacity .6s ease; }
+body:not([data-variant="original"]) .ch--ready .ch__canvas { opacity: 1; }
+
 /* ================= FOOD — pick your smash ================= */
-body[data-variant="food"] .demo { grid-template-columns: 1fr; justify-items: center; position: relative; overflow: hidden; }
+body[data-variant="food"] .demo { grid-template-columns: 1fr; justify-items: center; position: relative; padding: 0; overflow: hidden; }
 body[data-variant="food"] .demo-left, body[data-variant="food"] .demo-stats { display: none; }
-body[data-variant="food"] .demo-helix { width: 100%; height: 100vh; position: relative; z-index: 1; cursor: grab; }
+body[data-variant="food"] .demo-helix { width: 100%; height: 100vh; height: 100svh; position: relative; z-index: 1; cursor: grab; }
+body[data-variant="food"] .demo-helix.is-dragging { cursor: grabbing; }
 body[data-variant="food"] .demo-extra { position: absolute; inset: 0; pointer-events: none; }
-.chf-name { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; z-index: 0;
-  font: 400 clamp(120px, 20vw, 340px)/0.8 "Archivo Black", sans-serif; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 2px rgba(255, 243, 223, .55); }
-.chf-bag { position: absolute; right: 5vw; top: 28px; z-index: 2; padding: 10px 16px; border: 2px solid #fff3df; border-radius: 999px; color: #fff3df; font: 700 14px "Space Mono", monospace; text-transform: uppercase; }
-.chf-bag b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-left: 8px; border-radius: 50%; background: #f2b705; color: #2b1610; }
-.chf-bag.is-bump b { animation: chf-bump .4s cubic-bezier(.3, 1.8, .5, 1); }
-@keyframes chf-bump { 40% { transform: scale(1.5); } }
-.chf-bar { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 22px; border-radius: 999px; background: #fff3df; color: #2b1610; pointer-events: auto; font-family: "Space Mono", monospace; }
-.chf-hint { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8a5a3c; }
-.chf-bar b { font: 400 26px "Archivo Black", sans-serif; }
-.chf-bar button { border: 0; border-radius: 999px; padding: 14px 22px; background: #2b1610; color: #fff3df; font: 700 14px "Space Mono", monospace; text-transform: uppercase; cursor: pointer; }
-.chf-bar button:active { transform: scale(.96); }
+/* the chosen burger, set in the free corner under the left-hand card: short and long names share, one width */
+.chf-name { position: absolute; left: 40px; bottom: 84px; z-index: 2; white-space: nowrap; color: #fff3df;
+  font: 400 min(15vh, calc((50vw - 20.6vh - 64px) / (var(--n, 7) * .64)))/.9 "Archivo Black", sans-serif; letter-spacing: -.05em; }
+.chf-bag { position: absolute; right: 40px; top: 32px; z-index: 2; display: flex; align-items: center; gap: 12px; color: #fff3df; font: 400 14px "Space Mono", monospace; }
+.chf-bag b { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: #fff3df; color: #2b1610; font: 400 14px "Archivo Black", sans-serif; }
+.chf-bag.is-bump b { animation: chf-bump .35s ease-out; }
+@keyframes chf-bump { 40% { transform: scale(1.2); } }
+.chf-hint { position: absolute; left: 40px; bottom: 48px; z-index: 2; color: #ffe1cf; font: 400 14px "Space Mono", monospace; }
+.chf-add { position: absolute; right: 40px; bottom: 32px; z-index: 2; display: flex; gap: 16px; border: 0; border-radius: 999px; padding: 19px 26px; background: #fff3df; color: #2b1610; pointer-events: auto; font: 400 15px/1 "Archivo Black", sans-serif; cursor: pointer; transition: background .2s; }
+.chf-add b { font-weight: 400; color: #d7261e; }
+.chf-add:hover { background: #fff; }
+.chf-add:active { transform: scale(.97); }
 
 /* ================= FASHION — one coat, four owners (scroll-driven) ================= */
 body[data-variant="fashion"] .demo { display: block; height: 420vh; padding: 0; }
 body[data-variant="fashion"] .demo-left, body[data-variant="fashion"] .demo-stats { display: none; }
-body[data-variant="fashion"] .demo-extra { position: sticky; top: 0; height: 100vh; width: 46vw; display: flex; align-items: center; padding-left: 6vw; box-sizing: border-box; }
-body[data-variant="fashion"] .demo-helix { position: sticky; top: 0; height: 100vh; width: 54vw; margin: -100vh 0 0 46vw; }
-.chk-story { max-width: 520px; }
-.chk-kicker { font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #6f675c; }
-.chk-story h2 { margin: .2em 0 .25em; font: italic 400 clamp(48px, 5.6vw, 96px)/.95 "Instrument Serif", serif; }
-.chk-story p { margin: 0; min-height: 5.6em; font: 400 16px/1.7 "IBM Plex Mono", monospace; color: #3d3833; }
-.chk-steps { display: flex; gap: 8px; margin: 28px 0; padding: 0; list-style: none; }
-.chk-steps li { flex: 1; height: 4px; background: rgba(31, 29, 27, .15); transition: background .4s; }
+body[data-variant="fashion"] .demo-extra { position: sticky; top: 0; z-index: 2; height: 100vh; width: 42vw; display: flex; align-items: center; padding-left: 6vw; box-sizing: border-box; }
+body[data-variant="fashion"] .demo-helix { position: sticky; top: 0; height: 100vh; width: 58vw; margin: -100vh 0 0 42vw; }
+body[data-variant="fashion"] .ch { touch-action: auto; cursor: default; }   /* scroll drives it: a finger on the cards must scroll the page */
+.chk-story { max-width: min(480px, 34vw); }
+.chk-kicker { font: 400 13px "IBM Plex Mono", monospace; color: #6f675c; }
+.chk-story h2 { margin: .25em 0 .3em; font: italic 400 clamp(44px, 5.2vw, 92px)/.95 "Instrument Serif", serif; letter-spacing: -.015em; }
+.chk-story p { margin: 0; min-height: 6.4em; font: 400 15px/1.6 "IBM Plex Mono", monospace; color: #3d3833; }
+.chk-steps { display: flex; gap: 6px; margin: 24px 0 32px; padding: 0; list-style: none; }
+.chk-steps li { flex: 1; height: 2px; background: rgba(31, 29, 27, .18); transition: background .4s; }
 .chk-steps li.is-done { background: #b5532f; }
-.chk-cta { display: inline-block; padding: 15px 22px; background: #1f1d1b; color: #ece6da; text-decoration: none; font: 500 14px "IBM Plex Mono", monospace; }
+.chk-cta { display: inline-block; padding: 17px 24px; background: #1f1d1b; color: #ece6da; text-decoration: none; font: 500 14px/1 "IBM Plex Mono", monospace; }
+.chk-cta:hover { background: #b5532f; }
 
 @media (max-width: 1100px) {
-  body[data-variant="fashion"] .demo-extra { width: 100%; height: auto; position: relative; padding: 60px 6vw 0; }
-  body[data-variant="fashion"] .demo-helix { width: 100%; margin: 0; }
+  body[data-variant="fashion"] { --chk-top: 296px; }
+  body[data-variant="fashion"] .demo-extra { width: 100%; height: var(--chk-top); padding: 0 20px; background: #ece6da; }
+  body[data-variant="fashion"] .chk-story { max-width: 560px; }
+  body[data-variant="fashion"] .demo-helix { top: var(--chk-top); width: 100%; height: calc(100vh - var(--chk-top) - 56px); height: calc(100svh - var(--chk-top) - 56px); margin: 0; }
+  .chk-story h2 { font-size: 40px; }
+  .chk-story p { min-height: 4.8em; font-size: 14px; }
+  .chk-steps { margin: 14px 0 18px; }
+  .chk-cta { padding: 14px 18px; }
+}
+@media (max-width: 767px) {
+  .chf-hint { left: 20px; top: 36px; bottom: auto; font-size: 13px; }
+  .chf-bag { right: 20px; top: 28px; }
+  .chf-name { left: 20px; bottom: 104px; font-size: 30px; line-height: 1; }
+  .chf-add { right: 20px; bottom: 92px; }
 }

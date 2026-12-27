@@ -1,34 +1,60 @@
 /* Ink Logo — concept variant forms (demo only). The fluid, the flood and the loop are unchanged;
- * the ink now lives on an OBJECT inside the screen instead of being the screen itself. */
+ * the ink now lives on an OBJECT inside the screen instead of being the screen itself.
+ * The object is a photo (.ink-screen::before, its shadow is part of the picture). The canvas lies exactly over it,
+ * is cut to its outline by a small mask and multiplied into it, so creases and weave show through the ink. */
+[data-variant="food"] .ink-screen, [data-variant="fashion"] .ink-screen { background: var(--set) 50% 50% / cover var(--ground) !important; }     /* the same table and wall in every theme */
+[data-variant="food"] .ink-screen::before, [data-variant="fashion"] .ink-screen::before { content: ""; position: absolute; inset: 0; background-repeat: no-repeat; }
+[data-variant="food"] .ink-canvas, [data-variant="fashion"] .ink-canvas { inset: auto; mix-blend-mode: multiply; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+[data-variant="food"] .ink-hero.is-flooded .ink-canvas, [data-variant="fashion"] .ink-hero.is-flooded .ink-canvas { visibility: visible; }
+[data-variant="food"] .ink-meta, [data-variant="fashion"] .ink-meta { font-size: 14px; letter-spacing: 0; text-transform: none; }
+[data-variant="food"] .ink-meta--top, [data-variant="fashion"] .ink-meta--top { top: 32px; left: clamp(20px, 3.4vw, 64px); }
+[data-variant="food"] .ink-meta--bottom, [data-variant="fashion"] .ink-meta--bottom { bottom: 36px; right: clamp(20px, 3.4vw, 64px); }
 
-/* ================= FOOD — the takeaway bag ================= */
-[data-variant="food"] .ink-screen { background: linear-gradient(#f3e3c8 0 78%, #c9a57a 78%) !important; }
-[data-variant="food"] .ink-screen::before { /* the bag */
-  content: ""; position: absolute; left: 50%; top: 12vh; width: min(46vh, 42vw); height: 70vh; transform: translateX(-50%);
-  background: linear-gradient(90deg, #c08a4c, #d8a768 12%, #d8a768 88%, #b07a40); border-radius: 4px 4px 10px 10px;
-  box-shadow: 0 30px 60px rgba(80, 40, 10, .35); }
-[data-variant="food"] .ink-screen::after { /* folded top + handle */
-  content: ""; position: absolute; left: 50%; top: 7vh; width: min(46vh, 42vw); height: 8vh; transform: translateX(-50%);
-  background: linear-gradient(#a87038, #c08a4c); clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%); }
-[data-variant="food"] .ink-canvas { inset: auto; left: 50%; top: 18vh; width: min(40vh, 36vw); height: 58vh; transform: translateX(-50%); mix-blend-mode: multiply; z-index: 1; }
-[data-variant="food"] .ink-hero.is-flooded .ink-canvas { visibility: visible; }
-[data-variant="food"] .ink-hero.is-flooded .ink-screen { background: linear-gradient(#f3e3c8 0 78%, #c9a57a 78%) !important; }
-[data-variant="food"] .ink-meta { color: #2b1610; z-index: 2; }
-[data-variant="food"] .ink-phrase { z-index: 2; color: #fff3df; }
-[data-variant="food"] .ink-phrase p { font-size: clamp(32px, 4.6vw, 70px) !important; }
+/* the section after the flood: one large photo beside the words */
+[data-variant="food"] .demo-content, [data-variant="fashion"] .demo-content { box-sizing: border-box; min-height: 100vh; align-content: center; padding: 12vh 50vw 16vh 8vw; background-repeat: no-repeat; }
+[data-variant="food"] .demo-content p, [data-variant="fashion"] .demo-content p { opacity: .86; }
+[data-variant="food"] .demo-foot, [data-variant="fashion"] .demo-foot { font-size: 14px; letter-spacing: 0; text-transform: none; }
 
-/* ================= FASHION — the cloth over the dye vat ================= */
-[data-variant="fashion"] .ink-screen { background: radial-gradient(70vw 50vh at 50% 100%, #c9bfae, #e4dccd 70%) !important; }
-[data-variant="fashion"] .ink-screen::before { /* the rail */
-  content: ""; position: absolute; left: 22vw; right: 22vw; top: 8vh; height: 8px; border-radius: 4px; background: #8a6a4a; box-shadow: 0 3px 0 rgba(0, 0, 0, .15); }
-[data-variant="fashion"] .ink-screen::after { /* the vat */
-  content: ""; position: absolute; left: 50%; bottom: -14vh; width: min(70vh, 60vw); height: 26vh; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(#1f2a44 40%, #141c30 70%); box-shadow: 0 -6px 0 #6b4f36, inset 0 10px 30px rgba(0, 0, 0, .5); }
-[data-variant="fashion"] .ink-canvas { inset: auto; left: 50%; top: calc(8vh + 8px); width: min(44vh, 40vw); height: 72vh; transform: translateX(-50%); z-index: 1;
-  clip-path: polygon(0 0, 100% 0, 100% 96%, 92% 100%, 84% 96%, 76% 100%, 68% 96%, 60% 100%, 52% 96%, 44% 100%, 36% 96%, 28% 100%, 20% 96%, 12% 100%, 4% 96%, 0 100%);
-  box-shadow: 0 20px 40px rgba(31, 29, 27, .25); }
-[data-variant="fashion"] .ink-hero.is-flooded .ink-canvas { visibility: visible; }
-[data-variant="fashion"] .ink-hero.is-flooded .ink-screen { background: radial-gradient(70vw 50vh at 50% 100%, #c9bfae, #e4dccd 70%) !important; }
-[data-variant="fashion"] .ink-meta { color: #1f1d1b; z-index: 2; }
-[data-variant="fashion"] .ink-phrase { z-index: 2; color: #e4dccd; }
-[data-variant="fashion"] .ink-phrase p { font-size: clamp(32px, 4.4vw, 68px) !important; }
+/* ================= FOOD — the takeaway bag, seen from above on a walnut table ================= */
+[data-variant="food"] { --ground: #2b1610; --set: radial-gradient(70% 90% at 28% 18%, rgba(255, 214, 160, .2), rgba(255, 214, 160, 0) 70%), url("assets/table.webp");
+  --w: min(84vh, 60vw); --h: calc(var(--w) * 1.073); --x: calc(50% - var(--w) / 2); --y: calc(50vh - var(--h) / 2); }
+[data-variant="food"] .ink-screen::before { inset: auto; left: calc(var(--x) - var(--w) * .11); top: calc(var(--y) - var(--w) * .07); width: calc(var(--w) * 1.3); height: calc(var(--w) * 1.31); background-image: url("assets/bag.webp"); background-size: 100% 100%; }
+[data-variant="food"] .ink-canvas { left: var(--x); top: var(--y); width: var(--w); height: var(--h); -webkit-mask-image: url("assets/bag-mask.webp"); mask-image: url("assets/bag-mask.webp"); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+[data-variant="food"] .ink-meta { color: #fff3df; }
+[data-variant="food"] .ink-phrase { color: #fff3df; padding-top: calc(var(--h) * .12); }
+[data-variant="food"] .ink-phrase p { font-size: calc(var(--w) * .115); }
+[data-variant="food"] .demo-content { background-image: url("assets/burger-double.webp"); background-size: min(46vw, 599px) auto; background-position: right 5vw center; }
+
+/* ================= FASHION — the linen panel and the tub of indigo ================= */
+/* --w: width of the cloth, --dip: where it meets the dye. Both photos are placed from that point. */
+[data-variant="fashion"] { --ground: #d9cfbe; --set: radial-gradient(75% 95% at 24% 12%, #f1eadd, rgba(241, 234, 221, 0) 72%), linear-gradient(#ddd4c4 55%, #c4b7a2);
+  --w: min(53vh, 34vw); --x: calc(50% - var(--w) / 2); --dip: 66vh; }
+/* two photos in one layer: the cloth comes in from above the screen and stands in the dye, behind the front rim */
+[data-variant="fashion"] .ink-screen::before { background-image: url("assets/cloth.webp"), url("assets/vat.webp"); background-size: calc(var(--w) * 1.325) auto, calc(var(--w) * 2.675) auto;
+  background-position: calc(50vw - var(--w) * .6625) calc(var(--dip) - var(--w) * 2.4), calc(50vw - var(--w) * 1.3333) calc(var(--dip) - var(--w) * .7); }
+[data-variant="fashion"] .ink-canvas { left: var(--x); top: 0; width: var(--w); height: calc(var(--dip) + var(--w) * .075); -webkit-mask-image: url("assets/cloth-relief.webp"); mask-image: url("assets/cloth-relief.webp"); -webkit-mask-size: 100% auto; mask-size: 100% auto; -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+[data-variant="fashion"] .ink-meta { color: #1f1d1b; }
+[data-variant="fashion"] .ink-phrase { color: #f1eadd; bottom: auto; height: calc(var(--dip) - var(--w) * .1); }
+[data-variant="fashion"] .ink-phrase p { font-size: calc(var(--w) * .2); }
+[data-variant="fashion"] .demo-content { background-image: url("assets/jacket-indigo.webp"); background-size: auto min(82vh, 690px); background-position: right 10vw center; }
+
+/* no WebGL2: the mark is plain type on the same object */
+[data-variant="food"] .ink-noGL .ink-screen::after, [data-variant="fashion"] .ink-noGL .ink-screen::after { inset: 0 calc(50% - var(--w) / 2) auto; text-align: center; mix-blend-mode: multiply; }
+[data-variant="food"] .ink-noGL .ink-screen::after { height: 112vh; font: 400 calc(var(--w) * .17)/.9 var(--ink-font); text-transform: uppercase; color: #ee2a1f; padding: 0 calc(var(--w) * .2); box-sizing: border-box; }
+[data-variant="fashion"] .ink-noGL .ink-screen::after { height: calc(var(--dip) * .95); font: italic 400 calc(var(--w) * .6)/1 var(--ink-font); color: #22357a; }
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  [data-variant="food"] { --w: min(84vh, 52vw); }
+  [data-variant="food"] .ink-meta--bottom, [data-variant="fashion"] .ink-meta--bottom { top: 32px; bottom: auto; }      /* the object is too wide for a line beside its foot */
+}
+@media (max-width: 767px) {
+  [data-variant="food"] { --w: min(104vw, 74vh); --y: calc(46vh - var(--h) / 2); }
+  [data-variant="fashion"] { --w: min(54vw, 40vh); --dip: min(56vh, var(--w) * 2.36); }
+  [data-variant="food"] .ink-meta--bottom { bottom: 104px; right: 0; left: 0; text-align: center; }
+  [data-variant="fashion"] .ink-meta { top: 20px; bottom: auto; width: 19vw; font-size: 12px; line-height: 1.35; }      /* either side of the cloth */
+  [data-variant="fashion"] .ink-meta--top { left: 14px; }
+  [data-variant="fashion"] .ink-meta--bottom { right: 14px; text-align: right; }
+  [data-variant="food"] .demo-content, [data-variant="fashion"] .demo-content { padding: 12vh 8vw 58vh; align-content: start; min-height: 0; }
+  [data-variant="food"] .demo-content { background-size: 84vw auto; background-position: center bottom 8vh; }
+  [data-variant="fashion"] .demo-content { background-size: auto 48vh; background-position: center bottom 5vh; }
+}

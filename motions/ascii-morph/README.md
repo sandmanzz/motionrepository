@@ -9,7 +9,7 @@ Source: [aino.agency](https://aino.agency/) (engine read from their bundle; cont
 1. **Grid.** The field is a plain `<pre>`. Columns = `round(width / ch)`, rows = `round(height / line-height)`. The cell aspect (`lineH / chW`, about 2) is read back from the font.
 2. **Rasterise.** The source (image, canvas, draw function or `{ text }`) is drawn on a white canvas in "square pixel" space, then downsampled to cols × rows. Luminance picks a character from the ramp:
    `$MBNQØW@&R8GD6S9ÖOH#ÉE5UK0ÄÅA2XP34ZC%VIF17YTJL[]?}{()<>|=+\/^!";*_:~,'-.·` plus a space.
-   Dark gives a dense glyph, white an empty cell. Photos are auto-levelled first (4th–96th percentile, γ .75); without that they become a solid wall of dense glyphs.
+   Dark gives a dense glyph, white an empty cell. A cut-out photo as `{ photo: img, invert, gamma, floor }` uses only its opaque cells: transparent parts stay empty, and `invert` makes bright parts dense, for light glyphs on a dark screen. Photos are auto-levelled first (4th–96th percentile, γ .75); without that they become a solid wall of dense glyphs.
 3. **Particles.** Every non-empty cell is a particle `{ x, y, v }`, where x and y are normalised and v is the ramp index.
 4. **Morph (1700 ms).** Each particle takes the nearest free target with the same glyph, using a grid pool, otherwise the nearest of any glyph.
    - Spare targets are born as blanks next to the nearest particle and grow in.
@@ -56,8 +56,10 @@ Same engine, different garment:
 | Variant | Form | What the effect means |
 | --- | --- | --- |
 | `original`, Kerf studio | Full-width hero field + 3 work cards | Shapes cycle on their own; click shatters; cards decode into photos |
-| `food`, Patty Club | Menu on the left, a kitchen display screen on the right | You pick an item and the screen redraws it in glyphs. **Order it** drops the item into a pile, the pile rebuilds into your ticket number, then into READY |
-| `fashion`, Second Seam | Sticky scroll story, chapters left, a fabric panel right | Scroll walks one shirt through its life: spool → sewn (dashed seams) → worn (faded stripes) → torn (a hole) → mended (a stitched patch). The last chapter decodes the glyphs into a real photo of it being worn |
+| `food`, Patty Club | Menu on the left, a kitchen display screen on the right | You pick an item and the screen redraws it in glyphs. **Order it** drops the item into a pile, the pile rebuilds into your ticket number, then into READY, then into the served item as a real photo |
+| `fashion`, Second Seam | Sticky scroll story, chapters left, a fabric panel right | Scroll walks one shirt through its life: spool → sewn → worn (faded) → torn (a frayed hole) → mended (a stitched patch). The last chapter decodes the glyphs into a real photo of it being worn |
+
+All pictures in the demos are photos (`assets/`), loaded with `decode()` before the field mounts. Once the characters have landed, the same photo is laid over them with `mix-blend-mode: multiply`, so light characters on the dark screens take its real colours; it fades out before the next morph. That overlay is demo code (`colour()` in `variants.js`), not part of the engine.
 
 ## Notes
 

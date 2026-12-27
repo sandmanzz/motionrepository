@@ -35,28 +35,10 @@
   var startVariant = new URLSearchParams(location.search).get("v");
   iframe.src = folder + "index.html" + (startVariant ? "?v=" + encodeURIComponent(startVariant) : "");
   iframe.title = m.title + " demo";
+  // The frame is always one screen high and the demo scrolls inside it. Never size it to the demo: a demo that uses
+  // vh would grow with its own frame, which makes the frame grow again, without end.
   frame.appendChild(iframe);
   root.appendChild(frame);
-
-  // Scroll/sticky-based motions (registry: frame: "viewport") need a real viewport inside the iframe:
-  // the frame is screen-height and the demo scrolls inside it. Otherwise 100vh inside the iframe keeps growing endlessly.
-  if (m.frame === "viewport") {
-    frame.classList.add("viewer__frame--viewport");
-  } else {
-    iframe.addEventListener("load", function () {
-      fit();
-      try { new ResizeObserver(fit).observe(iframe.contentDocument.body); } catch (e) {}
-    });
-  }
-
-  // Match the frame height to the demo height so there is no scroll inside a scroll.
-  // On file:// access to the iframe document is blocked -> the default CSS height is kept.
-  function fit() {
-    try {
-      var h = iframe.contentDocument.documentElement.scrollHeight;
-      if (h > 0) frame.style.height = h + "px";
-    } catch (e) { /* cross-origin (file://) */ }
-  }
 
   var info = el("div", "viewer__info");
 

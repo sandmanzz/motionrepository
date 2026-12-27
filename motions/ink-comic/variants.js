@@ -2,10 +2,10 @@
  * Ink Comic — concept variants. Same engine (a picture engraved live: two flat tones, hatching that follows
  * darkness, pen outlines, an 8 fps boil under 60 fps movement, hard-edged ink clouds, typed caption), new forms:
  *   original  a comic page: a wanderer in the mist, close-up panels and a caption arrive on scroll (Santioni rebuild)
- *   food      name your poison: a hot sauce label. The heat slider drives the ink itself, from calm engraving to
- *             smoke, flame and a rattling panel; then the label is pressed onto the bottle (Patty Club)
- *   fashion   paid in cloth: a credit note on an uncut sheet. Old garments go on the counter and the note is engraved
- *             for what they are worth; hold it to the light, sign it, cut it out, spend it (Second Seam)
+ *   food      name your poison: a hot sauce label. The heat slider adds chillies: the pen draws each one, then the
+ *             photo soaks in over the ink; at last the label is pressed onto a real bottle (Patty Club)
+ *   fashion   paid in cloth: a credit note on an uncut sheet. Old garments go on the counter and are printed on the
+ *             note, finer the more they are worth; hold it to the light, sign it, cut it out, spend it (Second Seam)
  *
  * window.InkComicVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
@@ -58,16 +58,15 @@
     { name: "Bad Decision", heat: "fierce", price: "£5.50", warn: ["KEEP MILK WITHIN REACH.", "TELL SOMEONE WHERE YOU ARE."] },
     { name: "Last Words",   heat: "lava",   price: "£6.00", warn: ["DO NOT TOUCH YOUR EYES.", "OR ANYONE ELSE'S."] }
   ];
-  /* the scene burns down from a sunny kitchen to a night fire */
-  var SKY = [[0, "#f2b705"], [.5, "#ee8a18"], [.8, "#98260f"], [1, "#4a120c"]];
-  var SMOKE = [[0, "#fff3df"], [.45, "#fff3df"], [.85, "#d0603a"], [1, "#8a3322"]];
+  /* the room burns down from midday to embers */
+  var ROOM = [[0, "#f4c22b"], [.5, "#ef9a1d"], [.8, "#8e2413"], [1, "#3f100b"]];
   var OPENING = .56, PRESS = 1.15, HIT = .62;                            // first heat shown; press length in s, and when it lands
 
   function sauceAt(heat) { return SAUCES[Math.min(4, Math.floor(heat * 5))]; }
 
   var food = {
     id: "food", label: "Food",
-    concept: "Hot sauce: a heat slider sets the engraving on fire, then its label is pressed on",
+    concept: "Hot sauce: a heat slider inks photographed chillies onto a label, then you press it on",
     business: "Patty Club — smash-burger delivery",
     html:
       '<section class="np" data-np>' +
@@ -91,45 +90,63 @@
     start: function (host) {
       function q(s) { return host.querySelector(s); }
       var root = q("[data-np]"), slider = q("[data-heat]"), who = q("[data-who]"), mix = q("[data-mix]"), order = q("[data-order]"), added = q("[data-added]");
-      var add = q("[data-add]"), warning = q(".np-warning"), status = q("[data-status]");
-      var reduced = isReduced(), sc = scope(), art = InkComicSauce(), api = null;
+      var add = q("[data-add]"), warning = q(".np-warning"), status = q("[data-status]"), page = document.createElement("canvas");
+      var reduced = isReduced(), sc = scope(), art = null, api = null, alive = true;
       var goal = reduced ? OPENING : 0, heat = goal, touched = reduced, shown = null, warned = 0;
-      var press = 0, pressing = false, pressed = false, shake = 0, dirty = true, tick = -1, serial = "";
-      var S = { figureCrop: art.BOTTLE, horizon: .8, colors: {}, hatch: [1, 1, 0, 1], flow: [0, 0], offset: [0, 0], figure: [0, 0, 0, 0], caption: 0 };
-      var L = S.label = { crop: art.LABEL, sky: true };
+      var press = 0, pressing = false, pressed = false, shake = 0, dirty = true, tick = -1, serial = "", printed = -1, soak = +reduced, wet = 0;
+      var S = { bare: 1, photo: 1, colors: {}, hatch: [1, 1, 0, 1], flow: [0, 0], caption: 0 };
+      var L = S.label = { line: 0 };
 
       /* ---------- layout: read once per load, resize and fonts-ready ---------- */
       var G = {};
       function fit() {
         var w = root.clientWidth, h = root.clientHeight, tall = w < 900;
         if (tall) {
-          var top = q("[data-title]").offsetTop + q("[data-title]").offsetHeight + warning.offsetHeight + 14;
-          var low = Math.min(mix.hidden ? 1e5 : mix.offsetTop, order.hidden ? 1e5 : order.offsetTop) - 12, room = low - top;
-          G.lh = Math.min(room * .92, w * .72 / art.labelAspect); G.lx = w * .42; G.ly = top + room / 2;
-          G.bh = room * 1.16; G.bx = w * .84; G.by = low + 14 - G.bh;
-          G.eh = room * 1.5; G.ex = w * .5; G.ey = low + 14 - G.eh;
+          var up = order.hidden;                                         // the panel that takes over once pressed is taller: measure it too
+          order.hidden = false; var end = order.offsetTop - 14; order.hidden = up;
+          var top = Math.max(q("[data-title]").offsetTop + q("[data-title]").offsetHeight, warning.offsetTop + warning.offsetHeight) + 14;
+          var low = mix.hidden ? end : mix.offsetTop - 16, room = low - top;
+          G.lh = Math.min(room * .96, w * .7 / art.labelAspect); G.lx = w * .41; G.ly = top + room / 2;
+          G.bh = room * 1.02; G.bx = w * .885; G.by = low - G.bh * .99;
+          G.eh = Math.min(end * 1.8, w * 2.7); G.ex = w * .5; G.ey = end - G.eh * .985;
+          G.table = low - 34;
         } else {
-          G.lh = Math.min(h * .61, w * .36); G.lx = w * .585; G.ly = h * .49;
-          G.bh = h * .9; G.bx = w * .845; G.by = h * .905 - G.bh;
-          G.eh = h * 1.06; G.ex = w * .67; G.ey = h * .935 - G.eh;
+          G.lh = Math.min(h * .7, w * .36); G.lx = w * .6; G.ly = h * .5;
+          G.bh = h * .86; G.bx = w * .895; G.by = h * .925 - G.bh;
+          G.eh = Math.min(h * 1.56, w * 1.1); G.ex = w * .715; G.ey = h * .945 - G.eh;
+          G.table = h * .8;
         }
-        S.horizon = tall ? (low - 26) / h : .84;
+        stage(w, h);
+      }
+      /* the studio: light from the upper left on a wall that rolls into a table. Laid over the room colour */
+      function stage(w, h) {
+        page.width = Math.round(w / 2); page.height = Math.round(h / 2);
+        var c = page.getContext("2d"), g;
+        c.scale(.5, .5);
+        g = c.createRadialGradient(w * .42, h * .2, 0, w * .42, h * .2, Math.max(w, h) * .75);
+        g.addColorStop(0, "rgba(255,190,110,.26)"); g.addColorStop(1, "rgba(255,190,110,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        g = c.createLinearGradient(0, G.table - h * .16, 0, h);
+        g.addColorStop(0, "rgba(43,22,16,0)"); g.addColorStop(.42, "rgba(43,22,16,.17)"); g.addColorStop(.6, "rgba(43,22,16,.08)"); g.addColorStop(1, "rgba(43,22,16,.2)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+        if (api) api.refresh("page");
       }
 
       /* ---------- the ink follows the heat ---------- */
-      function repaint(time) {
-        art.paint({ heat: heat, time: time, still: reduced, sauce: shown.name, who: who.value.trim() ? "For " + who.value.trim() : serial ? "For whoever dares" : "Your name here", number: serial, price: shown.price });
+      function repaint() {
+        printed = heat;
+        art.paint({ heat: heat, sauce: shown.name, who: who.value.trim() ? "For " + who.value.trim() : serial ? "For whoever dares" : "Your name here", number: serial, price: shown.price });
         api.refresh("image"); api.refresh("plate");
         dirty = false;
       }
       function name() {
         var next = sauceAt(goal);
-        q("[data-level]").textContent = next.name;
+        q("[data-level]").textContent = q("[data-name]").textContent = next.name;
         slider.setAttribute("aria-valuetext", next.name + ", " + next.heat);
+        root.classList.toggle("is-hot", goal > .66);
         if (next === shown) return;
+        if (shown && !reduced) wet = .3;                                 // a new recipe is inked again: pen first, then the colour
         shown = next; dirty = true;
         clearTimeout(warned);
-        warned = sc.later(function () { api.type(next.warn); sc.later(fit, 0); }, touched && !reduced ? 220 : 0);   // skip the names the slider only passes
+        warned = sc.later(function () { if (!api) return; api.type(next.warn); sc.later(fit, 0); }, touched && !reduced ? 220 : 0);   // skip the names the slider only passes
       }
 
       function scene(v) {
@@ -147,30 +164,30 @@
           if (p >= HIT && !pressed) land();
         }
         shake = reduced ? 0 : follow(shake, 0, 5, v.dt);
-        if (beat !== tick && (!reduced || dirty) || dirty) { tick = beat; repaint(v.time); }
+        if (dirty || Math.abs(heat - printed) > .002) repaint();
+        if (wet > 0) { wet -= v.dt; soak = follow(soak, 0, 16, v.dt); }
+        else soak = Math.min(1, soak + v.dt / 1.25);
+        if (pressing || reduced) soak = 1;
+        L.soak = Math.max(.001, soak * soak * (3 - 2 * soak));
 
-        var wild = reduced ? 0 : h2 * (pressed ? .25 : 1) + shake;
-        S.hatch[0] = lerp(.74, 1.5, heat); S.hatch[1] = lerp(.2, 9, h2) + shake * 8; S.hatch[2] = lerp(-.07, .15, heat); S.hatch[3] = lerp(.3, 3, heat);
+        var wild = reduced ? 0 : h2 * h2 * (pressed ? 0 : .5) + shake;
+        S.hatch[0] = lerp(.7, 1.05, heat); S.hatch[1] = lerp(.2, 5, h2) + shake * 6; S.hatch[2] = lerp(-.1, .04, heat); S.hatch[3] = lerp(.3, 2.4, heat);
         S.boil = lerp(4, 16, heat);
-        S.clouds = lerp(.88, 1, heat) + shake * .25;
-        S.flame = clamp01((heat - .42) / .58) * (1 + shake * .35);
-        if (!reduced) { S.flow[0] += v.dt * h2 * .8; S.flow[1] += v.dt * (.35 + heat * 1.5); }
-        S.offset[0] = (rnd(beat) - .5) * 4 * wild + heat * 5; S.offset[1] = heat * -4;
-        S.colors.sky = art.ramp(SKY, heat).map(unit); S.colors.cloud = art.ramp(SMOKE, heat).map(unit);
+        S.colors.paper = art.ramp(ROOM, heat).map(unit);
 
         // bottle: waits beside the label, then steps into the middle to take it
-        var go = inOut(part(p, 0, HIT)), bh = lerp(G.bh, G.eh, go), bw = bh * art.bottleAspect, jx = (rnd(beat + 9) - .5) * wild * 9;
+        var go = inOut(part(p, 0, HIT)), bh = lerp(G.bh, G.eh, go), bw = bh * art.bottleAspect, jx = (rnd(beat + 9) - .5) * shake * 7;
         var bx = lerp(G.bx, G.ex, go) + jx, by = lerp(G.by, G.ey, go) + Math.max(0, shake) * 10;
-        S.figure[0] = bx - bw / 2; S.figure[1] = by; S.figure[2] = bw; S.figure[3] = bh;
+        S.figure = art.box(bx - bw / 2, by, bw, bh);
 
         // label: lifts off, slams down, then wraps round the glass
         var lift = Math.sin(Math.PI * part(p, 0, .5)), wrap = inOut(part(p, HIT - .08, HIT + .16));
-        var lw = lerp(G.lh * art.labelAspect * (1 + lift * .1), bw * .97, go);
+        var lw = lerp(G.lh * art.labelAspect * (1 + lift * .1), bw * .996, go);
         L.w = lw; L.h = lw / art.labelAspect;
-        L.x = lerp(G.lx + (rnd(beat + 3) - .5) * wild * 16, bx, go);
-        L.y = lerp(G.ly + (rnd(beat + 5) - .5) * wild * 12, by + bh * .682, go) - lift * G.lh * .12;
-        L.rot = lerp(-.06 + (rnd(beat + 7) - .5) * wild * .13, 0, go) - lift * .1;
-        L.curve = wrap; L.sag = wrap * .05;
+        L.x = lerp(G.lx + (rnd(beat + 3) - .5) * wild * 7, bx, go);
+        L.y = lerp(G.ly + (rnd(beat + 5) - .5) * wild * 6, by + bh * .66, go) - lift * G.lh * .1;
+        L.rot = lerp((rnd(beat + 7) - .5) * wild * .035, 0, go) - lift * .05;
+        L.curve = wrap; L.sag = 0; L.shadow = .4 * (1 - part(p, HIT - .2, HIT));
         S.caption = v.time > (reduced ? 0 : .5) ? 1 : 0;
         return S;
       }
@@ -180,36 +197,39 @@
       function land() {
         pressed = true; shake = reduced ? 0 : 1; dirty = true;
         serial = "No. " + (1000 + Math.floor(rnd(who.value.length * 7 + goal * 100 + (who.value.charCodeAt(0) || 3)) * 8999));
-        q("[data-name]").textContent = shown.name;
         q("[data-number]").textContent = serial;
         q("[data-for]").textContent = who.value.trim() || "Whoever dares";
         q("[data-hot]").textContent = shown.heat;
         q("[data-price]").textContent = shown.price;
         sc.later(function () {
-          mix.hidden = true; order.hidden = false; add.hidden = false; added.hidden = true;
+          root.classList.add("is-done"); mix.hidden = true; order.hidden = false; add.hidden = false; added.hidden = true;
           status.textContent = shown.name + " is pressed and ready to order. " + serial + ", " + shown.price + ".";
           q("[data-name]").focus({ preventScroll: true });
         }, reduced ? 0 : 420);
       }
 
-      fit();
       name();
-      api = InkComic.mount(root, {
-        image: art.tone, plate: art.colour, levels: [0, 1], caption: shown.warn, scene: scene,
-        colors: { ink: "#2b1610", tan: "#d9a77a", paper: "#fff3df", sky: "#f2b705", ground: "#fff3df", flameA: "#d7261e", flameB: "#f2b705" }
+      InkComicSauce(function (a) {
+        if (!alive) return;
+        art = a; S.figureCrop = a.BOTTLE; L.crop = a.LABEL;
+        fit();
+        api = InkComic.mount(root, {
+          image: art.tone, plate: art.colour, page: page, levels: [0, 1], caption: shown.warn, scene: scene,
+          colors: { ink: "#2b1610", tan: "#d9a77a", paper: ROOM[0][1], sky: ROOM[0][1] }
+        });
+        if (!api.type) { alive = false; sc.end(); without(root, "Our labels are engraved with WebGL2, and this browser has it switched off."); return; }
+        root.classList.add("is-ready");
+        sc.on(global, "resize", fit);
+        if (document.fonts) Promise.all([document.fonts.load("400 40px 'Archivo Black'"), document.fonts.ready]).then(function () { if (alive) { fit(); dirty = true; } });
       });
-      if (!api.type) { sc.end(); return without(root, "Our labels are engraved with WebGL2, and this browser has it switched off."); }
       slider.value = Math.round(goal * 100);
-      sc.on(global, "resize", fit);
-      if (document.fonts) Promise.all([document.fonts.load("400 40px 'Archivo Black'"), document.fonts.ready]).then(function () { if (api) { fit(); dirty = true; } });
-
       sc.on(slider, "input", function () { touched = true; goal = slider.value / 100; name(); });
       sc.on(who, "input", function () { dirty = true; });
       sc.on(mix, "submit", function (e) {
         e.preventDefault();
-        if (pressing) return;
+        if (pressing || !api) return;
         touched = true; pressing = true;
-        mix.classList.add("is-busy");
+        mix.classList.add("is-busy"); root.classList.add("is-pressed");
       });
       sc.on(add, "click", function () {
         add.hidden = true; added.hidden = false;
@@ -218,13 +238,13 @@
       });
       sc.on(q("[data-again]"), "click", function () {
         press = 0; pressing = pressed = false; serial = ""; who.value = ""; dirty = true;
-        order.hidden = true; mix.hidden = false; mix.classList.remove("is-busy");
+        root.classList.remove("is-done", "is-pressed"); order.hidden = true; mix.hidden = false; mix.classList.remove("is-busy");
         status.textContent = "";
         fit();
         slider.focus({ preventScroll: true });
       });
 
-      return function () { sc.end(); api.destroy(); api = null; };
+      return function () { alive = false; sc.end(); if (api) api.destroy(); };
     }
   };
 
@@ -234,16 +254,16 @@
 
   var fashion = {
     id: "fashion", label: "Fashion",
-    concept: "Old clothes on the counter engrave a credit note; light it, sign it, cut it out",
+    concept: "Old clothes on the counter print a credit note; light it, sign it, cut it out",
     business: "Second Seam — buy, mend, resell",
     html:
       '<section class="pc" data-pc>' +
         '<div class="pc-sheet" data-sheet><canvas aria-hidden="true"></canvas></div>' +
         '<div class="pc-dark" data-dark></div>' +
         '<div class="pc-slot" data-slot>' +
-          '<div class="ic__stage pc-note" data-note><canvas class="ic__canvas" role="img" aria-label="A Second Seam credit note with an engraved portrait of a hooded wanderer"></canvas></div>' +
+          '<div class="ic__stage pc-note" data-note><canvas class="ic__canvas" role="img" aria-label="A Second Seam credit note with an engraved photograph of a wool coat"></canvas></div>' +
           '<svg class="pc-cut" data-cut aria-hidden="true"><rect/></svg>' +
-          '<svg class="pc-blades" data-blades viewBox="-30 -20 60 40" aria-hidden="true"><g><path d="M26 0L-8 -3L-14 -8"/><circle cx="-19" cy="-11" r="6.5"/></g><g><path d="M26 0L-8 3L-14 8"/><circle cx="-19" cy="11" r="6.5"/></g></svg>' +
+          '<div class="pc-blades" data-blades aria-hidden="true"><img src="assets/shears.webp" alt=""><img src="assets/shears.webp" alt=""></div>' +
         '</div>' +
         '<header class="pc-head"><span>Second Seam</span><button type="button" aria-pressed="false" data-light>Hold it to the light</button></header>' +
         '<div class="ic__caption pc-good" aria-hidden="true"></div>' +
@@ -268,7 +288,7 @@
     start: function (host) {
       function q(s) { return host.querySelector(s); }
       var root = q("[data-pc]"), slot = q("[data-slot]"), note = q("[data-note]"), dark = q("[data-dark]"), sheet = q("[data-sheet]"), counter = q("[data-counter]"), spend = q("[data-spend]");
-      var bag = q("[data-bag]"), hint = q("[data-hint]"), status = q("[data-status]"), lightBtn = q("[data-light]"), knife = q("[data-cut] rect"), blades = q("[data-blades]"), legs = blades.querySelectorAll("g");
+      var bag = q("[data-bag]"), hint = q("[data-hint]"), status = q("[data-status]"), lightBtn = q("[data-light]"), knife = q("[data-cut] rect"), blades = q("[data-blades]"), legs = blades.children;
       var btn = {}; ["sign", "snip", "auto", "rub", "back", "again"].forEach(function (k) { btn[k] = q("[data-" + k + "]"); });
       var reduced = isReduced(), sc = scope(), alive = true, api = null, art = null, page = document.createElement("canvas"), L = null, G = {};
       var step = "fill", put = [], strokes = [], total = 0, spent = [], flying = [];
@@ -276,7 +296,8 @@
       var tilt = { x: 0, y: 0, tx: 0, ty: 0 }, writing = null, auto = null, opening = 0;
       var until = new Date(); until.setFullYear(until.getFullYear() + 1);
       until = until.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-      var S = { horizon: 2, colors: {}, hatch: [1, 1, 0, 1], panel: null, flow: [0, 0] };
+      var soak = 0, wet = 0;
+      var S = { bare: 1, hatch: [.6, 0, 0, .3], screen: [3, .5] };
 
       /* ---------- layout: read once per load, resize and fonts-ready ---------- */
       function fit() {
@@ -291,28 +312,28 @@
         root.style.setProperty("--pc-glow", Math.round(G.y + nh / 2) + "px");
         q(".pc-good").style.top = G.y + nh + (small ? 12 : 18) + "px";
         page.width = Math.round(nw * G.k); page.height = Math.round(nh * G.k);
-        InkComicNote.sheet(sheet.firstChild, w, h, G.x, G.y, L, G.k);
+        InkComicNote.sheet(sheet.firstChild, w, h, G.x, G.y, L, G.k, art);
         var m = G.gap / 2;
         [["x", -m], ["y", -m], ["width", nw + m * 2], ["height", nh + m * 2]].forEach(function (a) { knife.setAttribute(a[0], a[1]); });
         G.around = 2 * (nw + nh + m * 4);
         knife.style.strokeDasharray = G.around; knife.style.strokeDashoffset = G.around * (1 - cut);
-        S.label = Object.assign({ rot: -.04, sky: true, t: 0 }, L.vignette);
+        S.label = Object.assign({ line: 0, bare: true, t: 0 }, L.vignette);
         S.mark = L.mark; S.thread = L.thread;
-        var a = L.window, x = a[0], y = a[1], b = a[2], c = a[3];
-        S.panel = [[x, y + 1], [x + b, y - 1], [x + b + 1, y + c], [x - 1, y + c]];
-        S.figure = cover(a, 560 / 730);
+        S.figure = L.window; S.figureCrop = cover(art.PORTRAIT, L.window[2] / L.window[3] / (470 / 745));
+        var m2 = cover(art.PORTRAIT, L.mark[2] / L.mark[3] / (470 / 745));                       // the watermark is the portrait, seen from behind
+        S.markCrop = [m2[0] + m2[2], m2[1], -m2[2], m2[3]];
         dirty = true;
         if (api) api.measure();
       }
-      function cover(r, aspect) {                                        // fills the window, keeps the hood in, lets the shoulder run off
-        var h = Math.max(r[3], r[2] / aspect) * 1.02, w = h * aspect;
-        return [r[0] + (r[2] - w) * .62, r[1] + r[3] - h + 2, w, h];
+      function cover(r, k) {                                             // the part of the picture that fills the window, collar in
+        var w = Math.min(1, k), h = Math.min(1, 1 / k);
+        return [r[0] + r[2] * (1 - w) / 2, r[1], r[2] * w, r[3] * h];
       }
 
       /* ---------- the note ---------- */
       function print() {
         InkComicNote.page(page.getContext("2d"), L, {
-          v: v, sum: Math.round(count), strokes: strokes, light: held ? 1 : 0,
+          v: v, sum: Math.round(count), strokes: strokes, light: held ? 1 : 0, paper: art.paper,
           made: put.map(function (i) { return art.crops[i].name.toLowerCase(); }),
           serial: put.length ? "SS-" + put.map(function (i) { return art.crops[i].code; }).join("-") + "-" + total : "SPECIMEN",
           until: step === "fill" ? "" : "Valid until " + until
@@ -328,14 +349,17 @@
         if (auto) write(dt);
         if (dirty && (reduced || beat !== tick)) { tick = beat; print(); }   // the plate is cut in the same choppy beat as the ink
 
-        // crude woodcut when it is worth nothing, bank-grade line when it is worth a coat
-        S.hatch[0] = lerp(2.1, .74, v); S.hatch[1] = lerp(3.4, .4, v); S.hatch[2] = lerp(.12, 0, v); S.hatch[3] = lerp(2.4, .3, v);
-        S.boil = lerp(9, 5, v); S.clouds = lerp(.9, 1, v);
+        // a coarse screen when it is worth nothing, bank-grade line when it is worth a coat
+        S.screen[0] = lerp(4.4, 2.4, v); S.screen[1] = lerp(.7, .42, v);
+        S.boil = 6;
 
         // small panel: the last garment put down
         var want = put.length ? put[put.length - 1] : -1;
-        if (stamp.i !== want) { stamp.show = reduced ? 0 : Math.max(0, stamp.show - dt * 5); if (!stamp.show) { stamp.i = want; } }
+        if (stamp.i !== want) { stamp.show = reduced ? 0 : Math.max(0, stamp.show - dt * 5); if (!stamp.show) { stamp.i = want; wet = reduced ? 0 : .45; } }
         else if (want > -1) stamp.show = reduced ? 1 : Math.min(1, stamp.show + dt * 2.4);
+        // every new garment inks the plate again: the pen work first, then the photo soaks in over it
+        if (wet > 0) { wet -= dt; soak = follow(soak, 0, 14, dt); } else soak = reduced ? 1 : Math.min(1, soak + dt / 1.3);
+        S.soak = S.label.soak = Math.max(.001, soak * soak * (3 - 2 * soak));
         S.label.t = 1 - Math.pow(1 - stamp.show, 3);
         if (stamp.i > -1) S.label.crop = art.crops[stamp.i].crop;
 
@@ -365,8 +389,8 @@
         var m = G.gap / 2, w = G.w + m * 2, h = G.h + m * 2, d = c * G.around, x, y, r;
         if (d < w) { x = d; y = 0; r = 0; } else if (d < w + h) { x = w; y = d - w; r = 90; }
         else if (d < 2 * w + h) { x = w - (d - w - h); y = h; r = 180; } else { x = 0; y = h - (d - 2 * w - h); r = 270; }
-        blades.style.transform = "translate(" + (x - m) + "px," + (y - m) + "px) rotate(" + r + "deg)";
-        var bite = Math.abs(Math.sin(c * 60)) * 15;
+        blades.style.transform = "translate(" + (x - m) + "px," + (y - m) + "px) rotate(" + (r + 90) + "deg)";
+        var bite = Math.abs(Math.sin(c * 30)) * 13;
         legs[0].style.transform = "rotate(" + bite + "deg)"; legs[1].style.transform = "rotate(" + -bite + "deg)";
       }
 
@@ -555,10 +579,9 @@
           carry(li, i);
         });
         fit();
-        S.figureCrop = a.PORTRAIT; S.markCrop = [a.PORTRAIT[0] + a.PORTRAIT[2], 0, -a.PORTRAIT[2], a.PORTRAIT[3]];   // the watermark is the portrait, seen from behind
         api = InkComic.mount(root, {
           image: a.atlas, page: page, levels: [.05, .6], maxDpr: 2, scene: scene, caption: [""],
-          colors: { ink: "#1f1d1b", tan: "#cf8f6c", paper: InkComicNote.PAPER, sky: "#b5532f", thread: "#b5532f" }
+          colors: { ink: "#221a17", tan: "#b0714f", paper: "#f8f0e0", sky: "#f3ecdf", thread: "#b5532f" }
         });
         if (!api.type) { alive = false; sc.end(); without(root, "Our credit notes are engraved with WebGL2, and this browser has it switched off."); return; }
         refresh();

@@ -14,10 +14,6 @@
   <style>
     /* for this demo page only, not part of the motion */
     html, body { margin: 0; background: #070a1a; transition: background-color .5s ease; }
-    /* variant type tweaks (demo) */
-    .ph[data-variant="food"] .ph__title { letter-spacing: -0.04em; font-size: clamp(72px, 17vw, 280px); }
-    .ph[data-variant="food"] .ph__sub { font-family: var(--ph-sans); font-style: normal; font-size: clamp(14px, 1.3vw, 20px); letter-spacing: .04em; }
-    .ph[data-variant="fashion"] .ph__title { font-style: italic; font-size: clamp(96px, 22vw, 360px); }
   </style>
 </head>
 <body>
@@ -61,12 +57,12 @@
         var c = v.copy;
         el.querySelector('[data-copy="nav"]').innerHTML = c.nav.map(function (n) { return '<a href="#">' + n + "</a>"; }).join("");
         ["eyebrow", "title", "sub", "hint"].forEach(function (k) { el.querySelector('[data-copy="' + k + '"]').innerHTML = c[k]; });   // own copy, trusted
-        if (v.options.source) el.querySelector(".ph__fallback").src = v.options.source().toDataURL("image/png");
+        el.querySelector(".ph__fallback").src = v.options.source ? v.options.source().toDataURL("image/png") : v.options.image;
         if (hero) hero.destroy();
         old.replaceWith(el);
         document.body.style.background = v.theme["--ph-bg"];
         var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
-        hero = window.hero = ParticleHero.mount(el, v.options);
+        hero = window.hero = ParticleHero.mount(el, Object.assign({}, v.options, innerWidth < 768 ? v.small : null));
       }
 
       VariantSwitcher.mount({

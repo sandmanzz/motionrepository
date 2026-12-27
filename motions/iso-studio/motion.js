@@ -13,6 +13,11 @@
  *   options.ramp    characters for the ASCII rays + trail, light → dense (default ".:-=+*#")
  *   options.scenes  array of scene builders (pose 0..1 → primitives) replacing the three built-in scenes;
  *                   primitives: IsoStudio.box / IsoStudio.cyl / IsoStudio.dome (see below). data-scene indexes it.
+ *   options.scrub   true = the scroll drives each stat: the wireframe draws itself first, then resolves into photos.
+ *                   Photos are either printed on the faces of the boxes (box.faces) or one [data-stat-photo] element
+ *                   that is wiped in over the canvas from the bottom up. (default false: timed, wireframe only)
+ *                   With a [data-stat-plate] instead of a canvas, a toned print of the photo is put together from
+ *                   squares first, so no line drawing is shown at all.
  */
 (function (global) {
   "use strict";
@@ -164,6 +169,7 @@
 
   // Box: base center (cx, by, cz), size w (x) × h (y) × d (z). extras = lines on top (in the top surface's local coordinates)
   function box(cx, by, cz, w, h, d, extras) { return { cx: cx, by: by, cz: cz, w: w, h: h, d: d, extras: extras || null }; }
+  // b.faces = { top, front, right }: images printed on the faces once the figure resolves (options.scrub)
   // Vertical cylinder (radius r, height h) and dome (half-ellipsoid of radius r, height h) on a base centre.
   // Drawn as a filled convex hull (hidden lines) + the visible top ellipse. extras: { type: "line", pts: [[x,y,z]…] }
   // in local coordinates relative to the base centre, drawn on top.
@@ -220,7 +226,7 @@
   function isoFigure(canvas, sceneIndex, scenes) {
     var list = scenes && scenes.length ? scenes : SCENES;
     var ctx = canvas.getContext("2d"), build = list[sceneIndex] || list[0];
-    var fit = null, h = 0, target = 0, prev = 0, raf = 0, W = 0, H = 0;
+    var fit = null, h = 0, target = 0, prev = 0, raf = 0, W = 0, H = 0, mix = 0;
     function corners(b) {
       var x0 = b.cx - b.w / 2, x1 = b.cx + b.w / 2, z0 = b.cz - b.d / 2, z1 = b.cz + b.d / 2, y0 = b.by, y1 = b.by + b.h;
       return { x0: x0, x1: x1, y0: y0, y1: y1, z0: z0, z1: z1 };
@@ -260,6 +266,16 @@
         ctx.beginPath(); f.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath();
         ctx.fillStyle = bg; ctx.fill(); ctx.stroke();
       }
+      // photo on a face: tl, tr, bl = its corners on screen, ratio = width / height, dim = how far it turns from the light
+      function print(img, tl, tr, bl, ratio, dim) {
+        if (!mix || !img || !img.naturalWidth) return;
+        var iw = img.naturalWidth, ih = img.naturalHeight, sw = Math.min(iw, ih * ratio), sh = sw / ratio;
+        ctx.save(); ctx.globalAlpha = mix;
+        ctx.transform(tr[0] - tl[0], tr[1] - tl[1], bl[0] - tl[0], bl[1] - tl[1], tl[0], tl[1]);
+        ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, 1, 1);
+        if (dim) { ctx.fillStyle = "rgba(8,8,8," + dim + ")"; ctx.fillRect(0, 0, 1, 1); }
+        ctx.restore();
+      }
       function lines(b) {
         (b.extras || []).forEach(function (x) {
           if (x.type !== "line") return;
@@ -285,6 +301,12 @@
           ctx.beginPath(); f.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath();
           ctx.fillStyle = bg; ctx.fill(); ctx.stroke();
         });
+        if (b.faces && mix) {
+          print(b.faces.top, top[3], top[0], top[2], b.d / b.w, 0);
+          print(b.faces.front, front[3], front[2], front[0], b.w / b.h, 0.12);
+          print(b.faces.right, right[2], right[1], right[3], b.d / b.h, 0.42);
+        }
+        ctx.globalAlpha = b.faces ? 1 - mix : 1;             // the drawn label gives way to the photo
         if (b.extras) b.extras.forEach(function (x) {
           ctx.beginPath();
           if (x.type === "seg") {
@@ -298,6 +320,7 @@
           ctx.stroke();
         });
         lines(b);
+        ctx.globalAlpha = 1;
       });
     }
     function frame(now) {
@@ -311,6 +334,7 @@
     return {
       size: size,
       play: function (on) { target = on ? 1 : 0; if (!raf) raf = requestAnimationFrame(frame); },
+      set: function (pose, m) { if (Math.abs(pose - h) < 5e-4 && Math.abs(m - mix) < 5e-4) return; h = target = pose; mix = m; draw(); },   // scroll-driven
       redraw: draw,
       stop: function () { cancelAnimationFrame(raf); raf = 0; }
     };
@@ -348,6 +372,37 @@
     });
   }
 
+  /* A photo print that comes together out of its own squares: [data-stat-plate] holds one toned print of the photo that
+   * follows. Same interface as isoFigure: set(pose, mix), pose 0 = squares apart, 1 = one picture. */
+  function platePieces(plate, cols, rows) {
+    var tiles = [], n = cols * rows, holder = document.createDocumentFragment();
+    function pct(v) { return (v * 100).toFixed(3) + "% "; }
+    for (var i = 0; i < n; i++) {
+      var c = i % cols, r = Math.floor(i / cols), t = document.createElement("div");
+      t.className = plate.className.replace("iso-plate", "iso-tile");
+      Array.prototype.forEach.call(plate.children, function (e) { t.appendChild(e.cloneNode(true)); });
+      t.style.clipPath = "inset(" + pct(r / rows) + pct(1 - (c + 1) / cols) + pct(1 - (r + 1) / rows) + pct(c / cols) + ")";
+      tiles.push({ el: t, x: (c + 0.5) / cols - 0.5, y: (r + 0.5) / rows - 0.5, d: (rows - 1 - r + ((c * 5 + r * 3) % cols) / cols) / rows });
+      holder.appendChild(t);
+    }
+    var kept = Array.prototype.slice.call(plate.childNodes), pose = -1;
+    plate.textContent = ""; plate.appendChild(holder);
+    return {
+      size: function () {}, play: function () {},
+      stop: function () { plate.textContent = ""; kept.forEach(function (k) { plate.appendChild(k); }); },
+      set: function (p) {
+        if (p > 0.999) p = 1;
+        if (p === pose || (Math.abs(p - pose) < 4e-4 && p !== 1)) return;
+        pose = p;
+        tiles.forEach(function (t) {                                     // bottom row first, each square lands on its own beat
+          var k = sstep(p, t.d * 0.55, t.d * 0.55 + 0.45), a = 1 - k;
+          t.el.style.opacity = Math.min(1, k * 2.4).toFixed(3);
+          t.el.style.transform = a < 0.001 ? "none" : "translate3d(" + (t.x * a * 34).toFixed(2) + "%," + (t.y * a * 26 - a * 16).toFixed(2) + "%,0) rotate(" + (t.x * a * 14).toFixed(2) + "deg)";
+        });
+      }
+    };
+  }
+
   function mountStats(sec, cleanups, ticks, o) {
     // paragraph: each word becomes a span, opacity .2 → 1 following scroll (stagger like gsap scrub)
     var words = [];
@@ -361,29 +416,33 @@
     var col = sec.querySelector("[data-statement]");
     var slides = Array.from(sec.querySelectorAll("[data-stat]"));
     var figs = slides.map(function (s, i) {
+      var plate = s.querySelector("[data-stat-plate]"); if (plate) return platePieces(plate, 4, 3);
       var cv = s.querySelector("canvas"); var f = isoFigure(cv, +(s.getAttribute("data-scene") || i), o.scenes);
       return f;
     });
     var ro = new ResizeObserver(function () { figs.forEach(function (f) { f.size(); }); });
-    slides.forEach(function (s) { ro.observe(s.querySelector("canvas")); });
+    slides.forEach(function (s) { var cv = s.querySelector("canvas"); if (cv) ro.observe(cv); });
     cleanups.push(function () { ro.disconnect(); figs.forEach(function (f) { f.stop(); }); });
 
+    function light() {                                             // words light up: column top at 85% of the screen → 15%
+      var r = col.getBoundingClientRect(), vh = innerHeight;
+      var p = clamp((vh * 0.85 - r.top) / (vh * 0.7), 0, 1), total = 1 + 0.1 * (words.length - 1);
+      return function () { words.forEach(function (w, i) { var t = clamp((p * total - i * 0.1) / 1, 0, 1); w.style.opacity = (0.2 + 0.8 * t).toFixed(3); }); };
+    }
     var want = 0, shown = -1, lastStep = -1e9;
     function show(i) {
       slides.forEach(function (s, k) { s.classList.toggle("is-active", k === i); s.setAttribute("aria-hidden", k !== i); });
-      figs.forEach(function (f, k) { f.play(k === i); });
+      if (!o.scrub) figs.forEach(function (f, k) { f.play(k === i); });
       shown = i; lastStep = performance.now();
     }
     show(0);
+    if (o.scrub) { ticks.push(scrubbed()); return; }
     ticks.push(function (now) {
-      // words light up: from column top at 85% of the screen to 15%
-      var r = col.getBoundingClientRect(), vh = innerHeight;
-      var p = clamp((vh * 0.85 - r.top) / (vh * 0.7), 0, 1);
-      var n = words.length, total = 1 + 0.1 * (n - 1);
-      words.forEach(function (w, i) { var t = clamp((p * total - i * 0.1) / 1, 0, 1); w.style.opacity = (0.2 + 0.8 * t).toFixed(3); });
+      var paint = light(), vh = innerHeight;
       // active stat: sticky progress split evenly
       var sr = sec.getBoundingClientRect(), span = Math.max(1, sec.offsetHeight - vh);
       var sp = clamp(-sr.top / span, 0, 0.9999);
+      paint();
       want = Math.min(slides.length - 1, Math.floor(sp * slides.length));
       if (want !== shown) {
         var edge = want === 0 || want === slides.length - 1;
@@ -391,10 +450,40 @@
         if (now - lastStep >= wait) show(edge ? want : shown + Math.sign(want - shown));
       }
     });
+
+    /* scroll-driven: every stat gets an equal stretch of the sticky stage. In it the wireframe draws itself (first
+     * quarter), then a line climbs through the figure and leaves the photo behind it, then the photo holds. */
+    function scrubbed() {
+      var stage = slides[0].parentElement, track = stage.parentElement, n = slides.length, last = 0;
+      var state = slides.map(function (s) {
+        return { photo: s.querySelector("[data-stat-photo]"), canvas: s.querySelector("[data-stat-plate]") || s.querySelector("canvas"), scan: s.querySelector("[data-stat-scan]"), pose: 0, mix: 0 };
+      });
+      return function (now) {
+        var paint = light(), tr = track.getBoundingClientRect(), sr = stage.getBoundingClientRect(), vh = innerHeight;
+        var dt = last ? Math.min(now - last, 100) : 1e3; last = now;
+        var p = clamp((sr.top - tr.top) / Math.max(1, tr.height - sr.height), 0, 0.9999) * n, enter = clamp((vh - tr.top) / vh, 0, 1);
+        var i = Math.floor(p), k = reduced() ? 1 : 1 - Math.pow(0.86, dt / 16.7);
+        paint();
+        if (i !== shown) show(i);
+        state.forEach(function (s, j) {
+          var q = p - j, pose = sstep(q, 0, 0.26), mix = j ? sstep(q, 0.2, 0.56) : sstep(q, 0.02, 0.4);
+          if (!j) pose = Math.max(pose, sstep(enter, 0.3, 0.95));
+          s.pose += (pose - s.pose) * k; s.mix += (mix - s.mix) * k;
+          if (Math.abs(mix - s.mix) < 5e-4) s.mix = mix;
+          figs[j].set(s.pose, s.mix);
+          if (!s.photo || s.drawn === s.mix) return;
+          s.drawn = s.mix;
+          var left = (100 - s.mix * 100).toFixed(2);
+          s.photo.style.clipPath = "inset(" + left + "% 0 0 0)";
+          s.canvas.style.clipPath = "inset(0 0 " + (s.mix * 100).toFixed(2) + "% 0)";
+          if (s.scan) { s.scan.style.transform = "translate3d(0," + left + "%,0)"; s.scan.style.opacity = s.mix > 0.002 && s.mix < 0.998 ? 1 : 0; }
+        });
+      };
+    }
   }
 
   function mount(root, options) {
-    var o = Object.assign({ ramp: null, scenes: null }, options);
+    var o = Object.assign({ ramp: null, scenes: null, scrub: false }, options);
     var cleanups = [], ticks = [], raf = 0, alive = true;
     var hero = root.matches("[data-iso-hero]") ? root : root.querySelector("[data-iso-hero]");
     var stats = root.matches("[data-iso-stats]") ? root : root.querySelector("[data-iso-stats]");

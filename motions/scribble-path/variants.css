@@ -1,78 +1,119 @@
 /* Scribble Path — concept layouts (demo only). The engine needs [data-sp-line] and .sp-layer > .sp-icon / .sp-pill. */
+#stage { overflow-x: clip; }
+/* while the pictures load, the headline is already there (as soon as its font is in) */
+#stage.is-loading { visibility: hidden; transition: none; }
+#stage.is-loading.is-type :is(.demo-head, .spf-head, .sps-head) { visibility: visible; }
 
 /* ================= ORIGINAL — services list ================= */
 body[data-variant="original"] { background: #f8eee8; }
-.demo-head { display: grid; grid-template-columns: 1fr 1fr; padding: 120px 28px 160px; font-family: "Inter Tight", Arial, sans-serif; }
-.demo-head span { font-size: 18px; text-transform: uppercase; }
-.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 7vw, 100px); line-height: .85; text-transform: uppercase; }
-.demo-end { height: 70vh; display: grid; place-items: center; font: 500 14px "Inter Tight", sans-serif; text-transform: uppercase; color: #ff5400; }
-@media (max-width: 767px) { .demo-head { grid-template-columns: 1fr; gap: 16px; padding: 80px 20px 100px; } }
+.demo-head { display: grid; grid-template-columns: 1fr 1fr; padding: clamp(56px, 8vw, 120px) 28px 0; font-family: "Inter Tight", Arial, sans-serif; color: #17110d; }
+.demo-head span { font-size: 18px; }
+.demo-head h2 { margin: 0; font-family: "Anton", sans-serif; font-weight: 400; font-size: clamp(56px, 8.4vw, 160px); line-height: .95; text-transform: uppercase; }
+.sp-marker { --rw: clamp(26px, 3vw, 58px); }
+.sp-marker .sp-rider__body { left: -50%; bottom: 0; width: 100%; transform-origin: 50% 99.6%; }
+.sp-marker .sp-rider__shadow { left: -80%; width: 160%; bottom: calc(var(--rw) * -.3); transform-origin: 50% 95.3%; opacity: .32; }
+/* the whole kit once more, in a row */
+.demo-end { padding: clamp(70px, 9vw, 150px) 24px 150px; text-align: center; font: 500 15px "Inter Tight", sans-serif; color: #17110d; }
+.demo-end__row { display: flex; align-items: flex-end; justify-content: center; gap: 1.1em; font-size: clamp(17px, 2.5vw, 44px); }
+.demo-end p { margin: 28px 0 0; }
+@media (max-width: 767px) {
+  .demo-head { grid-template-columns: 1fr; gap: 16px; padding: 64px 20px 30px; }
+  .demo-end__row { flex-wrap: wrap; font-size: 22px; }
+}
 
 /* ================= FOOD — squeeze the tray (Patty Club) ================= */
-body[data-variant="food"] { background: #fff3df; color: #1d1410; }
-.spf-head { padding: 110px 28px 80px; text-align: center; }
-.spf-head b { font: 400 18px "Archivo Black", sans-serif; color: #d7261e; text-transform: uppercase; }
-.spf-head h1 { margin: 14px 0; font: 400 clamp(52px, 9vw, 140px)/.86 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
-.spf-head p { margin: 0 auto; max-width: 40ch; font: 400 14px/1.6 "Space Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
-/* the tray is the section: its aspect ratio is the line's viewBox, so % positions land on the line */
-.spf { --sp-bg: #fff3df; aspect-ratio: 1200 / 1700; width: min(100%, 1100px); margin: 0 auto; overflow: visible; }
-.spf-tray { position: absolute; inset: 0; width: 100%; height: 100%; }
-.spf-line path { stroke: #d7261e; stroke-width: 30; }
-.spf .sp-line--ghost path { stroke: #1d1410; stroke-width: 3; stroke-dasharray: 2 14; opacity: .35; }
-.spf .sp-line path.spf-gloss { stroke: #ff8a7a; stroke-width: 7; transform: translate(-5px, -6px); }
-.spf-bottle { position: absolute; left: 0; top: 0; z-index: 3; width: 4.6%; margin-left: -2.3%; transform-origin: 50% 0; pointer-events: none; transition: opacity .2s; filter: drop-shadow(6px 8px 0 rgba(29, 20, 16, .18)); }
-.spf-bottle svg { display: block; width: 100%; height: auto; }
-/* each food drops onto the tray: icon first (it grows and pushes the name aside), then the price sticker */
-.spf .sp-word { font: 400 clamp(26px, 3.6vw, 48px)/1 "Archivo Black", sans-serif; letter-spacing: -.03em; color: #1d1410; background: #fff3df; padding: .08em .2em; }
-.spf .sp-icon { width: 3.2em; height: 3.2em; margin: 0 .2em 0 0; font-size: clamp(26px, 3.6vw, 48px); filter: drop-shadow(5px 7px 0 rgba(29, 20, 16, .2)); }
-.spf .sp-pill { top: -62%; left: auto; right: -56%; min-width: 0; width: max-content; max-width: 210px; padding: 14px 16px; border: 3px solid #1d1410; border-radius: 50%; aspect-ratio: 1; box-sizing: border-box; display: grid; place-content: center; text-align: center; background: #f2b705; color: #1d1410; font: 400 11px/1.25 "Space Mono", monospace; text-transform: uppercase; }
-.spf .sp-pill b { display: block; font: 400 clamp(18px, 1.8vw, 26px) "Archivo Black", sans-serif; }
-.spf .sp-pill p { max-width: 12ch; margin: 2px auto 0; }
-.spf-last .sp-pill { background: #d7261e; color: #fff3df; }
-.spf-wiggle { animation: sp-bob 1.2s ease-in-out infinite; }
-.spf-spin { transform-origin: 50px 50px; animation: sp-spin 5s linear infinite; }
-.spf-end { height: 60vh; display: grid; place-items: center; }
-.spf-end a { padding: 18px 30px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 20px "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; box-shadow: 0 5px 0 #1d1410; }
+body[data-variant="food"] { background: #fff3df; color: #2b1610; }
+.spf-head { box-sizing: border-box; width: min(100%, 1200px); margin: 0 auto; padding: clamp(44px, 6vw, 84px) 36px clamp(28px, 3vw, 48px); display: grid; grid-template-columns: 1fr minmax(180px, 23%); align-items: end; column-gap: 40px; }
+.spf-head b { grid-column: 1 / -1; font: 400 18px "Archivo Black", sans-serif; color: #d7261e; }
+.spf-head h1 { margin: 12px 0 0; font: 400 clamp(46px, 9vw, 124px)/.88 "Archivo Black", sans-serif; letter-spacing: -.045em; }
+.spf-head p { margin: 0 0 .6em; max-width: 34ch; font: 400 14px/1.65 "Space Mono", monospace; }
+/* the liner is the section; --u is one unit of the 1200 × 2420 drawing */
+.spf { --u: calc(min(100vw, 1200px) / 1200); --sp-bg: none; aspect-ratio: 1200 / 2420; width: min(100%, 1200px); margin: 0 auto; overflow: visible; }
+.spf-liner { position: absolute; left: 2%; top: 0; width: 96%; height: 100%; object-fit: cover; box-shadow: 0 2px 3px rgba(72, 40, 14, .22), 0 40px 70px -24px rgba(72, 40, 14, .42); }
+.spf-preload { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.spf .sp-line path { stroke: none; }
+.spf .sp-line .spf-squeeze { stroke: url(#spf-ketchup); stroke-width: 66; }
+.spf-bottle { --rw: calc(var(--u) * 122); }
+.spf-bottle .sp-rider__body { left: -50%; top: 0; width: 100%; transform-origin: 50% .6%; }
+.spf-bottle .sp-rider__shadow { left: -80%; top: calc(var(--rw) * -.3); width: 160%; transform-origin: 50% 8.3%; opacity: .34; }
+/* a food lies with its centre on --px/--py; its name and price stand on the inner side */
+.spf .sp-layer { top: calc(var(--u) * var(--py)); left: calc(var(--u) * (var(--px) - var(--w) / 2)); right: auto; justify-content: flex-start; }
+.spf .sp-layer.spf-right { left: auto; right: calc(var(--u) * (1200 - var(--px) - var(--w) / 2)); }
+.spf .sp-block { left: 0; transform: translateY(-50%); }
+.spf .spf-right .sp-block { flex-direction: row-reverse; text-align: right; }
+.spf .sp-icon { width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); margin: 0; font-size: 16px; }
+.spf-text { position: relative; margin: 0 calc(var(--u) * 34); }
+.spf .sp-word { display: block; position: static; font: 400 calc(var(--u) * 76)/1 "Archivo Black", sans-serif; letter-spacing: -.045em; text-transform: none; color: #2b1610; }
+.spf .sp-pill { position: static; margin-top: 10px; padding: 0; max-width: none; background: none; box-shadow: none; color: #2b1610; font: 400 clamp(11px, 1.25vw, 15px)/1.4 "Space Mono", monospace; transform-origin: 0 50%; }
+.spf .spf-right .sp-pill { margin-left: auto; transform-origin: 100% 50%; }
+.spf .sp-pill b { display: block; font: 400 clamp(20px, 2.9vw, 36px)/1.1 "Archivo Black", sans-serif; letter-spacing: -.03em; color: #b3170f; }
+.spf-receipt { position: absolute; left: 0; top: 0; box-sizing: border-box; width: calc(var(--u) * var(--w)); height: 100%; padding: calc(var(--u) * 34) calc(var(--u) * 30); display: flex; flex-direction: column; background: url(assets/receipt.webp) center / cover; box-shadow: 0 1px 2px rgba(72, 40, 14, .3), 0 26px 44px -14px rgba(72, 40, 14, .5);
+  font: 400 calc(var(--u) * 21)/1.9 "Space Mono", monospace; color: #2b1610; white-space: nowrap; text-align: left; }
+.spf-right .spf-receipt { left: auto; right: 0; }
+.spf-receipt b { font: 400 calc(var(--u) * 38)/1.1 "Archivo Black", sans-serif; letter-spacing: -.04em; }
+.spf-receipt small { font-size: calc(var(--u) * 16); opacity: .75; }
+.spf-receipt b + small { margin-bottom: auto; }
+.spf-receipt i { display: flex; justify-content: space-between; font-style: normal; border-bottom: 1px dotted rgba(43, 22, 16, .4); }
+.spf-receipt u { text-decoration: none; }
+.spf-receipt .spf-sum { border: 0; font: 400 calc(var(--u) * 34)/2 "Archivo Black", sans-serif; letter-spacing: -.03em; }
+.spf-receipt .spf-sum + small { margin-top: auto; }
+.spf-end { padding: 90px 20px 190px; text-align: center; }
+.spf-end a { display: inline-block; padding: 20px 38px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 20px "Archivo Black", sans-serif; text-decoration: none; transition: background .2s; }
+.spf-end a:hover { background: #b3170f; }
 @media (max-width: 767px) {
-  .spf { aspect-ratio: 1200 / 1700; }
-  .spf .sp-block { left: calc(var(--x) * .8); }
-  .spf .sp-word, .spf .sp-icon { font-size: 20px; }
-  .spf .sp-pill { top: -72%; left: 2.6em; right: auto; width: 60px; max-width: 60px; padding: 4px; font-size: 0; }   /* the sticker sits on the food */
-  .spf .sp-pill b { font-size: 13px; }
+  .spf-head { grid-template-columns: 1fr; padding: 48px 20px 30px; row-gap: 18px; }
+  .spf { aspect-ratio: 1200 / 2420; }
+  .spf .sp-word { font-size: 26px; }
+  .spf .sp-pill { margin-top: 4px; font-size: 11px; max-width: 14ch; }
+  .spf-receipt { font-size: calc(var(--u) * 24); }
 }
 
 /* ================= FASHION — the fitting (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.sps-head { display: grid; grid-template-columns: 1fr 1.4fr 1fr; align-items: end; gap: 32px; padding: 120px 36px 70px; }
-.sps-head p { margin: 0; font: 400 13px/1.6 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
-.sps-head h1 { margin: 0; text-align: center; font: 400 clamp(64px, 10vw, 160px)/.85 "Instrument Serif", serif; letter-spacing: -.02em; }
-.sps { --sp-bg: #e4dccd; aspect-ratio: 1200 / 2000; width: min(100%, 1100px); margin: 0 auto; }
-.sps-form { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* the tape: a yellow band with cm ticks, revealed by a growing white stroke in a mask (the engine draws [data-sp-line]) */
-.sps-tape path { fill: none; stroke-linecap: butt; }
-.sps .sp-line mask path { stroke: #fff; stroke-width: 70; stroke-linecap: round; opacity: 1; }
-.sps .sp-line .sps-ghost { stroke: #1f1d1b; stroke-width: 2; stroke-dasharray: 3 9; opacity: .3; }
-.sps .sp-line .sps-band { stroke: #1f1d1b; stroke-width: 34; }
-.sps .sp-line .sps-fill { stroke: #e9d27a; stroke-width: 28; }
-.sps .sp-line .sps-ticks { stroke: #1f1d1b; stroke-width: 10; stroke-dasharray: 2 10; }
-.sps .sp-line .sps-ticks--10 { stroke: #b5532f; stroke-width: 18; stroke-dasharray: 3 117; }
-/* callouts: Instrument Serif word, the number on a tape tag (it grows and pushes the unit away), the alteration as a pill */
-.sps .sp-word { font: italic 400 clamp(30px, 4vw, 58px)/1 "Instrument Serif", serif; text-transform: none; color: #1f1d1b; }
-.sps .sps-unit { font: 400 clamp(13px, 1.2vw, 16px) "IBM Plex Mono", monospace; font-style: normal; text-transform: uppercase; letter-spacing: .06em; }
-.sps .sp-icon { width: 1.9em; height: 1em; margin: 0 .15em 0 .2em; font-size: clamp(30px, 4vw, 58px); }
-.sps .sp-icon text { font: 500 24px "IBM Plex Mono", monospace; fill: #1f1d1b; }
-.sps .sp-pill { top: 100%; left: 0; right: auto; width: max-content; max-width: 220px; min-width: 0; border-color: #1f1d1b; border-radius: 4px; background: #f3ede2; color: #1f1d1b; font: 400 13px/1.4 "IBM Plex Mono", monospace; }
-.sps-last .sp-block { padding: 22px 26px 64px; background: #f3ede2; border: 1px solid #1f1d1b; box-shadow: 8px 8px 0 rgba(31, 29, 27, .12); }
-.sps-last .sp-pill { top: auto; bottom: 14px; left: 26px; border: 0; background: #b5532f; color: #f3ede2; }
-.sps-end { height: 50vh; display: grid; place-items: center; background: #1f1d1b; }
-.sps-end a { padding: 16px 28px; border: 1px solid #e4dccd; color: #e4dccd; font: 400 14px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; text-decoration: none; }
+.sps, .sps-head { --u: calc(min(100vw, 1200px) / 1200); }
+/* the title stands behind the form, one word on each side of its neck */
+.sps-head { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 260); padding: 28px 36px 0; }
+.sps-head h1 { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: inherit; margin: clamp(20px, 2.4vw, 44px) 0 0; font: 400 clamp(60px, 15vw, 290px)/.8 "Instrument Serif", serif; letter-spacing: -.035em; text-align: right; }
+.sps-head em { text-align: left; }
+.sps-head p { margin: 0; max-width: 34ch; font: 400 13px/1.6 "IBM Plex Mono", monospace; }
+.sps-head p + p { justify-self: end; }
+.sps { --sp-bg: none; aspect-ratio: 1200 / 2400; width: min(100%, 1200px); margin: clamp(-215px, -13.5vw, -110px) auto 0; overflow: visible; }
+.sps-form { position: absolute; left: calc(var(--u) * 300.6); top: calc(var(--u) * 40); width: calc(var(--u) * 580); }
+.sps .sp-line > path { stroke: none; }
+.sps .sp-line mask path { stroke: #fff; stroke-width: 74; stroke-linecap: butt; }
+/* callouts: a hairline runs from the note to the edge of the tape; the number grows out of the line and pushes its unit aside */
+.sps .sp-layer { left: calc(var(--u) * 28); right: auto; width: calc(var(--u) * 256); top: calc(var(--u) * var(--py)); display: block; }
+.sps .sps-r { left: auto; right: calc(var(--u) * 28); }
+.sps .sp-block { position: absolute; left: 0; right: 0; bottom: 0; display: block; }
+.sps .sp-word { display: block; position: static; font: italic 400 clamp(17px, 2.5vw, 32px)/1 "Instrument Serif", serif; text-transform: none; color: #1f1d1b; }
+.sps-row { margin-top: calc(var(--u) * 14); display: flex; align-items: baseline; }
+.sps .sp-icon { width: auto; height: auto; margin: 0; font: 400 clamp(44px, 9vw, 118px)/.92 "Instrument Serif", serif; letter-spacing: -.03em; transform-origin: 0 80%; white-space: nowrap; }
+.sps-unit { margin-left: .5em; font: 400 clamp(11px, 1.2vw, 15px) "IBM Plex Mono", monospace; }
+.sps .sp-pill { top: 100%; left: 0; right: 0; width: auto; max-width: none; padding: 10px 0 0; border-radius: 0; background: none; box-shadow: none; color: #1f1d1b; font: 400 clamp(11px, 1.15vw, 14px)/1.5 "IBM Plex Mono", monospace; transform-origin: 0 0; }
+.sps .sps-r .sp-pill { transform-origin: 100% 0; }
+.sps .sps-l .sp-pill::before, .sps .sps-r .sp-pill::before { content: ""; position: absolute; top: 0; left: 0; right: calc(var(--u) * var(--lead) * -1); height: 1px; background: #1f1d1b; }
+.sps .sps-r .sp-pill::before { left: calc(var(--u) * var(--lead) * -1); right: 0; }
+.sps .sps-last { left: auto; right: calc(var(--u) * 28); top: calc(var(--u) * 1770); width: calc(var(--u) * 390); }
+.sps .sps-last .sp-block { position: relative; }
+.sps .sps-last .sp-icon { width: calc(var(--u) * 390); transform-origin: 30% 20%; }
+.sps-card { box-sizing: border-box; display: block; width: calc(var(--u) * 390); padding: calc(var(--u) * 30) calc(var(--u) * 32) calc(var(--u) * 104); background: #f7f2e8; box-shadow: 0 1px 2px rgba(58, 38, 20, .2), 0 34px 60px -20px rgba(58, 38, 20, .45); font: 400 clamp(11px, 1.15vw, 14px)/2.1 "IBM Plex Mono", monospace; letter-spacing: 0; }
+.sps-card b { display: block; font: 400 clamp(24px, 4vw, 52px)/1 "Instrument Serif", serif; letter-spacing: -.02em; }
+.sps-card small { display: block; font-size: .9em; color: #6b6156; }
+.sps-card i { display: flex; justify-content: space-between; font-style: normal; border-top: 1px solid rgba(31, 29, 27, .16); }
+.sps-card u { text-decoration: none; }
+.sps .sps-last .sp-pill { top: auto; bottom: calc(var(--u) * 26); left: calc(var(--u) * 32); right: calc(var(--u) * 24); padding: 0; color: #9a4223; }
+.sps-end { padding: 48px 20px 120px; text-align: center; background: #1f1d1b; }
+.sps-end a { display: inline-block; padding: 18px 32px; border: 1px solid #e4dccd; color: #e4dccd; font: 400 15px "IBM Plex Mono", monospace; text-decoration: none; transition: background .2s, color .2s; }
+.sps-end a:hover { background: #e4dccd; color: #1f1d1b; }
 @media (max-width: 767px) {
-  .sps-head { grid-template-columns: 1fr; }
-  .sps { aspect-ratio: 1200 / 2000; }
-  .sps .sp-block { left: calc(var(--x) * .62); }
-  .sps .sp-word, .sps .sp-icon { font-size: 19px; }
-  .sps .sps-unit { font-size: 9px; }
-  .sps .sp-pill { max-width: 118px; padding: 6px 8px; font-size: 9px; }
-  .sps .sp-layer--r .sp-pill { left: auto; right: 0; }
-  .sps-last .sp-block { padding: 12px 14px 54px; }
+  .sps-head { padding: 44px 16px 0; }
+  .sps { aspect-ratio: 1200 / 2400; margin: 0 auto 110px; }
+  .sps .sp-layer { width: calc(var(--u) * 290); left: calc(var(--u) * 36); }
+  .sps .sps-r, .sps .sps-last { left: auto; right: calc(var(--u) * 36); }
+  .sps .sp-layer:nth-of-type(1) { top: calc(var(--u) * 262); }           /* keeps its note clear of the chest */
+  .sps .sps-last { width: calc(var(--u) * 640); }
+  .sps .sps-last .sp-icon, .sps-card { width: calc(var(--u) * 640); }
+  .sps-card { padding-bottom: 66px; }
+  .sps .sps-last .sp-pill { bottom: 12px; }
+  .sps-end a { padding: 16px 20px; font-size: 13px; white-space: nowrap; }
 }

@@ -1,55 +1,89 @@
 /* Orbit Words — concept variant layouts (demo only). Same orbit engine, new forms. */
 
 /* ================= FOOD — lazy Susan, seen from above ================= */
-.ow--food { --ow-bg: #2b1610; --ow-ink: #fff3df; --ow-muted: #e9a447; --ow-font: "Space Mono", monospace;
-  --ow-object: min(56vh, 40vw); --ow-top-y: 12%; --ow-bottom-y: 82%; --ow-side-y: 47%; --ow-right-x: calc(50% + 31vh); --ow-left-x: calc(50% - 31vh); }
-.ow--food .ow__stage { background: radial-gradient(60vh 60vh at 50% 47%, #3d2016, #2b1610); }
-/* centre every anchor on its point so the sides sit on the table rim */
-.ow--food .ow__anchor { transform: translate(-50%, -50%) !important; }
-.ow--food .ow__anchor--left { transform: translate(-50%, -50%) !important; }
+/* --d is the board. A plate is .28 d and its centre rides .34 d out, so it always stands on the wood. */
+.ow--food { --d: min(82vh, 50vw); --cx: 38%; --cy: 44.5%; --ow-height: 640vh;
+  --ow-bg: #1d0f0a; --ow-ink: #fff3df; --ow-muted: #e9c9a0; --ow-font: "Space Mono", monospace; --ow-object: var(--d);
+  --ow-top-y: calc(var(--cy) - .34 * var(--d)); --ow-bottom-y: calc(var(--cy) + .34 * var(--d)); --ow-side-y: var(--cy);
+  --ow-right-x: calc(var(--cx) + .34 * var(--d)); --ow-left-x: calc(var(--cx) - .34 * var(--d)); }
+.ow--food .ow__stage { background: #1d0f0a url("assets/table.webp") center / cover; }
+/* the shadow under the board stays put while the board turns */
+.ow--food .ow__stage::before { content: ""; position: absolute; left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; box-shadow: calc(.004 * var(--d)) calc(.006 * var(--d)) calc(.012 * var(--d)) calc(.008 * var(--d)) rgba(8, 3, 0, .8), calc(.02 * var(--d)) calc(.035 * var(--d)) calc(.07 * var(--d)) calc(.015 * var(--d)) rgba(8, 3, 0, .7); }
+.ow--food .ow__object { left: var(--cx); top: var(--cy); }
+.owf-board { position: relative; aspect-ratio: 1; }
+.owf-board > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the wood turns, the light on it does not */
+.ow--food .ow__stage::after { content: ""; position: absolute; left: var(--cx); top: var(--cy); width: var(--d); height: var(--d); margin: calc(var(--d) / -2); background: url("assets/turntable-light.webp") 0 0 / 100% 100%; pointer-events: none; }
+/* bottom to top: wood, light, burger, sides, paper */
+.ow--food .ow__object { z-index: 1; }
+.ow--food .ow__stage::after { z-index: 2; }
+.owf-club { z-index: 3; }
+.ow--food .ow__ring { z-index: 4; }
+.owf-receipt, .owf-seat, .ow--food .ow__eyebrow { z-index: 5; }
+.owf-club { position: absolute; left: var(--cx); top: var(--cy); width: calc(.355 * var(--d)); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: url("assets/plate.webp") 0 0 / 100% 100%; box-shadow: calc(.004 * var(--d)) calc(.007 * var(--d)) calc(.01 * var(--d)) rgba(40, 16, 2, .55), calc(.012 * var(--d)) calc(.022 * var(--d)) calc(.034 * var(--d)) rgba(60, 28, 6, .6); }
+.owf-club img { display: block; width: 100%; height: 100%; will-change: transform; }
+.ow--food .ow__anchor { transform: translate(-50%, -50%); }
+.ow--food .ow__anchor--top, .ow--food .ow__anchor--bottom { left: var(--cx); }
 .ow--food .ow__dot { display: none; }
-.owf-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.owf-side svg { width: clamp(64px, 9vh, 96px); height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); }
-.owf-tag { display: flex; gap: 8px; align-items: baseline; padding: 4px 10px; border-radius: 999px; background: #fff3df; color: #2b1610; font-size: 13px; }
-.owf-tag b { font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; }
-.owf-tag i { font-style: normal; color: #d7261e; font-weight: 700; }
-.ow--food .ow__pill { border-color: rgba(233, 164, 71, .5); }
-.owf-seat { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #e9a447; }
-.owf-seat::before { content: "▲ "; }
-.owf-receipt { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%) rotate(2deg); width: 240px; padding: 18px 20px; background: #fff8ec; color: #2b1610; font-size: 13px; box-shadow: 0 20px 40px rgba(0, 0, 0, .35); }
-.owf-receipt h3 { margin: 0 0 10px; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: 15px; border-bottom: 1px dashed #c8ad8b; padding-bottom: 8px; }
-.owf-receipt ol { list-style: none; margin: 0; padding: 0; min-height: 88px; line-height: 1.75; }
-.owf-receipt ol::before { content: "Double smash  $12"; display: block; white-space: pre; }
+.owf-side { position: relative; display: block; width: calc(.28 * var(--d)); aspect-ratio: 1; }
+.owf-plate { display: block; height: 100%; border-radius: 50%; background: url("assets/plate.webp") 0 0 / 100% 100%; box-shadow: calc(.003 * var(--d)) calc(.005 * var(--d)) calc(.008 * var(--d)) rgba(40, 16, 2, .55), calc(.01 * var(--d)) calc(.018 * var(--d)) calc(.028 * var(--d)) rgba(60, 28, 6, .55); }
+.owf-plate img { display: block; width: 100%; height: 100%; }
+.owf-tag { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 42%); display: flex; gap: 9px; align-items: baseline; padding: 5px 11px 6px; border-radius: 2px; background: #fffaf0; color: #2b1610; font-size: 12px; line-height: 1.2; box-shadow: 0 3px 8px rgba(43, 22, 16, .35); }
+.owf-tag b { font-weight: 700; }
+.owf-tag i { font-style: normal; color: #c11f18; font-weight: 700; }
+.ow--food .ow__eyebrow { left: 4vw; top: 5vh; margin-left: 0; translate: 50% 0; }
+.ow--food .ow__pill { border: 0; padding: 0 0 0 12px; border-left: 1px solid rgba(233, 201, 160, .4); border-radius: 0; font-weight: 400; }
+.owf-seat { position: absolute; left: var(--cx); top: calc(var(--cy) + .5 * var(--d) + 10px); transform: translateX(-50%); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #e9c9a0; }
+.owf-receipt { position: absolute; right: 7vw; top: 45%; transform: translateY(-50%); width: clamp(260px, 23vw, 360px); padding: 30px 28px 24px; background: linear-gradient(120deg, #fffdf7, #f3ebdc); color: #2b1610; font-size: clamp(13px, 1vw, 16px); box-shadow: 0 2px 3px rgba(8, 3, 0, .4), 14px 26px 50px rgba(8, 3, 0, .55); }
+.owf-receipt h3 { margin: 0 0 18px; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -.02em; line-height: 1; }
+.owf-receipt ol { list-style: none; margin: 0; padding: 12px 0; min-height: calc(5 * 1.9em + 24px); line-height: 1.9; border-top: 1px solid rgba(43, 22, 16, .18); border-bottom: 1px solid rgba(43, 22, 16, .18); }
 .owf-receipt li { display: flex; justify-content: space-between; animation: owf-in .35s ease-out; }
-@keyframes owf-in { from { opacity: 0; transform: translateX(-8px); } }
-.owf-total { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed #c8ad8b; }
-.owf-total b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 28px; color: #d7261e; }
-.owf-hint { margin: 6px 0 0; color: #8a5a3c; font-size: 12px; }
+@keyframes owf-in { from { opacity: 0; transform: translateY(-6px); } }
+.owf-total { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; }
+.owf-total b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: clamp(40px, 3.6vw, 60px); line-height: 1; letter-spacing: -.03em; color: #d7261e; }
+.owf-hint { margin: 12px 0 0; color: #7a5a45; font-size: 12px; }
 
 /* ================= FASHION — repair tracker ================= */
-.ow--fashion { --ow-bg: #e4dccd; --ow-ink: #1f1d1b; --ow-muted: #6f675c; --ow-font: "IBM Plex Mono", monospace;
-  --ow-object: min(52vh, 34vw); --ow-top-y: 13%; --ow-bottom-y: 80%; --ow-side-y: 46%; --ow-right-x: 92%; --ow-left-x: 52%; }
-.ow--fashion .ow__object { left: 72%; }
-.ow--fashion .ow__anchor--top, .ow--fashion .ow__anchor--bottom { left: 72%; }
-.ow--fashion .ow__eyebrow { left: 72%; }
+.ow--fashion { --cx: 69%; --cy: 47%; --ow-bg: #e4dccd; --ow-ink: #1f1d1b; --ow-muted: #6f675c; --ow-font: "IBM Plex Mono", monospace;
+  --ow-object: min(66vh, 42vw); --ow-top-y: 7.5%; --ow-bottom-y: 87%; --ow-side-y: 44%; --ow-right-x: min(calc(var(--cx) + 25vw), calc(100% - 100px)); --ow-left-x: calc(var(--cx) - 21vw); --ow-height: 480vh; }
+.ow--fashion .ow__stage { background: radial-gradient(90vw 110vh at 60% 30%, #efe9dd, #e4dccd 55%, #d5cab6); }
+.ow--fashion .ow__object { left: var(--cx); top: var(--cy); }
+.ow--fashion .ow__anchor { transform: translate(-50%, -50%); }
+.ow--fashion .ow__anchor--top, .ow--fashion .ow__anchor--bottom { left: var(--cx); }
+.ow--fashion .ow__eyebrow { left: 5vw; top: 6vh; translate: 50% 0; font-weight: 500; }
+.ow--fashion .ow__pill { border: 0; padding: 0 0 0 12px; border-left: 1px solid rgba(31, 29, 27, .25); border-radius: 0; }
 .ow--fashion .ow__dot { display: none; }
-.owk-mend { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--mend, 0)); }
-.owk-mend + .owk-mend { stroke-dasharray: none; opacity: var(--mend, 0); }
-.owk-stage { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border: 1px solid #1f1d1b; border-radius: 999px; background: #f3eee4; }
-.owk-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #1f1d1b; color: #f3eee4; font-size: 15px; }
-.owk-stage b { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 22px; }
-.owk-panel { position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); width: 36vw; }
-.owk-kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6f675c; }
-.owk-panel h2 { margin: .25em 0 .2em; font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: clamp(56px, 6.5vw, 112px); line-height: .95; }
-.owk-panel p { margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.6; }
-.owk-eta { margin-top: 14px !important; color: #b5532f; font-weight: 500; }
-.owk-bar { margin-top: 28px; height: 3px; background: rgba(31, 29, 27, .15); }
+.owk-jacket { position: relative; aspect-ratio: 875 / 1052; }
+.owk-jacket canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.owk-shade { position: absolute; left: -8.5%; top: -5%; width: 122.86%; height: 119%; }
+.owk-needle { position: absolute; left: 0; top: 0; height: 26%; margin: -26% 0 0 -.9%; transform-origin: 9% 100%; opacity: 0; transition: opacity .25s; }
+.owk-stage { display: flex; align-items: baseline; gap: 10px; padding: 7px 16px 10px; border-radius: 999px; background: #f8f4eb; box-shadow: 0 1px 2px rgba(60, 42, 26, .2), 0 10px 24px rgba(60, 42, 26, .16); transition: background-color .35s, color .35s; }
+.owk-stage i { font-style: normal; font-size: 11px; color: #a08e76; }
+.owk-stage b { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 22px; line-height: 1; }
+.owk-stage.is-now { background: #1f1d1b; color: #f8f4eb; }
+.owk-panel { position: absolute; left: 5vw; top: 48%; transform: translateY(-50%); width: 32vw; }
+.owk-kicker { font-size: 12px; color: #6f675c; }
+.owk-panel h2 { margin: .22em 0 .24em; font-family: "Instrument Serif", serif; font-weight: 400; font-size: clamp(56px, 6.6vw, 124px); line-height: .92; letter-spacing: -.02em; }
+.owk-panel p { margin: 0; max-width: 36ch; font-size: clamp(14px, 1.05vw, 17px); line-height: 1.6; }
+.owk-panel .owk-eta { margin-top: 16px; color: #a54524; font-weight: 500; }
+.owk-bar { margin-top: 28px; height: 2px; background: rgba(31, 29, 27, .14); }
 .owk-bar i { display: block; height: 100%; background: #b5532f; transform-origin: left; transform: scaleX(0); }
 
 @media (max-width: 1023px) {
-  .owf-receipt { top: auto; bottom: 2%; right: 50%; transform: translateX(50%); width: 260px; }
-  .ow--fashion .ow__object, .ow--fashion .ow__anchor--top, .ow--fashion .ow__anchor--bottom, .ow--fashion .ow__eyebrow { left: 50%; }
-  .ow--fashion { --ow-left-x: 25%; --ow-right-x: 75%; }
-  .owk-panel { left: 50%; top: auto; bottom: 3%; transform: translateX(-50%); width: 90vw; text-align: center; }
-  .owk-panel h2 { font-size: 40px; }
+  .ow--food { --d: min(94vw, 50vh); --cx: 50%; --cy: calc(9vh + .5 * var(--d)); }
+  .ow--food .ow__eyebrow, .ow--fashion .ow__eyebrow { top: 3.5vh; }
+  .owf-tag { font-size: 11px; padding: 4px 8px 5px; gap: 6px; }
+  .owf-receipt { top: calc(9vh + var(--d) + 40px); bottom: auto; right: 5vw; left: 5vw; width: auto; transform: none; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; column-gap: 24px; font-size: 12px; }
+  .owf-receipt h3 { grid-column: 1; margin: 0 0 8px; font-size: 20px; }
+  .owf-receipt ol { grid-column: 1; grid-row: 2 / 4; min-height: calc(5 * 1.6em); line-height: 1.6; padding: 0; border: 0; }
+  .owf-total { grid-column: 2; grid-row: 2; margin: 0; flex-direction: column; text-align: right; align-items: flex-end; }
+  .owf-hint { grid-column: 2; grid-row: 3; max-width: 14ch; text-align: right; font-size: 11px; margin: 4px 0 0; }
+  .ow--fashion { --cx: 50%; --cy: 34%; --ow-object: min(40vh, 92vw); --ow-top-y: 10%; --ow-side-y: 33%; --ow-bottom-y: 57.5%; --ow-left-x: 19%; --ow-right-x: 81%; }
+  .owk-stage { padding: 5px 11px 7px; gap: 7px; }
+  .owk-stage b { font-size: 17px; }
+  .owk-stage i { font-size: 10px; }
+  .owk-panel { left: 6vw; right: 6vw; top: 62.5%; transform: none; width: auto; }
+  .owk-panel h2 { font-size: 46px; margin: .12em 0 .16em; }
+  .owk-panel .owk-eta { margin-top: 8px; }
+  .owk-bar { margin-top: 14px; }
 }

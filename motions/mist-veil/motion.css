@@ -22,7 +22,7 @@
 .mv-title { align-self: center; justify-self: center; margin: -6vh 0 0; text-align: center; font-weight: 400; transition: opacity 1.2s ease, filter 1.2s ease; }
 .mv-title b { display: block; font-weight: 400; font-size: 18px; letter-spacing: 0.42em; margin-right: -0.42em; }
 .mv-title span { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 0.5em; margin-right: -0.5em; color: var(--mv-muted); }
-.mv-gate { position: relative; display: flex; justify-content: center; align-items: center; padding: 0 3vw 6vh; transition: opacity .9s ease; }
+.mv-gate { position: relative; display: flex; justify-content: center; align-items: center; padding: 0 3vw max(6vh, 88px); transition: opacity .9s ease; }
 .mv-enter, .mv-quiet { pointer-events: auto; font: inherit; cursor: pointer; }
 .mv-enter {
   padding: 15px 34px; border: 1px dashed var(--mv-line); background: transparent; color: var(--mv-fg);

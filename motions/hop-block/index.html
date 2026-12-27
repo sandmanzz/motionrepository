@@ -30,12 +30,25 @@
   <script>
     (function () {
       var host = document.getElementById("stage"), V = window.HopBlockVariants, cleanup = null, timer = 0, first = true;
+      var run = 0;
+      // every picture decoded, or 2.5 s, whichever comes first: nothing pops in and no story starts without its pictures
+      function pictures() {
+        var all = [].map.call(host.querySelectorAll("img"), function (i) { return i.decode().catch(function () {}); });
+        return Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 2500); })]);
+      }
       function apply(v) {
+        var mine = ++run;
         if (cleanup) cleanup();
+        cleanup = null;
+        document.body.classList.add("is-swapping");
         host.innerHTML = v.html;                       // own markup, trusted
         document.body.dataset.variant = v.id;
         scrollTo(0, 0);
-        cleanup = v.start(host);
+        pictures().then(function () {
+          if (mine !== run) return;                    // another version was chosen meanwhile
+          cleanup = v.start(host);
+          document.body.classList.remove("is-swapping");
+        });
       }
       VariantSwitcher.mount({
         variants: V, value: "original", storageKey: "vs:hop-block",
@@ -44,7 +57,7 @@
           clearTimeout(timer);
           if (first || matchMedia("(prefers-reduced-motion: reduce)").matches) { first = false; apply(v); return; }
           document.body.classList.add("is-swapping");
-          timer = setTimeout(function () { apply(v); document.body.classList.remove("is-swapping"); }, 250);
+          timer = setTimeout(function () { apply(v); }, 250);
         }
       });
     })();

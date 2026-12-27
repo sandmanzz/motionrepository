@@ -68,9 +68,9 @@
 
   /* ============================== FOOD ============================== */
   var FOOD = [
-    { img: "assets/menu-double.webp", pos: "50% 72%", n: "01", t: "Double smash", d: "Two patties, one bun, no apologies." },
-    { img: "assets/menu-fries.webp",  pos: "50% 62%", n: "02", t: "Skin-on fries", d: "Twice-fried. Salted while they still hiss." },
-    { img: "assets/menu-shake.webp",  pos: "55% 62%", n: "03", t: "Strawberry shake", d: "Thick enough to need the big straw." }
+    { img: "assets/menu-double.webp", n: "01", t: "Double smash", d: "Two patties, one bun, no apologies." },
+    { img: "assets/menu-fries.webp", n: "02", t: "Skin-on fries", d: "Twice-fried. Salted while they still hiss." },
+    { img: "assets/menu-shake.webp", n: "03", t: "Strawberry shake", d: "Thick enough to need the big straw." }
   ];
   var food = {
     id: "food", label: "Food",
@@ -79,7 +79,8 @@
     html:
       '<div class="pc">' +
         '<header class="pc-top"><span class="pc-logo">PATTY CLUB</span><span class="pc-open">Open till 2am</span></header>' +
-        '<section class="pc-intro"><p>Friday combo</p><h1>One scroll.<br>Three things.<br>Nine quid.</h1></section>' +
+        '<section class="pc-intro"><div><p>Friday combo</p><h1>One scroll.<br>Three things.<br>Nine quid.</h1></div>' +
+          '<img src="assets/combo.webp" width="1144" height="981" alt="A double smash, a tray of fries and a strawberry shake"></section>' +
         '<section class="op op--combo" data-op>' +
           '<div class="op__stage" data-op-stage>' +
             '<div class="pc-type" role="img" aria-label="Combo, nine pounds">' +
@@ -91,7 +92,7 @@
             '<span class="pc-dock" data-dock aria-hidden="true"></span>' +
             FOOD.map(function (f, i) {
               return '<div class="op__layer pc-layer pc-layer--' + i + '" data-layer' + i + '>' +
-                '<figure class="op__media" data-media' + i + '><img src="' + f.img + '" alt="" style="object-position:' + f.pos + '"></figure>' +
+                '<figure class="op__media" data-media' + i + '><img src="' + f.img + '" alt=""></figure>' +
                 '<p class="op__cap pc-cap" data-cap' + i + '><b>' + f.n + ' · ' + f.t + '</b>' + f.d + '</p></div>';
             }).join("") +
           '</div>' +
@@ -133,11 +134,13 @@
 
   /* ============================== FASHION ============================== */
   var OWNERS = [
-    { img: "assets/look-04.webp", pos: "50% 18%", y: "1998–2006", who: "Ada, Leeds", note: "Bought it for lectures. The top button is still the original horn." },
-    { img: "assets/look-02.webp", pos: "50% 22%", y: "2006–2013", who: "Tom, Glasgow", note: "Re-lined the sleeves. Sewed this one back on twice." },
-    { img: "assets/look-03.webp", pos: "50% 16%", y: "2013–2021", who: "Mira, Bristol", note: "Eight winters on a bike. Had the pocket mended in 2017." },
-    { img: "assets/look-06.webp", pos: "50% 14%", y: "2021–now",  who: "Sol, London",  note: "Brought it to us with one button hanging by a thread." }
+    { img: "assets/look-03.webp", btn: "terracotta", y: "1998–2006", who: "Ada, Leeds", note: "Bought it for lectures. The top button is still the original horn." },
+    { img: "assets/look-02.webp", btn: "navy",       y: "2006–2013", who: "Tom, Glasgow", note: "Re-lined the sleeves. Sewed this one back on twice." },
+    { img: "assets/look-06.webp", btn: "pearl",      y: "2013–2021", who: "Mira, Bristol", note: "Eight winters on a bike. Had the pocket mended in 2017." },
+    { img: "assets/look-04.webp", btn: "mustard",    y: "2021–now",  who: "Sol, London",  note: "Brought it to us with one button hanging by a thread." }
   ];
+  /* the cross that sews a button on: two strands of photographed thread from hole to hole */
+  function cross(i) { var t = '<i style="background-image:url(assets/thread' + (i ? "" : "-ecru") + '.webp)"></i>'; return t + t; }   // terracotta thread would vanish on the terracotta button
   var fashion = {
     id: "fashion", label: "Fashion",
     concept: "Button up: each coat button opens into the owner who wore it and closes back into the button, sewn",
@@ -150,13 +153,12 @@
             '<div class="ss-copy"><h1>Four buttons.<br><em>Four owners.</em></h1>' +
               '<p data-hint>Open a button to meet who wore this coat. We sew each one back on as you close it.</p>' +
               '<p class="ss-cta" data-cta><span>All four buttons, all original.</span><button type="button" data-reserve>Reserve the coat · £140</button></p></div>' +
-            '<div class="ss-coat" aria-hidden="true"><div class="ss-placket"></div></div>' +
-            '<ul class="ss-buttons">' + OWNERS.map(function (w, i) {
-              return '<li><button class="ss-btn" type="button" data-btn' + i + ' aria-label="Button ' + (i + 1) + ': ' + w.who + ', ' + w.y + '"><i></i><i></i><i></i><i></i></button></li>';
-            }).join("") + '</ul>' +
+            '<div class="ss-coat"><div class="ss-cloth"><img src="assets/coat-front.webp" width="1200" height="1500" alt="The front of a houndstooth wool overcoat"><ul class="ss-buttons">' + OWNERS.map(function (w, i) {
+              return '<li><button class="ss-btn" type="button" data-btn' + i + ' aria-label="Button ' + (i + 1) + ': ' + w.who + ', ' + w.y + '"><img src="assets/button-' + w.btn + '.webp" width="240" height="240" alt="">' + cross(i) + '</button></li>';
+            }).join("") + '</ul></div></div>' +
             OWNERS.map(function (w, i) {
               return '<div class="op__layer ss-layer ss-layer--' + i + '" data-layer' + i + ' role="dialog" aria-modal="true" aria-label="' + w.who + '">' +
-                '<figure class="op__media" data-media' + i + '><img src="' + w.img + '" alt="Portrait of ' + w.who + '" style="object-position:' + w.pos + '"></figure>' +
+                '<figure class="op__media" data-media' + i + '><img src="' + w.img + '" alt="Portrait of ' + w.who + '"></figure>' +
                 '<p class="op__cap ss-cap" data-cap' + i + '><b>' + w.who + ' · ' + w.y + '</b>' + w.note + '</p>' +
                 '<button class="ss-close" type="button" data-close' + i + '>Sew it back on</button></div>';
             }).join("") +
@@ -166,7 +168,7 @@
     start: function (host) {
       var root = host.querySelector("[data-op]"), cta = root.querySelector("[data-cta]");
       var api = OPortal.mount(root, {
-        drive: "manual", openMs: 950, closeMs: 750,
+        drive: "manual", mediaY: -.06, openMs: 950, closeMs: 750,
         steps: OWNERS.map(function (_, i) {
           return { from: "[data-btn" + i + "]", layer: "[data-layer" + i + "]", media: "[data-media" + i + "]",
                    caption: "[data-cap" + i + "]", to: "[data-btn" + i + "]" };

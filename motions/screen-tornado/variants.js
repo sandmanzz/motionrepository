@@ -3,7 +3,7 @@
  * other, input that adds spin which then eases out, the overshooting burst), new forms:
  *   original  portfolio hero: project screens orbit a figure, scrolling spins them into a tornado (Yuusuke rebuild)
  *   food      the swirl: the funnel stands on its head. Its panels are ribbons of soft serve that a lever winds down
- *             onto a cone; the cone is topped, named after what is in it and handed over (Patty Club)
+ *             into a waffle bowl; it is topped, named after what is in it and handed over (Patty Club)
  *   fashion   give it a twirl: the rings are the tiers of a skirt cut from remnants. Spin lifts them, the hem shows
  *             what is sewn under it, and the skirt comes to rest beside its maker's card (Second Seam)
  *
@@ -24,7 +24,7 @@
     paint(cv.getContext("2d"), w, h);
     return cv;
   }
-  // seeded, so a cone looks the same every time it is poured
+  // seeded, so a swirl looks the same every time it is poured
   function noise(n) { var t = Math.sin(n * 127.1 + 311.7) * 43758.5453; return t - Math.floor(t); }
 
   /* listeners and timers that all go away with one call */
@@ -74,6 +74,15 @@
     }
   };
 
+  /* pictures first, story second: run `then` when they are decoded, or after a short limit */
+  function whenReady(srcs, ms, then) {
+    var over = false, pics = srcs.map(function (src) { var im = new Image(); im.src = src; return im; });
+    function go() { if (!over) { over = true; then(pics); } }
+    Promise.all(pics.map(function (im) { return im.decode().catch(function () {}); })).then(go);
+    var t = setTimeout(go, ms);
+    return function () { over = true; clearTimeout(t); };
+  }
+
   /* no WebGL2: say so plainly instead of leaving controls that turn nothing */
   function without(root, api, text) {
     var p = document.createElement("p");
@@ -83,78 +92,58 @@
   }
 
   /* ============================== FOOD ============================== */
-  var RIBBONS = 23, PER_TURN = 5, STEP = TAU / PER_TURN, TURNS = RIBBONS / PER_TURN;
-  var NOZZLE = 2.78, COLLAR = -.8;                                    // world heights; the cone's rim is 0
+  var RIBBONS = 20, PER_TURN = 5, STEP = TAU / PER_TURN, TURNS = RIBBONS / PER_TURN;
+  var NOZZLE = 2.32, FLOOR = -1.04;                                   // world heights; the rim of the bowl is 0
+  // `col` is the lit body of each flavour. Vanilla is the photograph itself, the others are graded from it
   var FLAVOURS = [
-    { id: "vanilla",    name: "Vanilla",    head: "Van",   tail: "illa",  col: [1, .93, .78] },
-    { id: "strawberry", name: "Strawberry", head: "Straw", tail: "berry", col: [.99, .6, .67] },
-    { id: "chocolate",  name: "Chocolate",  head: "Choc",  tail: "olate", col: [.47, .27, .17] },
-    { id: "honeycomb",  name: "Honeycomb",  head: "Honey", tail: "comb",  col: [.98, .74, .27] }
+    { id: "vanilla",    name: "Vanilla",    head: "Van",   tail: "illa",  col: [.851, .784, .655] },
+    { id: "strawberry", name: "Strawberry", head: "Straw", tail: "berry", col: [.90, .635, .625] },
+    { id: "chocolate",  name: "Chocolate",  head: "Choc",  tail: "olate", col: [.42, .25, .17] },
+    { id: "honeycomb",  name: "Honeycomb",  head: "Honey", tail: "comb",  col: [.86, .60, .29] }
   ];
   var TOPPINGS = [
-    { id: "flake",     name: "Chocolate flake",  prefix: "Flaked ",   price: .8 },
-    { id: "sprinkles", name: "Sprinkles",        prefix: "Speckled ", price: .4 },
-    { id: "cherry",    name: "Cherry",           prefix: "Cherried ", price: .5 },
-    { id: "plain",     name: "Nothing, thanks",  prefix: "",          price: 0 }
+    { id: "strawberry", name: "A strawberry"    , prefix: "Crowned ", price: .6 },
+    { id: "fries",      name: "Salted fries",     prefix: "Salted ",  price: .8 },
+    { id: "chilli",     name: "Red chilli",       prefix: "Fired-up ", price: .4 },
+    { id: "plain",      name: "Nothing, thanks",  prefix: "",         price: 0 }
   ];
-  var ICONS = {
-    flake: '<g transform="rotate(28 23 23)"><path fill="#6b3a22" d="M17 6h12v34H17z"/><path stroke="#a0653f" stroke-width="2" d="M20 6v34M24 6v34"/></g>',
-    sprinkles: '<g stroke-width="4.5" stroke-linecap="round"><path stroke="#d7261e" d="M13 14l5 4M29 31l5-3"/><path stroke="#f2b705" d="M29 11l-2 6M12 29l5 3"/><path stroke="#59aebb" d="M23 22l1 6M34 19l3 4"/></g>',
-    cherry: '<path fill="none" stroke="#6f7d2c" stroke-width="2.5" d="M22 22Q24 12 33 8"/><circle cx="21" cy="28" r="10" fill="#d7261e"/><circle cx="17.500" cy="24.500" r="2.500" fill="#ff9b92"/>',
-    plain: '<path fill="none" stroke="#2b1610" stroke-width="3" d="M15 31Q12 24 18 22Q17 15 23 9Q29 15 28 22Q34 24 31 31Z"/>'
-  };
   var BASE = 2.8, EXTRA = .3;                                         // one flavour; every further flavour
 
   // the finished swirl: where the rope of ice cream runs at `s` ribbons from its start
   var RISE = (function () {                                           // height is the sum of the rope's own thickness
-    for (var out = [-.16], i = 0; i < RIBBONS * 8; i++) out.push(out[i] + ropeWidth(i / 8) * 1.52 / PER_TURN / 8);
+    for (var out = [-.5], i = 0; i < RIBBONS * 8; i++) out.push(out[i] + ropeWidth(i / 8) * 1.42 / PER_TURN / 8);
     return out;
   })();
-  function ropeWidth(s) { return .41 * (1 - Math.pow(clamp(s / PER_TURN / TURNS, 0, 1), 3)) * mix(.55, 1, smooth(0, 4, s)) + .015; }
-  function ropeRadius(s) { var t = clamp(s / PER_TURN / TURNS, 0, 1); return .98 * (1 - Math.pow(t, 1.75)) * mix(.5, 1, smooth(0, 4, s)); }   // starts down inside the cone
+  function ropeWidth(s) { return .4 * (1 - Math.pow(clamp(s / PER_TURN / TURNS, 0, 1), 2.6)) * mix(.7, 1, smooth(0, 4, s)) + .012; }
+  function ropeRadius(s) { var t = clamp(s / PER_TURN / TURNS, 0, 1); return .68 * (1 - Math.pow(t, 1.6)) * mix(.42, 1, smooth(0, 7, s)); }   // starts down inside the bowl
   function ropeHeight(s) {
     var i = clamp(s, 0, RIBBONS) * 8, n = Math.min(Math.floor(i), RIBBONS * 8 - 1), tip = Math.max(0, s / PER_TURN - TURNS + .5) / .5;
-    return mix(RISE[n], RISE[n + 1], i - n) + .3 * tip * tip;
+    return mix(RISE[n], RISE[n + 1], i - n) + .34 * tip * tip;
   }
+  // the photographed rope has .65 ridges per unit of length and thickness; counted along the swirl, so turns run on
+  function ridges(length, thick) { return length * .65 / Math.max(thick, .06); }
+  var RIDGE = (function () {
+    for (var out = [0], i = 0; i < RIBBONS * 8; i++) out.push(out[i] - ridges((ropeRadius(i / 8) + .7 * ropeWidth(i / 8)) * STEP / 8, ropeWidth(i / 8)));
+    return out;
+  })();
   function three(fn, a, b) { return [fn(a), fn((a + b) / 2), fn(b)]; }
 
   function css(c) { return "rgb(" + c.map(function (v) { return Math.round(v * 255); }).join(",") + ")"; }
-  function waffle() {
-    return sheet(1024, 512, function (c, w, h) {
-      c.fillStyle = "#e2a455"; c.fillRect(0, 0, w, h);
-      [["#b97428", 11, 0], ["#f6cc86", 4, -8]].forEach(function (l) {
-        c.strokeStyle = l[0]; c.lineWidth = l[1];
-        for (var x = -h; x < w + h; x += 64) {
-          c.beginPath(); c.moveTo(x + l[2], 0); c.lineTo(x + h / 2 + l[2], h); c.moveTo(x + l[2], 0); c.lineTo(x - h / 2 + l[2], h); c.stroke();
-        }
-      });
-    });
-  }
-  function sleeve() {
-    return sheet(2048, 512, function (c, w, h) {
-      for (var i = 0; i < 32; i++) { c.fillStyle = i % 2 ? "#fff3df" : "#d7261e"; c.fillRect(i * w / 32, 0, w / 32, h); }
-      c.fillStyle = "#fff3df"; c.fillRect(0, 70, w, 200);
-      c.fillStyle = "#d7261e"; c.font = "400 128px 'Archivo Black', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
-      for (i = 0; i < 2; i++) c.fillText("PATTY CLUB", w * (i + .5) / 2, 176);
-    });
-  }
+  function flat(col) { return sheet(8, 8, function (c) { c.fillStyle = col; c.fillRect(0, 0, 8, 8); }); }
   function choice(kind, d, i) {
-    return '<button type="button" data-' + kind + '="' + i + '" aria-pressed="false">' +
-      (kind === "flavour" ? '<i class="sw-dollop" style="--c:' + css(d.col) + '" aria-hidden="true"></i>' : '<svg class="sw-icon" viewBox="0 0 46 46" aria-hidden="true">' + ICONS[d.id] + "</svg>") + '<span>' + d.name + (d.price ? " <b>+" + Math.round(d.price * 100) + "p</b>" : "") + "</span></button>";
+    return '<button type="button" data-' + kind + '="' + i + '" aria-pressed="false">' + (d.id === "plain" ? "" : '<img src="assets/' + (kind === "flavour" ? "pick-" : "top-") + d.id + '.webp" alt="">') +
+      '<span>' + d.name + (d.price ? " <b>+" + Math.round(d.price * 100) + "p</b>" : "") + "</span></button>";
   }
 
   var food = {
     id: "food", label: "Food",
-    concept: "The swirl: pull the lever, whirl soft serve onto a cone, top it and take it",
+    concept: "The swirl: pull the lever, whirl soft serve into a waffle bowl, top it and take it",
     business: "Patty Club — smash-burger delivery",
     html:
       '<div class="sw" data-sw data-step="pour">' +
-        '<div class="sw-sun" aria-hidden="true"><i></i><i></i></div>' +
         '<div class="st sw-stage" data-stage></div>' +
-        '<div class="sw-awning" aria-hidden="true"></div>' +
-        '<div class="sw-machine" data-machine><i class="sw-spout" aria-hidden="true"></i><p>Patty Club<span>soft serve</span></p>' +
-          '<button type="button" class="sw-lever" data-lever aria-label="Pull the lever" aria-describedby="sw-help"><i class="sw-arm" data-arm><i></i></i><span data-pull>Pull</span></button></div>' +
-        '<div class="sw-counter" data-counter aria-hidden="true"></div>' +
+        '<p class="sw-logo">Patty Club <span>soft serve</span></p>' +
+        '<button type="button" class="sw-lever" data-lever aria-label="Pull the lever" aria-describedby="sw-help"><span data-pull>Pull</span></button>' +
         '<div class="sw-side" data-side>' +
           '<h1>Swirl <span>your own.</span></h1>' +
           '<div data-pouring><p id="sw-help">Hold the red lever down. Swap flavour half way and you get a twist.</p>' +
@@ -163,7 +152,7 @@
             '<div class="sw-picks" role="group" aria-label="Topping">' + TOPPINGS.map(function (d, i) { return choice("top", d, i); }).join("") + "</div></div>" +
         "</div>" +
         '<section class="sw-slip" data-slip hidden>' +
-          '<p>Careful, it leans. One</p><h2 tabindex="-1" data-name></h2>' +
+          '<p>Eat it from the top. One</p><h2 tabindex="-1" data-name></h2>' +
           '<span class="sw-bar" data-bar aria-hidden="true"></span><ul data-list></ul>' +
           '<div class="sw-pay"><b data-price></b><button type="button" data-add></button></div>' +
           '<button type="button" class="sw-again" data-again>Pull another</button>' +
@@ -172,59 +161,74 @@
       "</div>",
     start: function (host) {
       function q(s) { return host.querySelector(s); }
-      var root = q("[data-sw]"), stage = q("[data-stage]"), machine = q("[data-machine]"), counter = q("[data-counter]"), lever = q("[data-lever]"), arm = q("[data-arm]");
+      var root = q("[data-sw]"), stage = q("[data-stage]"), lever = q("[data-lever]");
       var slip = q("[data-slip]"), add = q("[data-add]"), status = q("[data-status]");
       var reduced = isReduced(), sc = scope();
       var flavour = 1, before = 1, since = 11, air = FLAVOURS[1].col.slice();   // `since`: ribbons launched after the last change
-      var pour = 0, launched = 0, landed = 0, pull = 0, pulled = 0, step = "pour", topping = null, crumbs = [], added = false;
-      var yaw = 0, spun = 0, serve = 0, bendX = spring(150, .09), bendZ = spring(170, .1), squash = spring(260, .16), bend = [0, 0, 0, 0], N = {};
+      var pour = 0, launched = 0, landed = 0, pull = 0, pulled = 0, step = "pour", topping = null, crumb = null, added = false;
+      var yaw = 0, spun = 0, serve = 0, away = 0, bendX = spring(150, .12), bendZ = spring(170, .13), squash = spring(260, .18), bend = [0, 0, 0, 0], N = {};
 
-      /* ---------- layout: the camera is set from the page, then the page's furniture is placed from the camera ---------- */
+      /* ---------- layout: the camera is set from the page, then the lever's button is placed from the camera ---------- */
       function fit() {
         var w = stage.clientWidth, h = stage.clientHeight, small = w < 900;
         N = small
-          ? { cx: w * .47, top: Math.max(186, h * .225), low: h - 334, w: w, h: h, small: true }
-          : { cx: w * .635, top: h * .235, low: h - 138, w: w, h: h, small: false };
-        N.unit = (N.low - N.top) / (NOZZLE - COLLAR);
+          ? { cx: w * .45, top: Math.max(240, h * .305), low: h - 330, w: w, h: h, small: true }
+          : { cx: w * .635, top: (h - 116) * .39 + 10, low: h - 116, w: w, h: h, small: false };                  // the whole lever has to fit above the nozzle
+        N.unit = (N.low - N.top) / (NOZZLE - FLOOR);
         N.wide = Math.min(1, (Math.min(N.cx, w - N.cx) + 30) / (2.3 * N.unit));
-        // where the cone ends up: left of the slip, or in what the slip leaves free above it (its text is 9.6vw)
+        // where the bowl ends up: left of the slip, or in what the slip leaves free above it (its text is 9.6vw)
         var free = h - 390 - 2.7 * clamp(w * .096, 36, 72);
-        N.end = small ? { x: .5, y: (50 + free / 2) / h, unit: Math.min(h * .07, free / 5.4), look: .1 } : { x: .3, y: .535, unit: h * .168, look: .05 };
+        N.end = small ? { x: .5, y: (60 + free / 2) / h, unit: Math.min(h * .08, free / 4.2), look: .45 } : { x: .29, y: .5, unit: Math.min(h * .2, w * .15), look: .45 };
         aim();
       }
       function aim() {                                                // `serve` 0 → 1 carries the view from the hatch to the hand-over
         var e = smooth(0, 1, serve), end = N.end;
         var unit = mix(N.unit, end.unit, e), look = mix(1, end.look, e), x = mix(N.cx / N.w, end.x, e);
-        var y = mix((N.top + (NOZZLE - 1) * N.unit) / N.h, end.y, e), d = N.h / (2 * Math.tan(14 * Math.PI / 180) * unit), a = mix(.16, .1, e), lean = -.15 * e;
-        api.camera({ fov: 28, pos: [0, look + d * Math.sin(a), d * Math.cos(a)], target: [0, look, 0], up: [Math.sin(lean), Math.cos(lean), 0], shift: [x * 2 - 1, 1 - y * 2] });
+        var y = mix((N.top + (NOZZLE - 1) * N.unit) / N.h, end.y, e), d = N.h / (2 * Math.tan(14 * Math.PI / 180) * unit), a = .27;
+        api.camera({ fov: 28, pos: [0, look + d * Math.sin(a), d * Math.cos(a)], target: [0, look, 0], shift: [x * 2 - 1, 1 - y * 2] });
       }
-      function furnish() {
-        var a = api.project([0, NOZZLE, 0]), b = api.project([0, COLLAR - .08, .9]);
-        machine.style.transform = "translate(" + a[0].toFixed(1) + "px," + a[1].toFixed(1) + "px)";
-        counter.style.top = b[1].toFixed(1) + "px";
+      function furnish() {                                            // the button lies over the lever in the picture
+        var a = api.project([(LEVER.x + 30) / MACHINE.px, NOZZLE + (LEVER.y + 130) / MACHINE.px, 0]);
+        lever.style.transform = "translate(" + a[0].toFixed(1) + "px," + a[1].toFixed(1) + "px)";
       }
 
-      var cone = [[.06, -2.5], [.14, -2.42], [1, -.1], [1.07, -.08], [1.09, 0], [1.03, .03], [.95, -.02], [.4, -.3]];
+      // the machine and the bowl are photographs. The machine is cut in three so that the lever can swing: its axle runs
+      // from left to right, so a pull brings the grip towards you and down, and the rod shortens
+      var MACHINE = { px: 345, w: 530, h: 1498, x: 218, y: 32 };      // pixels per unit; the nozzle's mouth, from the lower left
+      var LEVER = { x: 262, y: 374, long: 297, lean: -.242 };         // from the mouth to the axle; to the middle of the ball; its lean
+      var BOWL = { w: 2.42, h: 2.42 * 570 / 849, rim: 370 / 570 };
       var api = ScreenTornado.mount(stage, {
         scene: "solid", input: false, count: RIBBONS, rings: Math.ceil(TURNS), rotateSpeed: .32, damping: .95, maxSpin: .11,
         burstDuration: 2.8, burstTurns: 2, overshoot: .45,
-        light: { dir: [-.55, .8, .55], sun: [.5, .47, .4], sky: [.66, .66, .68], ground: [.55, .46, .43] },
+        light: { dir: [-.62, .8, .55], sun: [1.55, 1.42, 1.2], sky: [.42, .42, .43], ground: [.34, .25, .19] },
+        floor: { y: FLOOR, size: 7, alpha: .5, tint: [.27, .15, .07], contact: [.72, .95] },
+        shadow: { at: [0, .8, 0], reach: 3.4, blur: .02, strength: 1 },
         layout: function (p) { p.ring = Math.floor(p.index / PER_TURN); p.angle = p.index % PER_TURN * STEP; p.at = -1; p.cols = null; },
-        solids: [
-          { points: cone, texture: waffle(), gloss: .12 },
-          { points: [[.13, -2.5], [.17, -2.44], [.62, -1.2], [.6, -1.2]], texture: sleeve(), gloss: .05 },
-          { points: [[.74, -1.2], [1, -1.2], [1, -.86], [.94, COLLAR], [.8, COLLAR], [.74, -.86]], texture: sheet(8, 8, function (c) { c.fillStyle = "#e9e4de"; c.fillRect(0, 0, 8, 8); }), gloss: .9 }
-        ],
+        // never seen: the shape of the photographed bowl, for the shadow it throws
+        solids: [{ unseen: true, points: [[.05, FLOOR], [.5, FLOOR + .03], [.8, -.62], [1, -.2], [1.12, 0], [1.05, 0], [.7, -.7]] },
+          { unseen: true, round: true, alpha: 0, points: [[0, -.3], [.18, -.2], [.25, 0], [.18, .2], [0, .3]] }],   // and of a strawberry
         onFrame: frame, place: place
       });
       if (!api.panels) return without(root, api, "Our swirls are drawn with WebGL2, and this browser has it switched off.");
+      function card(o) { return api.card(Object.assign({ alpha: 0 }, o)); }   // shown when its picture is there
+      var bowl = { back: card({ w: BOWL.w, h: BOWL.h, pivot: [.5, BOWL.rim], push: -1 }), front: card({ w: BOWL.w, h: BOWL.h, pivot: [.5, BOWL.rim], push: 1 }) };
+      var machine = card({ at: [0, NOZZLE, 0], w: MACHINE.w / MACHINE.px, h: MACHINE.h / MACHINE.px, pivot: [MACHINE.x / MACHINE.w, MACHINE.y / MACHINE.h], push: .7 });
+      var rod = card({ w: 63 / MACHINE.px, h: 220 / MACHINE.px, pivot: [.45, .01], turn: LEVER.lean, push: .71 }), knob = card({ w: 170 / MACHINE.px, h: 170 / MACHINE.px, push: .72 });
       fit(); furnish();
+      var PICS = [["rope"], ["bowl-back", bowl.back], ["bowl-front", bowl.front], ["head", machine], ["lever-rod", rod], ["lever-ball", knob]];
+      var stopLoading = whenReady(PICS.map(function (p) { return "assets/" + p[0] + ".webp"; }).concat(FLAVOURS.map(function (f) { return "assets/pick-" + f.id + ".webp"; })), 4000, function (pics) {
+        PICS.forEach(function (p, i) {
+          var im = pics[i];
+          function use() { if (!p[1]) api.skin(im); else { p[1].tex = api.texture(im, false, true); p[1].alpha = 1; } }
+          if (im.naturalWidth) use(); else sc.on(im, "load", use);
+        });
+        root.classList.add("is-ready"); api.replay();
+      });
       sc.on(global, "resize", function () { fit(); if (step !== "served") furnish(); });
 
       /* ---------- one frame of the machine ---------- */
       function frame(dt, S) {
         pulled += (pull - pulled) * (1 - Math.exp(-14 * dt));
-        arm.style.transform = "rotate(" + (-24 + pulled * 62).toFixed(2) + "deg)";
         if (step === "pour" && pulled > .04 && pull) {
           if (!reduced) api.spin(pulled * .0062 * dt * 60);           // the pull is what turns everything
           pour = Math.min(RIBBONS, pour + pulled * 5.6 * dt);
@@ -232,24 +236,33 @@
           if (launched >= RIBBONS) release();
         }
         air = mix3(air, FLAVOURS[flavour].col, 1 - Math.exp(-7 * dt));
-        yaw += S.spinOffset - spun + (reduced || step === "pour" ? 0 : dt * .32 * serve); spun = S.spinOffset;
+        yaw += S.spinOffset - spun; spun = S.spinOffset;
         if (!reduced) {
           bendX.step(0, dt); bendZ.step(0, dt); squash.step(0, dt);
           bend[0] = bendX.x; bend[1] = bendZ.x; bend[2] = squash.x;
         }
         if (step === "served" && serve < 1) { serve = reduced ? 1 : Math.min(1, serve + dt / 1.3); aim(); }
-        api.solids[0].yaw = api.solids[1].yaw = -yaw;
-        api.solids[2].y = -9 * serve * serve; api.solids[2].alpha = serve < .9 ? 1 : 0;   // the holder drops away with the counter
+        away = serve * serve * (3 - 2 * serve);                       // the machine lifts out of the picture
+        machine.at[1] = NOZZLE + 6 * away; machine.alpha = rod.alpha = knob.alpha = serve < .98 && machine.tex ? 1 : 0;
+        var swing = 1.75 * pulled, reach = Math.cos(swing), side = LEVER.long * Math.sin(-LEVER.lean) * reach, tall = LEVER.long * Math.cos(LEVER.lean) * reach;
+        rod.at = onMachine(LEVER.x, LEVER.y); rod.sy = reach;
+        knob.at = onMachine(LEVER.x + side, LEVER.y + tall); knob.sx = knob.sy = 1 + .16 * Math.sin(swing);
+        var full = 1 - .42 * smooth(0, 6, landed); bowl.back.tint = [full, full * .97, full * .93];   // the ice cream shades the inside
+        if (crumb) fall(crumb, dt);
+        api.solids[1].alpha = topping && topping.id === "strawberry" && crumb ? 1 : 0; if (crumb) api.solids[1].y = crumb.at[1] + .2;
         if (step === "pour" && landed === RIBBONS) offerToppings();
       }
+
+      // a point of the photographed machine, in the plane the cards stand in
+      function onMachine(x, y) { return [x / MACHINE.px, machine.at[1] + y / MACHINE.px * Math.cos(.27), -y / MACHINE.px * Math.sin(.27)]; }
 
       /* ---------- where a ribbon is: whirling in the funnel, on its way down, or part of the swirl ---------- */
       var F = {};
       function funnel(p, pose, S) {                                   // wide at the bottom, narrow at the nozzle
-        var turns = Math.max(0, p.index - pour) / PER_TURN, k = clamp(turns / 3.3, 0, 1), low = .32 + .55 * ropeHeight(launched);
-        F.r = mix(2.2, .42, Math.pow(k, .85)) * N.wide * S.grow;
+        var turns = Math.max(0, p.index - pour) / PER_TURN, k = clamp(turns / 3.1, 0, 1), low = .5 + .5 * ropeHeight(launched);
+        F.r = mix(2.15, .3, Math.pow(k, .85)) * N.wide * S.grow;
         F.y = mix(NOZZLE, mix(low, NOZZLE - .1, k), S.rise);
-        F.t = .185 * (1 - smooth(.86, 1, k)) * S.appear * N.wide;
+        F.t = .225 * (1 - smooth(.86, 1, k)) * S.appear * N.wide;
         F.arc = Math.min(2.6 * N.wide / Math.max(F.r, .3), 2.6);
         F.th = pose.th;
       }
@@ -265,11 +278,11 @@
       }
       function place(p, pose, S) {
         pose.bend = bend;
-        if (p.crumb) { crumb(p, pose, S); return; }
         var i = p.index, flying = p.at < 1;
         if (p.at >= 0 && flying && (p.at = Math.min(1, p.at + S.dt / .95)) === 1) land(p);
         else if (p.at === 1 && !p.done) land(p);
         if (p.at < 1) funnel(p, pose, S);
+        var start = RIDGE[i * 8], len = -.5 * ridges((F.r + .7 * F.t) * (F.arc || STEP), F.t || .2);   // drawn out while it falls
         if (p.at < 0) {
           pose.hide = F.t < .01;
           pose.th = F.th; pose.arc = F.arc;
@@ -277,7 +290,8 @@
           pose.Y[0] = F.y - .17; pose.Y[1] = F.y; pose.Y[2] = F.y + .17;
           pose.T[0] = pose.T[1] = pose.T[2] = F.t;
           pose.cap[0] = pose.cap[1] = 1;
-          pose.colA = pose.colB = air; pose.ao = .5; pose.gloss = .22;
+          pose.colA = pose.colB = air; pose.ao = .35;
+          pose.rope[0] = start; pose.rope[1] = start + len;
         } else {
           var e = p.at * p.at * (3 - 2 * p.at), R = p.slotR || (p.slotR = three(ropeRadius, i, i + 1)), Y = p.slotY || (p.slotY = three(ropeHeight, i, i + 1)), T = p.slotT || (p.slotT = three(ropeWidth, i, i + 1));
           var out = .3 * Math.sin(Math.PI * p.at) * N.wide;
@@ -292,11 +306,11 @@
           pose.cap[0] = i ? 1 - smooth(.75, 1, p.at) : 1;
           pose.cap[1] = i === RIBBONS - 1 || i === launched - 1 || api.panels[i + 1].at < 1 ? 1 : 0;   // the open end stays rounded
           pose.colA = p.cols.a; pose.colB = p.cols.b;
-          pose.mix[0] = p.cols.from; pose.mix[1] = p.cols.to; pose.ao = mix(.5, 1, e); pose.gloss = .22;
+          pose.mix[0] = p.cols.from; pose.mix[1] = p.cols.to; pose.ao = mix(.35, 1, e);
+          pose.rope[0] = start; pose.rope[1] = p.at < 1 ? mix(start + len, RIDGE[(i + 1) * 8], e) : RIDGE[(i + 1) * 8];
         }
-        pose.cap[2] = p.at < 0 ? .5 : mix(.5, .22, p.at);             // long points in the air, blunt once it is part of the rope
-        pose.flute[0] = .085; pose.flute[1] = 7; pose.flute[2] = i * 1.15; pose.flute[3] = (i + 1) * 1.15 + (p.at < 1 ? 2.2 * (1 - Math.max(p.at, 0)) : 0);
-        pose.mix[2] = i * .8 + 1; pose.mix[3] = (i + 1) * .8 + 1;
+        pose.cap[2] = p.at < 0 ? .5 : mix(.5, .3, p.at);              // long points in the air, blunt once it is part of the rope
+        pose.flute[0] = .07; pose.flute[1] = 6; pose.flute[2] = -TAU * (pose.rope[0] + .96); pose.flute[3] = -TAU * (pose.rope[1] + .96);   // raised where the photograph is light
       }
       function land(p) {
         p.done = true; landed++;
@@ -343,43 +357,30 @@
         status.textContent = "Your swirl is full. Pick a topping.";
         if (focused) q("[data-ask]").focus({ preventScroll: true });
       }
-      function onSwirl(s, f, off) { var t = ropeWidth(s) * off; return { th: s * STEP, r: ropeRadius(s) + Math.cos(f) * t, y: ropeHeight(s) + Math.sin(f) * t }; }
-      function stick(o) { return Object.assign({ cap: .3, flute: .0, lobes: 6, delay: 0, turns: 1, arc: 0, gloss: .35 }, o); }
-      function topPieces(id) {
-        var out = [], front = Math.PI / 2 - yaw, i;
-        if (id === "flake") out.push(stick({ th: front + .7, R: [.02, .42, .82], Y: [1.4, 2.05, 2.7], T: [.12, .125, .12], col: [.5, .3, .19], flute: .12, lobes: 8, cap: .05, gloss: .08 }));
-        if (id === "cherry") {
-          var y = ropeHeight(RIBBONS) - .06;
-          out.push(stick({ th: front - .5, R: [-.25, 0, .25], Y: [y, y, y], T: [.25, .25, .25], col: [.84, .08, .1], cap: .5, gloss: .9 }));
-          out.push(stick({ th: front - .5, R: [.02, .06, .22], Y: [y + .2, y + .45, y + .66], T: [.024, .02, .026], col: [.45, .5, .2], cap: .1 }));
-        }
-        if (id === "sprinkles") for (i = 0; i < 110; i++) {
-          var s = 3.2 + 18 * Math.pow(noise(i * 2.3), .9), f = -.15 + 1.35 * noise(i * 5.7), d = (noise(i * 9.1) - .5) * 2;
-          var len = .075 / Math.max(ropeRadius(s), .2), a = onSwirl(s - d * len, f, 1.04), b = onSwirl(s + d * len, f + (1 - Math.abs(d)) * .32, 1.04);
-          out.push(stick({ th: (a.th + b.th) / 2, arc: b.th - a.th, R: [a.r, (a.r + b.r) / 2, b.r], Y: [a.y, (a.y + b.y) / 2, b.y], T: [.027, .027, .027],
-            col: [[.84, .15, .12], [.95, .72, .02], [1, .97, .9], [.98, .5, .6], [.35, .68, .72]][i % 5], delay: noise(i * 3.9) * .8, turns: .5 + noise(i * 7.3) }));
-        }
-        return out;
-      }
+      // where each photograph ends up: leaning on the swirl, its foot buried behind the turns in front of it
+      var SEATS = {
+        strawberry: { w: .62, h: .626, pivot: [.42, .1], at: [.02, ropeHeight(RIBBONS) - .34, .1], push: .3, turn: .1, whirl: .5 },
+        fries: { w: .56, h: 1.174, pivot: [.5, 0], at: [.42, ropeHeight(11), -.12], push: 0, turn: -.32, whirl: .25 },
+        chilli: { w: 1.25, h: .294, pivot: [.97, .8], at: [-.3, ropeHeight(12.5), -.1], push: 0, turn: -1.0, whirl: -.3 }
+      };
       function pickTopping(i) {
         if (step !== "top") return;
         step = "drop"; topping = TOPPINGS[i];
         q("[data-side]").inert = true;
         root.dataset.step = step;
-        crumbs = topPieces(topping.id).map(function (o, n) { return api.add({ index: RIBBONS + n, ring: n % 5, angle: 0, radius: 1, y: 0, crumb: o, at: reduced ? 1 : -o.delay }); });
-        if (!reduced && crumbs.length) { api.spin(.05); sc.later(function () { squash.v -= .8; bendX.v += .5; }, 1000); }
-        sc.later(hand, reduced ? 0 : crumbs.length ? 2000 : 350);
+        if (SEATS[topping.id]) {
+          var seat = SEATS[topping.id], pic = host.querySelector('[data-top="' + i + '"] img');
+          crumb = api.card(Object.assign({}, seat, { at: seat.at.slice(), alpha: 0, tex: api.texture(pic, false, true), seat: seat, t: reduced ? 1 : 0 }));
+          if (!reduced) { api.spin(.05); sc.later(function () { squash.v -= .8; bendX.v += .5; }, 950); }
+        }
+        sc.later(hand, reduced ? 0 : crumb ? 1900 : 350);
       }
-      function crumb(p, pose, S) {
-        var o = p.crumb, t, e, g;
-        p.at = Math.min(1, p.at + S.dt / 1.05);
-        t = Math.max(0, p.at); e = 1 - Math.pow(1 - t, 3); g = 1 - e;
-        pose.hide = p.at <= 0;
-        pose.th = o.th + yaw + (p.ring % 2 ? 1 : -1) * o.turns * TAU * g; pose.arc = o.arc;
-        for (var n = 0; n < 3; n++) { pose.R[n] = o.R[n] + 1.7 * N.wide * Math.sin(Math.PI * Math.pow(t, .7)) * g; pose.Y[n] = o.Y[n] + (NOZZLE - .1 - o.Y[1]) * g * g; pose.T[n] = o.T[n] * Math.min(1, t * 5); }
-        pose.cap[0] = pose.cap[1] = 1; pose.cap[2] = o.cap;
-        pose.flute[0] = o.flute; pose.flute[1] = o.lobes; pose.flute[2] = pose.flute[3] = 0;
-        pose.colA = pose.colB = o.col; pose.ao = .4; pose.gloss = o.gloss;
+      function fall(c, dt) {
+        c.t = Math.min(1, c.t + dt / 1.05);
+        var t = c.t, g = Math.pow(1 - t, 3), s = c.seat, a = s.whirl * TAU * g * 3, r = 1.7 * N.wide * Math.sin(Math.PI * Math.pow(t, .7)) * g;
+        var up = Math.max(0, s.at[1]), sway = up * up;                // it leans with the swirl it sits on
+        c.alpha = Math.min(1, t * 6); c.turn = s.turn + s.whirl * TAU * g;
+        c.at = [s.at[0] + Math.sin(a) * r + bend[0] * sway, s.at[1] + (NOZZLE - .1 - s.at[1]) * g * g + bend[2] * up, s.at[2] + Math.cos(a) * r + bend[1] * sway];
       }
 
       /* ---------- the hand-over ---------- */
@@ -401,7 +402,7 @@
       }
       function paintAdd() { add.textContent = added ? "It is in your bag ✓" : "Add to my order"; add.setAttribute("aria-pressed", String(added)); }
       function again() {
-        crumbs.forEach(api.remove); crumbs = [];
+        if (crumb) { api.uncard(crumb); crumb = null; }
         api.panels.forEach(function (p) { p.at = -1; p.done = false; p.cols = null; p.pose.mix[0] = p.pose.mix[1] = 0; });
         pour = launched = landed = serve = 0; since = 11; before = flavour; step = "pour"; topping = null;
         root.dataset.step = step;
@@ -421,7 +422,7 @@
       });
 
       setFlavour(flavour);
-      return function () { sc.end(); api.destroy(); };
+      return function () { stopLoading(); sc.end(); api.destroy(); };
     }
   };
 
@@ -437,7 +438,9 @@
   var MAKING = 58;
   // three tiers, waist to hem: panels, length, and the angle it hangs at, still and at full twirl (0 = straight down).
   // The last one passes the horizontal: the hem kicks up and shows its underside
-  var RAD = Math.PI / 180, WAIST = 3.3;
+  var RAD = Math.PI / 180, WAIST = 3.3, GROUND = -.68;
+  // the dress form is a photograph; its waist (row 676 of 1833) sits in the belt, 285 of its pixels are one unit
+  var FORM = { src: "assets/form.webp", w: 508 / 285, h: 1833 / 285, waist: 676 / 285, axis: 255 / 285 };
   var TIERS = [
     { n: 7,  len: .95,  rest: 34 * RAD, full: 64 * RAD,  cut: [2, 0, 1, 3, 4, 5, 1] },
     { n: 9,  len: 1.05, rest: 23 * RAD, full: 84 * RAD,  cut: [4, 3, 5, 1, 2, 0, 1, 5, 3] },
@@ -445,11 +448,9 @@
   ];
   var PANELS = TIERS.reduce(function (s, t) { return s + t.n; }, 0);
 
-  function underside(i, darn) {                                       // what is sewn under the hem
+  function underside(i, darn, cotton) {                                       // what is sewn under the hem
     return sheet(512, 512, function (c, w, h) {
-      c.fillStyle = "#efe6d6"; c.fillRect(0, 0, w, h);
-      c.strokeStyle = "rgba(31,29,27,.05)"; c.lineWidth = 2;
-      for (var y = 0; y < h; y += 7) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      c.drawImage(cotton, 0, 0, w, h);
       c.fillStyle = c.strokeStyle = "#b5532f";
       if (i === 1) {                                                  // the top of the sheet is the hem: read from below
         c.font = 'italic 400 82px "Instrument Serif", serif'; c.textAlign = "center";
@@ -457,7 +458,7 @@
       } else if (i === 2) {
         c.save(); c.translate(w / 2, 205); c.rotate(-.12);
         c.drawImage(darn, -165, -116, 330, 232);
-        c.lineWidth = 6; c.setLineDash([16, 11]); c.strokeRect(-178, -129, 356, 258);
+        c.lineWidth = 3.5; c.lineCap = "round"; c.setLineDash([11, 9]); c.strokeRect(-176, -127, 352, 254);   // stitches round the patch
         c.restore();
       }
     });
@@ -497,8 +498,8 @@
       /* ---------- layout ---------- */
       function fit() {
         var w = stage.clientWidth, h = stage.clientHeight, small = w < 900;
-        var head = 36 + w * .156, u = Math.min(w * .2, (h - 322 - head) / 6);   // small: the form stands between headline and remnants
-        N = small ? { w: w, h: h, x: .5, y: (head + 3.45 * u) / h, unit: u, small: true } : { w: w, h: h, x: .6, y: .425, unit: Math.min(h / 5.6, w / 8.4), small: false };
+        var head = 36 + w * .156, u = Math.min(w * .2, (h - 262 - head) / 6.4);   // small: the form stands between headline and remnants
+        N = small ? { w: w, h: h, x: .5, y: (head + 3.05 * u) / h, unit: u, small: true } : { w: w, h: h, x: .6, y: .425, unit: Math.min(h / 6.1, w / 8.4), small: false };
         N.tape = q(".tw-tape").clientHeight;
         aim();
       }
@@ -508,33 +509,23 @@
         api.camera({ fov: 30, pos: [0, look + d * Math.sin(a), d * Math.cos(a)], target: [0, look, 0], shift: [N.x * 2 - 1, 1 - y * 2] });
       }
 
-      var linen = sheet(256, 256, function (c) {
-        c.fillStyle = "#d9c9ae"; c.fillRect(0, 0, 256, 256);
-        for (var i = 0; i < 256; i += 3) { c.fillStyle = "rgba(90,70,45," + (.04 + noise(i) * .07) + ")"; c.fillRect(i, 0, 1, 256); c.fillRect(0, i, 256, 1); }
-        c.fillStyle = "rgba(60,45,30,.5)"; [32, 96, 160, 224].forEach(function (x) { c.fillRect(x, 0, 1, 256); });   // seams
-      });
-      function plain(col) { return sheet(8, 8, function (c) { c.fillStyle = col; c.fillRect(0, 0, 8, 8); }); }
-      var shadow = sheet(256, 256, function (c) {
-        var g = c.createLinearGradient(0, 0, 0, 256);                 // v runs from the rim (bottom row) to the middle
-        g.addColorStop(0, "rgba(70,52,34,.5)"); g.addColorStop(.45, "rgba(70,52,34,.3)"); g.addColorStop(1, "rgba(70,52,34,0)");
-        c.fillStyle = g; c.fillRect(0, 0, 256, 256);
-      });
       var api = ScreenTornado.mount(stage, {
         scene: "solid", count: PANELS, rings: 3, rotateSpeed: .12, maxSpin: .15,
         damping: reduced ? 0 : .98, touchSensitivity: reduced ? .008 : .0004, wheelSensitivity: reduced ? .004 : .00016,   // reduced motion: follows the hand and stops with it
         burstDuration: 3.4, burstTurns: 3, thread: [.93, .88, .78],
-        light: { dir: [-.5, .7, .65], sun: [.5, .47, .42], sky: [.62, .61, .6], ground: [.52, .47, .42] },
+        light: { dir: [-.6, .72, .62], sun: [1.6, 1.5, 1.34], sky: [.44, .44, .45], ground: [.36, .31, .26] },
+        shadow: { at: [0, 1.6, 0], reach: 4.2, blur: .013, strength: 1 }, floor: { y: GROUND, size: 8, alpha: .5, tint: [.27, .2, .13] },
+        photo: { image: flat("rgba(0,0,0,0)"), box: [-FORM.axis, WAIST + FORM.waist - FORM.h, FORM.w, FORM.h] },
         layout: function (p) {
           for (var l = 0, n = p.index; n >= TIERS[l].n; l++) n -= TIERS[l].n;
           p.ring = l; p.angle = (n + .5) * TAU / TIERS[l].n; p.cloth = TIERS[l].cut[n]; p.n = n;
           p.crop = [.62 + l * .1, .62, noise(p.index * 3.7), noise(p.index * 6.1)];
         },
         solids: [
-          { points: [[2.1, .01], [0, .01]], texture: shadow, flat: true },
-          { points: [[.62, 0], [.6, .07], [.09, .12], [.045, .2], [.045, 2.9]], texture: plain("#3a332d"), gloss: .25 },
-          { round: true, points: [[.3, 2.9], [.47, 3.2], [.47, 3.36], [.53, 3.6], [.66, 3.95], [.73, 4.3], [.72, 4.6], [.68, 4.88], [.6, 5.08], [.42, 5.24], [.25, 5.36], [.23, 5.62]], texture: linen, squash: .8 },
-          { round: true, points: [[.23, 5.6], [.27, 5.64], [.25, 5.72], [.1, 5.76], [.06, 5.86], [.09, 5.94], [0, 6]], texture: plain("#6d4a30"), squash: .8, gloss: .3 },
-          { points: [[.5, 3.17], [.535, 3.2], [.515, 3.38], [.47, 3.4]], texture: plain("#b5532f"), squash: .86 }
+          // a stand-in with the shape of the photographed form: never seen, but it throws the shadow the photo cannot
+          { round: true, unseen: true, squash: .75, points: [[.6, 1.62], [.74, 2.04], [.77, 2.35], [.68, 2.83], [.5, 3.14], [.47, 3.3], [.56, 3.6], [.69, 3.93], [.82, 4.25], [.8, 4.56], [.38, 4.72], [.24, 5.04], [.1, 5.46], [0, 5.5]] },
+          { unseen: true, points: [[.75, GROUND], [.2, -.1], [.1, .1], [.09, 1.62]] },
+          { points: [[.5, 3.17], [.535, 3.2], [.515, 3.38], [.47, 3.4]], texture: flat("#8a4026"), squash: .86, rough: .9 }        // wears the photographed waistband of a pair of cords
         ],
         onFrame: frame, place: place, onTap: function (e) { var p = api.pick(e.clientX, e.clientY); if (p) sew(p); }
       });
@@ -558,11 +549,11 @@
           s.R[0] = r; s.Y[0] = y;
           s.R[1] = r + Math.sin(m) * t.len * .5; s.Y[1] = y - Math.cos(m) * t.len * .5;
           s.R[2] = s.R[1] + Math.sin(a) * t.len * .5; s.Y[2] = s.Y[1] - Math.cos(a) * t.len * .5;
-          var still = 1 - up1, tuck = mix(.74, .36, up1);                  // flared, a tier starts further in, or you would look through the gap
+          var still = 1 - up1, tuck = mix(.55, .36, up1);                  // flared, a tier starts further in, or you would look through the gap
           s.fold[0] = mix(.045, .1 + l * .012, still); s.fold[1] = t.n * 2; s.fold[2] = reduced ? 0 : S.clock * 1.6 * (1 - still) * sign;
           s.twist = reduced ? 0 : lag[l].step(-sign * S.spinVel * 3.4, dt);
           before = a;
-          r = mix(s.R[1], s.R[2], tuck) - .07 * still; y = mix(s.Y[1], s.Y[2], tuck) - .09 * up1;   // the next tier starts under this hem
+          r = mix(s.R[1], s.R[2], tuck) - .13 * still; y = mix(s.Y[1], s.Y[2], tuck) - .09 * up1;   // the next tier starts under this hem
           sum += x;
         });
         if (!reduced) {
@@ -572,8 +563,7 @@
         var hem = shape[2], up = clamp(flare[2].x, 0, 1), was = view + card01;
         view += ((S.burst === null ? up : -.5) - view) * (reduced ? 1 : 1 - Math.exp(-3.2 * dt));   // the intro is seen from above: what is underneath stays a secret
         if (Math.abs(was - view - card01) > 1e-5 || step !== "twirl") aim();
-        api.solids[0].scale = clamp(hem.R[2] / 1.45, .5, 2.2); api.solids[0].alpha = mix(1, .5, up);
-        chalk.style.transform = "translateY(" + (-clamp(hem.Y[2] / WAIST, 0, 1) * N.tape).toFixed(1) + "px)";
+        chalk.style.transform = "translateY(" + (-clamp((hem.Y[2] - GROUND) / (WAIST - GROUND), 0, 1) * N.tape).toFixed(1) + "px)";
         if (!found && flare[2].x > .93 && S.burst === null) reveal();
         marked = focused && step === "twirl" ? front() : null;
         if (step === "resting" && (reduced || (settle += dt) > .5 && Math.abs(flare[2].x) < .07 && Math.abs(flare[2].v) < .5)) writeCard();
@@ -594,19 +584,17 @@
         status.textContent = "Under the hem there is a hole, darned in red.";
       }
 
-      /* ---------- cloth: photographs, plus the drawn underside once its font and the darning are here ---------- */
-      CLOTHS.forEach(function (c, i) {
-        var im = new Image();
-        im.onload = function () { if (alive) tex[i] = api.texture(im, true); };
-        im.src = "assets/fab-" + c.id + ".webp";
-      });
-      var darn = new Image();
-      darn.onload = function () {
+      /* ---------- photographs: the cloths, the form, and the underside once its font is here too ---------- */
+      var stopLoading = whenReady([FORM.src, "assets/tex-darn.webp"].concat(CLOTHS.map(function (c) { return "assets/fab-" + c.id + ".webp"; }), "assets/waistband.webp"), 3000, function (pics) {
+        function use(im, then) { if (im.complete && im.naturalWidth) then(); else im.addEventListener("load", function () { if (alive) then(); }); }
+        use(pics[0], function () { api.photo(pics[0]); });
+        use(pics[8], function () { api.solids[2].tex = api.texture(pics[8], true); });
+        CLOTHS.forEach(function (c, i) { use(pics[i + 2], function () { tex[i] = api.texture(pics[i + 2], true); }); });
         document.fonts.load('italic 82px "Instrument Serif"').then(function () {
-          if (alive) linings = [0, 1, 2].map(function (i) { return api.texture(underside(i, darn)); });
+          if (alive && pics[1].naturalWidth && pics[7].naturalWidth) linings = [0, 1, 2].map(function (i) { return api.texture(underside(i, pics[1], pics[7])); });
         });
-      };
-      darn.src = "assets/tex-darn.webp";
+        root.classList.add("is-ready"); api.replay();
+      });
 
       /* ---------- swapping ---------- */
       function front() {                                              // the panel of the chosen tier that faces you
@@ -682,7 +670,7 @@
 
       fit(); paintFound(false); hold(held); paintSum(); paintTwirl();
       sc.on(global, "resize", fit);
-      return function () { alive = false; sc.end(); api.destroy(); };
+      return function () { alive = false; stopLoading(); sc.end(); api.destroy(); };
     }
   };
 

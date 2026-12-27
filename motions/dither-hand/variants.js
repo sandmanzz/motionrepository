@@ -1,9 +1,10 @@
 /*
- * Dither Hand — concept variants. Same engine (an SDF object ray-marched into glyph cells with its wireframe on
- * top, shards flying past, spectral streaks at the edges, and press-and-hold driving one scaled clock), new forms:
+ * Dither Hand — concept variants. Same engine (an object cut into glyph cells, squares flying past, spectral streaks
+ * at the edges, and press-and-hold driving one scaled clock), new forms. In both the object is a photograph: it starts
+ * half in glyphs and resolves, cell by cell, into the real picture while you hold.
  *   original  the lab hand: hold for speed (AstroDither rebuild)
  *   food      hold to blend: the object is a blender and the clock is the blend timer. Holding runs the motor, the
- *             glyph cells get finer as it blends, and when you stop decides what ends up in the cup (Patty Club)
+ *             glyphs get finer and give way to the photo, and when you stop decides what ends up in the glass (Patty Club)
  *   fashion   foot on the pedal: the object is a sewing machine and the clock is its motor. A strip of cloth runs
  *             under the needle, every stitch is really placed, and too much pedal makes them wander (Second Seam)
  *
@@ -18,8 +19,9 @@
   function ramp(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
   function isReduced() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function money(v) { return "£" + v.toFixed(2); }
-  function hex(s) { return s && [1, 3, 5].map(function (i) { return parseInt(s.substr(i, 2), 16); }); }
-  function material(border, paper, line, mid, fill) { return { border: hex(border), paper: hex(paper), line: hex(line), mid: hex(mid), fill: hex(fill) }; }
+  function hex(s) { return [1, 3, 5].map(function (i) { return parseInt(s.substr(i, 2), 16); }); }
+  /* stray cells of the picture: small flat squares */
+  var CELL = { verts: [-1, -1, 0, 1, 1, -1, 0, 1, 1, 1, 0, 1, -1, -1, 0, 1, 1, 1, 0, 1, -1, 1, 0, 1] };
 
   /* listeners and timers that all go away with one call */
   function scope() {
@@ -57,6 +59,24 @@
     sc.on(stage, "contextmenu", function (e) { if (e.target.closest("[data-hold]")) e.preventDefault(); });   // long press on touch
   }
 
+  /* a round contact shadow, drawn once and stretched under whatever stands on the table */
+  function softShadow(rgb) {
+    var cv = document.createElement("canvas"), c = cv.getContext("2d"), g = c.createRadialGradient(64, 64, 4, 64, 64, 64);
+    cv.width = cv.height = 128;
+    g.addColorStop(0, "rgba(" + rgb + ",.85)"); g.addColorStop(.45, "rgba(" + rgb + ",.5)"); g.addColorStop(1, "rgba(" + rgb + ",0)");
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+    return cv;
+  }
+
+  /* pictures first, story second: run `then` when they are decoded, or after a short limit */
+  function whenReady(srcs, ms, then) {
+    var over = false, pics = srcs.map(function (src) { var im = new Image(); im.src = src; return im; });
+    function go() { if (!over) { over = true; then(pics.map(function (im) { return im.complete && im.naturalWidth ? im : null; })); } }
+    Promise.all(pics.map(function (im) { return im.decode().catch(function () {}); })).then(go);
+    var t = setTimeout(go, ms);
+    return function () { over = true; clearTimeout(t); };
+  }
+
   /* the canvas is thrown away with the variant, so hand its GL context back at once */
   function unmount(api, host) {
     api.destroy();
@@ -88,23 +108,10 @@
   };
 
   /* ============================== FOOD ============================== */
-  var BERRY = 0, ICE = 1, SCOOP = 2;
-  /* what goes in, bottom to top: [kind, layer height, angle in turns, share of the way out to the glass] */
-  var FILLING = [
-    [SCOOP, .14, .30, 1], [BERRY, .14, .06, 1], [ICE, .15, .80, 1], [BERRY, .14, .55, 1],
-    [ICE, .37, .19, 1], [BERRY, .39, .42, 1], [SCOOP, .38, .96, 1], [BERRY, .37, .70, 1],
-    [BERRY, .62, .27, 1], [SCOOP, .64, .54, 1], [ICE, .61, .02, 1], [BERRY, .63, .79, 1],
-    [ICE, .86, .36, .7], [BERRY, .88, .12, .8], [SCOOP, .86, .75, .6]
-  ];
-  var CHUNK = .142;                                 // radius of a whole piece, in model units
-  var JUG_Y = .48, SPOUT = [-.44, 1.1], CUP_X = -.85, TILT = 1.25;
-  function jugR(y) { return lerp(.27, .37, clamp(y / 1.1, 0, 1)); }
-  function cupR(y) { return lerp(.17, .25, clamp(y / .62, 0, 1)); }
-
   /* the blend clock decides. Upper limits in scaled seconds */
   var SHAKES = [
     { id: "whole",  until: 1.5, live: "Hold to blend.",     name: "Cold Fruit Salad", price: 4,
-      note: "That was barely a rattle. It is whole strawberries, ice and ice cream in a cup. We'll put a fork in." },
+      note: "That was barely a rattle. It is whole strawberries, ice and ice cream in a tall glass. We'll put a fork in." },
     { id: "chunky", until: 8,   live: "Still chunky.",      name: "The Rubble", price: 4.5,
       note: "Lumps in every sip, and the ice still crunches. You get the wide straw and a spoon." },
     { id: "right",  until: 14,  live: "That looks right.",  name: "Strawberry Thick", price: 4.5,
@@ -114,110 +121,77 @@
   ];
   function shakeFor(units) { return SHAKES.filter(function (s) { return units < s.until; })[0]; }
 
+  /* The picture: two photographs of one blender, before and after, and one of a tall glass. Points are in photo px
+     (blender 396 x 866, glass 284 x 727). The jar is treated as a cylinder, so its contents can turn behind glass that
+     stands still; the ribs and highlights of that glass are read off the second photograph. */
+  var BW = 396, BH = 866, GW = 284, GH = 727, KNOB = [175, 711];
   var BLENDER = {
     declare:
-      "#define N " + FILLING.length + "\n" +
-      "uniform vec4 uCh[N], uCt[N]; uniform vec3 uJug; uniform vec2 uTilt; uniform vec4 uCup; uniform vec3 uFrom, uTo;\n" +
-      "uniform float uLevel, uVort, uSpin, uLump, uLid, uCap, uFlow;\n" +
-      "vec3 toJug(vec3 p){ p-=uJug; return vec3(uTilt.x*p.x+uTilt.y*p.y, uTilt.x*p.y-uTilt.y*p.x, p.z); }\n" +
-      "vec3 fromJug(vec3 p){ return vec3(uTilt.x*p.x-uTilt.y*p.y, uTilt.y*p.x+uTilt.x*p.y, p.z)+uJug; }\n",
+      "uniform sampler2D uFull, uDone, uGlass; uniform vec4 uB, uG; uniform vec3 uPtr;\n" +       // x, y, scale; + dim, + how full
+      "uniform float uSpin, uWhirl, uP, uSoup, uKnob, uR, uT, uFloor, uFlow;\n" +
+      "const float PI=3.14159265; const vec2 BS=vec2(396.,866.), GS=vec2(284.,727.);\n",
     glsl:
-      "float jugR(float y){ return mix(.27,.37,clamp(y/1.1,0.,1.)); }\n" +
-      "float cupR(float y){ return mix(.17,.25,clamp(y/.62,0.,1.)); }\n" +
-      "float tube(vec3 p, float r, float h){ return max(length(p.xz)-r, abs(p.y)-h); }\n" +
-      "float ring(vec3 p, float R, float r){ return length(vec2(length(p.xz)-R, p.y))-r; }\n" +
-      "float chunk(int i, vec3 p, float far){ vec4 c=uCh[i], t=uCt[i]; if(c.w<.012) return 9.; vec3 q=p-c.xyz;\n" +
-      "  float l=length(q); if(l-1.5*c.w>far) return 9.;\n" +                    // too far away to matter
-      "  q.xy=vec2(t.x*q.x+t.y*q.y, t.x*q.y-t.y*q.x); q/=c.w; float d;\n" +
-      "  if(t.z<.5) d=min(smin(length(q-vec3(0.,.22,0.))-.74, length(q+vec3(0.,.62,0.))-.24, .55), length((q-vec3(0.,.92,0.))*vec3(1.,2.4,1.))-.55);\n" +
-      "  else if(t.z<1.5){ q.xz=mat2(.8,.6,-.6,.8)*q.xz; d=rbox(q, vec3(.74), .14); }\n" +
-      "  else d=length(q)-.98+.05*sin(q.x*6.)*sin(q.y*6.)*sin(q.z*6.);\n" +
-      "  return d*c.w*.9; }\n" +
-      "float base(vec3 p){ float f=1.-.5*max(p.y,0.); return rbox(vec3(p.x/f,p.y-.21,p.z/f), vec3(.42,.21,.36), .07)*.8; }\n" +
-      "float dark(vec3 p, vec3 j){ float d=tube(p-vec3(0.,.44,0.), .3, .035);\n" +
-      "  d=min(d, min(cap(j,vec3(.34,.98,0.),vec3(.57,.93,0.),.036), min(cap(j,vec3(.57,.93,0.),vec3(.54,.36,0.),.036), cap(j,vec3(.54,.36,0.),vec3(.28,.28,0.),.036))));\n" +
-      "  vec3 l=j-vec3(0.,1.14+uLid,0.); return min(d, min(tube(l,.375,.03), tube(l-vec3(0.,.07,0.),.14,.05))); }\n" +
-      "float steel(vec3 p, vec3 j){ vec2 s=vec2(cos(uSpin*3.),sin(uSpin*3.)); vec3 b=vec3(s.x*j.x+s.y*j.z, j.y-.05, s.x*j.z-s.y*j.x);\n" +
-      "  return min(rbox(b,vec3(.18,.012,.03),.01), min(ring(j-vec3(0.,1.1,0.),.37,.016), ring(p-uCup.xyz-vec3(0.,.62,0.),.25,.013))); }\n" +
-      "float shake(vec3 p, vec3 j){ float r=length(j.xz); vec2 s=vec2(cos(uSpin),sin(uSpin)); vec2 w=vec2(s.x*j.x+s.y*j.z, s.x*j.z-s.y*j.x);\n" +
-      // the surface stays level with the world while the jug tilts, and sinks in the middle while the motor pulls
-      "  float top=dot(j,vec3(uTilt.y,uTilt.x,0.))-uLevel+uVort*exp(-r*r*20.);\n" +
-      "  float d=max(r-jugR(j.y)+.035, max(top*.7, .03-j.y));\n" +
-      "  d-=uLump*sin(w.x*18.+j.y*6.)*sin(j.y*21.)*sin(w.y*18.)+uVort*.045*sin(w.x*10.+j.y*17.);\n" +
-      "  vec3 c=p-uCup.xyz; if(uCup.w>.01) d=min(d, max(length(c.xz)-cupR(c.y)+.022, max(c.y-.03-.55*uCup.w, .03-c.y))-uLump*.5*sin(c.x*24.)*sin(c.y*24.)*sin(c.z*24.));\n" +
-      "  if(uFlow>.001) d=min(d, cap(p,uFrom,uTo,uFlow*(.9+.25*sin(p.y*22.+uSpin*4.))));\n" +
-      "  return d*.8; }\n" +
-      "float straw(vec3 p){ vec3 c=p-uCup.xyz; return cap(c, vec3(.0,.12+uCap,.02), vec3(.13,1.02+uCap,.02), .024); }\n" +
-      "float map(vec3 p){ vec3 j=toJug(p); float d=min(min(base(p),dark(p,j)), min(steel(p,j), min(shake(p,j),straw(p))));\n" +
-      "  for(int i=0;i<N;i++) d=min(d, chunk(i,p,d)); return d; }\n" +
-      "float material(vec3 p){ vec3 j=toJug(p); float d=base(p), m=0., e=dark(p,j); if(e<d){d=e;m=1.;} e=shake(p,j); if(e<d){d=e;m=2.;}\n" +
-      "  e=steel(p,j); if(e<d){d=e;m=8.;} e=straw(p); if(e<d){d=e; m=fract(p.y*9.)<.5?0.:5.;}\n" +
-      "  for(int i=0;i<N;i++){ e=chunk(i,p,d); if(e<d){ d=e; float k=uCt[i].z; m=k<.5?3.:k<1.5?4.:5.;\n" +
-      "    if(k<.5){ vec3 q=p-uCh[i].xyz; if(uCt[i].x*q.y-uCt[i].y*q.x>uCh[i].w*.78) m=7.; } } }\n" +   // the green end of a strawberry
-      "  return m; }\n" +
-      "float glass(vec3 p){ vec3 j=toJug(p); float d=max(length(j.xz)-jugR(j.y), abs(j.y-.55)-.55);\n" +
-      "  d=smin(d, cap(j,vec3(-.33,1.03,0.),vec3(-.42,1.09,0.),.045), .08);\n" +
-      "  vec3 c=p-uCup.xyz; d=min(d, max(length(c.xz)-cupR(c.y), abs(c.y-.31)-.31));\n" +
-      "  return min(d, max(length(c-vec3(0.,.62+uCap,0.))-.25, .62+uCap-c.y))*.9; }\n",
-    glass: 6,
-    // wire parts: 0 stands still, 1 the jug, 2 the lid, 3 the cup, 10+ the pieces of fruit and ice
-    place:
-      "vec3 place(vec3 p, float part){\n" +
-      "  if(part<.5) return p; if(part<1.5) return fromJug(p); if(part<2.5) return fromJug(p+vec3(0.,uLid,0.)); if(part<3.5) return p+uCup.xyz;\n" +
-      "  int i=int(part+.5)-10; vec4 t=uCt[i]; p*=uCh[i].w; return vec3(t.x*p.x-t.y*p.y, t.y*p.x+t.x*p.y, p.z)+uCh[i].xyz; }\n",
-    bounds: [[-1.5, 0, -.45], [.95, 2.6, .45]],
-    steps: 80
+      "vec2 wall(float y){ return vec2(35.+(y-118.)*.072, 318.-(y-118.)*.088); }\n" +             // inside of the jar, left and right
+      // what is still whole at a place in the jar: colour, and how much of it is left (a)
+      "vec4 fruit(vec2 at, float k){\n" +
+      "  float phi=asin(clamp(at.x,-.999,.999)); vec4 sum=vec4(0.);\n" +
+      "  for(int j=0;j<6;j++){\n" +
+      "    float a=phi+uSpin+uWhirl*(.55*sin(at.y*7.)+.8*(float(j)/5.-.5));\n" +
+      "    float p=PI*.5-abs(mod(a+PI*.5,2.*PI)-PI), v=clamp(at.y+uWhirl*.05*sin(a*2.+at.y*6.),.012,.985);\n" +   // the far half mirrors the near one
+      "    float y=118.+v*394.; vec2 e=wall(y); float x=(e.x+e.y)*.5+sin(p)*.965*(e.y-e.x)*.5;\n" +
+      "    float n=noise(vec2(p*2.6+9.,v*9.))*.62+noise(vec2(p*7.,v*22.))*.38;\n" +
+      "    vec3 c=pic(uFull,vec2(x,y)/BS,k*(1.+2.*uWhirl)).rgb; float hi=max(c.r,max(c.g,c.b)), lo=min(c.r,min(c.g,c.b));\n" +
+      "    n-=.3*(1.-smoothstep(.08,.2,(hi-lo)/max(hi,.01)))*(1.-smoothstep(.75,.9,lo));\n" +          // ice and bare glass go first
+      "    sum+=vec4(c,1.)*(1.-smoothstep(n-.05,n+.05,pow(uP,1.6)*1.12-.06)); }\n" +
+      "  return sum/6.; }\n" +
+      "float gleam(sampler2D s, vec2 uv, vec3 c){ vec3 m=textureLod(s,uv,5.).rgb; return clamp(dot(c,vec3(1.))/max(dot(m,vec3(1.)),.1),.62,1.7); }\n" +
+      "vec3 ripe(vec3 c){ return c*mix(vec3(.9,.68,.7),vec3(1.),smoothstep(0.,.9,uP))*mix(vec3(1.),vec3(.98,.76,.77),uSoup); }\n" +
+      "vec4 blender(vec2 px){\n" +
+      "  vec2 q=(px-uB.xy)/uB.z; float k=(1.+3.*uB.w)/uB.z; if(q.x<0.||q.y<0.||q.x>396.||q.y>866.) return vec4(0.);\n" +
+      "  vec2 t=q-vec2(175.,711.); float d=length(t);\n" +
+      "  if(d<50.){ float a=-uKnob*(1.-smoothstep(45.5,48.,d)); t=vec2(cos(a)*t.x-sin(a)*t.y, sin(a)*t.x+cos(a)*t.y); q=vec2(175.,711.)+t; }\n" +
+      "  vec4 c=pic(uFull,q/BS,k); vec2 e=wall(q.y);\n" +
+      "  float m=smoothstep(116.,124.,q.y)*(1.-smoothstep(505.,515.,q.y))*smoothstep(e.x-2.,e.x+4.,q.x)*(1.-smoothstep(e.y-4.,e.y+2.,q.x));\n" +
+      "  if(m>0. && uP+abs(uSpin)>0.){\n" +
+      "    vec2 at=vec2((q.x-(e.x+e.y)*.5)/((e.y-e.x)*.5),(q.y-118.)/394.);\n" +
+      "    vec2 dq=vec2(q.x,mix(q.y,max(q.y,205.)+(q.y-205.)*.0,uSoup*step(q.y,205.)*.8));\n" +         // the foam goes when it is overdone
+      "    vec4 f=fruit(at,k), z=pic(uDone,dq/BS,k); float g=mix(1.,gleam(uDone,q/BS,z.rgb),smoothstep(0.,.2,uP+uWhirl*.6));\n" +
+      "    float lines=1.+uWhirl*.16*(noise(vec2(asin(clamp(at.x,-.99,.99))*3.+uSpin,at.y*26.+at.x*3.))-.5);\n" +
+      "    c.rgb=mix(c.rgb, f.rgb*g+ripe(z.rgb)*lines*(1.-f.a), m); }\n" +
+      "  c.rgb*=1.-.5*uB.w; return c; }\n" +
+      "vec4 glass(vec2 px){\n" +
+      "  vec2 q=(px-uG.xy)/uG.z; if(uG.w<=0.||q.x<0.||q.y<0.||q.x>284.||q.y>727.) return vec4(0.);\n" +
+      "  vec4 c=pic(uGlass,q/GS,1./uG.z); if(c.a<.01) return c;\n" +
+      "  float m=smoothstep(.05,.16,(c.r-(c.g+c.b)*.5)/c.a)*smoothstep(176.,190.,q.y)*(1.-smoothstep(560.,590.,q.y));\n" +
+      "  if(m>0.){ float v=clamp((q.y-176.)/400.,0.,1.), h=mix(133.,64.,pow(v,1.5));\n" +
+      "    vec4 f=fruit(vec2((q.x-141.)/h,.05+.9*v),1./uG.z); c.rgb=mix(c.rgb, f.rgb*gleam(uGlass,q/GS,c.rgb)+ripe(c.rgb)*(1.-f.a), m); }\n" +
+      "  return c*step(hash(floor(px/uCell))*.22, uG.w*1.25-(1.-q.y/727.)); }\n" +
+      // on its way from the jar to the glass it is loose cells again
+      "vec4 stream(vec2 px){\n" +
+      "  vec2 A=uB.xy+vec2(34.,112.)*uB.z, B=uG.xy+vec2(141.,150.)*uG.z; float t=(A.x-px.x)/max(A.x-B.x,1.); if(t<0.||t>1.) return vec4(0.);\n" +
+      "  float y=mix(A.y,B.y,t*t*t)-sin(PI*t)*(A.x-B.x)*.22, w=mix(10.,34.,t)*uB.z*1.4, n=hash(vec2(floor(px.y/uCell),floor(t*34.-uT*15.)));\n" +
+      "  float on=step(abs(px.y-y+(n-.5)*w),w)*step(1.-uFlow*.72,n); vec2 h=vec2(hash(floor(px/uCell)+floor(uT*9.)),n);\n" +
+      "  return vec4(mix(pic(uFull,vec2(.2+.5*h.x,.2+.35*h.y),1.).rgb, ripe(pic(uDone,vec2(.2+.5*h.x,.24+.3*h.y),1.).rgb), step(h.y,.25+uP)),1.)*on; }\n" +
+      "vec4 photo(vec2 px){\n" +
+      "  vec4 c=blender(px);\n" +
+      "  float dip=px.y-uFloor; if(dip>-6.*uB.z && c.a<.9){ grain*=4.; c=over(c, blender(vec2(px.x,2.*uFloor-px.y-8.*uB.z))*.3*(1.-smoothstep(0.,150.*uB.z,dip))); grain/=4.; }\n" +   // the steel gives a little of it back
+      "  c=over(glass(px),c);\n" +
+      "  if(uFlow>0. && c.a<.5) c=over(stream(px),c);\n" +
+      "  return c; }\n" +
+      "float reveal(vec2 px){\n" +
+      "  vec2 q=(px-uB.xy)/uB.z; float d=length((q-vec2(175.,711.))*vec2(1.2,1.))+(noise(px*.022+vec2(0.,uT*.35))-.5)*130.;\n" +
+      "  float r=smoothstep(uR+130.,uR-130.,d);\n" +
+      "  r=max(r, smoothstep(uPtr.z,uPtr.z*.4,length(px-uPtr.xy)+(noise(px*.03-uT*.3)-.5)*uPtr.z*.5));\n" +
+      "  if(uG.w>0.){ vec2 g=(px-uG.xy)/uG.z; grain=1.; if(g.x>0.&&g.y>0.&&g.x<284.&&g.y<727.&&pic(uGlass,g/GS,1./uG.z).a>.4) r=smoothstep(0.,.3,uG.w*1.62-.32-(1.-g.y/727.)); }\n" +
+      "  return r; }\n"
   };
-  function blenderWire() {
-    var K = DitherHand.wire, L = [];
-    function add(a) { L.push.apply(L, a); }
-    add(K.lathe([0, 0, 0], [[.27, .02], [.295, .28], [.32, .55], [.345, .82], [.37, 1.1]], 14, 1));
-    add(K.lathe([0, 1.14, 0], [[.375, -.03], [.375, .03], [.14, .03], [.14, .12]], 14, 2));
-    add(K.box([0, .21, 0], [.38, .19, .32], 0, 3));
-    add(K.lathe([0, 0, 0], [[.17, .02], [.197, .21], [.223, .41], [.25, .62]], 12, 3));
-    FILLING.forEach(function (f, i) {
-      add(f[0] === BERRY ? K.lathe([0, 0, 0], [[.02, -.86], [.45, -.5], [.72, .1], [.6, .66], [.1, 1]], 7, 10 + i) :
-        f[0] === ICE ? K.box([0, 0, 0], [.72, .72, .72], 10 + i, 1) :
-        K.lathe([0, 0, 0], [[.4, -.88], [.86, -.45], [.97, 0], [.86, .45], [.4, .88]], 8, 10 + i));
-    });
-    return new Float32Array(L);
-  }
-
-  /* splashes and ice chips: small solid cubes, shaded per face ([x, y, z, shade] per vertex) */
-  function cubeShard() {
-    var v = [];
-    [[0, 1, 2], [1, 2, 0], [2, 0, 1]].forEach(function (ax, n) {
-      [1, -1].forEach(function (side) {
-        var quad = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-        if (side < 0) quad.reverse();
-        [0, 1, 2, 0, 2, 3].forEach(function (k) {
-          var p = [0, 0, 0];
-          p[ax[0]] = side * .8; p[ax[1]] = quad[k][0] * .8; p[ax[2]] = quad[k][1] * .8;
-          v.push(p[0], p[1], p[2], [.86, .74, 1][n]);
-        });
-      });
-    });
-    return { verts: v, cull: true };
-  }
-
-  var KITCHEN = [                                             // border, paper, line, mid, fill
-    material("#9d140e", "#b51c14", "#ffc9b0", "#f2b705", "#d7261e"),   // 0 enamel
-    material("#1c0d08", "#2b1610", "#a98672", "#6e4a3b", "#4a2b20"),   // 1 rubber, handle, lid
-    material("#ef7f98", "#ff9db1", "#ffffff", "#ffd5dd", "#ffb4c4"),   // 2 shake
-    material("#9c0d1c", "#c2162c", "#ffd27a", "#ff7d86", "#e42b40"),   // 3 strawberry
-    material("#8cc3dc", "#c9e8f5", "#4f9fc4", "#ffffff", "#eaf8ff"),   // 4 ice
-    material("#dfae4d", "#ffe6a3", "#c98f2b", "#fff6dc", "#fff0c2"),   // 5 ice cream
-    material(null, null, "#9cc4cf", "#c4dfe6", "#a9d0da"),             // 6 glass: only its marks, no cell behind them
-    material("#1f6b34", "#2d8a45", "#c8efb4", "#7ccf72", "#46a85a"),   // 7 leaf
-    material("#7e7a76", "#a8a39d", "#f4f1ec", "#cfcac4", "#d9d5cf")    // 8 steel
-  ];
   /* coarse while there are lumps, fine once it is smooth: [blend seconds, cell px] */
-  var GRIND = [[0, 15], [2, 13], [4.5, 11], [7, 9], [9.5, 8], [12, 7], [14.5, 6], [17, 5]];
+  var GRIND = [[0, 8], [2, 7.5], [4.5, 7], [7, 6], [9.5, 5], [12, 4.5], [14.5, 5], [17, 6]];
   var IDLE = .2, POUR_END = 5;
 
   var food = {
     id: "food", label: "Food",
-    concept: "Hold to blend. The glyphs get finer, and when you stop names the shake",
+    concept: "Hold to blend. A photo comes out of the glyphs, and when you stop names the shake",
     business: "Patty Club — smash-burger delivery",
     html:
       '<div class="hb" data-hb>' +
@@ -225,7 +199,7 @@
         '<header class="hb-top"><span class="hb-logo">Patty Club</span><span>Shakes, till 2am</span></header>' +
         '<section class="hb-copy" data-copy>' +
           '<h1 data-title>Hold to blend.</h1>' +
-          '<p data-intro>Strawberries, ice, three scoops. Stop when you like the look of it. The motor coasts, so let go a little early.</p>' +
+          '<p data-intro>Strawberries, ice, two scoops. Stop when you like the look of it. The motor coasts, so let go a little early.</p>' +
         '</section>' +
         '<section class="hb-copy" data-verdict hidden>' +
           '<h2 data-name></h2><p data-note></p>' +
@@ -251,110 +225,76 @@
       var zones = Array.prototype.slice.call(host.querySelectorAll("[data-zone]"));
       var panels = { copy: q("[data-copy]"), verdict: q("[data-verdict]"), served: q("[data-served]") };
       var reduced = isReduced(), sc = scope();
-      var phase = "blend", units = 0, spin = 0, whirl = 0, sway = 0, pourT = 0, cellNow = 0, shown = {}, G = { grain: 1 };
+      var phase = "blend", units = 0, spin = 0, whirl = 0, clock2 = 0, pourT = 0, cellNow = 0, clear = 0, shown = {}, G = {};
+      var ptr = { x: 0, y: 0, r: 0, to: 0 };
 
-      /* ---------- the numbers behind the picture ---------- */
-      var ch = new Float32Array(FILLING.length * 4), ct = new Float32Array(FILLING.length * 4);
-      var u = { uCh: ch, uCt: ct, uJug: [0, JUG_Y, 0], uTilt: [1, 0], uCup: [CUP_X, 0, 0, 0], uFrom: [0, 0, 0], uTo: [0, 0, 0],
-        uLevel: 0, uVort: 0, uSpin: 0, uLump: 0, uLid: 0, uCap: 3, uFlow: 0 };
-
+      /* ---------- framing: the blender, then the glass in front with the blender behind it ---------- */
+      function place() {
+        var w = root.clientWidth, h = root.clientHeight, small = w < 900;
+        G.w = w; G.h = h; G.small = small;
+        G.floor = small ? h - 212 : h - Math.max(78, h * .108); G.top = small ? 264 : 28;
+        G.cx = w * (small ? .5 : .7); G.grain = small ? .7 : clamp(h / 760, 1, 1.35);
+        G.lens = small ? 60 : 105;
+      }
       function pose() {
-        var T = pourT, up = ramp(.45, 1.35, T) * (1 - ramp(3.3, 4.1, T)), th = TILT * up, c = Math.cos(th), s = Math.sin(th);
-        var flow = ramp(1.35, 3.1, T), full = lerp(.17, .84, ramp(0, 9, units)), size = clamp(1 - units / 15, 0, 1);
-        u.uTilt = [c, s];
-        // where the jug has to hang so its lip is above the cup
-        u.uJug = [lerp(0, CUP_X - (SPOUT[0] * Math.cos(TILT) - SPOUT[1] * Math.sin(TILT)), up), lerp(JUG_Y, 1.02, up), 0];
-        u.uLevel = T < 1.35 ? lerp(full, .03, up) : lerp(.03, -.42, flow);
-        if (T > 3.3) u.uLevel = -1;
-        u.uVort = whirl * .3;
-        u.uSpin = spin;
-        u.uLump = .024 * clamp(1 - units / 13, 0, 1) * clamp(units / 1.5, 0, 1);
-        u.uLid = 6 * ramp(0, .7, T);
-        u.uCup = [CUP_X - 3 * (1 - ramp(0, .8, T)), 0, 0, flow * .96];
-        u.uCap = lerp(1.6, 0, ramp(3.5, 4.1, T));
-        if (T < 3.4) u.uCap = 3;
-        var lip = [u.uJug[0] + c * SPOUT[0] - s * SPOUT[1], u.uJug[1] + s * SPOUT[0] + c * SPOUT[1], 0];
-        u.uFrom = lip;
-        u.uTo = [CUP_X, .04 + .53 * flow, 0];
-        u.uFlow = .045 * ramp(1.3, 1.5, T) * (1 - ramp(2.95, 3.15, T));
-
-        FILLING.forEach(function (f, i) {
-          var r = CHUNK * size * (f[0] === ICE ? .92 : f[0] === SCOOP ? 1.04 : 1), k = i * 4, loose = .7 + (i * .37 % 1) * .6;
-          // at rest the pile sinks as the pieces shrink; with the motor on they ride the vortex round the wall
-          var y = f[1] * lerp(1, full, 1 - size);
-          y = lerp(y, clamp(full * (.25 + .7 * (i * .618 % 1)) + .06 * Math.sin(spin * .6 * loose + i), .05 + r, 1.02), whirl);
-          var a = f[2] * PI2 + spin * loose, out = Math.max(jugR(y) - r, 0) * lerp(f[3], 1, whirl);
-          var x = Math.sin(a) * out, z = Math.cos(a) * out, at = 1.5 + i / FILLING.length * 1.3;
-          if (T > 0) {
-            var slide = ramp(at - .5, at, T), fall = clamp((T - at) / .26, 0, 1);
-            x = lerp(x, SPOUT[0], slide); y = lerp(y, SPOUT[1], slide); z *= 1 - slide;
-            var wx = u.uJug[0] + c * x - s * y, wy = u.uJug[1] + s * x + c * y;
-            var rc = Math.min(r, .085), cy = .07 + rc + (i / FILLING.length) * .4, cr = Math.max(cupR(cy) - rc - .004, 0);
-            x = lerp(wx, CUP_X + Math.sin(a) * cr, fall); y = lerp(wy, cy, fall * fall); z = lerp(z, Math.cos(a) * cr, fall);
-            r = lerp(r, rc, fall);
-          } else y += JUG_Y;
-          var spinTo = i * 1.7 + spin * loose * .8;
-          if (f[0] === BERRY) spinTo = .5 * Math.sin(i * 2.4) + whirl * spinTo;       // berries lie readable until the motor takes them
-          ch[k] = x; ch[k + 1] = y; ch[k + 2] = z; ch[k + 3] = r < .02 ? 0 : r;
-          ct[k] = Math.cos(spinTo); ct[k + 1] = Math.sin(spinTo); ct[k + 2] = f[0];
-        });
+        var tall = G.floor - G.top, back = ramp(.1, 1.3, pourT), s = tall / BH * lerp(1, G.small ? .74 : .8, back);
+        var cx = lerp(G.cx, G.w * (G.small ? .9 : .885), back), base = lerp(G.floor, G.floor - (G.small ? 14 : 22), back);
+        var rattle = whirl * 1.1 * Math.sin(spin * 11);
+        G.s = s; G.x = cx - 174 * s; G.y = base - BH * s;
+        var gs = (tall - (G.small ? 4 : 10)) / GH; G.gs = gs; G.gx = lerp(G.cx, G.w * (G.small ? .4 : .655), back) - 141 * gs; G.gy = G.floor + 4 - GH * gs;
+        u.uB = [G.x + rattle, G.y, s, ramp(2.6, 4.4, pourT)];
+        u.uG = [G.gx, G.gy, gs, clamp((pourT - 1.1) / 2.6, 0, 1.6)];
+        u.uFlow = ramp(.9, 1.3, pourT) * (1 - ramp(2.7, 3.3, pourT));
+        u.uFloor = base; u.uSpin = spin; u.uWhirl = whirl; u.uT = reduced ? 0 : clock2;
+        u.uP = clamp(units / 9.5, 0, 1); u.uSoup = ramp(14, 17, units);
+        u.uKnob = lerp(0, 2.1, ramp(0, 5, G.drive || 0));
+        // how far the photograph has come through: from the knob up, and it starts to fall apart again when it is overdone
+        var far = pourT > 0 ? 1200 : lerp(350, 860, ramp(0, 8, units)) + 130 * whirl - 330 * u.uSoup * (1 - ramp(0, .5, pourT));
+        clear = reduced || !clear ? far : clear + (far - clear) * .08;
+        u.uR = clear;
+        u.uPtr = [ptr.x, ptr.y, Math.max(ptr.r, .01)];
         return u;
       }
+      var u = {};
 
-      /* ---------- framing: blender, then blender and cup, then the cup alone ---------- */
-      function fit(v) {
-        var small = v.w < 900, floor = v.h - (small ? 270 : 104), top = small ? 232 : 76, cx = v.w * (small ? .5 : .69);
-        var tall = floor - top, wide = small ? v.w : v.w * .56;
-        var A = { s: tall / 1.75, x: 0 }, B = { s: Math.min(tall / 2.0, wide / 2.15), x: -.44 }, C = { s: tall / (small ? 1.15 : 1.1), x: CUP_X };
-        var b = ramp(0, .7, pourT), c = ramp(3.8, POUR_END, pourT);
-        var s = lerp(lerp(A.s, B.s, b), C.s, c), x = lerp(lerp(A.x, B.x, b), C.x, c);
-        var rattle = whirl * .0035 * Math.sin(spin * 11);
-        if (!small) floor -= 24 * b;                                              // the cup stands clear of whatever sits at the bottom of the page
-        G.grain = small ? .68 : 1;                                                // a smaller blender needs smaller cells to stay readable
-        G.s = s; G.cx = cx - x * s; G.floor = floor;
-        return { scale: s * v.unit, x: (G.cx - v.w / 2) * v.unit + rattle * s * v.unit, y: (v.h / 2 - floor) * v.unit };
-      }
-
-      /* ---------- the kitchen ---------- */
-      var wall = { canvas: document.createElement("canvas"), rect: [0, 0, 1, 1], dirty: true };
-      var shade = document.createElement("canvas");
-      shade.width = shade.height = 64;
-      (function () {
-        var c = shade.getContext("2d"), g = c.createRadialGradient(32, 32, 4, 32, 32, 32);
-        g.addColorStop(0, "rgba(94,56,0,.55)"); g.addColorStop(1, "rgba(94,56,0,0)");
-        c.fillStyle = g; c.fillRect(0, 0, 64, 64);
-      })();
+      /* ---------- the kitchen: the pass behind the counter, out of focus, and the steel in front ---------- */
+      var wall = { canvas: document.createElement("canvas"), rect: [0, 0, 1, 1], dirty: true }, photos = [];
+      var shade = softShadow("8,3,2");
       var underBase = { canvas: shade, rect: [0, 0, 1, 1] }, underCup = { canvas: shade, rect: [0, 0, 1, 1] };
+      var skin = { uFull: { source: null }, uDone: { source: null }, uGlass: { source: null } };
 
       function paintKitchen() {
-        var w = root.clientWidth, h = root.clientHeight, k = Math.min(devicePixelRatio || 1, 1.5), small = w < 900;
-        var c = wall.canvas.getContext("2d"), t = small ? 47 : 82, top = h - (small ? 304 : 150), band = t * .5;
-        wall.canvas.width = Math.round(w * k); wall.canvas.height = Math.round(h * k);
-        c.setTransform(k, 0, 0, k, 0, 0);
-        c.fillStyle = "#f1dfbd"; c.fillRect(0, 0, w, h);                          // grout
-        for (var y = top - band - t, r = 0; y > -t; y -= t, r++) for (var x = -t * .5, n = 0; x < w; x += t, n++) {
-          c.fillStyle = (n * 7 + r * 11) % 13 === 0 ? "#ffe7ab" : (n + r * 3) % 5 === 0 ? "#fff6e6" : "#fffaf0";
-          c.fillRect(x + 1.5, y + 1.5, t - 3, t - 3);
+        place();
+        var w = G.w, h = G.h, k = Math.min(devicePixelRatio || 1, 1.5), small = G.small;
+        var c = wall.canvas.getContext("2d"), top = G.floor - (small ? 58 : h * .098), x = G.cx, g;
+        function wash(from, to, stops, box) {
+          g = to.length === 2 ? c.createLinearGradient(from[0], from[1], to[0], to[1]) : c.createRadialGradient(from[0], from[1], 0, from[0], from[1], to[0]);
+          stops.forEach(function (s, i) { g.addColorStop(i / (stops.length - 1), "rgba(" + s + ")"); });
+          c.fillStyle = g; c.fillRect.apply(c, box);
         }
-        for (x = -band * .5, n = 0; x < w; x += band, n++) { c.fillStyle = n % 2 ? "#d7261e" : "#fff3df"; c.fillRect(x + 1.5, top - band + 1.5, band - 3, band - 3); }
-        c.fillStyle = "#f2b705"; c.fillRect(0, top, w, h - top);
-        c.fillStyle = "#ffd34d"; c.fillRect(0, top, w, 7);
+        wall.canvas.width = Math.round(w * k); wall.canvas.height = Math.round(h * k);
+        c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = "high";
+        c.fillStyle = "#1c0f0a"; c.fillRect(0, 0, w, h);
+        // cover the wall, with the right-hand lamp up behind the blender's shoulder
+        if (photos[0]) { var s = Math.max(w / photos[0].width, top / photos[0].height) * 1.02, dw = photos[0].width * s, dx = clamp(w * (small ? .84 : .93) - dw * .74, w - dw, 0); c.drawImage(photos[0], dx, top - photos[0].height * s, dw, photos[0].height * s); }
+        wash([0, 0], [w, 0], small ? ["18,8,5,.55", "18,8,5,.55"] : ["18,8,5,.9", "18,8,5,.78", "18,8,5,.4", "18,8,5,.3", "18,8,5,.42"], [0, 0, w, top]);
+        if (small) wash([0, 0], [0, top], ["18,8,5,.86", "18,8,5,.5", "18,8,5,.2"], [0, 0, w, top]);
+        if (photos[1]) { c.fillStyle = "#1a0f0b"; c.fillRect(0, top, w, h - top); c.drawImage(photos[1], 0, top, Math.max(w, small ? 900 : w), small ? 170 : (h - top) * 1.35); } else { c.fillStyle = "#4b3a30"; c.fillRect(0, top, w, h - top); }
+        wash([0, top], [0, h], small ? ["18,8,5,.35", "18,8,5,.6", "18,8,5,.86", "18,8,5,.9"] : ["18,8,5,.3", "18,8,5,.2", "18,8,5,.6"], [0, top, w, h - top]);
+        if (!small) wash([0, 0], [w * .62, 0], ["18,8,5,.82", "18,8,5,.7", "18,8,5,0"], [0, top, w, h - top]);
         wall.rect = [0, 0, w, h]; wall.dirty = true;
         root.classList.toggle("is-small", small);
       }
 
       /* ---------- mount ---------- */
-      BLENDER.wire = BLENDER.wire || blenderWire();
-      BLENDER.uniforms = pose;
       paintKitchen();
       sc.on(global, "resize", function () { paintKitchen(); if (reduced) draw(); });   // before the engine's own resize work
       var api = DitherHand.mount(root, {
-        scene: BLENDER, palette: KITCHEN, layers: [wall, underBase, underCup], fit: fit, pitch: .1,
-        yaw: function () { return .16 * Math.sin(sway * .5) * (1 - ramp(0, .7, pourT)); },
-        cell: GRIND[0][1], cellMin: 3.4, bloom: 0, input: false, onFrame: frame,
-        baseSpeed: IDLE, maxSpeed: 10, wireColor: hex("#7c3a2a"), wireAlpha: .3,
-        dust: 220, dustColors: ["#ff9db1", "#d7261e", "#bfe3f2", "#ffe08a", "#ffb4c4", "#8fcbe4", "#f2b705"].map(hex),
-        shard: cubeShard(), shardSize: 2.1, streakGain: .3, aberration: .7, colors: { bg: hex("#fffaf0") }
+        photos: [{ declare: BLENDER.declare, glsl: BLENDER.glsl, textures: skin, uniforms: pose, paper: .92 }], layers: [wall, underBase, underCup],
+        fit: function () { return { scale: 1, x: 0, y: 0, streak: .3 }; },
+        cell: GRIND[0][1] * 1.35, cellMin: 2, bloom: 0, input: false, onFrame: frame,
+        baseSpeed: IDLE, maxSpeed: 10, dust: 46, dustColors: ["#efc3c2", "#b51f17", "#f6e9cb", "#e38a8d"].map(hex),
+        shard: CELL, shardSize: .7, streakGain: .3, aberration: .3, colors: { bg: hex("#1c0f0a") }
       });
       reduced = reduced || api.still;                                           // no WebGL2, no clock: step through it instead
 
@@ -362,17 +302,17 @@
       function show(name) { Object.keys(panels).forEach(function (k) { panels[k].hidden = k !== name; }); }
 
       function draw() {                                                          // reduced motion: one still at a time
-        api.render();                                                            // also works out the framing the rest needs
-        readouts(0);
+        pose(); readouts(0); placeDom();
         api.render();
-        placeDom();
       }
       function placeDom() {
-        var b = api.project([0, .21, .36]), s = G.s, c = api.project([CUP_X, .33, .2]);
-        hold.style.transform = "translate(" + b[0].toFixed(1) + "px," + b[1].toFixed(1) + "px) translate(-50%,-50%)";
-        sticker.style.transform = "translate(" + c[0].toFixed(1) + "px," + c[1].toFixed(1) + "px) translate(-50%,-50%) rotate(-4deg)";
-        underBase.rect = [G.cx - s * .56, G.floor - s * .11, s * 1.12, s * .22];
-        underCup.rect = [G.cx + u.uCup[0] * s - s * .27, G.floor - s * .06, s * .54, s * .12];
+        var s = G.s, d = Math.max(122 * s, 64);
+        hold.style.transform = "translate(" + (G.x + KNOB[0] * s).toFixed(1) + "px," + (G.y + KNOB[1] * s).toFixed(1) + "px) translate(-50%,-50%)";
+        if (d !== shown.knob) { shown.knob = d; root.style.setProperty("--knob", d.toFixed(1) + "px"); }
+        sticker.style.transform = "translate(" + (G.gx + 141 * G.gs).toFixed(1) + "px," + (G.gy + 366 * G.gs).toFixed(1) + "px) translate(-50%,-50%) scale(" + clamp(G.gs / (G.small ? .46 : .82), .7, 1.6).toFixed(3) + ")";
+        underBase.rect = [G.x - 30 * s, u.uFloor - 40 * s, 560 * s, 76 * s];          // the light comes from the left
+        var g = u.uG[3] > 0 ? G.gs * Math.min(u.uG[3], 1) : 0;
+        underCup.rect = [G.gx + 141 * G.gs - 150 * g, G.floor - 30 * g, 400 * g, 50 * g];
       }
       function readouts(drive) {
         text(clock, "clock", units.toFixed(1));
@@ -386,10 +326,12 @@
 
       function frame(dt, st) {
         var drive = Math.max(st.scale - IDLE, 0), stirring = phase === "blend" ? drive : 0;
+        G.drive = stirring;
         units = Math.min(units + stirring * dt, 99.9);
         spin += Math.min(drive * 2.3, 15) * dt;
         whirl += (ramp(.3, 4.5, stirring) - whirl) * (1 - Math.exp(-4 * dt));
-        sway += dt;
+        clock2 += dt;
+        ptr.r += (ptr.to - ptr.r) * (1 - Math.exp(-7 * dt));
         if (phase === "blend") {
           readouts(drive);
           if (!st.holding && drive < .06 && units > .3 && shown.judged !== units) judge();
@@ -449,6 +391,8 @@
       }
 
       holdable(sc, hold, root, setHold);
+      sc.on(root, "pointermove", function (e) { var b = root.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.to = e.pointerType === "mouse" ? G.lens : 0; });   // the picture also comes clear under the hand
+      sc.on(root, "pointerleave", function () { ptr.to = 0; });
       sc.on(q("[data-pour]"), "click", pour);
       sc.on(q("[data-again]"), "click", again);
       sc.on(order, "click", function () {
@@ -459,85 +403,57 @@
       });
       if (reduced) {
         hold.firstChild.textContent = "Press";
-        q("[data-intro]").textContent = "Strawberries, ice, three scoops. Each press blends it a little more. Stop when you like the look of it.";
+        q("[data-intro]").textContent = "Strawberries, ice, two scoops. Each press blends it a little more. Stop when you like the look of it.";
       }
       draw();
+      var stopLoading = whenReady(["assets/kitchen.webp", "assets/counter.webp", "assets/blender-full.webp", "assets/blender-shake.webp", "assets/shake-glass.webp"], 4000, function (pics) {
+        photos = pics; skin.uFull.source = pics[2]; skin.uDone.source = pics[3]; skin.uGlass.source = pics[4];
+        paintKitchen(); if (reduced) draw();
+        root.classList.add("is-ready");
+      });
 
-      return function () { sc.end(); unmount(api, host); };
+      return function () { stopLoading(); sc.end(); unmount(api, host); };
     }
   };
 
   /* ============================== FASHION ============================== */
+  /* The picture: one photograph of a cast-iron machine, taken apart. `uBody` is the machine without its moving parts,
+     `uParts` holds those: needle bar with its screws, presser foot, take-up lever, the post on the head, presser bar and
+     needle. Points are in px of the photograph; the needle comes down at NEEDLE. */
+  var NEEDLE = [132, 458], MW = 707;
   var MACHINE = {
-    declare: "uniform vec2 uWheel; uniform float uBar, uFoot;\n",
-    glsl:
-      "float drum(vec3 p, float r, float h){ return max(length(p.xz)-r, abs(p.y)-h); }\n" +
-      "float body(vec3 p){ float d=rbox(p-vec3(0.,.50,0.), vec3(.16,.48,.16), .08);\n" +
-      "  d=smin(d, rbox(p-vec3(-.50,.95,0.), vec3(.66,.15,.13), .09), .16);\n" +
-      "  d=smin(d, rbox(p-vec3(-1.1,.75,0.), vec3(.145,.35,.13), .07), .06);\n" +
-      "  return smin(d, rbox(p-vec3(-.02,.05,0.), vec3(.32,.05,.26), .04), .07); }\n" +
-      "float steel(vec3 p){\n" +
-      "  vec3 q=vec3(p.x-.31, uWheel.x*(p.y-.93)+uWheel.y*p.z, uWheel.x*p.z-uWheel.y*(p.y-.93)); float r=length(q.yz);\n" +
-      "  float d=max(abs(r-.225)-.042, abs(q.x)-.042);\n" +                                     // handwheel: rim, spokes, axle, crank
-      "  d=min(d, min(rbox(q,vec3(.02,.21,.03),.01), rbox(q,vec3(.02,.03,.21),.01)));\n" +
-      "  d=min(d, min(cap(p,vec3(.1,.93,0.),vec3(.36,.93,0.),.045), cap(q,vec3(.03,.225,0.),vec3(.15,.225,0.),.036)));\n" +
-      "  vec3 b=p-vec3(-1.1,uBar,0.);\n" +                                                      // needle bar, clamp, needle
-      "  d=min(d, min(cap(b,vec3(0.,.22,0.),vec3(0.,.6,0.),.026), min(cap(b,vec3(0.,.2,0.),vec3(0.,.24,0.),.046), cap(b,vec3(0.,.02,0.),vec3(0.,.22,0.),.015))));\n" +
-      "  vec3 f=p-vec3(-1.1,uFoot,0.);\n" +                                                     // presser foot
-      "  d=min(d, min(cap(f,vec3(.09,.05,-.1),vec3(.09,.5,-.1),.02), min(rbox(f-vec3(.05,.02,-.02),vec3(.026,.014,.11),.01), rbox(f-vec3(-.05,.02,-.02),vec3(.026,.014,.11),.01))));\n" +
-      "  return min(d, length(p-vec3(-1.1,.93,.13))-.034); }\n" +
-      "float spool(vec3 p){ return drum(p-vec3(-.34,1.23,0.), .085, .1); }\n" +
-      "float ends(vec3 p){ vec3 q=p-vec3(-.34,1.23,0.); q.y=abs(q.y)-.11; return min(drum(q,.115,.014), drum(p-vec3(-.34,1.35,0.),.02,.06)); }\n" +
-      "float map(vec3 p){ return min(min(body(p),steel(p)),min(spool(p),ends(p))); }\n" +
-      "float material(vec3 p){ float b=body(p), s=steel(p), t=spool(p), e=ends(p), d=min(min(b,s),min(t,e));\n" +
-      "  if(d==s) return 1.; if(d==t) return 2.; if(d==e) return 3.;\n" +
-      "  bool line=(p.x<.1 && p.x>-.92 && abs(abs(p.y-.95)-.095)<.014) || (p.y<.8 && p.y>.18 && abs(abs(p.x)-.105)<.012);\n" +
-      "  return line && p.z>.09 ? 3. : 0.; }\n",
-    // wire parts: 0 stands still, 1 the handwheel, 2 the needle bar
-    place:
-      "vec3 place(vec3 p, float part){ if(part<.5) return p; if(part>1.5) return p+vec3(0.,uBar,0.);\n" +
-      "  return vec3(p.x, uWheel.x*(p.y-.93)-uWheel.y*p.z+.93, uWheel.y*(p.y-.93)+uWheel.x*p.z); }\n",
-    bounds: [[-1.3, -.12, -.3], [.52, 1.45, .3]],
-    ambient: .6
+    declare:
+      "uniform sampler2D uBody, uParts; uniform vec3 uM, uPtr; uniform float uLift, uSpin, uR, uT, uLoose;\n" +
+      "const float PI=3.14159265;\n" +
+      "vec4 part(vec2 q, vec4 a, vec2 at){ vec2 p=q-at; if(p.x<0.||p.y<0.||p.x>a.z||p.y>a.w) return vec4(0.); return pic(uParts,(a.xy+p)/vec2(300.,110.),1.4/uM.z); }\n" +
+      "float reveal(vec2 px){\n" +
+      "  vec2 q=(px-uM.xy)/uM.z; float n=noise(px*.022+vec2(uT*.3,0.)), d=length(q-vec2(131.,400.))+(n-.5)*150.;\n" +
+      "  float r=smoothstep(uR+140.,uR-140.,d)-uLoose*(.35+.5*noise(px*.012-uT*1.7));\n" +             // over the limit the picture shakes loose
+      "  return max(r, smoothstep(uPtr.z,uPtr.z*.4,length(px-uPtr.xy)+(n-.5)*uPtr.z*.5)); }\n",
+    body:
+      "vec4 photo(vec2 px){\n" +
+      "  vec2 q=(px-uM.xy)/uM.z, s=q; if(q.x<0.||q.y<0.||q.x>707.||q.y>512.) return vec4(0.);\n" +
+      "  if(q.x>491.&&q.x<558.&&q.y>21.&&q.y<100.){ float a=asin((q.x-524.5)/33.8)-uSpin*.3; s.x=524.5+33.*sin(PI*.5-abs(mod(a+PI*.5,2.*PI)-PI)); }\n" +   // the spool gives thread
+      "  vec2 e=(q-vec2(648.,203.))/vec2(23.,114.); float r=length(e), glint=0.;\n" +
+      "  if(r<1.&&q.x>648.){ float t=mod(atan(e.y,e.x)-uSpin+PI*.25,PI*.5)-PI*.25; s=vec2(648.,203.)+r*vec2(cos(t),sin(t))*vec2(23.,114.); }\n" +    // spokes
+      "  vec2 w=(q-vec2(663.,203.))/vec2(43.,136.); if(length(w)<1.05&&r>1.&&q.x>640.) glint=.16*(noise(vec2(atan(w.y,w.x)*5.-uSpin*5.,3.))-.5);\n" +               // and light running round the rim
+      "  vec4 b=pic(uBody,s/vec2(707.,512.),1.4/uM.z); if(r<1.&&r>.9&&q.x>648.) b=mix(b,pic(uBody,q/vec2(707.,512.),1.4/uM.z),smoothstep(.9,.98,r)); b.rgb*=1.+glint*min(abs(uSpin),1.);\n" +
+      "  vec4 post=q.y<80.?part(vec2(q.x,min(q.y+uLift,74.)),vec4(190.,2.,36.,36.),vec2(112.,42.)):vec4(0.);\n" +
+      "  float a=.12*sin(uSpin)+.02; vec2 p=q-vec2(159.,251.7); p=vec2(cos(a)*p.x-sin(a)*p.y, sin(a)*p.x+cos(a)*p.y)+vec2(159.,251.7);\n" +
+      "  vec4 lever=length(q-vec2(159.,251.7))>27.5?part(p,vec4(128.,0.,56.,110.),vec2(156.,126.)):vec4(0.);\n" +
+      "  return over(lever,over(b,post)); }\n",
+    // everything that comes down on the cloth
+    foot:
+      "vec4 photo(vec2 px){\n" +
+      "  vec2 q=(px-uM.xy)/uM.z, up=q+vec2(0.,uLift); if(q.x<20.||q.y<330.||q.x>300.||q.y>520.) return vec4(0.);\n" +
+      "  vec2 h=(q-vec2(143.,464.))/vec2(27.,6.), g=(q-vec2(150.,470.))/vec2(110.,30.);\n" +
+      "  vec4 c=vec4(0.,0.,0.,.55*exp(-dot(h,h)*1.4)+.2*exp(-dot(g,g)*1.5));\n" +
+      "  if(q.y<337.8) return vec4(0.);\n" +
+      "  c=over(part(q,vec4(232.,2.,9.,86.),vec2(116.,338.)),c);\n" +
+      "  c=over(part(up,vec4(248.,2.,6.,66.),vec2(129.,394.)),c);\n" +
+      "  c=over(part(up,vec4(2.,2.,72.,88.),vec2(98.,334.)),c);\n" +
+      "  return over(part(q,vec4(80.,2.,42.,50.),vec2(110.,414.)),c); }\n"
   };
-  function machineWire() {
-    var K = DitherHand.wire, L = [], T = Math.PI * 2, i, rim = [];
-    function add(a) { L.push.apply(L, a); }
-    add(K.box([0, .5, 0], [.15, .45, .15], 0, 3));
-    add(K.box([-.5, .95, 0], [.64, .14, .12], 0, 5));
-    add(K.box([-1.1, .75, 0], [.14, .34, .12], 0, 3));
-    [.268, .183].forEach(function (r) {
-      [-.042, .042].forEach(function (x) {
-        rim = [];
-        for (i = 0; i <= 20; i++) rim.push([.31 + x, .93 + Math.cos(i / 20 * T) * r, Math.sin(i / 20 * T) * r]);
-        add(K.lines(rim, 1));
-      });
-    });
-    add(K.lines([[.31, .72, 0], [.31, 1.14, 0]], 1)); add(K.lines([[.31, .93, -.21], [.31, .93, .21]], 1));
-    add(K.capsule([-1.1, .22, 0, -1.1, .5, 0, .026], 2)); add(K.lines([[-1.1, .22, 0], [-1.1, 0, 0]], 2));
-    add(K.lathe([-.34, 1.23, 0], [[.085, -.1], [.085, -.05], [.085, 0], [.085, .05], [.085, .1]], 10, 0));
-    // the thread: spool, two guides, down the head to the needle
-    add(K.lines([[-.42, 1.25, .02], [-.72, 1.16, .05], [-1.1, 1.13, .1], [-1.13, .7, .17], [-1.1, .4, .14], [-1.1, .22, .04]], 0));
-    return new Float32Array(L);
-  }
-
-  /* lint: a short curl of thread, as a flat ribbon */
-  function lintShard() {
-    var v = [], N = 7, i;
-    function at(t) { return [t * 1.5, .42 * Math.sin(t * 3.4), .3 * Math.cos(t * 2.2)]; }
-    for (i = 0; i < N; i++) {
-      var a = at(-1 + 2 * i / N), b = at(-1 + 2 * (i + 1) / N), w = .13;
-      [[a, -w], [b, -w], [b, w], [a, -w], [b, w], [a, w]].forEach(function (p) { v.push(p[0][0], p[0][1] + p[1], p[0][2], 1); });
-    }
-    return { verts: v };
-  }
-
-  var ENAMEL = [                                              // border, paper, line, mid, fill
-    material("#12100f", "#1f1d1b", "#8f867a", "#6b3a28", "#3b3733"),   // 0 black enamel
-    material("#6d6a66", "#98948e", "#f6f2ea", "#c9c4bb", "#dcd7cd"),   // 1 steel
-    material("#7d331a", "#a1451f", "#f3c4a8", "#d98a63", "#c65c36"),   // 2 thread
-    material("#6f531f", "#97742f", "#f4dfa8", "#d2ac5a", "#c79a45")    // 3 gold line, spool ends
-  ];
 
   /* one strip, three jobs. Everything along the strip is in cloth units (1 = 1 px on a desktop) */
   var HALF = 95, START = 400, STITCH = 17, SPARE = 560, CROOKED = 4;
@@ -560,22 +476,18 @@
   var WARN = 170;                                             // the next job is announced this far ahead, in time to lift your foot
   function jobAt(x) { return x < JOBS[0].to ? 0 : x < JOBS[1].to ? 1 : 2; }
 
-  var FABRICS = { denim: "assets/fab-denim.webp", wool: "assets/fab-wool.webp", tweed: "assets/fab-tweed.webp" };
-  var RES = 1.5;                                              // strip pixels per cloth unit
+  var FABRICS = { denim: "assets/fab-denim.webp", wool: "assets/fab-wool.webp", tweed: "assets/fab-tweed.webp", oxford: "assets/fab-oxford.webp", linen: "assets/fab-linen.webp", curtain: "assets/curtain.webp", stitch: "assets/stitch.webp" };
+  var RES = 1.5, FLAT = .66;                                   // strip pixels per cloth unit; how much the lens flattens cloth lying on the table
 
   /* the strip before anybody sewed on it */
   function paintStrip(c, img) {
     var x, w;
     function fill(name, scale, turn) {
       var im = img[name];
-      if (!im) return { denim: "#4a6484", wool: "#d9cbb0", tweed: "#8d877c" }[name];
+      if (!im) return { denim: "#4a6484", wool: "#d9cbb0", tweed: "#8d877c", oxford: "#93a0c4" }[name];
       var p = c.createPattern(im, "repeat");
       p.setTransform(new DOMMatrix().rotate(turn || 0).scale(scale));
       return p;
-    }
-    function stripes(ground, ink, top, to) {                // shirting
-      c.fillStyle = ground; c.fillRect(0, top, to, HALF + 10 - top);
-      c.fillStyle = ink; for (x = 4; x < to; x += 13) { c.fillRect(x, top, 2, HALF + 10 - top); c.fillRect(x + 4, top, .8, HALF + 10 - top); }
     }
     function under(from, to, side) {                         // everything on one side of the line
       c.beginPath(); c.moveTo(from, side * (HALF + 9));
@@ -592,7 +504,7 @@
     for (w = HALF, x = 0; w >= -HALF; w -= 9.5, x++) c.lineTo(x % 2 ? 9 : 0, w);
     c.closePath(); c.clip();
 
-    stripes("#e9e6df", "rgba(74,104,146,.55)", -HALF - 10, JOBS[1].from + JOIN / 2);
+    c.fillStyle = fill("oxford", .5); c.fillRect(0, -HALF - 10, JOBS[1].from + JOIN / 2, 2 * HALF + 20);
     c.fillStyle = fill("denim", .62, 90); c.fillRect(JOBS[1].from + JOIN / 2, -HALF - 10, JOBS[2].from - JOBS[1].from, 2 * HALF + 20);
     c.fillStyle = fill("wool", .7, 90); c.fillRect(JOBS[2].from + JOIN / 2, -HALF - 10, LENGTH, 2 * HALF + 20);
 
@@ -600,9 +512,9 @@
     var hemTo = JOBS[1].from + JOIN / 2;
     c.save(); c.beginPath(); c.rect(0, -HALF, hemTo, 2 * HALF); c.clip();
     c.shadowColor = "rgba(31,29,27,.45)"; c.shadowBlur = 9; c.shadowOffsetY = -2;
-    c.fillStyle = "#f7f4ee"; c.fillRect(-20, 12, hemTo + 40, HALF + 20);
+    c.fillStyle = fill("oxford", .5, 180); c.fillRect(-20, 12, hemTo + 40, HALF + 20);
     c.shadowColor = "transparent";
-    stripes("#f7f4ee", "rgba(74,104,146,.26)", 12, hemTo);                   // the wrong side of the cloth: same stripes, paler
+    c.fillStyle = "rgba(244,242,240,.42)"; c.fillRect(-20, 12, hemTo + 40, HALF + 20);   // the wrong side of the cloth is paler
     c.restore();
 
     // pocket: its lower edge has come away, with the threads still hanging out
@@ -625,30 +537,32 @@
       c.fillStyle = "rgba(20,18,16,.35)"; c.fillRect(s - 1.5, -HALF - 10, 3, 2 * HALF + 20);
       c.fillStyle = "rgba(255,255,255,.18)"; c.fillRect(s + 1.5, -HALF - 10, 6, 2 * HALF + 20);
     });
+    // the strip lies on a table under a lamp: a little darker towards both long edges
+    var g = c.createLinearGradient(0, -HALF, 0, HALF);
+    g.addColorStop(0, "rgba(24,18,12,.16)"); g.addColorStop(.22, "rgba(255,248,235,.1)"); g.addColorStop(.7, "rgba(24,18,12,0)"); g.addColorStop(1, "rgba(24,18,12,.24)");
+    c.fillStyle = g; c.fillRect(0, -HALF - 10, LENGTH, 2 * HALF + 20);
     // tailor's chalk: the line you are asked to follow
     c.setLineDash([9, 7]); c.lineWidth = 2; c.lineCap = "round";
-    [[START, hemTo, "#2f4d78"], [hemTo, JOBS[2].from + JOIN / 2, "#ffffff"], [JOBS[2].from + JOIN / 2, LAST, "#3f79b8"]].forEach(function (s) {
+    [[START, hemTo, "#ffffff"], [hemTo, JOBS[2].from + JOIN / 2, "#ffffff"], [JOBS[2].from + JOIN / 2, LAST, "#3f79b8"]].forEach(function (s) {
       c.strokeStyle = s[2]; c.beginPath();
       for (x = s[0]; x <= s[1]; x += 4) c.lineTo(x, lineAt(x));
       c.stroke();
     });
     c.setLineDash([]);
-    c.fillStyle = "#2f4d78"; c.font = "italic 38px 'Instrument Serif', serif"; c.textBaseline = "middle";
-    c.fillText("No. 118", 44, -58); c.fillText("hem, pocket, elbow", 44, -20);
+    c.fillStyle = "rgba(255,255,255,.92)"; c.font = "italic 38px 'Instrument Serif', serif"; c.textBaseline = "middle";
+    c.translate(44, 0); c.scale(.74, 1); c.fillText("No. 118", 0, -56); c.fillText("hem, pocket, elbow", 0, -16);
     c.restore();
   }
 
-  function sewOne(c, a, b) {
-    var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, gx = dx / l * 4, gy = dy / l * 4;
-    c.lineCap = "round";
-    c.fillStyle = "rgba(20,14,10,.6)";
-    c.beginPath(); c.arc(b.x, b.y, 2, 0, PI2); c.fill();
-    c.strokeStyle = "rgba(20,14,10,.4)"; c.lineWidth = 4;
-    c.beginPath(); c.moveTo(a.x + gx, a.y + gy + 1.8); c.lineTo(b.x - gx, b.y - gy + 1.8); c.stroke();
-    c.strokeStyle = "#d8521f"; c.lineWidth = 4.6;
-    c.beginPath(); c.moveTo(a.x + gx, a.y + gy); c.lineTo(b.x - gx, b.y - gy); c.stroke();
-    c.strokeStyle = "rgba(255,214,186,.75)"; c.lineWidth = 1.1;
-    c.beginPath(); c.moveTo(a.x + gx, a.y + gy - 1); c.lineTo(b.x - gx, b.y - gy - 1); c.stroke();
+  /* one stitch: a length of the photographed thread, pulled down into the cloth at both ends */
+  function sewOne(c, a, b, thread) {
+    var dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+    c.save();
+    c.translate(a.x, a.y); c.rotate(Math.atan2(dy, dx));
+    c.fillStyle = "rgba(20,14,10,.5)"; c.beginPath(); c.ellipse(l, .6, 2.4, 2, 0, 0, PI2); c.fill();
+    c.globalAlpha = .45; c.filter = "none"; c.fillRect(2.5, 1.6, l - 4, 4); c.globalAlpha = 1;
+    if (thread) c.drawImage(thread, .8, -4, l - 1.6, 7.6); else { c.fillStyle = "#c4512f"; c.fillRect(1.6, -2.4, l - 3.2, 4.8); }
+    c.restore();
   }
 
   var REST = .15, SPM = 100;                                  // idle clock; stitches a minute per 1x of speed
@@ -669,7 +583,7 @@
           '<p class="fp-tip" data-tip></p>' +
           '<div class="fp-speed"><b data-spm>0</b><span>stitches a minute</span></div>' +
           '<div class="fp-gauge" aria-hidden="true"><i data-needle></i><u data-limit></u></div>' +
-          '<button type="button" class="fp-pedal" data-hold><span data-pedal-label>Hold to sew</span></button>' +
+          '<button type="button" class="fp-pedal" data-hold><span data-pedal-label>Hold to&nbsp;sew</span></button>' +
           '<button type="button" class="fp-cut" data-cut hidden>Cut the cloth</button>' +
         '</div>' +
         '<section class="fp-label" data-label hidden>' +
@@ -686,13 +600,13 @@
       var root = q("[data-fp]"), pedal = q("[data-hold]"), cut = q("[data-cut]"), foot = q("[data-foot]"), label = q("[data-label]"), copy = q("[data-copy]");
       var spmEl = q("[data-spm]"), needleEl = q("[data-needle]"), limitEl = q("[data-limit]"), tip = q("[data-tip]"), status = q("[data-status]"), post = q("[data-post]");
       var jobEls = Array.prototype.slice.call(q("[data-jobs]").children), bars = jobEls.map(function (li) { return li.querySelector("em"); });
-      var reduced = isReduced(), sc = scope(), dead = false, img = {}, shown = {};
-      var phase, stitches, at, next, turns, wander, cutT, G = {};
+      var reduced = isReduced(), sc = scope(), img = {}, shown = {};
+      var phase, stitches, at, next, turns, wander, cutT, G = {}, clear = 0, loose = 0, time = 0, ptr = { x: 0, y: 0, r: 0, to: 0 };
 
       var strip = document.createElement("canvas"), sx = strip.getContext("2d");
       strip.width = LENGTH * RES; strip.height = (2 * HALF + 20) * RES;
       var cloth = { canvas: document.createElement("canvas"), rect: [0, 0, 1, 1], dirty: true }, cx = cloth.canvas.getContext("2d");
-      var table = { canvas: document.createElement("canvas"), rect: [0, 0, 1, 1], dirty: true };
+      var table = { canvas: document.createElement("canvas"), rect: [0, 0, 1, 1], dirty: true }, under = { canvas: softShadow("40,28,16"), rect: [0, 0, 1, 1] };
 
       function reset() {
         phase = "sew"; stitches = []; turns = 0; wander = 0; cutT = 0;
@@ -706,41 +620,31 @@
       /* ---------- layout: read once per load, resize and fonts-ready ---------- */
       function layout() {
         var w = root.clientWidth, h = root.clientHeight, small = w < 900, k = Math.min(devicePixelRatio || 1, 1.5);
-        var cs = small ? clamp(w / 560, .67, 1) : 1;
+        var cs = small ? clamp(w / 560, .67, 1) : clamp(h / 880, .78, 1);
         // on a phone or tablet the cloth sits right above the job list, with room for its widest swing
-        G = { w: w, h: h, small: small, k: k, cs: cs, nx: w * (small ? .36 : .5), ny: small ? Math.max(h - 324 - 137 * cs, 250) : h * .63 };
-        G.top = small ? 150 : 200; G.bottom = small ? Math.max(290, h * .36) : 190;
+        G = { w: w, h: h, small: small, k: k, cs: cs, nx: w * (small ? .27 : .53), ny: small ? Math.max(h - 324 - 137 * cs, 250) : h * .6 };
+        G.ms = Math.min((G.ny - (small ? 150 : 14)) / NEEDLE[1], (w - G.nx - (small ? 4 : 30)) / (MW - NEEDLE[0]));
+        G.top = small ? 150 : 200; G.bottom = small ? Math.max(290, h * .36) : Math.max(190, h - G.ny - 60);
         cloth.canvas.width = Math.round(w * k); cloth.canvas.height = Math.round((G.top + G.bottom) * k);
         cloth.rect = [0, G.ny - G.top, w, G.top + G.bottom]; cloth.dirty = true;
         paintTable();
       }
-      /* the bench: a cutting mat with a ruled edge */
+      /* the bench: a linen cloth in front of a linen curtain, both photographed. The lamp stands on the upper left */
       function paintTable() {
-        var c = table.canvas.getContext("2d"), y0 = G.ny - (HALF + 33) * G.cs, x, y, step = G.small ? 26 : 40;
+        var c = table.canvas.getContext("2d"), y0 = G.ny - 92 * G.ms, g;
+        function wash(x0, y0, r, a, b, box) { g = r ? c.createRadialGradient(x0, y0, 0, x0, y0, r) : c.createLinearGradient(0, x0, 0, y0); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect.apply(c, box); }
         table.canvas.width = Math.round(G.w * G.k); table.canvas.height = Math.round(G.h * G.k);
-        c.setTransform(G.k, 0, 0, G.k, 0, 0);
+        c.setTransform(G.k, 0, 0, G.k, 0, 0); c.imageSmoothingQuality = "high";
         c.fillStyle = "#e4dccd"; c.fillRect(0, 0, G.w, G.h);
-        c.fillStyle = "#d3c8b4"; c.fillRect(0, y0, G.w, G.h - y0);
-        c.fillStyle = "#c2b59d"; c.fillRect(0, y0, G.w, 2);
-        c.fillStyle = "rgba(31,29,27,.09)";
-        for (x = step / 2; x < G.w; x += step) c.fillRect(x, y0, 1, G.h - y0);
-        for (y = y0 + step; y < G.h; y += step) c.fillRect(0, y, G.w, 1);
-        c.fillStyle = "rgba(31,29,27,.4)";
-        for (x = step / 2, y = 0; x < G.w; x += step / 5, y++) c.fillRect(x, y0, 1, y % 5 ? 5 : 11);
+        if (img.curtain) { var s = Math.max(G.w / img.curtain.width, y0 / img.curtain.height); c.drawImage(img.curtain, 0, y0 - img.curtain.height * s, img.curtain.width * s, img.curtain.height * s); }
+        c.fillStyle = "rgba(240,233,220,.5)"; c.fillRect(0, 0, G.w, y0);
+        wash(0, y0, 0, "rgba(120,96,66,0)", "rgba(96,74,46,.26)", [0, 0, G.w, y0]);
+        if (img.linen) { var p = c.createPattern(img.linen, "repeat"); p.setTransform(new DOMMatrix().translate(0, y0).scale(.5, .4)); c.fillStyle = p; } else c.fillStyle = "#cdc2b0";
+        c.fillRect(0, y0, G.w, G.h - y0);
+        wash(y0, y0 + 46, 0, "rgba(60,42,22,.5)", "rgba(60,42,22,0)", [0, y0, G.w, 46]);
+        wash(y0, G.h, 0, "rgba(70,50,28,0)", "rgba(70,50,28,.26)", [0, y0, G.w, G.h - y0]);
+        wash(G.w * .22, G.h * .1, Math.max(G.w, G.h) * .7, "rgba(255,250,238,.55)", "rgba(255,250,238,0)", [0, 0, G.w, G.h]);
         table.rect = [0, 0, G.w, G.h]; table.dirty = true;
-      }
-
-      /* put the needle's point exactly on (nx, ny): undo the perspective at the needle's own depth */
-      var YAW = .74, PITCH = .42, NEEDLE = [-1.1, .02, 0];
-      function fit(v) {
-        var out = ramp(0, 1, cutT), T = Math.tan(Math.PI / 8);
-        var s = (G.small ? Math.min((G.ny - 142) / 1.8, G.w / 1.8) : (G.ny - 34) / 1.84) * v.unit * lerp(1, G.small ? .8 : .92, out);
-        var X = lerp(G.nx, G.small ? G.w * 1.5 : G.w * .66, out), Y = lerp(G.ny, G.ny - (G.small ? 0 : 60), out);
-        var c = Math.cos(YAW), n = Math.sin(YAW), cp = Math.cos(PITCH), sp = Math.sin(PITCH);
-        var x = c * NEEDLE[0], z = -n * NEEDLE[0], y = cp * NEEDLE[1] - sp * z, k;
-        z = sp * NEEDLE[1] + cp * z;
-        k = v.h / 2 / (T * (10 - z * s));
-        return { scale: s, x: (X - v.w / 2) / k - x * s, y: (v.h / 2 - Y) / k - y * s, streak: lerp(1, .2, out) };   // the finished seam has to be readable
       }
 
       /* ---------- sewing ---------- */
@@ -755,7 +659,7 @@
         return { x: x, y: lineAt(x) + clamp(wander, -26, 26), off: wander };
       }
       function stitch(spm) {
-        sewOne(sx, at, next);
+        sewOne(sx, at, next, img.stitch);
         stitches.push({ job: jobAt(at.x), off: next.off, to: next });
         at = next;
         if (at.x >= LAST) { finish(); return false; }
@@ -772,12 +676,15 @@
         status.textContent = "Job " + (j + 1) + " of 3. " + JOBS[j].name + ". " + (reduced ? "" : JOBS[j].tip);
       }
 
-      var bag = { uWheel: [1, 0], uBar: 0, uFoot: 0 };
+      var bag = {};
       function uniforms() {
-        var a = turns * PI2;
-        bag.uWheel = [Math.cos(a), Math.sin(a)];
-        bag.uBar = phase === "sew" ? .085 * (1 - Math.cos(a)) - .02 : .15;      // down on every whole turn
-        bag.uFoot = phase === "sew" ? 0 : .09;
+        var a = turns * PI2, out = ramp(0, 1, cutT), s = G.ms * lerp(1, G.small ? .8 : .9, out);
+        var x = lerp(G.nx, G.small ? G.w * 1.4 : G.w * .52, out), y = lerp(G.ny, G.ny - (G.small ? 0 : 26), out);
+        G.at = [x - NEEDLE[0] * s, y - NEEDLE[1] * s, s];
+        bag.uM = G.at; bag.uSpin = a;
+        bag.uLift = phase === "sew" ? 9.5 * (1 - Math.cos(a)) : 17;               // down on every whole turn
+        bag.uT = reduced ? 0 : time; bag.uLoose = loose;
+        bag.uR = clear; bag.uPtr = [ptr.x, ptr.y, Math.max(ptr.r, .01)];
         return bag;
       }
 
@@ -790,24 +697,24 @@
         cx.shadowColor = "rgba(31,29,27,.35)"; cx.shadowBlur = 14 * G.k; cx.shadowOffsetY = 5 * G.k;
         JOBS.forEach(function (j, i) {
           var a = i ? j.from + JOIN / 2 : out ? CROP[0] : 0, b = i < 2 ? JOBS[i + 1].from + JOIN / 2 : out ? CROP[1] : LENGTH, w = b - a;
-          var x = G.nx + (a - px) * s, y = G.top + (-HALF - 10 - py) * s, k = s;
+          function h0(k1) { return G.h - 92 - H * k1 - G.ny; }                    // clear of the bottom edge
+          var x = G.nx + (a - px) * s, y = G.top + (-HALF - 10 - py) * s * FLAT, k = s, tall = lerp(FLAT, 1, out);
           if (out) {
             // laid out: one strip where there is room, otherwise one piece under the other
             var k1 = G.small ? Math.min((G.w - 32) / 740, (G.bottom + 20) / 3 / H) : (G.w - 80) / (CROP[1] - CROP[0]);
-            var x1 = G.small ? (G.w - w * k1) / 2 : 40 + (a - CROP[0]) * k1, y1 = G.small ? G.top - 36 + i * H * k1 : G.top - 22;
+            var x1 = G.small ? (G.w - w * k1) / 2 : 40 + (a - CROP[0]) * k1, y1 = G.small ? G.top - 36 + i * H * k1 : G.top + Math.min(h0(k1), 60);
             x = lerp(x, x1, out); y = lerp(y, y1, out); k = lerp(k, k1, out);
           }
           if (x > G.w || x + w * k < 0) return;
-          cx.drawImage(strip, a * RES, 0, w * RES, strip.height, x, y, w * k, H * k);
+          cx.drawImage(strip, a * RES, 0, w * RES, strip.height, x, y, w * k, H * k * tall);
         });
         if (out && out < 1) [[0, CROP[0], -1], [CROP[1], LENGTH, 1]].forEach(function (p) {      // what is left over goes its own way
-          cx.drawImage(strip, p[0] * RES, 0, (p[1] - p[0]) * RES, strip.height, G.nx + (p[0] - px) * s + p[2] * out * G.w * 1.2, G.top + (-HALF - 10 - py) * s, (p[1] - p[0]) * s, H * s);
+          cx.drawImage(strip, p[0] * RES, 0, (p[1] - p[0]) * RES, strip.height, G.nx + (p[0] - px) * s + p[2] * out * G.w * 1.2, G.top + (-HALF - 10 - py) * s * FLAT, (p[1] - p[0]) * s, H * s * FLAT);
         });
         cx.shadowColor = "transparent";
         if (phase === "sew") {                                                    // the stitch being pulled tight right now
-          cx.setTransform(G.k * s, 0, 0, G.k * s, (G.nx - px * s) * G.k, (G.top - py * s) * G.k);
-          cx.strokeStyle = "#d8521f"; cx.lineWidth = 3; cx.lineCap = "round";
-          cx.beginPath(); cx.moveTo(at.x, at.y); cx.lineTo(px, py); cx.stroke();
+          cx.setTransform(G.k * s, 0, 0, G.k * s * FLAT, (G.nx - px * s) * G.k, (G.top - py * s * FLAT) * G.k);
+          if (px - at.x > 3) sewOne(cx, at, { x: px, y: py }, img.stitch);
         }
         cloth.dirty = true;
       }
@@ -820,8 +727,18 @@
         JOBS.forEach(function (j, i) { bars[i].style.transform = "scaleX(" + clamp((at.x - j.from) / (j.to - j.from), 0, 1).toFixed(3) + ")"; });
       }
 
+      function still() { clear = 1000; uniforms(); placeShadow(); api.render(); }   // reduced motion: one frame at a time
+      function placeShadow() {
+        var m = G.at, s = m[2];
+        under.rect = [m[0] - 30 * s, m[1] + 470 * s, 820 * s, 74 * s];            // the light comes from the left
+      }
       function frame(dt, st) {
+        uniforms(); placeShadow();
+        time += dt; ptr.r += (ptr.to - ptr.r) * (1 - Math.exp(-7 * dt));
         var drive = Math.max(st.scale - REST, 0), spm = drive * SPM;
+        // the photograph comes through while the machine runs, and shakes loose again above the limit
+        var far = phase === "sew" ? lerp(330, 860, ramp(20, 200, spm)) : 1000, over = phase === "sew" ? ramp(1, 1.5, spm / JOBS[shown.job].limit) : 0;
+        clear += (far - clear) * (1 - Math.exp(-(far > clear ? 3 : .8) * dt)); loose += (over - loose) * (1 - Math.exp(-5 * dt));
         if (phase === "sew") {
           if (spm > 1) {
             var before = Math.floor(turns);
@@ -845,7 +762,7 @@
         if (!on) return;                                                          // standing still: a press sews one whole job, at its own pace
         var j = shown.job;
         while (phase === "sew" && jobAt(at.x) === j) { turns += 1; if (!stitch(0)) break; }
-        drawCloth(); readouts(0); api.render();
+        drawCloth(); readouts(0); still();
       }
       function finish() {
         phase = "sewn"; turns = Math.ceil(turns);
@@ -863,7 +780,7 @@
         phase = "cut";
         foot.hidden = true; q("[data-jobs]").hidden = true; copy.hidden = true;
         writeLabel();
-        if (reduced) { cutT = 1; drawCloth(); api.render(); showLabel(); }
+        if (reduced) { cutT = 1; drawCloth(); still(); showLabel(); }
       }
       function writeLabel() {
         var bad = stitches.filter(function (s) { return Math.abs(s.off) > CROOKED; }), total = stitches.length, per = JOBS.map(function (j, i) {
@@ -880,10 +797,10 @@
         var n = Math.min(34, total), d = "", x0 = 6, y0 = 13;
         for (var i = 0; i < n; i++) {
           var x1 = 6 + (i + 1) * 388 / n, y1 = 13 + stitches[Math.floor(i * total / n)].off * .42;
-          d += "M" + (x0 + 1.6).toFixed(1) + " " + y0.toFixed(1) + "L" + (x1 - 1.6).toFixed(1) + " " + y1.toFixed(1);
+          d += '<image href="assets/stitch.webp" preserveAspectRatio="none" x="' + (x0 + .6).toFixed(1) + '" y="' + (y0 - 2.8).toFixed(1) + '" width="' + (Math.hypot(x1 - x0, y1 - y0) - 1.2).toFixed(1) + '" height="5.6" transform="rotate(' + (Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI).toFixed(1) + " " + x0.toFixed(1) + " " + y0.toFixed(1) + ')"/>';
           x0 = x1; y0 = y1;
         }
-        q("[data-seam]").innerHTML = '<path d="' + d + '"/>';
+        q("[data-seam]").innerHTML = d;
       }
       function showLabel() {
         phase = "label";
@@ -897,45 +814,44 @@
         pedal.hidden = false; cut.hidden = true;
         post.disabled = false; post.textContent = "Post us yours, £14.00";
         announce(0); drawCloth(); readouts(0);
-        if (reduced) api.render();
+        if (reduced) still();
         pedal.focus({ preventScroll: true });
       }
 
       /* ---------- mount ---------- */
-      MACHINE.wire = MACHINE.wire || machineWire();
-      MACHINE.uniforms = uniforms;
-      layout(); reset(); announce(0); drawCloth();
-      sc.on(global, "resize", function () { layout(); drawCloth(); if (reduced) api.render(); });       // before the engine's own resize work
+      var skin = { uBody: { source: null }, uParts: { source: null } };
+      layout(); reset(); announce(0); drawCloth(); clear = 330;
+      sc.on(global, "resize", function () { layout(); drawCloth(); if (reduced) still(); });       // before the engine's own resize work
+      function pass(glsl, at) { return { declare: MACHINE.declare, glsl: glsl, textures: { uBody: skin.uBody, uParts: skin.uParts }, uniforms: uniforms, at: at, paper: .96, gamma: .72 }; }
       var api = DitherHand.mount(root, {
-        scene: MACHINE, palette: ENAMEL, layers: [table, cloth], fit: fit, pitch: PITCH, yaw: function () { return YAW; },
-        cell: innerWidth < 900 ? 5 : 8, bloom: 0, input: false, onFrame: frame,
+        photos: [pass(MACHINE.body, 2), pass(MACHINE.foot, 3)], layers: [table, under, cloth], fit: function () { return { scale: 1, x: 0, y: 0, streak: lerp(.3, .1, cutT) }; },
+        cell: innerWidth < 900 ? 4 : clamp(innerHeight / 125, 5.5, 8), bloom: 0, input: false, onFrame: frame,
         baseSpeed: REST, maxSpeed: 9 + REST, holdRate: [.035, .16], holdTime: .5, releaseTime: .32,
-        wireColor: hex("#fff3e2"), wireAlpha: .3, shard: lintShard(), shardSize: 2.3, dust: 170,
-        dustColors: ["#b5532f", "#1f1d1b", "#fffaf0", "#5b7391", "#fffaf0", "#8f867a"].map(hex), streakGain: .24, aberration: .8, colors: { bg: hex("#e4dccd") }
+        shard: CELL, shardSize: .55, dust: 22,
+        dustColors: ["#b5532f", "#c79a45", "#fffaf0"].map(hex), streakGain: .16, aberration: .3, colors: { bg: hex("#e4dccd") }
       });
       reduced = reduced || api.still;                                           // no WebGL2, no clock: step through it instead
       readouts(0);
 
-      // the photographs of the cloth arrive after the first drawing: repaint, then put back whatever is already sewn
-      var names = Object.keys(FABRICS), left = names.length;
-      names.forEach(function (n) {
-        var im = new Image();
-        im.onload = im.onerror = function () {
-          if (im.naturalWidth) img[n] = im;
-          if (--left || dead) return;
-          repaint();
-        };
-        im.src = FABRICS[n];
+      // the photographs of the cloth: repaint with them, and put back whatever is already sewn
+      var names = Object.keys(FABRICS);
+      var stopLoading = whenReady(names.map(function (n) { return FABRICS[n]; }).concat("assets/machine.webp", "assets/machine-parts.webp"), 4000, function (pics) {
+        names.forEach(function (n, i) { img[n] = pics[i]; });
+        skin.uBody.source = pics[names.length]; skin.uParts.source = pics[names.length + 1];
+        paintTable(); repaint();
+        root.classList.add("is-ready");
       });
       function repaint() {
         paintStrip(sx, img);
         var a = { x: START, y: lineAt(START) };
-        stitches.forEach(function (s) { sewOne(sx, a, s.to); a = s.to; });
+        stitches.forEach(function (s) { sewOne(sx, a, s.to, img.stitch); a = s.to; });
         drawCloth();
-        if (reduced) api.render();
+        if (reduced) still();
       }
 
       holdable(sc, pedal, root, setHold);
+      sc.on(root, "pointermove", function (e) { var b = root.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.to = e.pointerType === "mouse" ? 110 : 0; });
+      sc.on(root, "pointerleave", function () { ptr.to = 0; });
       sc.on(cut, "click", cutOff);
       sc.on(q("[data-again]"), "click", again);
       sc.on(post, "click", function () {
@@ -947,10 +863,10 @@
         announce(0);
         q("[data-pedal-label]").textContent = "Press to sew";
         q("[data-intro]").textContent = "Three small repairs on one strip. Each press sews one of them, at the right speed.";
-        api.render();
+        still();
       }
 
-      return function () { dead = true; sc.end(); unmount(api, host); };
+      return function () { stopLoading(); sc.end(); unmount(api, host); };
     }
   };
 

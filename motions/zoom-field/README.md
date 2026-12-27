@@ -51,6 +51,8 @@ The original uses three.js; this version uses CSS 3D with no dependencies, with 
 | `intro` | `true` | Opening animation |
 | `wander` | `true` | Slow drift |
 | `word` | `"STOCKMOTION"` | Giant wordmark in the center (±2.26× screen width) |
+| `wordZ` | `0` | Depth of the wordmark against the tiles in units; below 0 it lies behind them |
+| `crisp` | `false` | The root gets the class `is-deep` while tiles change depth, so CSS can drop `will-change` at rest and the browser redraws type and photos sharp at the new size |
 | `onOpen` | `null` | Click on a tile without dragging |
 | `render` | `null` | `function (item, el, i)` fills the tile yourself instead of an `<img>`; its first child gets the hover zoom |
 | `onZoom` | `null` | `function (z)` when the zoom target changes (`minZ … maxZ`, 0 = rest) |
@@ -69,11 +71,13 @@ Rule: same silk, different garment. Every variant keeps the effect (a spiral fro
 
 | | Original | Food — Patty Club "Order from the wall" | Fashion — Second Seam "The archive by colour" |
 | --- | --- | --- | --- |
-| A tile is | a project photo | a **menu card** drawn in code (`render`): square burgers, tall shakes, wide sides, little dips, each with its name and price; the kinds are interleaved so neighbours differ | a **rescued garment** drawn in code (coat, dress, trousers, shirt, knit, scarf, bag), in its own colour |
+| A tile is | a project photo | a **printed menu card** (`render`) with a product photo: square burgers, tall shakes, wide sides, little dips, each with its name and price, 40 different pictures; the kinds and the card stocks are interleaved so neighbours differ | a **rescued garment**, photographed (coats, dresses, trousers, shirts, knits, folded pieces, a bag) |
 | Order of the spiral | the project list | the menu | **sorted by hue**, so the spiral from the centre runs through the colour wheel |
-| Zoom means | get closer | get closer | a **loupe** with three levels (`onZoom`): far out each garment is only its **colour swatch** (a palette), at rest the **garment**, close in its **hang tag** (fibre, year, owners, the repair, the price) |
-| Click means | open the project | **add to bag**: a ×n sticker pops onto the card and a bag bar counts items and total | nothing; hover tells the garment's history |
-| Wordmark | STOCKMOTION | PATTY CLUB, outlined in ketchup | SECOND SEAM, outlined italic serif |
-| How it ends | it does not | "Checkout · $total" in the bag bar | a scale under the plane shows where the loupe is: palette, garment, tag |
+| Zoom means | get closer | get closer | a **loupe** with three levels (`onZoom`): far out each garment is only a **swatch of its own cloth** (a palette), at rest the **garment**, close in its **hang tag** (fibre, year, owners, the repair, the price) |
+| Click means | open the project | **add to bag**: a ×n mark pops onto the card and the bag in the masthead counts items and total | nothing; hover tells the garment's history |
+| Wordmark | STOCKMOTION | PATTY CLUB, tone on tone behind the cards | SECOND SEAM, italic serif, tone on tone behind the garments |
+| How it ends | it does not | "Checkout · $total" in the masthead | a scale in the masthead shows where the loupe is: palette, garment, tag |
 
-No photos are used by the variants; the original keeps its 20 library photos (p07 is the lens pavilion). Engine options added for this (off by default, so the original is unchanged): `render`, `onZoom`, plus the `z` getter.
+Assets: `p*` the 20 library photos of the original (p07 is the lens pavilion); `f-*` the 40 menu photos; `g-*` the 40 garments and `w-*` a square of cloth from each. 24 garments are shown in their own colour, 16 are neutral pieces dyed in the picture (the shading of the cloth is kept, the colour multiplied over it). Shadows are baked into the cut-outs, so nothing on the plane uses a CSS filter. The concepts mount when the photos are decoded (5 s limit).
+
+Engine options added for this (off by default, so the original is unchanged): `render`, `onZoom`, `wordZ`, `crisp`, plus the `z` getter. With `onOpen`, a tap on a touch screen opens the tile under the finger.

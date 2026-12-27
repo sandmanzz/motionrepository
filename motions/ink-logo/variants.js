@@ -3,20 +3,18 @@
  * Same fluid engine and numbers; each variant swaps, by role: the mark that becomes ink, the ink / paper /
  * diluted-wash colours (both themes of the loop), the phrase that arrives out of the flood, the copy and type.
  *   original  "sm" wordmark, black ink on cream      studio
- *   food      burger silhouette, ketchup on cream    Patty Club — smash-burger delivery club
+ *   food      brand lettering, ketchup on kraft      Patty Club — smash-burger delivery club
  *   fashion   "Ss" monogram, indigo dye on linen     Second Seam — circular fashion: buy, mend, resell
  *
- * window.InkLogoVariants = [{ id, label, concept, business, theme, copy, options }]
+ * The bag, the table, the linen and the tub are photos, placed by variants.css. `relief` is a small map made from the same
+ * photo (folds, grain, slope), so the ink bends over the creases and creeps along the threads of what it lies on. `pictures` lists the ones the first
+ * screen needs, so the page can wait for them. Only the mark on the object is ink.
+ * On an object the ink's `paper` colour is white: the canvas is multiplied into the photo, and white leaves it as it is.
+ *
+ * window.InkLogoVariants = [{ id, label, concept, business, theme, copy, options, pictures }]
  */
 (function (global) {
   "use strict";
-
-  /* burger in a 100×100 box: bun / cheese with drips / patty / bun, gaps wide enough to survive the 16px blur */
-  var BURGER =
-    "M10 44 C10 19 30 9 50 9 C70 9 90 19 90 44 Z " +                                    // top bun
-    "M7 50 H93 V58 H84 L79 67 L74 58 H46 L40 69 L34 58 H18 L14 64 L10 58 H7 Z " +         // cheese + drips
-    "M11 62 H89 A7 7 0 0 1 89 76 H11 A7 7 0 0 1 11 62 Z " +                               // patty
-    "M12 82 H88 Q90 94 79 94 H21 Q10 94 12 82 Z";                                         // bottom bun
 
   global.InkLogoVariants = [
     {
@@ -38,46 +36,52 @@
     {
       id: "food",
       label: "Food",
-      concept: "A ketchup burger printed on a takeaway bag; scrolling soaks the bag",
+      concept: "The name printed in ketchup on a takeaway bag; scrolling soaks the bag",
       business: "Patty Club — smash-burger delivery + weekly club",
       theme: { paper: "#fff3df", ink: "#d7261e", accent: "#f2b705", display: "'Archivo Black', 'Arial Black', sans-serif", displayWeight: 400,
         mono: "'Space Mono', ui-monospace, monospace", body: "'Space Mono', ui-monospace, monospace", vsBg: "rgba(43,22,16,.88)", upper: true },
       copy: {
-        label: "Patty Club", fallback: "PC", metaTop: "Bag Nº 0412", metaBottom: "Scroll to soak the bag",
+        label: "Patty Club", fallback: "Patty Club", metaTop: "Bag Nº 0412", metaBottom: "Scroll to soak the bag",
         phrase: "Smashed<br>to order.",
-        title: "Smashed to order.",
-        text: "The burger on the bag is printed in sauce. Smear it with your cursor and it pulls itself back. Scroll and the sauce soaks the whole bag, then the stamp comes through: four burgers a week, every Friday, from $29 a month.",
+        title: "Red right through.",
+        text: "The name on the bag is printed in sauce. Smear it with your cursor and it pulls itself back. Scroll and the sauce soaks the whole bag, then the stamp comes through: four burgers a week, every Friday, from $29 a month.",
         footL: "Patty Club — Burger Club", footR: "Keep scrolling ↓"
       },
+      pictures: ["table", "bag", "bag-mask", "bag-relief"],
       options: {
-        startInverse: false,          // first pass: ketchup ink on cream; the loop brings cream on ketchup
+        startInverse: false,          // first pass: ketchup ink on the bag; the loop brings a soaked bag with a bare mark
         logo: {
-          path: BURGER, viewBox: [0, 0, 100, 100],
-          colors: { paper: "#fff3df", ink: "#d7261e", wash: "#e8674a", washInverse: "#f6c3a6" }
+          text: "PATTY\nCLUB", font: "400 400px 'Archivo Black', 'Arial Black', sans-serif", leading: .05, blur: 4, size: 1.12,
+          centerY: .57,               // the middle of the bag's face, below the folded top
+          relief: { src: "assets/bag-relief.webp", aspect: 1.073, bend: .012, fray: .025, wear: .5, lead: .05, wick: .05 },
+          colors: { paper: "#ffffff", ink: "#ee2a1f", wash: "#f59a82", washInverse: "#f8b8a4" }
         }
       }
     },
     {
       id: "fashion",
       label: "Fashion",
-      concept: "A cloth hanging in a dye vat; scrolling dips it in indigo",
+      concept: "A linen panel hanging in a tub of indigo; scrolling lets the dye climb it",
       business: "Second Seam — circular fashion: buy, mend, resell",
       theme: { paper: "#e4dccd", ink: "#1f2a44", accent: "#b5532f", display: "'Instrument Serif', Georgia, serif", displayWeight: 400, italic: true,
         mono: "'IBM Plex Mono', ui-monospace, monospace", body: "'IBM Plex Mono', ui-monospace, monospace", vsBg: "rgba(31,29,27,.86)" },
       copy: {
-        label: "Second Seam", fallback: "Ss", metaTop: "Vat 3 · indigo", metaBottom: "Scroll to dip the cloth",
+        label: "Second Seam", fallback: "Ss", metaTop: "Tub 3 · indigo", metaBottom: "Scroll to dip the cloth",
         phrase: "Made to<br>last twice.",
-        title: "Made to last twice.",
-        text: "The monogram is resist-dyed on a linen panel hanging over the vat. Stir it with your cursor and the dye bleeds, then settles back. Scroll to dip the panel until it is fully indigo. Every piece we resell is mended and re-dyed by hand.",
+        title: "Blue to the last thread.",
+        text: "The monogram is resist-dyed on a linen panel hanging in the tub. Stir it with your cursor and the dye bleeds, then settles back. Scroll and it climbs the folds until the panel is fully indigo. Every piece we resell is mended and re-dyed by hand.",
         footL: "Second Seam — atelier", footR: "Keep scrolling ↓"
       },
       options: {
-        startInverse: false,          // first pass: indigo dye on linen; the loop brings linen on indigo
+        startInverse: false,          // first pass: indigo on linen; the loop brings a dyed cloth with a bare monogram
         logo: {
           text: "Ss", font: "italic 400 400px 'Instrument Serif', Georgia, serif",
-          colors: { paper: "#e4dccd", ink: "#1f2a44", wash: "#4a5a80", washInverse: "#b8b4a8" }
+          blur: 5, size: 1.08, centerY: .43,
+          relief: { src: "assets/cloth-relief.webp", aspect: 2.475, bend: .017, fray: .07, lead: .22, wick: .2, rise: 1.15 },
+          colors: { paper: "#ffffff", ink: "#22357a", wash: "#8794bd", washInverse: "#a9b2cf" }
         }
-      }
+      },
+      pictures: ["cloth", "cloth-relief", "vat"]
     }
   ];
 })(window);

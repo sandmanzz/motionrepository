@@ -35,6 +35,8 @@
     "uniform vec3 uBMap; uniform float uBSky;",                       // small panel: follow its own rotation, curve, sag; clouds behind it
     "uniform sampler2D uPlate; uniform vec3 uPlateSet;",              // colour plate: on, offset x, y
     "uniform sampler2D uPage; uniform float uPageOn;",                // flat print under the panels
+    "uniform float uBare, uPhoto, uBLine, uBShadow;",                // no sky or ground; figure printed straight from the plate; small panel: outline px, shadow
+    "uniform float uSoak, uBSoak, uBBare; uniform vec2 uScreen;",       // how far the photo has soaked in over the ink (figure, small panel); small panel without a ground; line screen of a print without plate
     "uniform float uLight; uniform vec4 uMark, uMarkCrop; uniform vec2 uThread; uniform vec3 uThreadInk;",
 
     "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
@@ -67,6 +69,9 @@
     "  }",
     "  float lines1 = 1.0 - aastep(clamp(dark * 0.95 - 0.3 + uHatch.z, 0.0, 0.9), h1);",
     "  float lines2 = 1.0 - aastep(clamp(dark * 1.3 - 0.75 + uHatch.z, 0.0, 0.9), h2);",
+    "  if (uPlateSet.x > 0.5){",                                       // blank paper stays blank: no hairlines where the plate is white
+    "    lines1 *= smoothstep(0.0, 0.06, dark * 0.95 - 0.3 + uHatch.z); lines2 *= smoothstep(0.0, 0.06, dark * 1.3 - 0.75 + uHatch.z);",
+    "  }",
     "  col = mix(col, uInk, max(lines1 * (1.0 - tone * 0.6), lines2));",
     "  float solid = 1.0 - aastep(0.1, lum);",
     "  col = mix(col, uInk, solid);",
@@ -81,6 +86,25 @@
     "  float g = length(vec2(l1 - l2, l3 - l4)) + length(vec2(a1 - a2, a3 - a4)) * 2.0;",
     "  col = mix(col, uInk, smoothstep(0.08, 0.2, g));",
     "  return vec4(col, 1.0);",
+    "}",
+
+    // the picture as a print: straight from the colour plate, or as a duotone cut in fine lines when there is none
+    "vec4 printed(vec2 uv, vec2 px){",
+    "  if (uPlateSet.x > 0.5){ vec4 p = texture2D(uPlate, uv); return vec4(p.rgb / max(p.a, 0.001), p.a); }",
+    "  vec4 t = texture2D(uImg, uv);",
+    "  float lum = clamp((dot(t.rgb, vec3(0.299, 0.587, 0.114)) - uLevels.x) / (uLevels.y - uLevels.x), 0.0, 1.0);",
+    "  float sp = max(uScreen.x, 2.0 / uDpr), aa = 1.0 / (sp * uDpr), dark = 1.0 - lum;",
+    "  float l = abs(fract((px.y + px.x * 0.3) / sp + lum * 0.8) - 0.5) * 2.0;",       // the line leans with the form
+    "  float v = mix(lum, smoothstep(dark - aa, dark + aa, l), uScreen.y);",
+    "  return vec4(v < 0.5 ? mix(uInk, uTan, v * 2.0) : mix(uTan, uPaper, v * 2.0 - 1.0), t.a);",
+    "}",
+    // wet colour spreads through the paper in patches and covers the pen work
+    "vec4 soaked(vec4 e, vec2 uv, vec2 px, float k){",
+    "  vec4 p = printed(uv, px);",
+    "  float n = fbm(px * 0.024 + 3.0) * 0.75 + noise(px * 0.21) * 0.25, w = smoothstep(n - 0.07, n + 0.07, k * 1.14 - 0.07);",
+    "  float a = mix(e.a, p.a, w);",
+    "  vec3 c = mix(e.rgb * e.a, p.rgb * p.a, w) / max(a, 0.001);",
+    "  return vec4(c * (1.0 - 1.1 * w * (1.0 - w) * (1.0 - dot(p.rgb, vec3(0.3333)))), a);",
     "}",
 
     // fire: rising domain-warped noise cut into two flat colours, same hard edges as the clouds
@@ -128,7 +152,7 @@
     "  vec2 j = vec2(hash(vec2(s8, 11.0)), hash(vec2(s8, 17.0))) - 0.5;",
     "  a = mix(ctr, a, tr) + j * 2.0; b = mix(ctr, b, tr) - j * 2.0; c = mix(ctr, c, tr) + j.yx * 2.0; d = mix(ctr, d, tr) - j.yx * 2.0;",
     "  float sd = quad(px, a, b, c, d);",
-    "  float lw = 3.0;",
+    "  float lw = map.x > 0.5 ? uBLine : 3.0;",
     "  vec2 lo = min(min(a, b), min(c, d)), hi = max(max(a, b), max(c, d));",
     "  vec2 f = (px - lo) / (hi - lo);",
     "  float shade = 0.0;",
@@ -144,14 +168,17 @@
     "    shade = map.y * 0.4 * pow(abs(x), 5.0);",
     "    px = lo + f * sz;",
     "  }",
-    "  if (sd > lw) return vec4(0.0);",
+    "  if (sd > max(lw, 0.5)) return vec4(0.0);",
     "  vec2 uv = crop.xy + f * crop.zw;",
-    "  vec4 e = engrave(uv, px, s8, 0.8, shade);",
+    "  vec4 e = engrave(uv, px, s8, 0.8, lw < 1.0 ? 0.0 : shade);",
+    "  if (map.x > 0.5 && uBSoak > 0.0) e = soaked(e, uv, px, uBSoak);",
     "  vec3 back = uSky;",
     "  if (clouds > 0.5) back = sky(px, lo, hi - lo, s24, s8);",
     "  vec3 col = mix(back, e.rgb, e.a);",
+    "  if (lw < 1.0) col = mix(col, col * uInk, shade);",               // a printed sheet turns away from the light softly, without hatching
     "  col = mix(col, uInk, 1.0 - smoothstep(lw - 1.0, lw, abs(sd)) );",
-    "  return vec4(col, 1.0);",
+    "  if (map.x > 0.5 && uBBare > 0.5) return vec4(e.rgb, e.a * clamp(0.5 - sd, 0.0, 1.0));",
+    "  return vec4(col, lw < 1.0 ? clamp(0.5 - sd, 0.0, 1.0) : 1.0);",   // without an outline the paper edge needs its own smoothing
     "}",
 
     // paper held against a lamp: warm, with the watermark, the pulp and the whole thread showing
@@ -164,7 +191,7 @@
     "    vec2 e = smoothstep(vec2(0.0), vec2(0.12), m) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - m);",
     "    thick = t.a * (0.95 - l * 0.8) * e.x * e.y;",
     "  }",
-    "  float pulp = aastep(0.5, fbm(px * 0.018)) * 0.07;",
+    "  float pulp = smoothstep(0.3, 0.7, fbm(px * 0.018)) * 0.1;",
     "  vec3 through = mix(vec3(1.06, 1.0, 0.86), vec3(0.66, 0.48, 0.3), thick * 0.8 + pulp);",
     "  return mix(col, col * through, uLight);",
     "}",
@@ -185,16 +212,24 @@
     "  float sd = quad(px, A0, A1, A2, A3);",
     "  vec2 lo = min(min(A0, A1), min(A2, A3)), hi = max(max(A0, A1), max(A2, A3)), size = hi - lo;",
     "  if (sd < 0.0){",
+    "    if (uBare < 0.5){",
     "    float horizon = lo.y + size.y * uHorizon + sin(px.x * 0.004 + 1.0) * size.y * 0.02;",
     "    if (px.y < horizon) col = sky(px, lo, size, s24, s8);",
     "    else col = mix(uGround, uInk, wind(px, lo, size, s8));",
+    "    }",
     "    vec2 fuv = (px - uFig.xy) / uFig.zw;",
     "    if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0){",
-    "      vec4 e = engrave(uFigCrop.xy + fuv * uFigCrop.zw, px, s8, 1.0, 0.0);",
-    "      col = mix(col, e.rgb, e.a);",
+    "      vec2 at = uFigCrop.xy + fuv * uFigCrop.zw;",
+    "      if (uPhoto > 0.5){ vec4 t = texture2D(uPlate, at); col = t.rgb + col * (1.0 - t.a); }",      // premultiplied
+    "      else { vec4 e = engrave(at, px, s8, 1.0, 0.0); if (uSoak > 0.0) e = soaked(e, at, px, uSoak); col = mix(col, e.rgb, e.a); }",
     "    }",
     "  }",
     "  col = mix(col, uInk, 1.0 - smoothstep(1.5, 2.5, abs(sd)));",               // pen edge of the main panel
+    "  if (uBShadow > 0.0){",                                          // a loose sheet: soft shadow to the lower right
+    "    vec2 o = vec2(10.0, 22.0), x = normalize(uB1 - uB0), y = normalize(uB3 - uB0), q = px - o - (uB0 + uB2) * 0.5;",
+    "    vec2 r = abs(vec2(dot(q, x), dot(q, y))) - vec2(length(uB1 - uB0), length(uB3 - uB0)) * 0.5 + 26.0;",
+    "    col = mix(col, uInk, uBShadow * exp(-pow(length(max(r, 0.0)) / 24.0, 2.0)));",
+    "  }",
     "  vec4 fb = frame(px, uB0, uB1, uB2, uB3, uBCrop, uBT, s8, uBMap, uBSky, s24);",
     "  col = mix(col, fb.rgb, fb.a);",
     "  vec4 fc = frame(px, uC0, uC1, uC2, uC3, uCCrop, uCT, s8 + 0.37, vec3(0.0), 0.0, s24);",
@@ -218,7 +253,7 @@
     levels: [0.03, 0.48], // photo luminance black/white points → 0/1 (tone normalization before engraving)
     maxDpr: 1.5,
     smooth: 0.1,
-    plate: null,        // canvas or URL aligned with image: flat colours, image then only carries light and dark
+    plate: null,        // canvas or URL aligned with image: the colours, image then only carries light and dark
     page: null,         // canvas or URL stretched over the whole stage, printed under the panels
     scene: null         // fn(view) → scene state (see BASE): replaces the scroll-driven comic page
   };
@@ -227,8 +262,12 @@
   var BASE = {
     panel: null,                    // main panel corners [TL, TR, BR, BL]; null = the whole stage
     figure: [0, 0, 0, 0], figureCrop: [0, 0, 1, 1],
+    photo: 0,                       // 1 prints the figure as it is on the plate, not engraved
+    bare: 0,                        // 1 leaves sky and ground out: the paper (and page) shows behind the figure
     horizon: 0.52, clouds: 1,
-    label: null,                    // small panel that turns with its picture: { x, y, w, h (centre + size), rot, curve, sag, t, crop, sky }
+    soak: 0,                        // 0 = engraved, 1 = the photo itself has soaked in over the ink (label.soak does the same for the small panel)
+    screen: [3, .45],               // the soaked print without a plate: a duotone; line spacing in px, share of the tone carried by lines
+    label: null,                    // small panel that turns with its picture: { x, y, w, h (centre + size), rot, curve, sag, t, crop, sky, line, shadow, soak, bare }
     hatch: [1, 1, 0, 1],            // line spacing ×, wobble ×, added weight, boil shift ×
     boil: 8,                        // ink frames per second
     flow: [0, 0], flame: 0,         // how far smoke and fire have risen, fire height 0..1
@@ -274,7 +313,7 @@
     ["uRes", "uDpr", "uTime", "uMouse", "uImg", "uFig", "uA0", "uA1", "uA2", "uA3", "uB0", "uB1", "uB2", "uB3", "uBCrop", "uBT",
       "uC0", "uC1", "uC2", "uC3", "uCCrop", "uCT", "uClouds", "uHorizon", "uInk", "uTan", "uPaper", "uSky", "uTexel", "uLevels",
       "uBoil", "uHatch", "uFigCrop", "uCloud", "uGround", "uFlow", "uFlame", "uFlameA", "uFlameB", "uBMap", "uBSky", "uPlate", "uPlateSet",
-      "uPage", "uPageOn", "uLight", "uMark", "uMarkCrop", "uThread", "uThreadInk"].forEach(function (k) {
+      "uPage", "uPageOn", "uBare", "uPhoto", "uBLine", "uBShadow", "uLight", "uMark", "uMarkCrop", "uThread", "uThreadInk", "uSoak", "uBSoak", "uBBare", "uScreen"].forEach(function (k) {
       U[k] = gl.getUniformLocation(prog, k);
     });
     var INKS = { ink: "uInk", tan: "uTan", paper: "uPaper", sky: "uSky", cloud: "uCloud", ground: "uGround", flameA: "uFlameA", flameB: "uFlameB", thread: "uThreadInk" };
@@ -314,7 +353,7 @@
     var M = { imgAspect: 688 / 1024, texW: 1, texH: 1 };
     var uploads = {
       image: texture(0, o.image, false, function (w, h) { M.imgAspect = w / h; M.texW = w; M.texH = h; gl.uniform2f(U.uTexel, 1 / w, 1 / h); ready = true; }),
-      plate: o.plate && texture(1, o.plate, false),
+      plate: o.plate && texture(1, o.plate, true),
       page: o.page && texture(2, o.page, true)
     };
     gl.uniform1i(U.uPlate, o.plate ? 1 : 0); gl.uniform1i(U.uPage, o.page ? 2 : 0);
@@ -363,8 +402,10 @@
       gl.uniform4fv(U.uFigCrop, v("figureCrop"));
       gl.uniform2fv(U.uFlow, v("flow")); gl.uniform1f(U.uFlame, v("flame"));
       gl.uniform3f(U.uPlateSet, o.plate ? 1 : 0, v("offset")[0] / M.texW, v("offset")[1] / M.texH);
+      gl.uniform1f(U.uBare, v("bare")); gl.uniform1f(U.uPhoto, o.plate ? v("photo") : 0);
       gl.uniform1f(U.uLight, v("light")); gl.uniform4fv(U.uMark, v("mark")); gl.uniform4fv(U.uMarkCrop, v("markCrop"));
       gl.uniform2fv(U.uThread, v("thread"));
+      gl.uniform1f(U.uSoak, v("soak")); gl.uniform2fv(U.uScreen, v("screen"));
       gl.uniform2f(U.uRes, M.w, M.h); gl.uniform1f(U.uDpr, M.dpr);
       gl.uniform1f(U.uTime, reduced ? 0 : time);
       gl.uniform2f(U.uMouse, mouse.cx, mouse.cy);
@@ -392,6 +433,8 @@
       gl.uniform2fv(U.uA2, q ? q[2] : [W + 6, H + 6]); gl.uniform2fv(U.uA3, q ? q[3] : [-6, H + 6]);
       gl.uniform4fv(U.uFig, f);
       gl.uniform1f(U.uBT, L ? L.t == null ? 1 : L.t : 0); gl.uniform1f(U.uCT, 0);
+      gl.uniform1f(U.uBLine, L && L.line != null ? L.line : 3); gl.uniform1f(U.uBShadow, L && L.shadow || 0);
+      gl.uniform1f(U.uBSoak, L && L.soak || 0); gl.uniform1f(U.uBBare, L && L.bare ? 1 : 0);
       if (L) {
         var c = Math.cos(L.rot || 0), s = Math.sin(L.rot || 0), a = L.w / 2, b = L.h / 2;
         var corner = function (u, x, y) { gl.uniform2f(u, L.x + x * c - y * s, L.y + x * s + y * c); };

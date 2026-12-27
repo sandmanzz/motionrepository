@@ -36,6 +36,9 @@
     brush: 0.14,               // hover brush radius (fraction of image height)
     trailDecay: 0.7,           // seconds; larger = trail lasts longer
     titleDim: 0.5,             // 0..1 dimming of particles behind the title
+    tone: 0,                   // 0..1 how far a base particle's brightness follows its pixel (0 = only the density does);
+                               // for photo reliefs with fine greys, together with a larger sampleWidth and count
+    drift: 1,                  // how far the particles wander; below 1 keeps fine detail sharp
     onFormed: null
   };
 
@@ -43,7 +46,7 @@
     "attribute vec2 aPos;",
     "attribute vec2 aMat;",    // x = luminance, y = kind (0 base, 1 accent)
     "attribute vec4 aRand;",
-    "uniform float uTime, uBirth, uSize, uMotion, uTrailOn, uTitleDim;",
+    "uniform float uTime, uBirth, uSize, uMotion, uTrailOn, uTitleDim, uTone, uDrift;",
     "uniform vec2 uScale, uOffset, uTitleC, uTitleR;",
     "uniform vec4 uBounds;",
     "uniform sampler2D uTrail;",
@@ -65,7 +68,7 @@
     // drift: two cheap wave layers standing in for curl noise
     "  vec2 flow = vec2(sin(P.y * 9. + uTime * .55 + r1 * 6.283), cos(P.x * 8. - uTime * .47 + r2 * 6.283));",
     "  flow += .6 * vec2(sin(P.x * 17. + uTime * .9 + r3 * 6.283), cos(P.y * 15. + uTime * .8 + r4 * 6.283));",
-    "  P += flow * .0055 * uMotion;",
+    "  P += flow * .0055 * uMotion * uDrift;",
     // birth: each particle has its own delay, spiraling in from a random cloud
     "  float stag = r1 * .45;",
     "  float bb = ease(clamp((uBirth - stag) / (1. - stag), 0., 1.));",
@@ -96,6 +99,7 @@
     // title zone: dust thins out behind the wordmark so the text reads without a scrim
     "  float tz = 1. - smoothstep(.35, 1., length((clip - uTitleC) * uTitleR));",
     "  vAlpha *= 1. - tz * uTitleDim * bb;",
+    "  vAlpha *= 1. - uTone * isBase * (1. - finish * .5) * (1. - smoothstep(.04, .75, lum)) * .9;",
     "  gl_PointSize = max(1., uSize * (.5 + r3 * .95) * (1. + sparkle * .9 + polish * .3));",
     "}"
   ].join("\n");
@@ -283,7 +287,7 @@
       });
 
       var U = {};
-      ["uTime", "uBirth", "uSize", "uMotion", "uTrailOn", "uTitleDim", "uScale", "uOffset",
+      ["uTime", "uBirth", "uSize", "uMotion", "uTrailOn", "uTitleDim", "uTone", "uDrift", "uScale", "uOffset",
         "uTitleC", "uTitleR", "uBounds", "uTrail", "uBase", "uHi", "uAccent"].forEach(function (k) {
         U[k] = gl.getUniformLocation(prog, k);
       });
@@ -303,6 +307,8 @@
       gl.uniform1f(U.uTrailOn, canTrail ? 1 : 0);
       gl.uniform1f(U.uMotion, reduced ? 0 : 1);
       gl.uniform1f(U.uTitleDim, titleEl ? o.titleDim : 0);
+      gl.uniform1f(U.uTone, o.tone);
+      gl.uniform1f(U.uDrift, o.drift);
       gl.uniform4fv(U.uBounds, bounds);
       gl.uniform3fv(U.uBase, rgb(o.colors.base));
       gl.uniform3fv(U.uHi, rgb(o.colors.highlight));

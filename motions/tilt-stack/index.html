@@ -36,6 +36,10 @@
         document.body.dataset.variant = v.id;
         scrollTo(0, 0);
         cleanup = v.start(host);
+        // show the page when its photos are decoded (1.5 s at most), so nothing pops in
+        host.style.opacity = 0;
+        var all = [].map.call(host.querySelectorAll("img"), function (im) { return im.decode().catch(function () {}); });
+        Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { host.style.opacity = ""; });
       }
       VariantSwitcher.mount({
         variants: V, value: "original", storageKey: "vs:tilt-stack",

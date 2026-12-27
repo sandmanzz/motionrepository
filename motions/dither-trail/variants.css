@@ -2,56 +2,94 @@
 
 /* ================= ORIGINAL — studio hero ================= */
 body[data-variant="original"] { background: #1a1c1c; }
+/* a quiet floor under the words: they blend by exclusion, so they need a dark, even ground */
+body[data-variant="original"] .dt::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(rgba(4, 8, 18, 0) 34%, rgba(4, 8, 18, .72) 66%, rgba(4, 8, 18, .9)); }
+body[data-variant="original"] .dt-foot { margin-top: 40px; padding-bottom: 86px; }
+
+/* in reveal mode the card shows the cover picture until the first frame is drawn over it */
+.dtf-card, .dts-card { background-size: 100% 100%; }
+.dtf-card .dt-canvas, .dts-card .dt-canvas { animation: dt-in .3s .1s both; }
+.dtf-card:not(.dt--live):not(.dt--static) [data-dt-media], .dts-card:not(.dt--live):not(.dt--static) [data-dt-media] { visibility: hidden; }
+@keyframes dt-in { from { opacity: 0; } }
 
 /* ================= FOOD — scratch the wax (Patty Club) ================= */
-body[data-variant="food"] { background: #fff3df; color: #1d1410; }
-.dtf-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+body[data-variant="food"] { background: #fff3df; color: #2b1610; }
+.dtf-page { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(54vw, 116vh)); align-items: center; }
+.dtf-head { position: absolute; top: 0; left: 0; width: calc(100% - min(54vw, 116vh)); display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; box-sizing: border-box; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
 .dtf-head b { font: 400 20px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.01em; }
-.dtf-page { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 6vw, 96px); padding: 100px clamp(20px, 6vw, 96px) 60px; box-sizing: border-box; }
-.dtf-k { margin: 0 0 12px; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #d7261e; }
-.dtf-copy h1 { margin: 0 0 18px; font: 400 clamp(48px, 7vw, 112px)/.86 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
-.dtf-copy p { max-width: 36ch; margin: 0 0 22px; font: 400 15px/1.55 "Space Mono", monospace; }
-.dtf-meter { width: min(320px, 100%); height: 14px; border: 3px solid #1d1410; border-radius: 999px; overflow: hidden; background: #fff; }
+.dtf-side { display: grid; align-items: center; padding: 90px 40px 110px; }
+.dtf-copy, .dtf-won { grid-area: 1 / 1; transition: opacity .45s, transform .6s cubic-bezier(.2, .8, .2, 1); }
+.dtf-k { margin: 0 0 14px; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #b81d16; }
+.dtf-side h1, .dtf-side h2 { margin: 0 0 22px; font: 400 clamp(46px, 5.9vw, 112px)/.9 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+.dtf-side p { max-width: 38ch; margin: 0 0 26px; font: 400 15px/1.6 "Space Mono", monospace; }
+.dtf-meter { width: min(340px, 100%); height: 3px; background: rgba(43, 22, 16, .18); }
 .dtf-meter i { display: block; height: 100%; background: #d7261e; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
-.dtf-pct { margin-top: 10px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .06em; }
-/* the card: the engine's section, square, wrapped in paper */
-.dt.dtf-card { --dt-bg: #fff3df; width: min(520px, 86vw); min-height: 0; aspect-ratio: 1; border: 4px solid #1d1410; border-radius: 22px; box-shadow: 10px 12px 0 #1d1410; cursor: crosshair; touch-action: none; transform: rotate(2deg); }
-.dtf-card [data-dt-media] { object-fit: cover; }
-.dtf-won { position: absolute; right: clamp(20px, 6vw, 96px); bottom: 34px; width: min(520px, 86vw); padding: 22px 24px; box-sizing: border-box; border: 3px solid #1d1410; border-radius: 18px; background: #d7261e; color: #fff3df; opacity: 0; transform: translateY(24px) scale(.96); pointer-events: none; transition: opacity .3s .9s, transform .5s cubic-bezier(.34, 1.56, .64, 1) .9s; }
-.is-won .dtf-won { opacity: 1; transform: none; pointer-events: auto; }
-.dtf-won .dtf-k { color: #f2b705; }
-.dtf-won h2 { margin: 0 0 8px; font: 400 30px/1 "Archivo Black", sans-serif; text-transform: uppercase; }
-.dtf-won p { margin: 0 0 14px; font: 400 13px/1.5 "Space Mono", monospace; }
-.dtf-won code { display: inline-block; margin-right: 12px; padding: 8px 14px; border: 2px dashed #fff3df; font: 700 18px "Space Mono", monospace; letter-spacing: .1em; }
-.dtf-won a { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #f2b705; color: #1d1410; font: 400 14px "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; }
+.dtf-side .dtf-pct { margin: 14px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+/* the sheet: the engine's section, half the screen, lying on the page */
+.dt.dtf-card { --dt-bg: #efe7d6; z-index: 1; width: 100%; height: 100vh; height: 100svh; min-height: 560px; box-shadow: 0 0 3px rgba(52, 26, 12, .35), -10px 0 50px rgba(52, 26, 12, .22); cursor: crosshair; touch-action: none; }
+.dtf-won { opacity: 0; transform: translateY(18px); }
+.is-won .dtf-won { opacity: 1; transform: none; transition-delay: .7s; }
+.is-won .dtf-copy { opacity: 0; transform: translateY(-18px); }
+.dtf-side .dtf-code { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.dtf-won code { font: 700 26px/1 "Space Mono", monospace; letter-spacing: .06em; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
+.dtf-won a { display: inline-block; padding: 17px 26px; border-radius: 999px; background: #d7261e; color: #fff; font: 400 14px/1 "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; transition: background-color .2s; }
+.dtf-won a:hover { background: #b81d16; }
+.dtf-again, .dts-again { padding: 6px 0; border: 0; background: none; color: inherit; font: 400 13px "Space Mono", monospace; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.dtf-won :focus-visible { outline: 2px solid #2b1610; outline-offset: 4px; }
 @media (max-width: 860px) {
-  .dtf-page { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-top: 84px; }
-  .dtf-copy p, .dtf-meter { margin-left: auto; margin-right: auto; }
-  .dtf-won { position: static; transform: none; display: none; }
-  .is-won .dtf-won { display: block; }
+  .dtf-page { grid-template-columns: 1fr; align-content: start; }
+  .dtf-head { position: static; width: 100%; padding: 18px 20px; }
+  .dtf-side { order: 1; align-items: start; padding: 18px 20px 120px; }
+  .dtf-k { margin-bottom: 9px; }
+  .dtf-side .dtf-code { gap: 8px 14px; }
+  .dtf-won code { font-size: 22px; letter-spacing: 0; }
+  .dtf-won a { padding: 16px 18px; font-size: 13px; }
+  .dtf-side h1, .dtf-side h2 { font-size: clamp(42px, 12.5vw, 84px); margin-bottom: 14px; }
+  .dtf-side p { font-size: 14px; margin-bottom: 14px; }
+  .dt.dtf-card { height: auto; min-height: 0; max-height: 62svh; aspect-ratio: 1; }
 }
 
 /* ================= FASHION — peek at the mend (Second Seam) ================= */
+/* the jacket lies on the page itself: its picture has the page colour as ground, and one light falls over both */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.dts-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.dts-page { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 84px); align-items: center; padding: 0 clamp(20px, 5vw, 96px) 0 clamp(0px, 3vw, 80px); box-sizing: border-box; }
+.dts-page::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(75% 85% at 22% 16%, rgba(255, 251, 240, .42), rgba(255, 251, 240, 0) 62%), radial-gradient(130% 120% at 30% 20%, rgba(70, 48, 28, 0) 55%, rgba(70, 48, 28, .2)); }
+.dts-head { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
 .dts-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
 .dts-head nav { display: flex; gap: 22px; }
-.dts-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 96px clamp(20px, 5vw, 80px) 48px; box-sizing: border-box; }
-.dt.dts-card { --dt-bg: #e4dccd; width: 100%; max-width: 620px; min-height: 0; aspect-ratio: 4 / 5; justify-self: end; border: 1px solid #1f1d1b; cursor: crosshair; touch-action: none; }
-.dts-k { margin: 0 0 14px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .1em; }
-.dts-info h1 { margin: 0 0 18px; font: 400 clamp(56px, 7vw, 112px)/.86 "Instrument Serif", serif; letter-spacing: -.02em; }
-.dts-info > p { max-width: 42ch; margin: 0 0 22px; font: 400 15px/1.6 "IBM Plex Mono", monospace; }
-.dts-list { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: r; border-top: 1px solid #1f1d1b; }
-.dts-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: 12px 0; border-bottom: 1px solid #1f1d1b; font: 400 13px/1.45 "IBM Plex Mono", monospace; color: rgba(31, 29, 27, .38); transition: color .3s; }
-.dts-list li::before { counter-increment: r; content: "0" counter(r); grid-row: span 2; font: italic 400 24px/1 "Instrument Serif", serif; }
+.dt.dts-card { --dt-bg: #e4dccd; width: min(50vw, 86.66svh); min-height: 0; aspect-ratio: 1040 / 1200; cursor: crosshair; touch-action: none; }
+/* a number and a hairline to each repair, once you have found it */
+.dts-pin { position: absolute; z-index: 1; width: 0; height: 0; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.dts-pin.is-seen { opacity: 1; }
+.dts-pin i { position: absolute; left: 0; top: -.5px; height: 1px; background: linear-gradient(90deg, transparent 34%, #f6f1e6 34%); transform-origin: 0 50%; }
+.dts-pin b { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #f6f1e6; color: #8f3e21; box-shadow: 0 2px 8px rgba(20, 16, 12, .35); font: italic 400 18px/27px "Instrument Serif", serif; text-align: center; }
+.dts-info { position: relative; z-index: 3; max-width: 560px; padding: 62px 0 84px; }
+.dts-k { margin: 0 0 14px; font: 400 12px/1.5 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
+.dts-info h1 { margin: 0 0 16px; font: 400 clamp(48px, min(6vw, 9.6vh), 108px)/.9 "Instrument Serif", serif; letter-spacing: -.02em; }
+.dts-info > p { max-width: 46ch; margin: 0 0 20px; font: 400 14px/1.6 "IBM Plex Mono", monospace; }
+.dts-list { margin: 0; padding: 0; list-style: none; counter-reset: r; border-top: 1px solid rgba(31, 29, 27, .4); }
+.dts-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: clamp(6px, 1vh, 12px) 0; border-bottom: 1px solid rgba(31, 29, 27, .4); font: 400 13px/1.45 "IBM Plex Mono", monospace; color: rgba(31, 29, 27, .6); transition: color .3s; }
+.dts-list li::before { counter-increment: r; content: counter(r); grid-row: span 2; font: italic 400 24px/1 "Instrument Serif", serif; }
 .dts-list li b { font: 400 22px/1.1 "Instrument Serif", serif; }
 .dts-list li.is-seen { color: #1f1d1b; }
-.dts-list li.is-seen::before { content: "✓"; color: #b5532f; }
-.dts-count { margin: 0 0 18px !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .08em; }
-.dts-cta { display: inline-block; padding: 14px 24px; background: #1f1d1b; color: #e4dccd; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; opacity: .25; pointer-events: none; transition: opacity .4s; }
-.is-all .dts-cta { opacity: 1; pointer-events: auto; }
+.dts-list li.is-seen::before { color: #b5532f; }
+.dts-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; min-height: 48px; margin-bottom: 14px; }
+.dts-count { padding: 0; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.dts-cta { padding: 15px 26px; border-radius: 24px; background: #1f1d1b; color: #f6f0e4; font: 400 13px/1.2 "IBM Plex Mono", monospace; text-decoration: none; visibility: hidden; opacity: 0; transition: opacity .4s, visibility .4s, background-color .2s; }
+.dts-cta:hover { background: #8f3e21; }
+.dts-again { display: none; font-family: "IBM Plex Mono", monospace; }
+.is-all .dts-again { display: block; }
+.is-all .dts-count { display: none; }
+.dts-again:focus-visible, .dts-cta:focus-visible { outline: 2px solid #b5532f; outline-offset: 3px; }
+.is-all .dts-cta { visibility: visible; opacity: 1; }
 @media (max-width: 860px) {
+  .dts-head { padding: 16px 20px; }
   .dts-head nav { display: none; }
-  .dts-page { grid-template-columns: 1fr; padding-top: 80px; }
-  .dt.dts-card { justify-self: center; max-width: 440px; }
+  .dts-page { grid-template-columns: 1fr; gap: 0; padding: 56px 0 120px; }
+  .dt.dts-card { justify-self: center; width: min(100vw, 62svh); }
+  .dts-info { display: flex; flex-direction: column; padding: 4px 20px 0; }
+  .dts-info .dts-buy { order: -1; margin-bottom: 18px; }
+  .dts-info .dts-k { font-size: 12px; letter-spacing: 0; }
+  .dts-page:not(.is-all) .dts-cta { display: none; }
 }
+@media (prefers-reduced-motion: reduce) { .dtf-page *, .dts-page * { transition: none !important; animation: none !important; } }

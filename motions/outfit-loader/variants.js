@@ -9,6 +9,9 @@
  *   fashion   weigh-in, thrown by hand: drag or tap your old clothes onto a hanging scale, it dips and the counter
  *             shows grams; the pile shrinks into a parcel and the wipe reveals what the cloth becomes (Second Seam)
  *
+ * Dishes, garments, cloth, bag and platform are photos in assets/ (dish-*, g-*, fab-*), and so is
+ * every part of the scale (scale*, pan-*, pointer). Only the numbers on its dial are typed.
+ *
  * window.OutfitLoaderVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
 (function (global) {
@@ -20,6 +23,14 @@
   function listen(offs, el, ev, fn) { el.addEventListener(ev, fn); offs.push(function () { el.removeEventListener(ev, fn); }); }
   function many(n, fn) { var s = ""; for (var i = 0; i < n; i++) s += fn(i); return s; }
   function money(v) { return "£" + v.toFixed(2); }
+
+  // Loads and decodes pictures before a story starts, but never holds it up for more than 2.5 s.
+  function preload(names) {
+    return Promise.race([
+      Promise.all(names.map(function (n) { var i = new Image(); i.src = "assets/" + n + ".webp"; return i.decode().catch(function () {}); })),
+      new Promise(function (r) { setTimeout(r, 2500); })
+    ]);
+  }
 
   // Runs step lists and remembers which are still going, so cleanup can stop them all.
   function player() {
@@ -97,38 +108,22 @@
   };
 
   /* ============================== FOOD ============================== */
-  // Card art, drawn on a 100 × 100 sheet.
-  function rect(x, y, w, h, r, fill) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '"/>'; }
-  function burger(layers) {
-    var h = layers.reduce(function (s, l) { return s + l[1]; }, 0), y = 50 - (h - 12) / 2, top = y;
-    var fill = layers.map(function (l) { var r = rect(l[2] || 14, y, 100 - 2 * (l[2] || 14), l[1] + 1, l[1] / 2, l[0]); y += l[1]; return r; }).join("");
-    return '<path d="M16 ' + top + "Q16 " + (top - 28) + " 50 " + (top - 28) + "T84 " + top + 'Z" fill="#d98a3d"/>' +
-      [[36, 12], [50, 18], [64, 12], [43, 8], [57, 8]].map(function (s) { return '<ellipse cx="' + s[0] + '" cy="' + (top - s[1]) + '" rx="2.6" ry="1.5" fill="#fff3df"/>'; }).join("") +
-      fill + '<path d="M16 ' + y + "H84V" + (y + 5) + "Q84 " + (y + 14) + " 74 " + (y + 14) + "H26Q16 " + (y + 14) + " 16 " + (y + 5) + 'Z" fill="#c9772c"/>';
-  }
-  function cup(drink, extra) {
-    return (extra || "") + '<path d="M58 34 66 6l8 3" fill="none" stroke="#d7261e" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M28 30H72L66 90H34Z" fill="#fff"/><path d="M30 42H70L65.500 86H34.500Z" fill="' + drink + '"/>' + rect(24, 26, 52, 8, 4, "#2b1a12");
-  }
-  function bottle(color, cap) {
-    return '<path d="M44 26h12l6 16v44a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6V42Z" fill="' + color + '"/>' +
-      '<path d="M46 26 49 8h2l3 18Z" fill="' + cap + '"/>' + rect(38, 52, 24, 22, 0, "#fff3df") + rect(43, 60, 14, 5, 2, color);
-  }
-  var RINGS = [[36, 60, 20], [64, 62, 18], [50, 36, 19]], PICKLES = [[34, 36], [64, 40], [46, 68]];
+  // w: width of the photo on its card (% of the card). u: [width, height] when it stands on the counter at the end, a burger is about 1 high.
   var DECK = [
-    { kind: "main", name: "Smash single", price: 8.5, art: burger([["#7fa03a", 5, 11], ["#4a2113", 11], ["#ffe98f", 5, 12]]) },
-    { kind: "main", name: "Double smash", price: 10.5, art: burger([["#4a2113", 10], ["#ffe98f", 5, 12], ["#4a2113", 10], ["#ffe98f", 5, 12]]) },
-    { kind: "main", name: "Chicken club", price: 9.5, art: burger([["#7fa03a", 6, 11], ["#e8a33a", 14, 12], ["#d7261e", 5]]) },
-    { kind: "main", name: "Halloumi stack", price: 9, art: burger([["#d7261e", 5], ["#fff3df", 8, 12], ["#7fa03a", 5, 11], ["#fff3df", 8, 12]]) },
-    { kind: "side", name: "Skin-on fries", price: 3.5, art: many(7, function (i) { return '<rect x="' + (25 + i * 7.3) + '" y="' + (16 + i * 7 % 13) + '" width="6" height="50" fill="' + (i % 2 ? "#f2b705" : "#ffd042") + '" transform="rotate(' + (i * 4 - 12) + ' 50 80)"/>'; }) + '<path d="M22 46Q50 60 78 46L70 92H30Z" fill="#fff3df"/><path d="M42 54h16l-2 38H44Z" fill="#2b1a12"/>' },
-    { kind: "side", name: "Onion rings", price: 4, art: RINGS.map(function (r) { return '<circle cx="' + r[0] + '" cy="' + r[1] + '" r="' + r[2] + '" fill="none" stroke="#f2b705" stroke-width="9"/><circle cx="' + r[0] + '" cy="' + r[1] + '" r="' + r[2] + '" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="5 9"/>'; }).join("") },
-    { kind: "side", name: "Fried pickles", price: 3, art: PICKLES.map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="19" fill="#5d7a26"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="15" fill="#c5d86a"/>' + many(6, function (j) { return '<ellipse cx="' + (c[0] + Math.cos(j * 1.047) * 8).toFixed(1) + '" cy="' + (c[1] + Math.sin(j * 1.047) * 8).toFixed(1) + '" rx="2.400" ry="1.600" fill="#7fa03a"/>'; }); }).join("") },
-    { kind: "drink", name: "Strawberry shake", price: 5, art: cup("#f08fb0", '<path d="M28 28Q30 8 50 10T72 28Z" fill="#fff"/>') },
-    { kind: "drink", name: "Cherry cola", price: 3, art: cup("#5a1712") },
-    { kind: "drink", name: "Sharp lemonade", price: 3, art: cup("#ffd042", '<circle cx="30" cy="26" r="13" fill="#f2b705"/><circle cx="30" cy="26" r="9" fill="#ffe08a"/>') },
-    { kind: "sauce", name: "Burnt mustard", price: 1, art: bottle("#f2b705", "#fff3df") },
-    { kind: "sauce", name: "Hot ketchup", price: 1, art: bottle("#d7261e", "#fff3df") }
+    { kind: "main", name: "Smash single", price: 8.5, pic: "single", w: 97, u: [1.29, .96] },
+    { kind: "main", name: "Double smash", price: 10.5, pic: "double", w: 95, u: [1.29, 1.06] },
+    { kind: "main", name: "Chicken club", price: 9.5, pic: "chicken", w: 96, u: [1.29, 1.06] },
+    { kind: "main", name: "Garden stack", price: 9, pic: "garden", w: 96, u: [1.29, 1.06] },
+    { kind: "side", name: "Skin-on fries", price: 3.5, pic: "fries", w: 94, u: [1.26, .97] },
+    { kind: "side", name: "Onion rings", price: 4, pic: "rings", w: 66, u: [.86, 1.1] },
+    { kind: "side", name: "House pickles", price: 3, pic: "pickles", w: 74, u: [.79, .87] },
+    { kind: "drink", name: "Strawberry shake", price: 5, pic: "berry", w: 47, u: [.88, 1.6] },
+    { kind: "drink", name: "Cherry cola", price: 3, pic: "cola", w: 42, u: [.68, 1.5] },
+    { kind: "drink", name: "Sharp lemonade", price: 3, pic: "lemonade", w: 44, u: [.76, 1.5] },
+    { kind: "sauce", name: "Burnt mustard", price: 1, pic: "mustard", w: 76, u: [.57, .53] },
+    { kind: "sauce", name: "Hot ketchup", price: 1, pic: "ketchup", w: 78, u: [.59, .53] }
   ];
+  function dish(d) { return '<img src="assets/dish-' + d.pic + '.webp" alt="" draggable="false">'; }
   // The big word calls the hand; the first rule that fits wins.
   var CALLS = [
     { word: "Empty", note: "All five are face down. Turn one back up or redeal.", test: function (n) { return !n.all; } },
@@ -149,11 +144,11 @@
     html:
       '<div class="dd">' +
         '<section class="dd-ticket" data-ticket aria-labelledby="dd-up">' +
-          '<h2 id="dd-up" tabindex="-1" data-up>Order up.</h2>' +
-          '<div class="dd-slip" data-slip><p class="dd-slip__head"><b>Patty Club</b><span>Ticket 058</span></p>' +
+          '<div class="dd-meal"><h2 id="dd-up" tabindex="-1" data-up>Order up.</h2><div class="dd-counter" data-counter aria-hidden="true"></div></div>' +
+          '<div class="dd-bill"><div class="dd-slip" data-slip><p class="dd-slip__head"><b>Patty Club</b><span>Ticket 058</span></p>' +
             '<ul data-lines></ul><p class="dd-slip__total"><span>Total</span><b data-sum></b></p>' +
             '<p class="dd-slip__foot" role="status" data-sent></p></div>' +
-          '<div class="dd-actions"><button type="button" data-send></button><button type="button" class="is-quiet" data-again>Deal another hand</button></div>' +
+          '<div class="dd-actions"><button type="button" data-send></button><button type="button" class="is-quiet" data-again>Deal another hand</button></div></div>' +
         '</section>' +
         '<section class="dd-table" data-table aria-label="Deal me dinner">' +
           '<header class="dd-head"><span>Patty Club</span><p class="dd-count"><span data-count>£00.00</span></p></header>' +
@@ -161,7 +156,7 @@
           '<div class="dd-word" data-word aria-hidden="true"></div>' +
           '<ul class="dd-hand" data-hand>' + many(HAND, function (i) {
             return '<li style="z-index:' + (HAND - i) + '"><button type="button" class="dd-card" data-card><span class="dd-card__in">' +
-              '<span class="dd-face" data-face></span><span class="dd-face dd-face--back"><i></i></span></span></button></li>';
+              '<span class="dd-face" data-face></span><span class="dd-face dd-face--back"><i></i><img src="assets/card-back.webp" alt="" draggable="false"><b>Patty Club</b></span></span></button></li>';
           }) + '</ul>' +
           '<div class="dd-bar"><p role="status" data-note></p>' +
             '<div class="dd-actions"><button type="button" data-deal>Deal me dinner</button><button type="button" class="is-light" data-take hidden></button></div></div>' +
@@ -170,10 +165,10 @@
     start: function (host) {
       var q = function (s) { return host.querySelector(s); };
       var table = q("[data-table]"), ticket = q("[data-ticket]"), hand = q("[data-hand]"), note = q("[data-note]"), count = q("[data-count]");
-      var deal = q("[data-deal]"), take = q("[data-take]"), send = q("[data-send]"), sent = q("[data-sent]"), slip = q("[data-slip]");
+      var deal = q("[data-deal]"), take = q("[data-take]"), send = q("[data-send]"), sent = q("[data-sent]"), slip = q("[data-slip]"), counterTop = q("[data-counter]");
       var offs = [], play = player(), setWord = maskedWord(q("[data-word]"), play);
       var countTo = counter(count, play, function (v) { return "£" + v.toFixed(2).padStart(5, "0"); });
-      var phase = "pile", busy = false, redeals = REDEALS, seen = [], piling = null, far = 0;      // pile → hand → ticket
+      var phase = "pile", busy = false, redeals = REDEALS, seen = [], piling = null, far = 0, ready = false, alive = true;      // pile → hand → ticket
       var cards = Array.from(host.querySelectorAll("[data-card]")).map(function (el) {
         return { el: el, inner: el.firstChild, face: el.querySelector("[data-face]"), item: null, down: false, stop: null,
                  pile: { x: 0, y: 0, r: rand(-20, 20) }, pose: { x: 0, y: 0, r: 0, s: 0, f: 180 } };      // f: 0 face up, 180 face down
@@ -239,7 +234,8 @@
         var fresh = free.filter(function (d) { return seen.indexOf(d) < 0; }), from = fresh.length ? fresh : free;
         c.item = from[Math.floor(Math.random() * from.length)]; seen.push(c.item); c.down = false;
         c.face.className = "dd-face dd-face--" + c.item.kind;
-        c.face.innerHTML = "<b>" + money(c.item.price) + '</b><svg viewBox="0 0 100 100" aria-hidden="true">' + c.item.art + "</svg><em>" + c.item.name + "</em>";
+        c.face.style.setProperty("--w", c.item.w + "%");
+        c.face.innerHTML = "<i></i><b>" + money(c.item.price) + "</b><small>" + c.item.kind + "</small><u>" + dish(c.item) + "</u><em>" + c.item.name + "</em>";
       }
       function throwIn(list, at) {                               // each landing adds its price
         var total = sum(kept().filter(function (c) { return list.indexOf(c) < 0; })), steps = [];
@@ -259,6 +255,7 @@
         deal.hidden = false; deal.textContent = "Deal me dinner"; take.hidden = true;
         note.textContent = "Can’t decide? The kitchen deals five cards. Keep what you fancy.";
         setWord("Hungry?");
+        if (!ready) { setBusy(true); return; }
         var over = false;
         piling = play.run(cards.map(function (c, i) {
           return fly(c, { x: c.pile.x, y: c.pile.y, r: c.pile.r, s: 1 }, .2 + (HAND - 1 - i) * .14, .6, EASE.power3Out);
@@ -298,6 +295,8 @@
         q("[data-lines]").innerHTML = order.list.map(function (c) { return "<li><span>" + c.item.name + "</span><span>" + money(c.item.price) + "</span></li>"; }).join("") +
           (order.call.off ? '<li class="is-off"><span>' + order.call.word + "</span><span>−" + money(order.call.off) + "</span></li>" : "");
         q("[data-sum]").textContent = money(order.total);
+        counterTop.style.setProperty("--sum", order.list.reduce(function (s, c) { return s + c.item.u[0]; }, 0));
+        counterTop.innerHTML = order.list.map(function (c) { return '<u style="--uw:' + c.item.u[0] + ";--uh:" + c.item.u[1] + '">' + dish(c.item) + "</u>"; }).join("");
         paintSent(false);
         setWord("");
         var last = .6 + (HAND - 1) * .1, up = last * .3;
@@ -305,7 +304,10 @@
           return fly(c, { s: 0, r: rand(-20, 20) }, (HAND - 1 - i) * .1, .6, EASE.expoInOut);
         }).concat(exitUp(count, 0),
           { s: up, d: 1.4, e: EASE.power2InOut, a: function (p) { wipe(table, p); } },
-          { s: up + .3, d: 1.1, e: EASE.power3Out, a: function (p) { slip.style.transform = "translate3d(0," + (-60 * (1 - p)).toFixed(2) + "%,0)"; } }
+          { s: up + .3, d: 1.1, e: EASE.power3Out, a: function (p) { slip.style.transform = "translate3d(0," + (-60 * (1 - p)).toFixed(2) + "%,0)"; } },
+          Array.from(counterTop.children).map(function (el, i) {     // what was on the cards lands on the counter
+            return { s: up + .45 + i * .09, d: .7, e: EASE.power3Out, a: function (p) { el.style.transform = "translate3d(0," + (-70 * (1 - p)).toFixed(2) + "%,0)"; el.style.opacity = Math.min(1, p * 2); } };
+          })
         ), function () { show(ticket); q("[data-up]").focus({ preventScroll: true }); });
       }
       function paintSent(v) {
@@ -332,33 +334,30 @@
       listen(offs, q("[data-again]"), "click", again);
       var ro = new ResizeObserver(measure); ro.observe(hand);
       measure(); show(table); shuffleIn();
-      return function () { ro.disconnect(); play.clear(); offs.forEach(function (f) { f(); }); };
+      preload(["card-back"].concat(DECK.map(function (d) { return "dish-" + d.pic; }))).then(function () { if (alive) { ready = true; shuffleIn(); } });
+      return function () { alive = false; ro.disconnect(); play.clear(); offs.forEach(function (f) { f(); }); };
     }
   };
 
   /* ============================== FASHION ============================== */
-  // Garments are flat cut-outs on a 200 × 200 sheet: a photo of the cloth clipped to a pattern piece, plus seams.
+  // Every photo is a square sheet with the garment and its shadow on it. w, h: what the garment fills of that square.
   var GARMENTS = [
-    { id: "denim", name: "Jeans", word: "Denim", grams: 640, turns: "a tool roll",
-      cut: "M58 14H142L158 188H112L101 78 88 188H42Z", seams: "M57 30H143M100 30V78M62 34Q66 54 84 52M138 34Q134 54 116 52M45 180H88M113 180H156" },
-    { id: "wool", name: "Jumper", word: "Lambswool", grams: 520, turns: "two pairs of mittens",
-      cut: "M66 26 82 20Q100 34 118 20L134 26Q158 32 166 58L192 148 164 158 144 100V184H56V100L36 158 8 148 34 58Q42 32 66 26Z", seams: "M80 26Q100 42 120 26M56 170H144M144 100 146 70M56 100 54 70M12 136 39 146M188 136 161 146" },
-    { id: "tweed", name: "Skirt", word: "Tweed", grams: 380, turns: "a flat cap",
-      cut: "M66 26H134L178 172Q100 194 22 172Z", seams: "M64 42H136M100 42V182M82 42 60 180M118 42 140 180" },
-    { id: "flannel", name: "Shirt", word: "Flannel", grams: 290, turns: "a cushion cover",
-      cut: "M70 24 88 16 100 28 112 16 130 24Q152 30 160 54L184 146 158 154 142 104V176Q100 194 58 176V104L42 154 16 146 40 54Q48 30 70 24Z", seams: "M100 28V184M88 16 82 36 100 28 118 36 112 16M20 134 46 142M180 134 154 142M114 68H134V90H114Z" },
-    { id: "satin", name: "Slip dress", word: "Satin", grams: 210, turns: "a coat lining",
-      cut: "M66 58Q84 72 100 58 116 72 134 58L138 98 164 188Q100 200 36 188L62 98ZM65 60 69 12H72L70 62ZM130 62 128 12H131L135 60Z", seams: "M62 98Q100 110 138 98M42 180Q100 192 158 180" },
-    { id: "cotton", name: "T-shirt", word: "Cotton", grams: 180, turns: "pocket linings",
-      cut: "M62 28 82 20Q100 38 118 20L138 28 188 64 166 96 146 82V184H54V82L34 96 12 64Z", seams: "M78 24Q100 48 122 24M54 176H146M146 82 142 50M54 82 58 50M29 88 18 71M171 88 182 71" }
-  ];
-  var KILO = 9, FULL = 2500, SWEEP = 300;                        // £ per kilo, grams on a full dial, degrees it covers
+    { id: "denim", pic: "jeans", name: "Jeans", word: "Denim", grams: 640, turns: "a tool roll", w: .38, h: .93 },
+    { id: "wool", pic: "jumper", name: "Jumper", word: "Lambswool", grams: 520, turns: "two pairs of mittens", w: .73, h: .82 },
+    { id: "tweed", pic: "skirt", name: "Skirt", word: "Tweed", grams: 380, turns: "a flat cap", w: .68, h: .65 },
+    { id: "flannel", pic: "shirt", name: "Shirt", word: "Flannel", grams: 290, turns: "a cushion cover", w: .66, h: .84 },
+    { id: "satin", pic: "slip", name: "Slip dress", word: "Satin", grams: 210, turns: "a coat lining", w: .38, h: .93 },
+    { id: "cotton", pic: "tee", name: "T-shirt", word: "Cotton", grams: 180, turns: "pocket linings", w: .72, h: .76 }
+  ], PARCEL = { w: .74, h: .8 };
+  var KILO = 9, FULL = 2400;                                     // £ per kilo, grams in one turn of the dial: its 96 marks are 25 g each
   var MOST = GARMENTS.reduce(function (s, g) { return s + g.grams; }, 0);
   function grams(v) { return Math.round(v).toLocaleString("en-GB"); }
-  function cloth(g) {
-    return '<svg viewBox="0 0 200 200"><clipPath id="wi-' + g.id + '"><path d="' + g.cut + '"/></clipPath>' +
-      '<image href="assets/fab-' + g.id + '.webp" width="200" height="200" clip-path="url(#wi-' + g.id + ')"/>' +
-      '<path class="wi-edge" d="' + g.cut + '"/><path class="wi-seam" d="' + g.seams + '"/></svg>';
+  function sheet(name) { return '<img src="assets/g-' + name + '.webp" alt="" draggable="false">'; }
+  function dialFace() {                                          // the marks are on the photo; only the numbers are typed on it
+    return '<svg viewBox="0 0 200 200">' + many(FULL / 300, function (i) {
+      var a = i * 300 / FULL * Math.PI * 2;
+      return '<text x="' + (100 + Math.sin(a) * 53).toFixed(1) + '" y="' + (104 - Math.cos(a) * 55).toFixed(1) + '">' + i * 300 + "</text>";
+    }) + "</svg>";
   }
 
   var fashion = {
@@ -375,38 +374,35 @@
         '<section class="wi-stage" data-stage aria-label="Weigh-in">' +
           '<header class="wi-head"><span>Second Seam</span><span>Drop-off counter</span></header>' +
           '<div class="wi-scale" data-scale aria-hidden="true">' +
-            '<div class="wi-pan wi-pan--back" data-dip><svg viewBox="0 0 400 600"><path d="M200 0 30 512M200 0 370 512"/><ellipse cx="200" cy="512" rx="178" ry="16"/></svg></div>' +
+            '<div class="wi-pan" data-dip><i class="wi-rod"></i><i class="wi-rod"></i><i class="wi-tray"></i></div>' +
             '<i class="wi-anchor" data-anchor></i>' +
           '</div>' +
           '<div class="wi-bag" data-bag>' +
             '<h1 class="wi-sr">Weigh in your old clothes</h1>' +
             '<div class="wi-word" data-word aria-hidden="true"></div>' +
-            '<p class="wi-note" role="status" data-note></p>' +
             '<ul class="wi-slots">' + GARMENTS.map(function (g) {
-              return '<li><button type="button" class="wi-slot" data-slot><svg viewBox="0 0 200 200" aria-hidden="true"><path d="' + g.cut + '"/></svg><span>' + g.name + "</span></button></li>";
+              return '<li><button type="button" class="wi-slot" data-slot><span class="wi-ghost">' + sheet(g.pic) + "</span><span>" + g.name + "</span></button></li>";
             }).join("") + '</ul>' +
-            '<div class="wi-actions"><button type="button" data-pack disabled></button></div>' +
+            '<div class="wi-actions"><button type="button" data-pack disabled></button><p class="wi-note" role="status" data-note></p></div>' +
           '</div>' +
-          '<div class="wi-pile" aria-hidden="true">' + GARMENTS.map(function (g) { return '<div class="wi-g" data-g>' + cloth(g) + "</div>"; }).join("") +
-            '<div class="wi-g wi-parcel" data-parcel><svg viewBox="0 0 200 200"><rect x="22" y="46" width="156" height="118" rx="3"/><path d="M22 105H178M100 46V164M100 105Q76 78 84 96T100 105Q126 78 116 96T100 105"/><rect class="wi-parcel__tag" x="122" y="120" width="42" height="26" rx="2"/></svg></div></div>' +
+          '<div class="wi-pile" data-pile aria-hidden="true">' + GARMENTS.map(function (g) { return '<div class="wi-g" data-g>' + sheet(g.pic) + "</div>"; }).join("") +
+            '<div class="wi-g wi-parcel" data-parcel>' + sheet("parcel") + '<p><b>Second Seam</b>Drop-off</p></div></div>' +
           '<div class="wi-scale wi-scale--front" aria-hidden="true">' +
-            '<div class="wi-pan" data-dip><svg viewBox="0 0 400 600"><path class="wi-lip" d="M22 512Q200 540 378 512L352 556Q200 580 48 556Z"/></svg></div>' +
-            '<div class="wi-dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97"/>' + many(26, function (i) {
-              return '<path d="M100 8V' + (i % 5 ? 15 : 22) + '" transform="rotate(' + (i * SWEEP / 25 - SWEEP / 2) + ' 100 100)"/>';
-            }) + '</svg><i class="wi-needle" data-needle></i><p class="wi-count"><span data-count>0000</span></p><small>grams</small></div>' +
+            '<div class="wi-pan" data-dip><i class="wi-spring"></i><i class="wi-hook"></i><i class="wi-tray"></i><i class="wi-rod"></i><i class="wi-rod"></i></div>' +
+            '<div class="wi-dial"><div class="wi-print">' + dialFace() + '<small>grams</small><p class="wi-count"><span data-count>0000</span></p><div class="wi-point"><i class="wi-needle" data-needle></i></div><i class="wi-hub"></i></div></div>' +
           '</div>' +
         '</section>' +
       '</div>',
     start: function (host) {
       var q = function (s) { return host.querySelector(s); };
       var stage = q("[data-stage]"), after = q("[data-after]"), bag = q("[data-bag]"), scale = q("[data-scale]"), anchor = q("[data-anchor]"), needle = q("[data-needle]");
-      var pack = q("[data-pack]"), note = q("[data-note]"), save = q("[data-save]"), credit = q("[data-credit]"), strip = q("[data-strip]"), count = q("[data-count]");
+      var pack = q("[data-pack]"), note = q("[data-note]"), save = q("[data-save]"), credit = q("[data-credit]"), strip = q("[data-strip]"), count = q("[data-count]"), pile = q("[data-pile]");
       var pans = host.querySelectorAll("[data-dip]"), slots = host.querySelectorAll("[data-slot]"), els = host.querySelectorAll("[data-g]");
       var offs = [], play = player(), setWord = maskedWord(q("[data-word]"), play);
       var countTo = counter(count, play, function (v) { return String(Math.round(v)).padStart(4, "0"); });
       var things = GARMENTS.map(function (g, i) { return thing(els[i], g, slots[i]); }), parcel = thing(q("[data-parcel]"), null, null);
       var onScale = [], total = 0, busy = false, top = 1;        // onScale: landed garments, oldest first
-      var size = 1, reach = 0, box = null, at = { x: 0, y: 0 };  // garment size, how far a full scale dips, scale area, pile centre (px in the stage)
+      var size = 1, reach = 0, box = null, at = { x: 0, y: 0 };  // garment size, how far a full scale dips, scale area, middle of the platform (px in the stage)
       var dip = 0, speed = 0, raf = 0, last = 0;
 
       function thing(el, g, slot) {
@@ -421,7 +417,7 @@
       function set(t, pose) { Object.assign(t.pose, pose); draw(t); }
       function drawScale() {
         pans.forEach(function (p) { p.style.transform = "translate3d(0," + (dip * reach).toFixed(2) + "px,0)"; });
-        needle.style.transform = "rotate(" + (dip * MOST / FULL * SWEEP - SWEEP / 2).toFixed(2) + "deg)";
+        needle.style.transform = "rotate(" + (dip * MOST / FULL * 360 + .9).toFixed(2) + "deg)";
         things.concat(parcel).forEach(function (t) { if (t.pose.on) draw(t); });
       }
       // the pan hangs on a spring: every landing gives it a knock, then it settles at the new weight
@@ -441,7 +437,7 @@
       }
       function measure() {
         var s = stage.getBoundingClientRect(), a = anchor.getBoundingClientRect(), r = scale.getBoundingClientRect();
-        size = parcel.el.offsetWidth; reach = r.height * .1;
+        size = parcel.el.offsetWidth; reach = r.height * .07;
         at = { x: a.left - s.left, y: a.top - s.top };
         box = { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top };
         things.forEach(function (t) {
@@ -452,6 +448,10 @@
         });
         if (parcel.state === "on") set(parcel, spotOf(parcel));
         drawScale();
+      }
+      function stand(t, r) {                                     // height of the middle of a garment that touches the platform at angle r
+        var g = t.g || PARCEL, a = Math.abs(r) * Math.PI / 180;
+        return -(Math.sin(a) * g.w + Math.cos(a) * g.h) / 2 + .03;
       }
       function spotOf(t) { return { x: at.x + t.spot.x * size, y: at.y + t.spot.y * size, r: t.spot.r, on: 1 }; }
 
@@ -473,7 +473,8 @@
       }
       function throwOn(t) {
         t.state = "air"; t.el.style.zIndex = ++top;
-        t.spot = { x: rand(-.22, .22), y: rand(-.07, .05), r: rand(-20, 20) };
+        var r = rand(-20, 20);
+        t.spot = { x: rand(-.34, .34), y: stand(t, r), r: r };
         mark(t, true);
         fly(t, Object.assign({ s: 1 }, spotOf(t)), .6, size * .25, { s: .3, d: 0, a: function () { land(t); } });
       }
@@ -502,10 +503,10 @@
       function parcelUp() {
         busy = true; bag.inert = true;
         things.forEach(function (t) { if (t.state === "air") { t.stop(); t.stop = null; set(t, Object.assign({ s: 1 }, spotOf(t))); land(t); } });
-        pack.textContent = "Tying the string…";
+        pack.textContent = "Folding it over…";
         fillAfter();
         setWord("Parcelled");
-        parcel.state = "on"; parcel.spot = { x: 0, y: .14, r: rand(-6, 6) };
+        parcel.state = "on"; parcel.spot = { x: 0, y: stand(parcel, 0), r: rand(-3, 3) };
         parcel.el.style.zIndex = ++top;
         set(parcel, spotOf(parcel));
         var n = onScale.length, tied = .6 + (n - 1) * .1, up = tied + 1.1, turn = rand(-20, 20), steps = [];
@@ -602,6 +603,11 @@
       ro.observe(stage);
       document.fonts.ready.then(function () { if (alive) measure(); });
       measure(); reset(); show(stage); setWord("Weigh-in");
+      preload(GARMENTS.map(function (g) { return "g-" + g.pic; }).concat("g-parcel", "scale", "scale-hook", "scale-hub", "scale-rod", "pointer", "pan-back", "pan-front")).then(function () {
+        if (!alive) return;
+        pile.classList.add("is-ready");
+        preload(GARMENTS.map(function (g) { return "fab-" + g.id; }));      // for the last scene
+      });
       return function () { alive = false; ro.disconnect(); cancelAnimationFrame(raf); play.clear(); offs.forEach(function (f) { f(); }); };
     }
   };

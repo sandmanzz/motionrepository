@@ -9,7 +9,7 @@
  *   - dark line: draws 0 → 100 % over T 0 → 1, linear, over a faint copy of itself (opacity .25)
  *   - service i (of n): point = i/(n−1), start = max(0, point − .04)
  *       icon:  width 0 → natural, scale 0 → 1, opacity 0 → 1, .14 long, back.out(3.5)   (the two words get pushed apart)
- *       pill:  scale 0 → 1, rotate 0 → −5°, opacity, .14 long from start + .02, back.out(3.5)
+ *       pill:  scale 0 → 1, rotate 0 → −5° (option tilt), opacity, .14 long from start + .02, back.out(3.5)
  *
  * ScribblePath.mount(root, options) → { destroy, seek(P) }
  */
@@ -23,6 +23,7 @@
     step: 0.14,          // duration of one service pop (timeline units)
     lead: 0.04,          // a service starts this much before the line reaches its point
     backOut: 3.5,
+    tilt: 5,             // degrees the pill leans to the left at rest
     // concept hooks (off by default, so the original is unchanged)
     points: null,        // [fraction of the line per service]; default evenly spaced i/(n−1)
     onRender: null       // function (T, line, L) → called every render with the timeline time (line drawn to clamp(T))
@@ -89,7 +90,7 @@
         }
         if (l.pill && pp !== l.lastP) {
           var q = pp === 0 ? 0 : back(pp);
-          l.pill.style.transform = "rotate(" + (-5 * q) + "deg) scale(" + Math.max(0, q) + ")";
+          l.pill.style.transform = "rotate(" + (-o.tilt * q) + "deg) scale(" + Math.max(0, q) + ")";
           l.pill.style.opacity = clamp01(q);
           l.lastP = pp;
         }

@@ -65,12 +65,15 @@ Set the section background with `--pp-bg` (default `#0e0e0d`).
 | `colorOverLife` | `null` | Colour stops a block moves through over its life (e.g. raw → crust) |
 | `mask` | `null` | `{ path, viewBox: [w, h] }`: the field only exists inside this shape (fit: contain) |
 | `onlyOnHoles` / `holeSearch` | `false` / `6` | Blocks snap to the nearest empty cell within N cells and fill only empty cells |
+| `photo` | `null` | `{ image, fit, mask, contrast, gain, under }`: field cells take their colour from a loaded image (one sample per cell, one per leg of a knit stitch). `mask: true` uses its alpha as the shape, `under` keeps the same photo, darkened, below the cells |
+| `blockPhoto` | `null` | `{ image, raw: [dark, light] }`: a disc block shows this picture in cells, tinted raw first, then fading to the real photo |
+| `spacing` | `0` | Disc blocks keep this share of their radii apart (`1` = never overlap) |
 | `onSpawn` / `onExpire` | `null` | Callbacks with the block, for counters and story beats |
 
 API: `{ destroy(), paint(x, y), regenerate(seed?) }`.
 
 ## Assets
-None. Everything is drawn in code; the font is Geist from Google Fonts (the original uses Geist Sans).
+The original needs none: everything is drawn in code. Food and Fashion sample photos in `assets/` (griddle steel, seared crust, the Aran jumper) and show a real hanger, spools and burger; pass images that are already loaded. The font is Geist from Google Fonts (the original uses Geist Sans).
 
 ## Concept variants
 The demo carries the floating, draggable **variant switcher** (`switcher.js` / `switcher.css`, demo chrome only), or open `index.html?v=food` / `?v=fashion`. Variants live in `variants.js` (`{ id, label, concept, business, template, options, setup }`); each variant has **its own markup** in a `<template>` and its own layout in `variants.css`.
@@ -79,10 +82,10 @@ Rule: same silk, different garment. Every variant keeps the core effect (noise-t
 
 | | Original | Food — Patty Club "The Griddle" | Fashion — Second Seam "The Darn" |
 | --- | --- | --- | --- |
-| The field is | a background landscape behind a centred hero | the seasoned steel of a **griddle**: an object in a two-column order page | the **knit of a sweater**, masked to a garment silhouette, on a product page |
-| Edge shimmer means | breathing coastline | **heat haze** (`breathe .07`, `shimmerSpeed 3.2`) | **fraying** around moth holes (`.025`, `.6`) |
-| Clear areas are | a hole for the text | none: the plate is the stage | **moth holes**: small noise lows (`noiseScales [7, 3.5, 1.6]`, `threshold .36`) |
-| The pointer leaves | colour rectangles that fade | **round patties** that spread when pressed (`blockForm "disc"`, `grow .35`) and cook raw → crust (`colorOverLife`) | **yarn darns** that snap to the nearest hole and fill only the gaps (`onlyOnHoles`), knit-stitch cells |
-| End of a block's life | fades | the patty is **served**: `onExpire` ticks a line on the order ticket; 6 served = "ORDER UP!" stamp | the darn **wears thin** over 4 s (life 10–16 s); `onSpawn` counts darns today |
+| The field is | a background landscape behind a centred hero | the seasoned steel of a **griddle**, sampled from a photo, filling two thirds of the page | an **Aran jumper on a hanger**: each V stitch takes its colours from the photo, on a product page |
+| Edge shimmer means | breathing coastline | **heat haze** (`breathe .05`, `shimmerSpeed 3.2`) | **fraying** around moth holes (`.02`, `.6`) |
+| Clear areas are | a hole for the text | none: the plate is the stage | **moth holes**: small noise lows (`noiseScales [11, 4.5, 1.8]`, `threshold .27`) |
+| The pointer leaves | colour rectangles that fade | **round patties** that spread when pressed (`blockForm "disc"`, `grow .35`) and cook raw → crust (`blockPhoto`) | **yarn darns** that snap to the nearest hole and fill only the gaps (`onlyOnHoles`), in knit stitches lit like the wool around them |
+| End of a block's life | fades | the patty is **served**: `onExpire` ticks a line on the order ticket; 6 served = the burger is ready, "Order up." | the darn **wears thin** over 4 s (life 14–22 s); `onSpawn` counts darns today |
 
-Form options added to the engine for this (all off by default, so the original is unchanged): `noiseScales`, `shimmerSpeed`, `blockForm`, `grow`, `colorOverLife`, `mask`, `onlyOnHoles`, `holeSearch`, `onSpawn`, `onExpire`, and the `"knit"` cell shape.
+Form options added to the engine for this (all off by default, so the original is unchanged): `noiseScales`, `shimmerSpeed`, `blockForm`, `grow`, `colorOverLife`, `mask`, `onlyOnHoles`, `holeSearch`, `photo`, `blockPhoto`, `spacing`, `onSpawn`, `onExpire`, and the `"knit"` cell shape.

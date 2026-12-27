@@ -17,6 +17,13 @@
   function listen(offs, el, ev, fn, opt) { el.addEventListener(ev, fn, opt); offs.push(function () { el.removeEventListener(ev, fn, opt); }); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function reducedMotion() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  /* pictures first, story second: run `then` when they are decoded, or after a short limit */
+  function whenReady(srcs, ms, then) {
+    var over = false, go = function () { if (!over) { over = true; then(); } };
+    Promise.all(srcs.map(function (src) { var im = new Image(); im.src = src; return im.decode().catch(function () {}); })).then(go);
+    var t = setTimeout(go, ms);
+    return function () { over = true; clearTimeout(t); };
+  }
   function layer(name) { return '<img src="assets/valley-' + name + '.webp" alt="">'; }
 
   /* ============================== ORIGINAL ============================== */
@@ -63,29 +70,16 @@
   };
 
   /* ============================== FOOD ============================== */
-  function many(n, fn) { var s = ""; for (var i = 0; i < n; i++) s += fn(i); return s; }
-  // drawn fillings: a 1440 × 200 strip, repeated layers get their own <g data-l> so they climb at different speeds
-  function strip(inner) { return '<svg viewBox="0 0 1440 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + inner + "</svg>"; }
+  // every filling is a photograph; a second picture behind it climbs at its own speed
+  function photo(name, cls) { return '<img src="assets/band-' + name + '.webp" alt=""' + (cls ? ' class="' + cls + '"' : "") + ">"; }
   var FILLINGS = [
-    { id: "patty", name: "Smash patty", price: 5, bg: "#4a2113", ink: "#fff3df", art: '<img src="assets/tex-crust.webp" alt="">' },
-    { id: "cheese", name: "Cheddar", price: 1.5, bg: "#f2b705", ink: "#2b1a12", art: strip(
-      '<g data-l><path fill="#ffd042" d="M0 0h1440v74c-60 60-120-30-190 6s-80 74-150 40-120-52-190-10-90 60-170 24-130-66-210-14-110 40-180 8-130-50-190-4-110 34-160 0z"/></g>' +
-      '<g data-l fill="#d99a00">' + many(16, function (i) { return '<ellipse cx="' + (50 + i * 92) + '" cy="' + (120 + (i * 37 % 60)) + '" rx="' + (12 + i % 3 * 6) + '" ry="' + (7 + i % 3 * 3) + '"/>'; }) + "</g>") },
-    { id: "pickles", name: "Pickles", price: 1, bg: "#2f4a1c", ink: "#fff3df", art: strip([["#6f8f2f", 0, 96], ["#8fb03f", 48, 118]].map(function (c, k) {
-      return "<g data-l>" + many(13, function (i) {
-        var x = c[1] + i * c[2], y = 50 + (i * 53 + k * 40) % 110;
-        return '<circle cx="' + x + '" cy="' + y + '" r="52" fill="' + c[0] + '"/><circle cx="' + x + '" cy="' + y + '" r="42" fill="#c5d86a"/>' +
-          many(6, function (j) { return '<ellipse cx="' + (x + Math.cos(j * 1.047) * 22).toFixed(1) + '" cy="' + (y + Math.sin(j * 1.047) * 22).toFixed(1) + '" rx="6" ry="4" fill="#8fb03f"/>'; });
-      }) + "</g>";
-    }).join("")) },
-    { id: "slaw", name: "Pink slaw", price: 1.5, bg: "#7a1648", ink: "#fff3df", art: strip(["#a82a68", "#d95a94", "#f7b7cf"].map(function (c, k) {
-      return '<g data-l fill="none" stroke="' + c + '" stroke-width="' + (16 - k * 3) + '" stroke-linecap="round">' + many(15, function (i) {
-        var x = i * 100 - 20 + k * 34, y = 40 + (i * 61 + k * 47) % 120;
-        return '<path d="M' + x + " " + y + "q40 " + (i % 2 ? -60 : 60) + " 90 0t90 " + (i % 3 * 14 - 14) + '"/>';
-      }) + "</g>";
-    }).join("")) },
-    { id: "fries", name: "Fries, inside", price: 2, bg: "#b9731c", ink: "#fff3df", art: '<img src="assets/tex-fries.webp" alt="">' }
+    { id: "patty", name: "Smash patty", price: 5, art: photo("patty") },
+    { id: "cheese", name: "Cheddar", price: 1.5, art: photo("patty") + photo("cheese", "is-front") },
+    { id: "pickles", name: "Pickles", price: 1, art: photo("pickles-back") + photo("pickles", "is-front") },
+    { id: "slaw", name: "Pink slaw", price: 1.5, art: photo("slaw-back") + photo("slaw", "is-front") },
+    { id: "fries", name: "Fries, inside", price: 2, art: photo("fries") }
   ];
+  var PICTURES = ["tex-sesame", "tex-crumb", "band-patty", "band-cheese", "band-pickles-back", "band-pickles", "band-slaw-back", "band-slaw", "band-fries"];
   var BUN = 6;
   function money(v) { return "£" + v.toFixed(2); }
   var food = {
@@ -98,8 +92,8 @@
         '<div class="pb-bun pb-bun--top" data-top><p data-word-top>Open</p></div>' +
         '<div class="pb-bun pb-bun--bottom" data-bottom><p data-word-bottom>wide</p></div>' +
         FILLINGS.map(function (f) {
-          return '<div class="pb-band" data-band="' + f.id + '" style="color:' + f.ink + '" aria-hidden="true">' +
-            '<div class="pb-art" style="background:' + f.bg + '">' + f.art + '</div><p><b>' + f.name + "</b><span>" + money(f.price) + "</span></p></div>";
+          return '<div class="pb-band" data-band="' + f.id + '" aria-hidden="true">' +
+            '<div class="pb-art">' + f.art + '</div><p><b>' + f.name + "</b><span>" + money(f.price) + "</span></p></div>";
         }).join("") +
         '<header class="pb-head"><span>Patty Club</span><output data-total aria-live="polite"></output></header>' +
         '<div class="pb-bar"><div class="pb-chips" role="group" aria-label="Fillings">' +
@@ -110,13 +104,13 @@
       var root = host.querySelector("[data-pb]"), q = function (s) { return root.querySelector(s); };
       var buns = [q("[data-top]"), q("[data-bottom]")], go = q("[data-go]"), total = q("[data-total]");
       var wordTop = q("[data-word-top]"), wordBottom = q("[data-word-bottom]");
-      var offs = [], order = [], squash = 0, stopSquash = null, phase = "build", timers = [], boxH = 0, bandH = 0;   // build → shut → sent
+      var offs = [], order = [], squash = 0, stopSquash = null, phase = "build", timers = [], boxH = 0, bandH = 0, fullH = 1;   // build → shut → sent
       var bands = {};
       FILLINGS.forEach(function (f) {
-        var el = q('[data-band="' + f.id + '"]'), parts = el.querySelectorAll("[data-l], img");
+        var el = q('[data-band="' + f.id + '"]'), parts = el.querySelectorAll("img");
         bands[f.id] = { f: f, el: el, label: el.querySelector("p"), parts: Array.from(parts), chip: q('[data-chip="' + f.id + '"]'), p: 0, stop: null };
       });
-      function measure() { boxH = bands.patty.el.offsetHeight; bandH = boxH * .84; draw(); }   // bands overlap, so their ragged edges leave no gaps
+      function measure() { boxH = bands.patty.el.offsetHeight; bandH = boxH * .84; fullH = root.clientHeight; draw(); }   // bands overlap, so their ragged edges leave no gaps
       function draw() {
         var sizes = order.map(function (id) { return SplitGate.span(bands[id].p, 0, 1, SplitGate.EASE.quad) * bandH; });
         var sum = sizes.reduce(function (a, b) { return a + b; }, 0), y = -sum / 2;
@@ -133,6 +127,7 @@
         var s = "scale(" + (1 + squash * .02).toFixed(4) + "," + (1 - squash * .07).toFixed(4) + ")";
         buns[0].style.transform = "translate3d(0," + (-sum / 2).toFixed(1) + "px,0) " + s;
         buns[1].style.transform = "translate3d(0," + (sum / 2).toFixed(1) + "px,0) " + s;
+        wordTop.style.opacity = wordBottom.style.opacity = (1 - SplitGate.span(sum / fullH, .14, .12)).toFixed(3);   // two fillings or more need the words' place
       }
       function move(b, to, ms, done) {
         if (b.stop) b.stop();
@@ -178,8 +173,9 @@
       });
       var ro = new ResizeObserver(measure); ro.observe(root);
       measure(); paint();
+      var cancel = whenReady(PICTURES.map(function (n) { return "assets/" + n + ".webp"; }), 2500, function () { root.classList.add("is-ready"); });
       return function () {
-        ro.disconnect(); timers.forEach(clearTimeout); offs.forEach(function (f) { f(); });
+        cancel(); ro.disconnect(); timers.forEach(clearTimeout); offs.forEach(function (f) { f(); });
         FILLINGS.forEach(function (f) { if (bands[f.id].stop) bands[f.id].stop(); });
         if (stopSquash) stopSquash();
       };
@@ -193,45 +189,131 @@
     business: "Second Seam — circular resale & repair",
     html:
       '<section class="uz" data-uz>' +
-        '<div class="uz-coat" aria-hidden="true"><i></i><i></i></div>' +
-        '<header class="uz-head"><span>Second Seam</span><span>Lot 208 · Houndstooth coat</span></header>' +
-        '<div class="uz-copy"><h1>Nice coat.<br><em>Wait for the inside.</em></h1><p>Pull the zip.</p></div>' +
         '<div class="uz-inside" data-inside>' +
           '<div class="uz-lining" data-p></div>' +
           '<div class="uz-label" data-p><small>Second Seam · relined by hand</small><h2>Was a kilt.<br>Now a secret.</h2><p>The old lining gave up in 2019. This one is a kilt from a Leith wardrobe clear-out: seven hours, one tailor, no new cloth.</p></div>' +
-          '<div class="uz-tag" data-p><b>£165</b><span>One of one · size M</span><button type="button" data-reserve>Reserve it</button><button type="button" data-zip>Zip it back up</button></div>' +
+          '<div class="uz-tag" data-p><img src="assets/coat.webp" alt="The houndstooth coat, long, with two flap pockets"><div><b>£165</b><span>One of one · size M</span><button type="button" data-reserve>Reserve it</button><button type="button" data-zip>Zip it back up</button></div></div>' +
         '</div>' +
-        '<svg class="uz-teeth" aria-hidden="true"><polyline data-teeth/><polyline data-teeth/><line data-shut/></svg>' +
-        '<div class="uz-pull" data-pull role="slider" tabindex="0" aria-label="Zip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>' +
+        '<canvas class="uz-coat" data-coat aria-hidden="true"></canvas>' +
+        '<header class="uz-head"><span>Second Seam</span><span>Lot 208 · Houndstooth coat</span></header>' +
+        '<div class="uz-copy"><h1>Nice coat.<br><em>Wait for the inside.</em></h1><p>Pull the zip.</p></div>' +
+        '<div class="uz-pull" data-pull role="slider" tabindex="0" aria-label="Zip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img src="assets/zip-pull.webp" alt="" draggable="false"></div>' +
       "</section>",
     start: function (host) {
       var root = host.querySelector("[data-uz]"), q = function (s) { return root.querySelector(s); };
       var inside = q("[data-inside]"), pull = q("[data-pull]"), layers = Array.from(inside.querySelectorAll("[data-p]"));
-      var teeth = root.querySelectorAll("[data-teeth]"), shutLine = q("[data-shut]"), copy = q(".uz-copy"), reserve = q("[data-reserve]"), zipUp = q("[data-zip]");
-      var offs = [], W = 1, H = 1, p = 0, fall = 0, stop = null, grab = null;   // p: zip travel 0-1, fall: coat dropping open 0-1
+      var coat = q("[data-coat]"), ink = coat.getContext("2d"), pic = {}, copy = q(".uz-copy"), reserve = q("[data-reserve]"), zipUp = q("[data-zip]");
+      var offs = [], W = 1, H = 1, K = 1, Z = .3, cloth = null, p = 0, fall = 0, stop = null, grab = null;   // p: zip travel 0-1, fall: coat dropping open 0-1
       var TOP = 9, REACH = 82;                                                  // % of the stage height the zip travels
       var RAG = [[0, 1], [.34, .7], [.7, .3]];                                  // [share of the way down, share of the V's width]
 
-      // left edge of the opening in % (the right one mirrors it with its own delays)
+      // left edge of the opening in px, top to tip (the right one mirrors it with its own delays)
       function edge(side) {
-        var y = TOP + REACH * p, half = 6 + 26 * SplitGate.span(p, 0, 1);
+        var y = TOP + REACH * p, half = Math.min(6, p * 110) + 26 * SplitGate.span(p, 0, 1);
         var pts = RAG.map(function (r, i) {
           var f = SplitGate.span(fall, (side < 0 ? i : 2 - i) * .12, .7, SplitGate.EASE.quart);
-          return [50 + side * lerp(p > 0 ? half * r[1] : 0, 56, f), lerp(y * r[0], 100 * r[0], fall)];
+          return [50 + side * lerp(half * r[1], 62, f), lerp(y * r[0], 100 * r[0], fall)];
         });
-        var tip = SplitGate.span(fall, .2, .8, SplitGate.EASE.quart);
-        pts.push([50 + side * 56 * tip, lerp(y, 100, fall)]);
-        return pts;
+        pts.push([50 + side * 64 * SplitGate.span(fall, .2, .8, SplitGate.EASE.quart), tip()]);
+        for (var out = [], i = 0; i < pts.length - 1; i++) for (var j = 0; j < 12; j++) out.push(curve(pts, i, j / 12));   // cloth falls in a curve, not in corners
+        out.push(pts[pts.length - 1]);
+        out = out.map(function (c) { return [c[0] / 100 * W, c[1] / 100 * H]; });
+        var a = out[0], b = out[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;                      // runs on above the screen
+        out.unshift([a[0] - (b[0] - a[0]) / l * 90, a[1] - (b[1] - a[1]) / l * 90]);
+        return out;
+      }
+      function tip() { return TOP + REACH * p + Math.min(fall * 60, 100 - TOP - REACH * p + 8); }        // % of the height; runs off the hem as the coat falls open
+      function curve(pts, i, t) {                                               // Catmull-Rom through the points of the edge
+        var a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], d = pts[Math.min(i + 2, pts.length - 1)];
+        return [0, 1].map(function (k) { return .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); });
+      }
+
+      /* the coat and the zip are photographs, bent to the edge on one canvas: the cloth is moved aside row by row, so its folds go
+         with it, and the tapes are laid along the edge in short slices, teeth and all. Below the slider the shut chain is laid whole.
+         Tiles are 10 teeth long; Z is the size of the zip photo on screen. */
+      var TILE = 597, LIP = 15, TAPE = 92, HALF = 136.5;                          // in px of the zip photo: tile length, how far teeth pass the middle, tape in sight, half a shut zip
+      function shifted(pts, by) {
+        return pts.map(function (c, i) {
+          var a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, pts.length - 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+          return [c[0] - dy / l * by, c[1] + dx / l * by];
+        });
+      }
+      function shade(pts, width, alpha) {                                       // soft shadow: a few wide strokes on top of each other
+        ink.strokeStyle = "rgba(10,7,5," + alpha * .42 + ")"; ink.lineJoin = "round";
+        for (var k = 1; k <= 12; k++) {
+          ink.beginPath(); pts.forEach(function (c, i) { if (i) ink.lineTo(c[0], c[1]); else ink.moveTo(c[0], c[1]); });
+          ink.lineWidth = width * k / 12; ink.stroke();
+        }
+      }
+      function tape(pts, side) {
+        var im = pic[side < 0 ? "zip-left" : "zip-right"], w = im.width / .75 * Z, S = 3, total = 0, i;
+        var x0 = side < 0 ? LIP * Z - w : -LIP * Z, tile = TILE * Z, k = im.height / tile, acc = 0;
+        for (i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        var from = pts[pts.length - 1][1] - total + (side < 0 ? tile * .049 : 0);   // teeth are counted from the slider up, half a tooth apart
+        for (i = 1; i < pts.length; i++) {
+          var a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, c = dy / l * K, s = -dx / l * K;
+          for (var d = 0, h; d < l; d += h) {                                   // h: this slice, never across the end of the tile
+            var u = (((from + acc + d) % tile) + tile) % tile, y = a[1] + dy * d / l;
+            h = Math.min(S, l - d + .01, Math.max(.05, tile - u)); if (y < -60 || y > H + 60) continue;
+            ink.setTransform(c, s, -s, c, (a[0] + dx * d / l) * K, y * K);
+            ink.drawImage(im, 0, u * k, im.width, h * k, x0, 0, w, h + .7);
+          }
+          acc += l;
+        }
+        ink.setTransform(K, 0, 0, K, 0, 0);
+      }
+      function chain(y) {
+        var im = pic["zip-shut"], tile = TILE * Z, w = HALF * 2 * Z, k = im.height / tile;
+        for (var i = Math.floor(y / tile); i * tile < H; i++) {
+          var u = Math.max(0, y - i * tile); if (tile - u < .5) continue;
+          ink.drawImage(im, 0, u * k, im.width, im.height - u * k, W / 2 - HALF * Z, i * tile + u, w, tile - u + .5);
+        }
+      }
+      /* one front of the coat, s = -1 left, 1 right. Next to the zip the cloth follows the edge exactly; further out it follows an
+         ever smoother version of it, so the V fades into soft drape. FAR: [distance from the edge, reach of the smoothing], x height */
+      var FAR = [[0, 0], [.07, .05], [.2, .16], [.44, .34], [3, .5]], ROW = 2;
+      function side(pts, s) {
+        var im = cloth[s < 0 ? 0 : 1], edgeAt = shifted(pts, -s * TAPE * Z), rest = W / 2 + s * TAPE * Z, wide = im.width / K;
+        var n = 1, last = edgeAt.length - 1, rows = Math.ceil(H / ROW), sum = new Float32Array(rows + 1), move = new Float32Array(rows), r, i;
+        for (r = 0; r < rows; r++) {                                            // how far the edge has moved out at each row
+          while (n < last && edgeAt[n][1] < r * ROW) n++;
+          var a = edgeAt[n - 1], b = edgeAt[n], t = Math.max(0, Math.min(1, (r * ROW - a[1]) / ((b[1] - a[1]) || 1)));
+          move[r] = Math.max(0, s * (lerp(a[0], b[0], t) - rest)); sum[r + 1] = sum[r] + move[r];
+        }
+        function soft(r, reach) {
+          var k = Math.round(reach * H / ROW), lo = Math.max(0, r - k), hi = Math.min(rows, r + k + 1);
+          return (sum[hi] - sum[lo]) / (hi - lo);
+        }
+        for (r = 0; r < rows; r++) {
+          var y = r * ROW, sy = Math.round(y * K), sh = Math.min(ROW * K, im.height - sy), from = 0, x0 = move[r], lean = s * (move[Math.min(rows - 1, r + 1)] - x0) / ROW;   // each row leans with the edge, so the edge stays smooth
+          for (i = 1; i < FAR.length; i++) {
+            var to = Math.min(wide, FAR[i][0] * H), x1 = to + Math.max(x0 - from - (to - from) * .45, soft(r, FAR[i][1]));   // cloth bunches up, but never folds over
+            var here = rest + s * x0; if (to <= from || here < -4 || here > W + 4) break;
+            ink.setTransform(K, 0, lean * K, K, -lean * y * K, 0);
+            ink.drawImage(im, (s < 0 ? wide - to : from) * K, sy, (to - from) * K, sh, s < 0 ? rest - x1 - .4 : here, y, x1 - x0 + .4, sh / K);
+            from = to; x0 = x1;
+          }
+        }
+        ink.setTransform(K, 0, 0, K, 0, 0);
+      }
+      function drawCoat(l, r, y) {
+        ink.setTransform(K, 0, 0, K, 0, 0); ink.clearRect(0, 0, W, H);
+        if (fall >= 1 || !cloth) return;
+        var down = [[W / 2, y], [W / 2, H + 40]], wide = 34 * Z / .3;
+        if (p > 0) { shade(shifted(l, wide * .1), wide * 1.5, .1); shade(shifted(r, wide * .3), wide, .07); }   // the opening's shade on the lining
+        tape(l, -1); tape(r, 1);
+        if (y < H) chain(y);
+        [[l, -1], [r, 1]].forEach(function (f) {
+          var hem = shifted(f[0].concat(down), -f[1] * TAPE * Z);
+          shade(hem, wide * (f[1] < 0 ? 1 : .6), .12);                            // light comes from the upper left: the left front throws the longer shade
+          side(f[0], f[1]);
+        });
       }
       function draw() {
-        var l = edge(-1), r = edge(1), all = l.concat(r.slice().reverse());
-        inside.style.visibility = p > 0 ? "visible" : "hidden";
-        inside.style.clipPath = "polygon(" + all.map(function (c) { return c[0].toFixed(2) + "% " + c[1].toFixed(2) + "%"; }).join(",") + ")";
-        [l, r].forEach(function (side, i) { teeth[i].setAttribute("points", side.map(function (c) { return (c[0] / 100 * W).toFixed(1) + "," + (c[1] / 100 * H).toFixed(1); }).join(" ")); });
         var y = (TOP + REACH * p) / 100 * H;
-        shutLine.setAttribute("x1", W / 2); shutLine.setAttribute("x2", W / 2); shutLine.setAttribute("y1", y); shutLine.setAttribute("y2", H);
-        shutLine.style.opacity = 1 - Math.min(1, fall * 4);
-        pull.style.transform = "translate3d(" + (W / 2).toFixed(1) + "px," + (y + fall * H * .4).toFixed(1) + "px,0)";
+        inside.style.visibility = p > 0 ? "visible" : "hidden";
+        drawCoat(edge(-1), edge(1), tip() / 100 * H);
+        pull.style.transform = "translate3d(" + (W / 2).toFixed(1) + "px," + (y + fall * H * .6).toFixed(1) + "px,0)";
         pull.setAttribute("aria-valuenow", Math.round(p * 100));
         copy.style.opacity = (1 - Math.min(1, p * 3)).toFixed(3);
         var rest = 1 - (p * .75 + fall * .25);
@@ -247,7 +329,21 @@
         stop = SplitGate.tween(reducedMotion() ? 0 : ms, function (k) { p = lerp(p0, toP, k); fall = lerp(f0, toFall, k); draw(); }, function () { stop = null; settle(toFall === 1, focus); });
       }
       function release(focus) { if (p > .8) animate(1, 1, 1100, focus); else { settle(false); if (p < .06) animate(0, 0, 250); } }
-      function measure() { W = root.clientWidth; H = root.clientHeight; draw(); }
+      function measure() {
+        W = root.clientWidth; H = root.clientHeight; K = Math.min(devicePixelRatio || 1, 2);
+        coat.width = Math.round(W * K); coat.height = Math.round(H * K);
+        Z = Math.max(.25, Math.min(.42, H * .00042, W * .0007)); root.style.setProperty("--zip", Z.toFixed(3));
+        cut(); draw();
+      }
+      function cut() {                                                          // both fronts at screen size, bottom edges in line so the check runs on across the zip
+        if (!pic["coat-left"] || !pic["coat-right"]) return;
+        var A = pic["coat-left"], B = pic["coat-right"], k = Math.max((W / 2 - TAPE * Z + 2) / A.width, H / A.height) * K;
+        cloth = [A, B].map(function (im) {
+          var c = document.createElement("canvas"), g; c.width = Math.ceil(Math.min(im.width * k, W * K * .5)); c.height = coat.height; g = c.getContext("2d");
+          g.imageSmoothingQuality = "high"; g.drawImage(im, im === A ? c.width - A.width * k : 0, c.height - im.height * k, im.width * k, im.height * k);
+          return c;
+        });
+      }
 
       listen(offs, pull, "pointerdown", function (e) { if (stop) { stop(); stop = null; } grab = { y: e.clientY, p: p }; pull.setPointerCapture(e.pointerId); root.classList.add("is-pulling"); });
       listen(offs, pull, "pointermove", function (e) { if (!grab) return; p = Math.max(0, Math.min(1, grab.p + (e.clientY - grab.y) / (H * REACH / 100))); draw(); });
@@ -262,7 +358,11 @@
       listen(offs, reserve, "click", function () { reserve.textContent = "Held for 48 h ✓"; });
       var ro = new ResizeObserver(measure); ro.observe(root);
       measure(); settle(false);
-      return function () { if (stop) stop(); ro.disconnect(); offs.forEach(function (f) { f(); }); };
+      var PHOTOS = ["coat-left", "coat-right", "zip-left", "zip-right", "zip-shut"], live = true;
+      Promise.all(PHOTOS.map(function (n) { var im = new Image(); im.src = "assets/" + n + ".webp"; return im.decode().then(function () { pic[n] = im; }); }))
+        .then(function () { if (live) { cut(); draw(); } }).catch(function () {});
+      var cancel = whenReady(PHOTOS.concat("tex-tartan", "folds", "zip-pull", "coat").map(function (n) { return "assets/" + n + ".webp"; }), 2500, function () { root.classList.add("is-ready"); });
+      return function () { live = false; cancel(); if (stop) stop(); ro.disconnect(); offs.forEach(function (f) { f(); }); };
     }
   };
 

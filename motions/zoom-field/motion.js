@@ -29,8 +29,10 @@
     intro: true,
     wander: true,       // the whole plane drifts slowly
     word: "STOCKMOTION",
+    wordZ: 0,           // depth of the wordmark against the tiles (units; below 0 = behind them)
     onOpen: null,       // click on a tile without dragging
     // concept hooks (off by default, so the original is unchanged)
+    crisp: false,       // true = root gets .is-deep while tiles change depth, so CSS can drop will-change at rest and type is redrawn sharp
     render: null,       // function (item, el, i): fill the tile yourself instead of an <img> (its first child gets the hover zoom)
     onZoom: null        // function (z): the zoom target changed (minZ … maxZ, 0 = rest)
   };
@@ -186,6 +188,7 @@
       var p = point(e);
       down = true; last.x = start.x = p.clientX; last.y = start.y = p.clientY;
       root.classList.add("is-dragging");
+      if (e.touches && o.onOpen) hover(e.target);          // a finger has no hover: the tile under it is the one that opens
     }
     function onMove(e) {
       if (e.touches && e.touches.length === 2) {
@@ -209,6 +212,7 @@
       if (moved < 10 && hovered && typeof o.onOpen === "function") { e.preventDefault && e.preventDefault(); o.onOpen(hovered.item, hovered.index); }
       down = false; dragging = false;
       root.classList.remove("is-dragging");
+      if (e.type === "touchend" && o.onOpen) hover(null);
       checkBound();
     }
     function onLeave() { down = false; dragging = false; root.classList.remove("is-dragging"); hover(null); checkBound(); }
@@ -262,6 +266,7 @@
         }
       });
 
+      var deep = o.intro && !reduced && t < 9500;
       var U = M.U, camZoff = cam.z - CAM_Z;
       var wx = -cam.x * U, wy = cam.y * U;
       world.style.transform = "translate3d(" + (M.w / 2 + wx).toFixed(1) + "px," + (M.h / 2 + wy).toFixed(1) + "px," + (-camZoff * U).toFixed(1) + "px)";
@@ -279,6 +284,7 @@
           var s0 = p.delay + p.transformDelay;
           p.alpha = map01(s0, s0 + p.opacityDuration, t);
         }
+        if (Math.abs(p.cur.z - diff.z) > 0.004) deep = true;
         p.scale = lerpTo(p.scaleT, p.scale, 0.1);
         p.zoom = lerpTo(p.zoomT, p.zoom, 0.1);
 
@@ -290,11 +296,13 @@
         p.img.style.transform = "scale(" + p.zoom.toFixed(4) + ")";
       }
 
+      if (o.crisp) root.classList.toggle("is-deep", deep);
+
       // wordmark follows the pan with lerp .1; enters from z −50 over 6 s
       logoVirt.x = lerpTo(diff.x, logoVirt.x, 0.1); logoVirt.y = lerpTo(diff.y, logoVirt.y, 0.1);
       if (o.intro && !reduced) logoAnim = -50 * (1 - outQuart(map01(250, 6000, t)));
       label.style.transform = "translate3d(" + mouse.cx.toFixed(1) + "px," + mouse.cy.toFixed(1) + "px,0)";
-      logo.style.transform = "translate3d(" + (logoVirt.x * U - M.logoW / 2).toFixed(1) + "px," + (-logoVirt.y * U - M.logoH / 2).toFixed(1) + "px," + ((diff.z + logoAnim) * U).toFixed(1) + "px)";
+      logo.style.transform = "translate3d(" + (logoVirt.x * U - M.logoW / 2).toFixed(1) + "px," + (-logoVirt.y * U - M.logoH / 2).toFixed(1) + "px," + ((diff.z + logoAnim + o.wordZ) * U).toFixed(1) + "px)";
     }
 
     // chasers with a queue: a tile with lag 2 reads the value 1 frame later → layered motion
@@ -341,7 +349,7 @@
         stage.removeEventListener("click", onClick);
         win.removeEventListener("resize", onResize);
         root.innerHTML = "";
-        root.classList.remove("zf", "zf--in", "is-dragging", "is-hovering");
+        root.classList.remove("zf", "zf--in", "is-dragging", "is-hovering", "is-deep");
       }
     };
   }

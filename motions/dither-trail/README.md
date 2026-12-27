@@ -59,11 +59,11 @@ Rule: same silk, different garment. Every variant keeps the effect (a velocity f
 
 | | Original | Food — Patty Club "Rub the wax off" | Fashion — Second Seam "Peek at the mend" |
 | --- | --- | --- | --- |
-| The page is | a full-bleed studio hero | a **square scratch card** (520px, tilted 2°) next to a headline and a progress meter | a **product page**: the jacket card on the left, details and a repair list on the right |
-| The trail | paints off-white pixels over the photo | **uncovers** (`mode: "reveal"`): the checked wax paper (`cover`) gives way block by block to the secret burger underneath, and it **does not fade** (`persist`) | an **x-ray**: over the worn jacket (holes, frayed cuff, a lost button) it shows the same jacket after repair, and the peek **fades** like the original trail |
-| Pictures | a photo | both drawn on canvas in code (`toDataURL`): wax paper with "SCRATCH ME", the Chili Crisp Double on a sunburst | both drawn on canvas: the jacket before and after (sashiko patch, darned pocket, new brass button, bound cuff) |
+| The page is | a full-bleed studio hero | a **sheet of printed greaseproof paper** filling the right side of the screen, next to a headline and a progress meter | a **product page**: the jacket card on the left, details and a repair list on the right |
+| The trail | paints off-white pixels over the photo | **uncovers** (`mode: "reveal"`): the wax paper (`cover`) gives way block by block to the secret burger underneath, and it **does not fade** (`persist`) | an **x-ray**: over the worn jacket (a hole, a torn pocket, a lost button, a frayed hem) it shows the same jacket after repair, and the peek **fades** like the original trail |
+| Pictures | a photo | two photos of one size: `wax-paper.webp` and the Hot Honey Smash on deep red, `secret-burger.webp` | two photos in register: `jacket-before.webp` and `jacket-after.webp` (sashiko patch, pocket sewn back on, new brass button, bound hem) |
 | Feedback | none | the meter reads `coverage(1)`: the share of cells fully uncovered | each repair has a hotspot; `amountAt()` > .6 there ticks it off the list |
-| How it ends | it does not | at **45 %** `clear(1.2)` dissolves the rest of the paper with the intro dither and the club code CLUB-50 pops up | all **four repairs found** → "Reserve it · £95" lights up |
+| How it ends | it does not | at **45 %** `clear(1.2)` dissolves the rest of the paper with the intro dither and the club code CLUB-50 pops up | all **four repairs found** → the jacket stays mended and "Reserve it · £95" appears; "See it worn again" starts over |
 | Touch | off | on (`touch: true`), scratch with a finger | on |
 
 Reduced motion: the food card opens straight away with the code; the fashion page lists all four repairs. Engine options added for this (off by default, so the original is unchanged): `mode`, `cover`, `persist`, `touch`, plus `amountAt`, `coverage`, `clear`.

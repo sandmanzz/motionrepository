@@ -64,6 +64,7 @@
     fonts: null,            // extra font strings to wait for before drawing, e.g. ["700 40px 'Space Mono'"]
     face: null,             // custom face drawer: function (ctx, w, h, item, options); w×h = texture px, PAD margin outside
     backFace: null,         // custom back drawer: function (ctx, w, h, options)
+    texScale: 1,            // texture pixels per face unit; 2 keeps photos sharp on large cards (face code still works in 400 wide)
     snap: false,            // when the helix is at rest (speed 0, not dragged) it settles on the nearest card
     onFront: null           // function(itemIndex) when the card at the front changes
   };
@@ -83,10 +84,11 @@
   }
 
   /* ---------- card faces & backs drawn on canvas ---------- */
-  function cardCanvas(h, draw) {
+  function cardCanvas(h, draw, k) {
     var cv = document.createElement("canvas");
-    cv.width = TEX_W + PAD * 2; cv.height = h + PAD * 2;
+    k = k || 1; cv.width = (TEX_W + PAD * 2) * k; cv.height = (h + PAD * 2) * k;
     var g = cv.getContext("2d");
+    g.scale(k, k);
     g.translate(PAD, PAD);
     draw(g, TEX_W, h);
     return cv;
@@ -204,7 +206,7 @@
     function load(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = src; }); }
 
     var texH = Math.round(TEX_W * o.cardHeight / o.cardWidth);
-    var backTex = null, faces = [], dead = false;
+    var backTex = null, faces = [], dead = false, lateT = 0;
     var fontList = ["54px " + o.font].concat(o.fonts || []);
     var fontsReady = (document.fonts && document.fonts.load)
       ? Promise.all(fontList.map(function (f) { return document.fonts.load(f).catch(function () {}); }))
@@ -212,12 +214,17 @@
     fontsReady.then(function () {
       if (dead) return;
       var backP = o.back ? load(o.back).then(function (img) {
-        return texture(cardCanvas(texH, function (g, w, h) { roundRect(g, 0, 0, w, h, 10); g.save(); g.clip(); g.drawImage(img, 0, 0, w, h); g.restore(); }));
-      }) : Promise.resolve(texture(cardCanvas(texH, drawBack(o))));
+        return texture(cardCanvas(texH, function (g, w, h) { roundRect(g, 0, 0, w, h, 10); g.save(); g.clip(); g.drawImage(img, 0, 0, w, h); g.restore(); }, o.texScale));
+      }) : Promise.resolve(texture(cardCanvas(texH, drawBack(o), o.texScale)));
       backP.then(function (t) { if (!dead) backTex = t; });
-      o.items.forEach(function (it, i) {
-        (it.src ? load(it.src).then(function (img) { return Object.assign({}, it, { image: img }); }) : Promise.resolve(it))
-          .then(function (item) { if (!dead) faces[i] = texture(cardCanvas(texH, drawFace(o, item))); });
+      // photos first (a failed or slow one is skipped after 5 s), then every face at once: no card shows up empty or late
+      var late = new Promise(function (r) { lateT = setTimeout(r, 5000); });
+      Promise.all(o.items.map(function (it) {
+        return it.src ? Promise.race([load(it.src).catch(function () {}), late]).then(function (img) { return Object.assign({}, it, { image: img }); }) : it;
+      }).concat(backP)).then(function (all) {
+        clearTimeout(lateT); if (dead) return;
+        o.items.forEach(function (_, i) { faces[i] = texture(cardCanvas(texH, drawFace(o, all[i]), o.texScale)); });
+        root.classList.add("ch--ready");
       });
     });
 
@@ -314,11 +321,11 @@
       setPosition: function (x) { A = 0; k = x; },
       get position() { return O; },
       destroy: function () {
-        dead = true;
+        dead = true; clearTimeout(lateT);
         cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
         root.removeEventListener("pointerdown", onDown); win.removeEventListener("pointermove", onMove); win.removeEventListener("pointerup", onUp);
         var lc = gl.getExtension("WEBGL_lose_context"); if (lc) lc.loseContext();
-        canvas.remove(); sr.remove(); root.classList.remove("ch", "ch--nogl", "is-dragging");
+        canvas.remove(); sr.remove(); root.classList.remove("ch", "ch--nogl", "ch--ready", "is-dragging");
       }
     };
   }

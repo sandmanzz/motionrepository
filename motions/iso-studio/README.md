@@ -28,6 +28,12 @@ Hero and stats section from [BREYDAQS](https://www.breydaqs.com/), rewritten wit
    - Pose 0..1 is lerped with `damp(λ = 4)`. When active the figure "builds up" (pose → 1), when inactive it collapses to 0. The canvas is redrawn only when the pose changes.
    - Figure size is computed from the union of the pose 0 and pose 1 bounds (×1.08), so the figure is never clipped.
 
+4. **From drawing to photo** (`scrub: true`, used by all three versions):
+   - The active stat follows the scroll instead of a timer: each stat owns an equal part of the sticky track.
+   - First 26% of its part: the wireframe builds up (pose 0 → 1). From 20% to 56%: a thin line climbs through the panel and leaves the photo (`[data-stat-photo]`, `clip-path`), while the drawing is clipped away above it.
+   - With `<div class="iso-photo iso-plate" data-stat-plate><img></div>` instead of the canvas there is no drawing at all: a toned print of the same photo comes together out of 4 × 3 squares (pose 0 → 1), then the line climbs and leaves the real colours. Food and Fashion use this.
+   - Without a photo element, faces of `box()` can carry pictures (`faces: { top, front, right }`): they are printed on the isometric faces with an affine transform and fade in on the same scroll distance. The Original uses this.
+
 | Scene | Content | Pose |
 | --- | --- | --- |
 | `0` | 4 boxes 4.6×h×4.6 (h 5 / 3.2 / 3.8 / 2.4), 3-line label on top | Height 0.06 → 1, in turn |
@@ -45,7 +51,8 @@ Hero and stats section from [BREYDAQS](https://www.breydaqs.com/), rewritten wit
 - `data-iso-hero` and `data-iso-stats` can be used separately.
 - `IsoStudio.isoFigure(canvas, sceneIndex)` can be used on its own: `.size()`, `.play(true/false)`.
 - Line color = the canvas `color`, face fill color = `--iso-fill`.
-- Options: `ramp` (ASCII characters light → dense, default `".:-=+*#"`) and `scenes` (array of scene builders replacing the three built-in ones; `data-scene` indexes it).
+- Options: `scrub` (default `false`, see "From drawing to photo"), `ramp` (ASCII characters light → dense, default `".:-=+*#"`) and `scenes` (array of scene builders replacing the three built-in ones; `data-scene` indexes it).
+- Photo reveal markup: `.iso-fig > canvas + .iso-photo[data-stat-photo] + .iso-scan[data-stat-scan]` inside each `.iso-stat`.
 - Scene primitives: `IsoStudio.box(cx, by, cz, w, h, d, extras)`, `IsoStudio.cyl(cx, by, cz, r, h, extras)`, `IsoStudio.dome(cx, by, cz, r, h, extras)`. Cylinders and domes are drawn as a filled convex hull plus the visible top ellipse, so hidden lines still disappear. `extras: [{ type: "line", pts: [[x, y, z], …] }]` draws local polylines on top. Set `b.order = 10` on a part resting on another so it is painted after it (default 0).
 
 ## Notes
@@ -54,19 +61,21 @@ Hero and stats section from [BREYDAQS](https://www.breydaqs.com/), rewritten wit
 - `prefers-reduced-motion`: morph and rays stay still, illustrations go straight to the final pose, no transitions.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (its own copy and order of words), a body class in `variants.css` that re-lays the hero and the stats, and data in `variants.js` (isometric scenes, ASCII ramps, and which photo in `assets/` goes where). The engine maths is unchanged.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant is a `<template data-variant>` (its own copy and order of words), a body class in `variants.css` that re-lays the hero and the stats, and data in `variants.js` (ASCII ramps); the photos and their toned prints are in the template. The engine maths is unchanged.
 
-Same silk, different garment: melting word swaps, ASCII rays and trail, isometric wireframe stats. What the page *is* changes.
+Same silk, different garment: melting word swaps, ASCII rays and trail, stats whose picture comes together and then resolves. What the page *is* changes.
 
-| | Original | Food — "Kitchen display" | Fashion — "Tailor's ledger" |
+| | Original | Food: kitchen display | Fashion: tailor's ledger |
 | --- | --- | --- | --- |
-| The hero is | a studio homepage | a dark **kitchen display screen** (scanlines, ember glow) | a **ruled ledger page** with a red margin line |
-| The melting words mean | brand claims ("Brands that don't look…") | the **live order status**: "0412 is *grilling → smashing → cheesing → bagging → ready*" | a **repair entry**: "Nº 214 — *trench → denim → knit…*, *darned → patched → let out…* by hand" |
-| The ASCII rays become | a decoration left of the text | the **griddle**: a big glowing disc in the bottom-right | a **pin-cushion dial** in the top-right corner |
-| Side column | intro + CTA | the KDS header (line, time), the order, "Bump order", griddle temperature | handwritten margin note in terracotta, "Add an entry", page number |
-| Media | photo + two case cards | no photo: the cards become **KDS tickets** in a row | a **pinned fabric swatch**, tilted, with the cards on it |
-| Stats section | text left, figure right | **mirrored**: figure left, recipe text right (burger stack, flat-top grill, ticket rail) | **mirrored**: figure left (folded stack, clothes rail, sewing table) |
+| The hero is | a studio homepage | a dark **kitchen display** with the burger in the heat | a **ruled ledger page** with a margin line |
+| The melting words mean | brand claims ("Brands that don't look...") | the **live order status**: "0412 is *grilling, smashing, cheesing, bagging, ready*" | a **repair entry**: "Nº 214: *trench, denim, knit...*, *darned, patched, let out...* by hand" |
+| The ASCII rays become | a decoration left of the text | the heat behind the burger | the pins around a real pincushion |
+| Side column | intro + CTA | the KDS header, the order, "Bump order", griddle temperature | margin note, "Add an entry", page number |
+| Media | photo + two case cards | the burger; the cards are the next tickets | the mending photo with the cards on it |
+| Stats | text left, figure right; project photos on the faces of boxes, plates and panels | **mirrored**, no line drawings: the burger, griddle and pass as a **heat camera** sees them, put together from squares, then a hot line leaves the real colours | **mirrored**, no line drawings: the folded stack, rail and workroom as **cyanotype prints**, put together from squares, then developed into full colour |
+| Last screen | the desk photo, "Book a call" | the cook handing over the burger | the finished trench on the ledger page |
 
 Notes:
+- The toned prints (`assets/heat-*`, `assets/blue-*`) are baked from the photos by `_raw/cutouts/build/iso-prints.py`, so print and photo match pixel for pixel.
 - Instrument Serif has hairlines that the melting filter (`alpha × 255 − 140`) would cut, so the Fashion theme uses a softer threshold filter, `#iso-threshold-soft` (`alpha × 60 − 22`).
 - The demo waits for the variant's fonts before mounting, because the morph widths and the ray grid measure the font.

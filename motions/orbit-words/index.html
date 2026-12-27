@@ -11,14 +11,13 @@
   <link rel="stylesheet" href="variants.css">
   <link rel="stylesheet" href="switcher.css">
   <style>
-    :root { --bg: #fff; --fg: #0d0d0d; --pad: #888; --font: "Archivo", Helvetica, Arial, sans-serif; }
+    :root { --bg: #fff; --fg: #0d0d0d; --font: "Archivo", Helvetica, Arial, sans-serif; }
     html, body { margin: 0; background: var(--bg); font-family: var(--font); color: var(--fg); }
-    .demo-pad { height: 70vh; display: grid; place-items: center; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--pad); }
+    .ow__stage { transition: opacity .5s; }
+    .is-loading .ow__stage { opacity: 0; transition: none; }
   </style>
 </head>
 <body>
-  <div class="demo-pad">Scroll ↓</div>
-
   <!-- ====== MOTION: start copying here ====== -->
   <section class="ow" data-motion>
     <div class="ow__stage">
@@ -29,8 +28,6 @@
   </section>
   <!-- ====== MOTION: end copying here ====== -->
 
-  <div class="demo-pad">Done</div>
-
   <script src="motion.js"></script>
   <script src="variants.js"></script>
   <script src="switcher.js"></script>
@@ -38,11 +35,11 @@
     // Demo wiring: swap the section for the chosen concept and re-mount. The motion only sees markup + options.
     (function () {
       var original = document.querySelector("[data-motion]").cloneNode(true);
-      var V = window.OrbitWordsVariants, orbit = null, first = true;
+      var V = window.OrbitWordsVariants, orbit = null, first = true, count = 0;
 
       function apply(v) {
         var st = document.documentElement.style;
-        st.setProperty("--bg", v.theme.bg); st.setProperty("--fg", v.theme.fg); st.setProperty("--pad", v.theme.pad); st.setProperty("--font", v.theme.font);
+        st.setProperty("--bg", v.theme.bg); st.setProperty("--fg", v.theme.fg); st.setProperty("--font", v.theme.font);
         var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.theme.vsBg);
         document.body.dataset.variant = v.id;
         if (orbit) orbit.destroy();
@@ -57,6 +54,13 @@
         if (v.extra) next.querySelector(".ow__stage").insertAdjacentHTML("beforeend", v.extra);   // own markup, trusted
         var opts = Object.assign({ words: v.words }, v.options || {});
         if (v.setup) opts.onUpdate = v.setup(next);
+        // the pictures come first, so nothing pops in; a slow network gets the page after 2.5 s
+        var imgs = Array.from(next.querySelectorAll("img")).map(function (i) { return i.decode().catch(function () {}); });
+        var turn = ++count;
+        document.body.classList.add("is-loading");
+        Promise.race([Promise.all(imgs), new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function () {
+          if (turn === count) document.body.classList.remove("is-loading");
+        });
         orbit = window.orbit = OrbitWords.mount(next, opts);
       }
 

@@ -2,9 +2,19 @@
  * the copy becomes a left column that explains what you are looking at. */
 .ph[data-variant="food"] .ph__copy, .ph[data-variant="fashion"] .ph__copy {
   justify-items: start; text-align: left; width: 38vw; max-width: 560px; padding-left: 6vw; justify-self: start; }
-.ph[data-variant="food"] .ph__title, .ph[data-variant="fashion"] .ph__title { font-size: clamp(52px, 5.6vw, 104px); }
+.ph[data-variant="food"] .ph__title { font-size: clamp(64px, 9vw, 168px); letter-spacing: -.04em; }
+.ph[data-variant="fashion"] .ph__title { font-size: clamp(68px, 9.4vw, 176px); font-style: italic; }
 .ph[data-variant="food"] .ph__eyebrow, .ph[data-variant="fashion"] .ph__eyebrow { text-indent: 0; letter-spacing: .2em; }
-.ph[data-variant="food"] .ph__sub, .ph[data-variant="fashion"] .ph__sub { font-style: normal; font-family: var(--ph-sans); font-size: 16px; line-height: 1.6; max-width: 34ch; }
-.ph[data-variant="food"] .ph__copy::after { content: "Kitchen · Kemang  ●  Rider 6 min away  ●  Free over $20"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; }
-.ph[data-variant="fashion"] .ph__copy::after { content: "A · Back   B · Front   C · Sleeve ×2   D · Collar   E · Pocket"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; white-space: pre-wrap; }
-.ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { justify-self: end; margin-right: 6vw; }
+.ph[data-variant="food"] .ph__sub, .ph[data-variant="fashion"] .ph__sub { font-style: normal; letter-spacing: 0; font-family: var(--ph-sans); font-size: 16px; line-height: 1.6; max-width: 34ch; }
+.ph[data-variant="food"] .ph__copy::after { content: "Rider 6 min away\A Free delivery over $20"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; white-space: pre-line; }
+.ph[data-variant="fashion"] .ph__copy::after { content: "A · Sleeves, ×2\A B · Bodice, wide lapels\A C · Skirt and belt"; font: 12px/1.9 var(--ph-sans); color: var(--ph-gold); max-width: 30ch; white-space: pre-line; }
+.ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { justify-self: start; margin-left: 6vw; padding-left: 0; padding-right: 0; text-indent: 0; }
+.ph[data-variant="food"] .ph__copy::after, .ph[data-variant="fashion"] .ph__copy::after { opacity: 0; transition: opacity 1.1s ease .45s; }
+.ph.is-formed[data-variant] .ph__copy::after { opacity: 1; }
+.ph[data-variant="food"] .ph__fallback, .ph[data-variant="fashion"] .ph__fallback { padding: 4vh 0 10vh 36vw; }      /* without WebGL the relief itself stands in the same place */
+@media (max-width: 767px) {                              /* one column: the words on top, the relief below them */
+  .ph[data-variant="food"] .ph__copy, .ph[data-variant="fashion"] .ph__copy { align-self: start; width: auto; padding: 24px 24px 0; }
+  .ph[data-variant="fashion"] .ph__copy::after { display: none; }
+  .ph[data-variant="food"] .ph__fallback, .ph[data-variant="fashion"] .ph__fallback { padding: 260px 0 84px; }
+  .ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { display: none; }
+}

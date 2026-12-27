@@ -66,6 +66,9 @@ Read from its `animations.js`, which is commented in French.
 | --- | --- | --- |
 | `logo.text` / `logo.font` | `"sm"` / `900 400px Inter` | Text logo |
 | `logo.path` / `logo.viewBox` | `null` | SVG path logo (wins over text) |
+| `logo.text` with line breaks, `logo.leading` | `0.045` | Each line is set to the full width of the logo box; `leading` is the gap, as a fraction of the box |
+| `logo.size` | `1` | Scales the logo box |
+| `logo.relief` | `null` | Lets the ink follow the thing it lies on, see below |
 | `logo.blur` | `16` | Mask blur in px of 1024: rounder, more liquid edges |
 | `logo.pull` | `2.2` | Reform speed (1/s): lower = ink stays deformed longer |
 | `logo.curl` | `2.2` | Vorticity confinement (more = curlier) |
@@ -76,6 +79,11 @@ Read from its `animations.js`, which is commented in French.
 | `phrase` | `[1.25, 1.65]` | Scroll range (screens) where the phrase arrives |
 | `loop` | `true` | Endless page |
 | `logo.colors` | `null` | `{ paper, ink, wash, washInverse }` hex. `paper`/`ink` swap for the inverse theme; `wash` is the diluted ink at the edges of a stroke and ahead of the flood, `washInverse` the same in the inverse theme. Default = cream `#f6f5f2`, black `#050505`, blue-black `#292b33`, `#b3b3ad` |
+
+**Relief.** `{ src, aspect, bend, lead, wick, fray, wear, rise }`. `src` is a small picture of the surface, as wide as the canvas and lined up with its lower edge; `aspect` is its height / width. Its channels are centred on 128: red = light and shade of the folds, green = threads or grain, blue = slope of the folds.
+- `bend`: the logo bends over the folds (fraction of the width). `fray`: its edge follows the grain. `wear`: the grain shows through the print.
+- `lead`: the flood runs ahead in the hollows of the folds. `wick`: it creeps along single threads. `rise`: ink also climbs from the lower edge of the canvas (1 = as fast as it spreads from the logo).
+- Without `relief` nothing changes: the original renders the same as before.
 
 ## Reuse ideas
 - Any brand mark as a tactile hero. Big type works well too (one word in a heavy rounded font).
@@ -94,14 +102,19 @@ Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. V
 
 Same silk, different garment: in the original the ink *is the screen*. In the variants the ink lives **on an object inside the screen**, so the flood soaks that object instead of the page.
 
-| | Original | Food — "The takeaway bag" | Fashion — "The dye vat" |
+| | Original | Food — "The takeaway bag" | Fashion — "The dye tub" |
 | --- | --- | --- | --- |
-| Where the ink lives | full screen | the printed face of a **kraft takeaway bag** standing on a counter (`mix-blend-mode: multiply`, so the sauce sits in the paper) | a **linen panel** hanging from a rail over an indigo **dye vat**, with a pinked hem |
-| The mark | "sm" wordmark | a burger silhouette in ketchup red | "Ss" monogram, resist-dyed |
+| Where the ink lives | full screen | the printed face of a **kraft takeaway bag** on a walnut table, a photo seen from above (`mix-blend-mode: multiply`, so the sauce sits in the creases) | a photographed **linen panel** that comes in from above the screen and stands in an **enamel tub of indigo**, behind its front rim; the dye already climbs its folds |
+| The mark | "sm" wordmark | the name, "PATTY CLUB", in the brand typeface, printed in ketchup red with worn spots | "Ss" monogram, resist-dyed |
 | Cursor | swirls the ink in water | smears the sauce, which pulls back into the print | stirs the dye, which bleeds and settles |
-| Scrolling | floods the screen black | **soaks the whole bag** in sauce, then the phrase stamps through | **dips the cloth** until it is fully indigo |
-| After the flood | the site continues in ink colour | the bag stays visible, soaked, on the counter | the cloth stays, fully dyed, over the vat |
+| Scrolling | floods the screen black | **soaks the whole bag** in sauce, then the phrase stamps through | the dye **climbs the cloth**, first along the hollows of the folds, until it is fully indigo |
+| After the flood | the site continues in ink colour | the bag stays visible, soaked, on the table | the cloth stays, fully dyed, in the tub |
 
 Notes:
+- **An object under the ink**: the photo is `.ink-screen::before`, the canvas lies exactly over it, is cut to its outline with a small mask (`bag-mask.webp`, the alpha of `cloth-relief.webp`) and multiplied in. The ink's `paper` colour is therefore white, which leaves the photo untouched. Everything is sized from one CSS variable, `--w`, the width of the object.
+- `pictures` in `variants.js` lists the photos of the first screen. The page waits for them, 2.5 s at most.
+- The photos are our own. `bag.webp` is a cut-out enlarged 2.6 times with paper grain added, `cloth.webp` is a photo of a hanging linen panel, mirrored upwards to make it long enough, cut along the line where its folds enter the dye. `vat.webp` is a photo of an enamel tub, with the cloth's reflection worked into the dye. Shadows are part of the pictures.
+- `bag-relief.webp` and `cloth-relief.webp` are made from the light and shade of the same photos. In `variants.css` both fashion photos are placed from one point, `--dip`, where the cloth meets the dye.
+- `jacket-indigo.webp` (the section after the flood) is our work jacket photo, dyed indigo.
 - A text mark needs its font loaded before the mask is drawn; the demo waits for `document.fonts.load(font)` before mounting.
 - Food and fashion start with coloured ink on paper (`startInverse: false`) so the flood fills the page with the brand colour; the original starts inverse, as on NEUV.

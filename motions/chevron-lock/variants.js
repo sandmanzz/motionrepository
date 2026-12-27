@@ -3,14 +3,16 @@
  * p³, docks into a gap in a title with a ×1.9 grow and a .5 s shake, the title halves react to the flight;
  * sticky cards below enter shifted 4·i rem and tilted 4·i deg and straighten), new forms:
  *   original  members club: the chevron locks into BEN▼FITS, notched folder cards stack
- *   food      drop the patty: the header logo is a smashed patty. The title is a burger standing upright, a
- *             top bun and a bottom bun; while the patty falls the bun opens its mouth, on landing it clamps
+ *   food      drop the patty: the header logo is a photographed patty. The title is a burger standing upright,
+ *             bun and fillings on both sides of a gap; while the patty falls the bun opens its mouth, on landing it clamps
  *             shut and squishes. Below, the week's kitchen tickets slide onto a ticket rail one by one, tilted,
  *             and stack; the last one is your order (Patty Club)
  *   fashion   sew on the button: the header logo is a four-hole button. It falls into the seam between
  *             SECOND and SEAM, grows, and the thread runs through its holes in a cross stitch. Below, three
- *             full-width pieces of fabric (denim, herringbone, linen) with pinked edges are laid on the table,
- *             each with a sewn-in care label for a service: mend, alter, resell (Second Seam)
+ *             full-width pieces of real fabric (darned denim, houndstooth, linen) with pinked edges are laid on the
+ *             table, each with a sewn-on label for a service and its tool: mend, alter, resell (Second Seam)
+ *
+ * Every picture is a photo cut-out in assets/; only the thread, the seam and the small icons are drawn.
  *
  * window.ChevronLockVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
@@ -20,7 +22,7 @@
   /* ---------------- ORIGINAL ---------------- */
   var original = [
     '<header class="demo-head"><nav><span>Story</span><span>Members</span><span>Perks</span></nav><nav><span>Join</span></nav></header>',
-    '<div class="demo-intro"><h2>Kumo Club<br>brings makers<br>and people<br>together.</h2><p>A members\' club for people who collect small-batch craft. Scroll down: the logo in the header is about to move.</p></div>',
+    '<div class="demo-intro"><h2>Kumo Club<br>brings makers<br>and people<br>together.</h2><div><p>A members\' club for people who collect small-batch craft. Scroll down: the logo in the header is about to move.</p><img src="assets/makers.webp" width="1500" height="848" alt="A ceramist sitting among her painted vases in the studio"></div></div>',
     '<div class="demo-logo-slot"><span class="cl-logo" data-cl-header-logo><svg viewBox="0 0 200 80" aria-label="Kumo Club"><polygon points="0,0 88,0 100,10 112,0 200,0 100,80" fill="currentColor"/></svg></span></div>',
     '<section class="cl" data-cl>',
     '  <div class="cl-title-outer">',
@@ -41,60 +43,57 @@
     '    <div class="cl-buffer" aria-hidden="true"></div>',
     '  </div>',
     '</section>',
-    '<div class="demo-end"></div>'
+    '<div class="demo-end"><h2>Three perks,<br>one club.</h2><a href="#join">Join Kumo Club</a></div>'
   ].join("\n");
 
   /* ---------------- FOOD — drop the patty ---------------- */
-  var PATTY = '<svg viewBox="0 0 200 64" aria-label="Patty Club"><path d="M8 30C4 14 30 6 100 6s96 8 92 24c4 10-2 22-14 26-30 8-126 8-156 0C10 52 4 40 8 30z" fill="#5a2f1d" stroke="#1d1410" stroke-width="5" stroke-linejoin="round"/>' +
-    '<path d="M20 22c14-6 34-4 48-8M120 14c22 0 44 2 60 10M40 44c30 4 80 4 120 0" fill="none" stroke="#8a4a2b" stroke-width="7" stroke-linecap="round"/>' +
-    '<path d="M2 40l16-2 4 14 12-10 10 16 10-14 14 14 8-14 14 12 8-14 12 14 10-14 14 12 6-14 14 10 6-12 12 4" fill="#f2b705" stroke="#1d1410" stroke-width="4" stroke-linejoin="round" class="clf-cheese"/></svg>';
-  function ticket(no, day, title, lines, total, extra) {
-    return '<article class="cl-card clf-ticket" data-cl-card><div class="clf-ticket-in">' +
+  function img(n, w, h, alt, cls) { return '<img' + (cls ? ' class="' + cls + '"' : "") + ' src="assets/' + n + '.webp" width="' + w + '" height="' + h + '" alt="' + (alt || "") + '">'; }
+  var PATTY = img("layer-patty-cheese", 900, 201, "Patty Club");
+  function ticket(no, day, title, pic, lines, total, extra) {
+    return '<article class="cl-card clf-ticket" data-cl-card><div class="clf-ticket-in"><div class="clf-pic">' + pic + '</div><div class="clf-lines">' +
       '<p class="clf-row"><span>#' + no + '</span><span>' + day + '</span></p><h3>' + title + '</h3>' +
       '<ul>' + lines.map(function (l) { return '<li><span>' + l[0] + '</span><span>' + l[1] + '</span></li>'; }).join("") + '</ul>' +
-      '<p class="clf-row clf-total"><span>Total</span><span>' + total + '</span></p>' + (extra || "") + '</div></article>';
+      '<p class="clf-row clf-total"><span>Total</span><span>' + total + '</span></p>' + (extra || "") + '</div></div></article>';
   }
   var food = [
     '<header class="clf-head"><b>Patty Club</b><nav><span>Menu</span><span>The club</span><span>Order</span></nav></header>',
     '<div class="clf-slot"><span class="cl-logo clf-logo" data-cl-header-logo>' + PATTY + '</span></div>',
-    '<div class="clf-intro"><p>Smash-burger delivery · weekly club</p><h1>Every burger starts<br>with one drop.</h1><p class="clf-cue">Scroll. The patty up there is about to fall.</p></div>',
+    '<div class="clf-intro"><div><p>Smash-burger delivery · weekly club</p><h1>Every burger starts with one drop.</h1><p class="clf-cue">Scroll. The patty up there is about to fall.</p></div>' + img("griddle", 600, 515, "A cheese-topped patty steaming on the griddle") + '</div>',
     '<section class="cl clf" data-cl>',
     '  <div class="cl-title-outer clf-title-outer">',
     '    <h2 class="cl-title clf-burger" data-cl-title>',
-    '      <span class="cl-left clf-bun clf-bun--top"><i aria-hidden="true"></i>Patty</span>',
+    '      <span class="cl-left clf-half clf-half--top"><b>Patty</b>' + img("layer-bun-top", 894, 284) + img("layer-sauce", 880, 118) + '</span>',
     '      <span class="cl-comp clf-comp" data-cl-comp><span class="cl-mid clf-wait" aria-hidden="true">patty goes here</span></span>',
-    '      <span class="cl-right clf-bun clf-bun--bottom">Club</span>',
+    '      <span class="cl-right clf-half clf-half--bottom">' + img("layer-tomato", 860, 157) + img("layer-lettuce", 880, 182) + img("layer-bun-bottom", 900, 188) + '<b>Club</b></span>',
     '    </h2>',
     '    <p class="cl-sub clf-sub">This week on the rail</p>',
     '  </div>',
     '  <div class="cl-trigger" data-cl-trigger aria-hidden="true"></div>',
     '  <div class="clf-rail" aria-hidden="true"></div>',
     '  <div class="cl-cards clf-cards">',
-    ticket("0141", "Mon drop", "The Double", [["2× smashed patty", "8.50"], ["American ×2", "1.50"], ["Club sauce", "0.50"]], "$10.50"),
-    ticket("0142", "Wed drop", "Chili Crisp", [["1× smashed patty", "5.00"], ["Chili crisp mayo", "1.00"], ["Pickled shallots", "1.00"]], "$7.00"),
-    ticket("0143", "Fri drop", "Fry Night", [["Crinkle fries", "3.50"], ["Mustard dip", "0.50"], ["Malt shake", "4.50"]], "$8.50"),
-    ticket("0144", "Your order", "Join the club", [["3 drops a week", "incl."], ["Free delivery", "incl."], ["First week", "−50%"]], "$9 / week", '<a class="clf-cta" href="#join">Put me on the rail</a>'),
+    ticket("0141", "Mon drop", "The Double", img("burger-double", 599, 491, "Double smash burger"), [["2× smashed patty", "8.50"], ["American ×2", "1.50"], ["Club sauce", "0.50"]], "$10.50"),
+    ticket("0142", "Wed drop", "Chili Crisp", img("burger-honey", 600, 498, "Smash burger with chilli and jalapeños"), [["1× smashed patty", "5.00"], ["Chili crisp mayo", "1.00"], ["Pickled shallots", "1.00"]], "$7.00"),
+    ticket("0143", "Fri drop", "Fry Night", img("side-chilli-fries", 591, 336, "Loaded chilli cheese fries"), [["Crinkle fries", "3.50"], ["Mustard dip", "0.50"], ["Malt shake", "4.50"]], "$8.50"),
+    ticket("0144", "Your order", "Join the club", img("prop-bag", 383, 411, "Kraft paper delivery bag"), [["3 drops a week", "incl."], ["Free delivery", "incl."], ["First week", "−50%"]], "$9 / week", '<a class="clf-cta" href="#join">Put me on the rail</a>'),
     '    <div class="cl-buffer" aria-hidden="true"></div>',
     '  </div>',
     '</section>',
-    '<div class="clf-end"><p>Kitchen opens 17:00 · Delivery in 25 min</p></div>'
+    '<div class="clf-end"><p>Kitchen opens 17:00.<br>Delivery in 25 min.</p></div>'
   ].join("\n");
 
   /* ---------------- FASHION — sew on the button ---------------- */
-  // the four-hole button; on attach the thread (two strokes) is drawn through the holes
-  var BUTTON = '<svg viewBox="0 0 120 120" aria-label="Second Seam"><circle cx="60" cy="60" r="54" fill="#b5532f" stroke="#1f1d1b" stroke-width="4"/>' +
-    '<circle cx="60" cy="60" r="40" fill="none" stroke="#8f3f22" stroke-width="3"/>' +
-    '<g fill="#e4dccd" stroke="#1f1d1b" stroke-width="2.5"><circle cx="46" cy="46" r="7"/><circle cx="74" cy="46" r="7"/><circle cx="46" cy="74" r="7"/><circle cx="74" cy="74" r="7"/></g>' +
-    '<g class="cls-thread" fill="none" stroke="#1f1d1b" stroke-width="6" stroke-linecap="round"><path d="M46 46L74 74" pathLength="1"/><path d="M74 46L46 74" pathLength="1"/></g></svg>';
-  function piece(cls, no, verb, h, p, label) {
+  // a real four-hole button; on attach the thread (two stitches, drawn) runs through its holes
+  function stitch(d) { return '<g><path class="cls-under" d="' + d + '" pathLength="1"/><path d="' + d + '" pathLength="1"/><path class="cls-shine" d="' + d + '" pathLength="1"/></g>'; }
+  var BUTTON = img("button", 355, 367, "Second Seam") + '<svg class="cls-thread" viewBox="0 0 355 367" aria-hidden="true">' + stitch("M144 149L209 216") + stitch("M209 149L144 216") + '</svg>';
+  function piece(cls, no, verb, h, p, label, tools) {
     return '<article class="cl-card cls-piece ' + cls + '" data-cl-card><div class="cls-piece-in">' +
-      '<p class="cls-no">' + no + '</p><h3><em>' + verb + '</em> ' + h + '</h3><p class="cls-text">' + p + '</p>' +
-      '<div class="cls-label"><b>Second Seam</b>' + label + '</div></div></article>';
+      '<div class="cls-label"><p class="cls-no">' + no + '</p><h3><em>' + verb + '</em> ' + h + '</h3><p class="cls-text">' + p + '</p>' +
+      '<p class="cls-care"><b>Second Seam</b>' + label + '</p></div><div class="cls-tools" aria-hidden="true">' + tools + '</div></div></article>';
   }
   var fashion = [
     '<header class="cls-head"><b>Second Seam</b><nav><span>Shop</span><span>Mend</span><span>Sell to us</span></nav></header>',
     '<div class="cls-slot"><span class="cl-logo cls-logo" data-cl-header-logo>' + BUTTON + '</span></div>',
-    '<div class="cls-intro"><h1>Clothes are<br><em>never finished.</em></h1><p>We buy, mend and resell. Scroll: the button in the header has a seam to go to.</p></div>',
+    '<div class="cls-intro"><div><h1>Clothes are<br><em>never finished.</em></h1><p>We buy, mend and resell. Scroll: the button in the header has a seam to go to.</p></div>' + img("mend", 624, 832, "Hands stitching a linen patch onto a pair of jeans") + '</div>',
     '<section class="cl cls" data-cl>',
     '  <div class="cl-title-outer cls-title-outer">',
     '    <h2 class="cl-title cls-seam" data-cl-title>',
@@ -106,9 +105,9 @@
     '  </div>',
     '  <div class="cl-trigger" data-cl-trigger aria-hidden="true"></div>',
     '  <div class="cl-cards">',
-    piece("cls-denim", "01 · Denim, 14 oz", "We", "mend.", "Blown knees, split seams, lost buttons. Sashiko patches or invisible darns, your choice, back in a week.", "<span>100% cotton</span><span>Mended 3× · wash 30°</span>"),
-    piece("cls-tweed", "02 · Herringbone wool", "We", "alter.", "Sleeves taken up, waists let out, hems dropped. A good coat should fit its next owner as well as its first.", "<span>Wool 80 / nylon 20</span><span>Altered · dry clean</span>"),
-    piece("cls-linen", "03 · Washed linen", "We", "resell.", "Everything we fix goes back on the rail with its history on the tag. Bring us one piece, take store credit home.", "<span>100% linen</span><span>Owner no. 3 · line dry</span>"),
+    piece("cls-denim", "01 · Denim, 14 oz", "We", "mend.", "Blown knees, split seams, lost buttons. Sashiko patches or invisible darns, your choice, back in a week.", "<span>100% cotton</span><span>Mended 3× · wash 30°</span>", img("spool", 359, 519, "", "cls-spool") + img("needle", 143, 667, "", "cls-needle")),
+    piece("cls-tweed", "02 · Houndstooth wool", "We", "alter.", "Sleeves taken up, waists let out, hems dropped. A good coat should fit its next owner as well as its first.", "<span>Wool 80 / nylon 20</span><span>Altered · dry clean</span>", img("shears", 416, 754, "", "cls-shears")),
+    piece("cls-linen", "03 · Washed linen", "We", "resell.", "Everything we fix goes back on the rail with its history on the tag. Bring us one piece, take store credit home.", "<span>100% linen</span><span>Owner no. 3 · line dry</span>", img("tape", 315, 557, "", "cls-tape")),
     '    <div class="cl-buffer" aria-hidden="true"></div>',
     '  </div>',
     '</section>',
@@ -134,7 +133,7 @@
     { id: "food", label: "Food", concept: "Drop the patty: the logo falls into an upright bun that opens, then clamps shut; the week's kitchen tickets slide onto a rail, your order last", business: "Patty Club — smash-burger delivery",
       html: food, start: function (host) {
         // the patty lands at the width of the bun: --cl-expand = bun width / header patty width
-        var root = host.querySelector("[data-cl]"), bun = host.querySelector(".clf-bun--top"), logo = host.querySelector("[data-cl-header-logo]");
+        var root = host.querySelector("[data-cl]"), bun = host.querySelector(".clf-half--top"), logo = host.querySelector("[data-cl-header-logo]");
         function fit() { root.style.setProperty("--cl-expand", (bun.offsetWidth * 1.02 / Math.max(1, logo.offsetWidth)).toFixed(3)); }
         fit(); global.addEventListener("resize", fit);
         var stop = mountOn(host);

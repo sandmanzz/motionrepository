@@ -860,9 +860,13 @@
   //     fill: [front, left, right, top, back, bottom],   each [r, g, b, a] or null
   //     marks: [{ face: 0-5, id, size + fit | w + h, x, y, lift, color, alpha, door }],
   //     swing: 0                                         front face turned on its left edge, radians
+  //     tint: 1                                          brightness of the whole block
   //   }
   // A mark is a word (`size` = em in world units) or a picture (`w`, `h`) from the atlas, lying on a face at
-  // x, y from its centre; `fit` shrinks a word that would be wider than that. `lift` moves it off the face (negative = inside the block); `door` marks swing with the front.
+  // `inner` (a colour) also shows it on the inside of its face, for blocks that stand `open`;
+  // `outer: false` then hides it from outside (where a neighbour stands against it).
+  // x, y from its centre; `fit` shrinks a word that would be wider than that. `lift` moves it off the face (negative = inside the block); `door` marks swing with the front;
+  // `flush` ones lie exactly on the face, so walls meet in the corners.
   var FRAMES = [   // normal, right and up of each face, as read from outside
     [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]],
     [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
@@ -875,9 +879,11 @@
       atlas: {},               // id → { text, … } or { draw(ctx, w, h), w, h }
       font: "sans-serif",
       size: [1, 1, 1], solid: false, near: 0.5, far: 200,
+      open: false,             // with `solid`: you can look into the blocks; faces turned away show their `inner` marks
       edge: LINE_ALPHA, edgeWidth: 0.5, edgeColor: [0, 0, 0],
       comets: false, cometColor: [1, 1, 1], cometHot: [1, 1, 1],
       hover: true,             // looping comet on the face under the mouse
+      step: 0.002,             // how far each mark lies above the one before it, in world units
       tilt: [TILT_YAW, TILT_PITCH],
       onFrame: null,           // (dt s, now) → true while something still moves
       onResize: null,          // (w, h) before the first frame and after every resize
@@ -919,6 +925,7 @@
       for (var i = 0; i < blocks.length; i++) {
         var b = blocks[i], a = b.alpha == null ? 1 : b.alpha;
         b.line = o.edge * a; b.show = a > 0.004;
+        var tint = b.tint == null ? 1 : b.tint;
         if (!b.show) continue;
         var frames = [], f, F;
         for (f = 0; f < 6; f++) {
@@ -941,22 +948,25 @@
           F = frames[f];
           var fill = b.fill && b.fill[f];
           if (!F.show) continue;
-          if (fill) core.push(F.c, F.hu, F.hv, 0, fill, fill[3] * a, 0, 0, 0, 0, F.key);
+          if (fill) core.push(F.c, F.hu, F.hv, 0, tint === 1 ? fill : scl(fill, tint), fill[3] * a, 0, 0, 0, 0, F.key);
           if (o.solid) core.push(F.c, F.hu, F.hv, 1, o.edgeColor, b.line, 0, 0, 0, 0, F.key);
         }
         for (var m = 0; b.marks && m < b.marks.length; m++) {
           var mk = b.marks[m], g = info[mk.id], alpha = (mk.alpha == null ? 1 : mk.alpha) * a, face = mk.face || 0;
           if (alpha < 0.004) continue;
           F = frames[face];
-          if (!F.show) continue;
-          var fu = F.u, fn = F.n, base = F.c;
-          if (face === 0 && b.swing && !mk.door) { fu = FRAMES[0][1]; fn = FRAMES[0][0]; base = add(b.c, [0, 0, half[2]]); }
+          var col = mk.color || WHITE;
+          if (!F.show && !(o.open && face === 0 && !mk.door)) { if (!o.open || !mk.inner) continue; col = mk.inner; }
+          else if (mk.outer === false && F.show) continue;
+          if (tint !== 1) col = scl(col, tint);
+          var fu = F.u, fn = F.n, base = F.c, key = F.key;
+          if (face === 0 && b.swing && !mk.door) { fu = FRAMES[0][1]; fn = FRAMES[0][0]; base = add(b.c, [0, 0, half[2]]); key = core.depth(base); }
           var lift = mk.lift || 0;
-          var c = add(base, add(scl(fn, lift + 0.002 * (m + 1)), add(scl(fu, mk.x || 0), scl(F.v, mk.y || 0))));
+          var c = add(base, add(scl(fn, lift + (mk.flush ? 0 : o.step * (m + 1))), add(scl(fu, mk.x || 0), scl(F.v, mk.y || 0))));
           var size = mk.fit ? Math.min(mk.size, mk.fit / g.w) : mk.size;
           var hw = (g.picture ? mk.w : g.w * size) / 2, hh = (g.picture ? mk.h : g.h * size) / 2;
-          core.push(c, scl(fu, hw), scl(F.v, hh), g.picture ? 4 : 2, mk.color || WHITE, alpha,
-            g.uv[0], g.uv[1], g.uv[2], g.uv[3], lift < 0 ? core.depth(c) : F.key);
+          core.push(c, scl(fu, hw), scl(F.v, hh), g.picture ? 4 : 2, col, alpha,
+            g.uv[0], g.uv[1], g.uv[2], g.uv[3], lift < 0 ? core.depth(c) : key);
         }
       }
       core.sort();

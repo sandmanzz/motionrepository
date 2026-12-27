@@ -87,7 +87,11 @@
         var my = ++token;
         var font = v.options.logo && v.options.logo.text && v.options.logo.font;
         var ready = font && document.fonts ? document.fonts.load(font).catch(function () {}) : Promise.resolve();
-        ready.then(function () {
+        // the object is a photo: never show the ink without it, but do not wait longer than 2.5 s
+        var pictures = Promise.all((v.pictures || []).map(function (name) {
+          var img = new Image(); img.src = "assets/" + name + ".webp"; return img.decode().catch(function () {});
+        }));
+        Promise.all([ready, Promise.race([pictures, new Promise(function (go) { setTimeout(go, 2500); })])]).then(function () {
           if (my !== token) return;                       // a newer switch won
           if (ink) ink.destroy();
           var node = build(v);

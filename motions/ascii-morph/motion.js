@@ -5,7 +5,8 @@
  * the picture: the characters fall, bounce on the floor and the next picture is assembled from the pile.
  *
  *   var m = AsciiMorph.mount(preElement, {
- *     scenes: [img | canvas | function (g, w, h) {} | { text: "HELLO", font: "…" }],
+ *     scenes: [img | canvas | function (g, w, h) {} | { text: "HELLO", font: "…" } |
+ *              { photo: img, invert: false, gamma: 1, floor: .1 }],   // cut-out photo: transparent = empty cells
  *     duration: 1700,      // ms per morph
  *     interval: 3800,      // auto-advance (0 = off)
  *     fit: "contain",      // or "cover", for images
@@ -17,6 +18,9 @@
  *   var d = AsciiMorph.decode(cardElement, { trigger: "hover" | "view" | "manual" }) → { play(), reverse(), destroy() }
  *     cardElement holds an <img> and a <pre>: the photo is shown as characters, and decodes into the real
  *     photo (characters scramble, settle, then a row sweep swaps glyphs for pixels).
+ *
+ * Photo scenes: images must be loaded first. `invert` is for light glyphs on a dark screen (bright = dense),
+ * `floor` keeps the weakest parts of the object visible as thin glyphs.
  *
  * Scene functions draw on a white canvas in "square pixel" space (w × h already corrected for the tall
  * character cell): dark = dense character, white = empty cell.
@@ -52,7 +56,9 @@
     var S = 4, w = cols * S, h = Math.round(rows * aspect * S);
     var big = document.createElement("canvas"), isImage = false; big.width = w; big.height = h;
     var g = big.getContext("2d");
-    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    var photo = source && source.photo ? source : null;
+    if (photo) source = photo.photo;
+    else { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); }
     if (typeof source === "function") source(g, w, h);
     else if (source && source.text != null) {
       g.fillStyle = source.color || "#000";
@@ -75,6 +81,7 @@
     s.imageSmoothingEnabled = true; s.imageSmoothingQuality = "high";
     s.drawImage(big, 0, 0, cols, rows);
     var d = s.getImageData(0, 0, cols, rows).data, out = [], n = cols * rows, L = new Float32Array(n), i;
+    if (photo) return photoCells(photo, d, cols, rows);
     for (i = 0; i < n; i++) L[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
     // photos sit in the mid-tones: stretch the 4th..96th percentile to full range, so the ramp reads
     if (isImage) {
@@ -85,6 +92,18 @@
     for (i = 0; i < n; i++) {
       var v = Math.ceil(SPACE * L[i] / 255);
       if (v < SPACE) out.push({ x: (i % cols) / cols, y: Math.floor(i / cols) / rows, v: v });
+    }
+    return out;
+  }
+
+  /* A cut-out photo: only opaque cells count, their light is stretched to the whole ramp. */
+  function photoCells(photo, d, cols, rows) {
+    var n = cols * rows, L = [], at = [], out = [], floor = photo.floor == null ? .1 : photo.floor;
+    for (var i = 0; i < n; i++) if (d[i * 4 + 3] > 110) { at.push(i); L.push(.299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2]); }
+    var sorted = L.slice().sort(function (a, b) { return a - b; }), lo = sorted[Math.floor(L.length * .03)] || 0, hi = sorted[Math.floor(L.length * .97)] || 255;
+    for (i = 0; i < at.length; i++) {
+      var t = Math.pow(clamp((L[i] - lo) / Math.max(1, hi - lo), 0, 1), photo.gamma || 1), dense = floor + (1 - floor) * (photo.invert ? t : 1 - t);
+      out.push({ x: (at[i] % cols) / cols, y: Math.floor(at[i] / cols) / rows, v: Math.round((1 - dense) * (SPACE - 1)) });
     }
     return out;
   }

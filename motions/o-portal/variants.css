@@ -35,10 +35,11 @@
 .pc-top { display: flex; justify-content: space-between; padding: 18px clamp(16px, 4vw, 40px); font-size: 13px; text-transform: uppercase; }
 .pc-logo { font: 400 20px/1 "Archivo Black", sans-serif; }
 .pc-open { background: #d7261e; color: #fff3df; padding: 6px 10px; border-radius: 99px; }
-.pc-intro { min-height: 88vh; display: grid; align-content: center; padding: 0 clamp(16px, 6vw, 80px); }
+.pc-intro { min-height: calc(100vh - 66px); display: grid; grid-template-columns: 1fr minmax(0, 46vw); align-items: center; gap: 2vw; padding: 0 clamp(16px, 4vw, 64px) 6vh; }
+.pc-intro img { display: block; width: 100%; height: auto; }
 .pc-intro p { margin: 0 0 14px; text-transform: uppercase; font-size: 13px; }
-.pc-intro h1 { margin: 0; font: 400 clamp(44px, 9vw, 120px)/.92 "Archivo Black", sans-serif; text-transform: uppercase; }
-.op--combo { --op-bg: #fff3df; --op-ink: #d7261e; --pc-dock: 96px; height: 560vh; }
+.pc-intro h1 { margin: 0; font: 400 clamp(44px, 5.9vw, 118px)/.92 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.03em; white-space: nowrap; }
+.op--combo { --op-bg: #fff3df; --op-ink: #d7261e; --pc-dock: 96px; --op-media: min(62vh, 80vw); height: 560vh; }
 .pc-type { position: absolute; left: 50%; top: 46%; translate: -50% -50%; text-align: center; }
 .pc-line { margin: 0; font: 400 clamp(76px, 19vw, 260px)/.86 "Archivo Black", sans-serif; letter-spacing: -.01em; white-space: nowrap; }
 .pc-line span { display: inline-block; }
@@ -70,60 +71,53 @@
 .pc-layer--1 { --op-portal: #d7261e; color: #fff3df; }
 .pc-layer--2 { --op-portal: #ffd3dc; color: #2b1a12; }
 .pc-layer { z-index: 4; pointer-events: none; }
-.pc-layer .op__media { background: #e9d9c1; }
 .pc-cap { font-family: "Space Mono", monospace; }
 .pc-cap b { font: 400 clamp(20px, 2.6vw, 30px)/1.1 "Archivo Black", sans-serif; text-transform: uppercase; margin-bottom: 6px; }
 .pc-after { padding: 80px clamp(16px, 6vw, 80px) 140px; font-size: 15px; text-transform: uppercase; }
 
 /* ============================== FASHION — Second Seam ============================== */
 .ss { background: #e4dccd; color: #1f1d1b; font-family: "IBM Plex Mono", monospace; }
-.op--coat { --op-bg: #e4dccd; height: 100vh; height: 100svh; }
+.op--coat { --op-bg: #e4dccd; --op-media: min(57svh, 78vw); height: 100vh; height: 100svh; }
 .op--coat .op__stage { position: relative; }
-.ss-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 20px clamp(16px, 4vw, 40px); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.ss-top { position: absolute; inset: 0 0 auto; display: flex; align-items: baseline; gap: 24px; padding: 24px clamp(16px, 6vw, 80px); font-size: 12px; }
 .ss-logo { font: 400 24px/1 "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
-.ss-copy { position: absolute; left: clamp(16px, 6vw, 80px); top: 50%; translate: 0 -50%; max-width: min(42ch, 44vw); }
-.ss-copy h1 { margin: 0 0 18px; font: 400 clamp(40px, 6vw, 84px)/.95 "Instrument Serif", serif; }
+.ss-copy { position: absolute; left: clamp(16px, 6vw, 80px); top: 50%; translate: 0 -50%; max-width: 40vw; }
+.ss-copy h1 { margin: 0 0 18px; font: 400 clamp(40px, 6.6vw, 124px)/.92 "Instrument Serif", serif; }
 .ss-copy h1 em { color: #b5532f; }
-.ss-copy p { font-size: 13px; line-height: 1.6; margin: 0; }
+.ss-copy p { max-width: 42ch; font-size: clamp(13px, 1.05vw, 17px); line-height: 1.6; margin: 0; }
 .ss-copy .ss-cta { margin-top: 22px; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity .5s, translate .5s; }
 .ss-copy .ss-cta.is-on { visibility: visible; opacity: 1; translate: 0 0; }
 .ss-cta span { display: block; margin-bottom: 10px; }
 .ss-cta button { padding: 12px 18px; border: 0; background: #1f1d1b; color: #e4dccd; font: inherit; border-radius: 99px; cursor: pointer; }
-.ss-coat {
-  position: absolute; right: clamp(16px, 10vw, 160px); top: 8vh; bottom: 0; width: clamp(150px, 22vw, 300px);
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 5px),
-    linear-gradient(90deg, #3a3532, #2a2623 60%, #1f1c1a);
-  border-radius: 40% 40% 0 0 / 8% 8% 0 0;
-}
-.ss-placket { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(#b8ab95 0 6px, transparent 6px 11px); opacity: .7; }
-.ss-buttons {
-  position: absolute; right: calc(clamp(16px, 10vw, 160px) + clamp(150px, 22vw, 300px) / 2); top: 18vh; bottom: 10vh;
-  translate: 50% 0; margin: 0; padding: 0; list-style: none;
-  display: flex; flex-direction: column; justify-content: space-between;
-}
+/* the coat front is one photo that covers the panel; the buttons are placed in % of that photo, on its four buttonholes */
+.op--coat { --cw: min(50vw, 100svh); --ch: max(100svh, calc(var(--cw) * 1.25)); }
+.ss-coat { position: absolute; right: 0; top: 0; bottom: 0; width: var(--cw); overflow: hidden; box-shadow: -1px 0 0 rgba(31, 29, 27, .2), -30px 0 60px rgba(60, 42, 26, .22); }
+.ss-cloth { position: absolute; left: 50%; top: calc((100svh - var(--ch)) * .4); height: var(--ch); aspect-ratio: 4 / 5; translate: -50% 0; }
+.ss-cloth > img { display: block; width: 100%; height: 100%; }
+.ss-buttons { margin: 0; padding: 0; list-style: none; }
+.ss-buttons li { position: absolute; left: 53%; width: 11.6%; aspect-ratio: 1; translate: -50% -50%; }
+.ss-buttons li:nth-child(1) { top: 39.7%; }
+.ss-buttons li:nth-child(2) { top: 53.6%; }
+.ss-buttons li:nth-child(3) { top: 68.7%; }
+.ss-buttons li:nth-child(4) { top: 84.1%; }
 .ss-btn {
-  position: relative; width: 58px; height: 58px; border-radius: 50%; padding: 0; cursor: pointer;
-  border: 0; background: radial-gradient(circle at 35% 30%, #c98a62, #8d4a2b 70%);
-  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .18), 0 4px 8px rgba(0, 0, 0, .35);
-  transition: scale .25s cubic-bezier(.2, .8, .2, 1);
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 0; background: radial-gradient(rgba(10, 7, 5, .74) 22%, rgba(10, 7, 5, 0) 25%);   /* the cloth seen through the four holes is in shade */
+  box-shadow: .3svh .7svh 1.1svh rgba(12, 8, 6, .62), .1svh .2svh .3svh rgba(12, 8, 6, .7);
+  transition: scale .35s cubic-bezier(.2, .8, .2, 1);
 }
-.ss-btn:hover { scale: 1.1; }
-.ss-btn:focus-visible { outline: 2px solid #e4dccd; outline-offset: 4px; }
-.ss-btn i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #3b1d10; }
-.ss-btn i:nth-child(odd) { left: 34%; } .ss-btn i:nth-child(even) { right: 34%; }
-.ss-btn i:nth-child(-n + 2) { top: 34%; } .ss-btn i:nth-child(n + 3) { bottom: 34%; }
-.ss-btn.is-sewn::before, .ss-btn.is-sewn::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 2.5px; background: #e4dccd; border-radius: 2px;
-  translate: -50% -50%; rotate: 45deg;
-}
-.ss-btn.is-sewn::after { rotate: -45deg; }
+.ss-btn img { display: block; width: 100%; height: 100%; }
+.ss-btn:hover { scale: 1.07; }
+.ss-btn:focus-visible { outline: 2px solid #f4ece0; outline-offset: 4px; }
+.ss-btn i { position: absolute; left: 35.5%; top: 47.4%; width: 29%; height: 5.2%; rotate: 45deg; background: 50% 50% / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); filter: drop-shadow(0 1px 1px rgba(20, 10, 6, .6)); transition: clip-path .45s; }
+.ss-btn i + i { rotate: -45deg; transition-delay: .3s; }
+.ss-btn.is-sewn i { clip-path: inset(0); }
 .ss-layer { z-index: 4; }
 .ss-layer--0 { --op-portal: #b5532f; color: #f4ece0; }
-.ss-layer--1 { --op-portal: #1f1d1b; color: #e4dccd; }
-.ss-layer--2 { --op-portal: #cdbfa6; color: #1f1d1b; }
-.ss-layer--3 { --op-portal: #6f6a3e; color: #f4ece0; }
-.ss-cap { font-family: "IBM Plex Mono", monospace; font-size: 13px; max-width: min(46ch, 86vw); }
+.ss-layer--1 { --op-portal: #1c2233; color: #e4dccd; }
+.ss-layer--2 { --op-portal: #d8cfbf; color: #1f1d1b; }
+.ss-layer--3 { --op-portal: #c98f1c; color: #1f1d1b; }
+.ss-cap { font-family: "IBM Plex Mono", monospace; font-size: 13px; max-width: min(46ch, 86vw); text-wrap: balance; }
 .ss-cap b { font: 400 clamp(24px, 3vw, 34px)/1.1 "Instrument Serif", serif; margin-bottom: 6px; }
 .ss-close {
   position: absolute; right: clamp(16px, 4vw, 40px); top: 18px;
@@ -135,15 +129,19 @@
 
 @media (max-width: 720px) {
   .rv-nav { display: none; }
-  .ss-copy { top: auto; bottom: 6vh; translate: none; max-width: 52vw; }
-  .ss-copy h1 { font-size: 40px; }
-  .ss-coat { right: 4vw; width: 34vw; }
-  .ss-buttons { right: calc(4vw + 17vw); }
-  .ss-btn { width: 48px; height: 48px; }
-  .pc-track { max-width: none; bottom: calc(clamp(18px, 5vh, 40px) + var(--pc-dock) + 14px); }   /* clear of the grown button */
+  .pc-intro { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; padding-bottom: 12vh; }
+  .pc-intro h1 { font-size: 10.6vw; }
+  .ss-top { flex-direction: column; gap: 6px; }
+  .ss-copy { left: 20px; top: 46%; max-width: 46vw; }
+  .ss-copy h1 { font-size: 11.5vw; }
+  .op--coat { --cw: 44vw; }
+  .ss-cloth { translate: -53% 0; }
+  .ss-cta button { text-align: left; border-radius: 18px; line-height: 1.4; }
+  .pc-order, .pc-dock { bottom: 104px; }   /* clear of the switcher */
+  .pc-track { max-width: none; bottom: calc(104px + var(--pc-dock) + 14px); }   /* clear of the grown button */
   .op--combo { --pc-dock: 80px; }
   .pc-order { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rv-w, .ss-cta, .pc-order, .pc-track li, .ss-btn { transition: none; }
+  .rv-w, .ss-cta, .pc-order, .pc-track li, .ss-btn, .ss-btn i { transition: none; }
 }

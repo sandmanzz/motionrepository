@@ -7,6 +7,7 @@
  *   fashion   The swap rails: two round clothes rails geared by value, not by notch. The pair at the nip trades places
  *             and the swap slip is printed (Second Seam)
  *
+ * Food, pots and garments are photos in assets/; sides.js puts the sauce on them, garments.js hangs them on the rails.
  * window.PressWheelsVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
 (function (global) {
@@ -79,23 +80,25 @@
   };
 
   /* ============================== FOOD ============================== */
+  /* w, h: size of the photo in assets/bite-<id>.webp; low: how far the skewer goes in, 0..1 of its height */
   var SIDES = [
-    { id: "fries",   name: "Fries",         price: 1.8 },
-    { id: "ring",    name: "Onion ring",    price: 1.6 },
-    { id: "bun",     name: "Bun slice",     price: .9 },
-    { id: "burger",  name: "Burger corner", price: 3.4 },
-    { id: "pickle",  name: "Pickle spear",  price: 1.1 },
-    { id: "chicken", name: "Chicken strip", price: 2.6 },
-    { id: "tots",    name: "Tater tots",    price: 1.9 },
-    { id: "cheese",  name: "Cheese stick",  price: 2.2 }
+    { id: "fries",   name: "Fries",         price: 1.8, w: 188, h: 394, low: .4 },
+    { id: "ring",    name: "Onion ring",    price: 1.6, w: 353, h: 355, low: .1 },
+    { id: "bun",     name: "Toasted bun",   price: .9,  w: 399, h: 310, low: .1 },
+    { id: "slider",  name: "Club slider",   price: 3.4, w: 386, h: 347, low: .1 },
+    { id: "pickle",  name: "Pickle spear",  price: 1.1, w: 125, h: 413, low: .1 },
+    { id: "chicken", name: "Chicken strip", price: 2.6, w: 217, h: 442, low: .1 },
+    { id: "tots",    name: "Tater tots",    price: 1.9, w: 242, h: 377, low: .6 },
+    { id: "cheese",  name: "Cheese stick",  price: 2.2, w: 155, h: 436, low: .1 }
   ];
+  /* rgb: the sauce, thick: how much of the food it hides, gloss: strength of the highlights, bits: [rgb, count] of what floats in it */
   var SAUCES = [
-    { id: "ketchup", name: "Ketchup",     label: "KETCHUP",  color: "#d7261e" },
-    { id: "honey",   name: "Hot honey",   label: "HOT HONEY", color: "#d9820f" },
-    { id: "garlic",  name: "Garlic mayo", label: "GARLIC",   color: "#fbeec0" },
-    { id: "bbq",     name: "Smoky BBQ",   label: "SMOKY BBQ", color: "#6b2a17" },
-    { id: "club",    name: "Club sauce",  label: "CLUB",     color: "#f08a5d" },
-    { id: "mustard", name: "Mustard",     label: "MUSTARD",  color: "#f2b705" }
+    { id: "ketchup", name: "Ketchup",     rgb: [186, 24, 16],   thick: .97, gloss: .9 },
+    { id: "honey",   name: "Hot honey",   rgb: [206, 104, 8],   thick: .62, gloss: 1.15, bits: [[122, 18, 8], 16] },
+    { id: "garlic",  name: "Garlic mayo", rgb: [240, 229, 196], thick: .97, gloss: .35, bits: [[74, 104, 38], 14] },
+    { id: "bbq",     name: "Smoky BBQ",   rgb: [74, 22, 12],    thick: .96, gloss: 1.05 },
+    { id: "club",    name: "Club sauce",  rgb: [232, 144, 100], thick: .97, gloss: .5, bits: [[142, 128, 48], 10] },
+    { id: "mustard", name: "Mustard",     rgb: [226, 172, 8],   thick: .97, gloss: .65 }
   ];
   var POT = .6;                                                       // £ per pot of sauce
 
@@ -116,7 +119,7 @@
       club: ["Mop|Up", "Exactly what|the last slice is for."], garlic: ["Garlic|Bread-ish", "Nobody will check.|We did not."],
       bbq: ["Sunday|Driver", "Slow, soft, smoky.|Pull over for it."], honey: ["Breakfast|At Nine", "Toast and honey,|with a temper."]
     },
-    burger: {
+    slider: {
       ketchup: ["The|Obvious", "Obvious because|it is right."], mustard: ["Old|School", "How the first one|was meant to taste."],
       club: ["Full|Member", "Club on club.|You can stop looking."], garlic: ["Slow|Kiss", "Rich on rich.|Lie down afterwards."],
       bbq: ["Low And|Slow", "Beef and smoke.|A quiet nod from us."], honey: ["Short|Fuse", "Sweet for two seconds.|Count them."]
@@ -155,7 +158,7 @@
     html:
       '<div class="ds" data-ds>' +
         '<div class="ds-wheels" data-wheels></div>' +
-        '<div class="ds-front" data-front><div class="ds-disc ds-disc--a" data-disc-a></div><div class="ds-pots" data-pots></div><div class="ds-disc ds-disc--b" data-disc-b></div></div>' +
+        '<div class="ds-front" data-front><div class="ds-base ds-base--a" data-base-a></div><div class="ds-disc ds-disc--a" data-disc-a></div><div class="ds-pots" data-pots></div><div class="ds-base ds-base--b" data-base-b></div><div class="ds-disc ds-disc--b" data-disc-b></div><div class="ds-light ds-light--b" data-light-b></div></div>' +
         '<span class="ds-logo">Patty Club</span>' +
         '<div class="ds-ui" data-ui>' +
           '<button type="button" class="ds-lock ds-lock--a" data-lock="0" aria-pressed="false">' + PADLOCK + 'Hold the sides</button>' +
@@ -177,21 +180,21 @@
     start: function (host) {
       function q(s) { return host.querySelector(s); }
       var art = global.PressWheelsSides, root = q("[data-ds]"), wheels = q("[data-wheels]"), pots = q("[data-pots]"), ui = q("[data-ui]");
-      var discA = q("[data-disc-a]"), discB = q("[data-disc-b]"), go = q("[data-go]"), wipe = q("[data-wipe]"), box = q("[data-box]"), status = q("[data-status]");
+      var discA = q("[data-disc-a]"), discB = q("[data-disc-b]"), stillA = [q("[data-base-a]")], stillB = [q("[data-base-b]"), q("[data-light-b]")], go = q("[data-go]"), wipe = q("[data-wipe]"), box = q("[data-box]"), status = q("[data-status]");
       var locks = Array.prototype.slice.call(host.querySelectorAll("[data-lock]")), spots = Array.prototype.slice.call(q("[data-tray]").children);
       var set = { t1: PressWheels.drum(q("[data-t1]"), "x"), t2: PressWheels.drum(q("[data-t2]"), "x"), v1: PressWheels.drum(q("[data-v1]"), "x"), v2: PressWheels.drum(q("[data-v2]"), "x") };
-      var reduced = isReduced(), sc = scope(), api = null, sidesEl = [], fronts = [];
+      var reduced = isReduced(), sc = scope(), api = null, alive = true, sidesEl = [], fronts = [];
       var POTS = SAUCES.concat(SAUCES);                               // twelve pots for eight sides: geared turning keeps making new pairs
       var A = 0, B = 0, phase = "idle", t = 0, dipX = 0, dipY = 0, squash = 0, kept = [], part = 0, locked = -1;
 
       /* ---------- layout: the two centres sit far above and below, so the rims curve away and leave room for text ---------- */
       var G = {};
       function measure(w, h) {
-        var small = w < 1000, itemH = small ? Math.min(h * .165, w * .42) : h * .24, potH = small ? h * .112 : h * .145;
-        var rimA = small ? h * .15 : h * .185, potTop = rimA + itemH + h * (small ? .035 : .075), rimB = potTop + potH - h * .012;
+        var small = w < 1000, itemH = small ? Math.min(h * .2, w * .46) : h * .265, potW = small ? Math.min(h * .19, w * .42) : h * .262, potH = potW * .93;
+        var rimA = small ? h * .13 : h * .165, potTop = rimA + itemH + h * (small ? .022 : .018), rimB = potTop + potH * .93;
         var R = small ? Math.max(w * 1.3, h * .72) : h * 1.1;
-        G = { w: w, h: h, cx: w / 2, R: R, a: rimA - R, b: rimB + R, itemW: itemH * 160 / 180, itemH: itemH, potW: potH * 200 / 130, potH: potH, surface: potTop + potH * .24 };
-        G.depth = G.surface - rimA - itemH * .49;                     // down to the line where the sauce stops
+        G = { w: w, h: h, cx: w / 2, R: R, a: rimA - R, b: rimB + R, itemW: itemH * .8, itemH: itemH, potW: potW, potH: potH, surface: potTop + potH * .4 };
+        G.depth = G.surface - rimA - itemH * .5;                      // down to the line where the sauce stops
         var st = root.style;
         st.setProperty("--item", G.itemW + "px"); st.setProperty("--pot", G.potW + "px"); st.setProperty("--r", R + "px");
         st.setProperty("--rim-a", rimA + "px"); st.setProperty("--rim-b", rimB + "px");
@@ -203,12 +206,13 @@
 
       /* ---------- items ---------- */
       function element(cls, html) { var e = document.createElement("div"); e.className = cls; e.innerHTML = html; return e; }
-      function renderSide(it, i) { return sidesEl[i] = element("ds-side", art.side(it.id)); }
+      function wrap(cls, child) { var e = element(cls, ""); e.appendChild(child); return e; }
+      function renderSide(it, i) { return sidesEl[i] = wrap("ds-side", art.side(it)); }
       function renderPot(it, i) {
-        var f = element("ds-pot", art.potFront(it));                  // the near wall lives above the sides, the open mouth below them
+        var f = wrap("ds-pot", art.pot(it, true));                    // the near wall lives above the sides, the open mouth below them
         f.dataset.pwSide = 1; f.dataset.i = i;
         pots.appendChild(f); fronts[i] = f;
-        return element("ds-pot", art.potBack(it));
+        return wrap("ds-pot", art.pot(it));
       }
       function place(k) {
         var x = G.cx + Math.sin(k.th) * G.R, on = Math.abs(k.n) < .5, tr, a;
@@ -229,9 +233,14 @@
       function frame(dt) {
         var to = phase === "box" ? 1 : 0;
         part = reduced ? to : part + (to - part) * (1 - Math.exp(-5 * dt));
-        discA.style.transform = "translate3d(" + (G.cx - G.R).toFixed(1) + "px," + (G.a - G.R - part * G.h).toFixed(1) + "px,0) rotate(" + (-api.angle(0) * DEG).toFixed(3) + "deg)";
-        discB.style.transform = "translate3d(" + (G.cx - G.R).toFixed(1) + "px," + (G.b - G.R + part * G.h).toFixed(1) + "px,0) rotate(" + (api.angle(1) * DEG).toFixed(3) + "deg)";
+        turn(discA, stillA, G.a - G.R - part * G.h, -api.angle(0));
+        turn(discB, stillB, G.b - G.R + part * G.h, api.angle(1));
         if (phase === "dipping" && (t > 0 || api.still())) dive(dt);
+      }
+
+      function turn(disc, still, y, angle) {                          // the marks on the enamel turn, the light on it stays
+        var at = "translate3d(" + (G.cx - G.R).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+        disc.style.transform = at + " rotate(" + (angle * DEG).toFixed(3) + "deg)"; still.forEach(function (el) { el.style.transform = at; });
       }
 
       /* ---------- one dip: up a little, plunge, stir, lift out coated ---------- */
@@ -242,6 +251,7 @@
         dipY = -G.h * .02 * Math.sin(Math.PI * clamp(t / .16, 0, 1)) + G.depth * (down - up) + stir * Math.cos(t * 24) * G.potH * .05;
         dipX = stir * Math.sin(t * 17) * G.potW * .1;
         squash = Math.sin(Math.PI * clamp((t - .3) / .34, 0, 1));
+        if (!was) art.coat(sidesEl[A], SIDES[A], POTS[B]);             // worked out before the plunge, shown under the surface
         if (was < .34 && t >= .34) { splash(); if (navigator.vibrate) navigator.vibrate(12); }
         if (was < .6 && t >= .6) coat(true);
         if (was < 1.15 && t >= 1.15) { reveal(); drip(); }
@@ -249,12 +259,12 @@
       }
       function surfaced() { t = dipX = dipY = squash = 0; phase = "dipped"; api.freeze(false); }
       function coat(v) {
-        sidesEl[A].style.setProperty("--sauce", POTS[B].color);
         sidesEl.forEach(function (el, i) { el.classList.toggle("is-coated", v && i === A); });
       }
+      var drops = 0;                                                 // three shapes per sauce, cut from the photo of its pot
       function drop(x, y, size, frames, ms, delay) {
         var d = document.createElement("i");
-        d.className = "ds-drop"; d.style.cssText = "width:" + size + "px;height:" + size + "px;--sauce:" + POTS[B].color;
+        d.className = "ds-drop"; d.style.cssText = "width:" + size + "px;height:" + size + "px;background-image:url(assets/drop-" + POTS[B].id + ".webp);background-position:" + (drops++ % 3) * 50 + "% 0";
         root.insertBefore(d, ui);
         d.animate(frames.map(function (f) { return { transform: "translate(" + (x + f[0]) + "px," + (y + f[1]) + "px) scale(" + f[2] + ")", easing: f[3] || "linear" }; }), { duration: ms, delay: delay, fill: "both" })
           .onfinish = function () { d.remove(); };
@@ -318,14 +328,14 @@
         else untested(1, 1);
       }
       function dipped(k) {
-        var el = element("ds-mini is-coated", art.side(k.side.id));
-        el.style.setProperty("--sauce", k.sauce.color);
+        var el = wrap("ds-mini is-coated", art.side(k.side));
+        art.coat(el, k.side, k.sauce);
         return el;
       }
       function fly(n, b) {
         var to = G.spots[n], y = G.a + G.R, end = to.h / G.itemH;
-        var ghost = element("ds-side ds-ghost is-coated", art.side(SIDES[A].id));
-        ghost.style.setProperty("--sauce", POTS[B].color);
+        var ghost = wrap("ds-side ds-ghost is-coated", art.side(SIDES[A]));
+        art.coat(ghost, SIDES[A], POTS[B]);
         root.appendChild(ghost); b.classList.add("is-landing");
         function at(x, yy, s, r) { return "translate(" + x + "px," + yy + "px) rotate(" + r + "deg) scale(" + s + ")"; }
         ghost.animate([
@@ -355,8 +365,8 @@
         var list = q("[data-box-list]");
         list.textContent = "";
         kept.forEach(function (k) {
-          var li = document.createElement("li"), cell = element("ds-cell", art.potBack(k.sauce));
-          cell.appendChild(dipped(k)); cell.insertAdjacentHTML("beforeend", art.potFront(k.sauce));
+          var li = document.createElement("li"), cell = wrap("ds-cell", art.pot(k.sauce));
+          cell.appendChild(dipped(k)); cell.appendChild(art.pot(k.sauce, true));
           li.appendChild(cell);
           li.insertAdjacentHTML("beforeend", "<h3>" + k.name + "</h3><p>" + k.side.name + ", " + low(k.sauce) + "<b>" + money(k.price) + "</b></p>");
           list.appendChild(li);
@@ -379,22 +389,27 @@
         go.focus({ preventScroll: true });
       }
 
-      api = PressWheels.mount(wheels, {
-        items: SIDES, itemsB: POTS, slots: SLOTS, start: 1, intro: 3, brake: true, wheelX: true, input: root,
-        renderA: renderSide, renderB: renderPot, place: place, onMeasure: measure, onFrame: frame, onActive: turned, onBrake: braked,
-        dragPx: function (dx) { return dx; },
-        sideAt: function (x, y) { return y < root.getBoundingClientRect().top + G.surface ? 0 : 1; },
-        onPick: dip
-      });
-      grip();
-      wheels.setAttribute("role", "slider");
-      wheels.setAttribute("aria-label", "Turn the wheels. Enter dips");
-      wheels.setAttribute("aria-valuemin", 1); wheels.setAttribute("aria-valuemax", SIDES.length);
-      go.textContent = "Dip it";
+      function mount() {
+        api = PressWheels.mount(wheels, {
+          items: SIDES, itemsB: POTS, slots: SLOTS, start: 1, intro: 3, brake: true, wheelX: true, input: root,
+          renderA: renderSide, renderB: renderPot, place: place, onMeasure: measure, onFrame: frame, onActive: turned, onBrake: braked,
+          dragPx: function (dx) { return dx; },
+          sideAt: function (x, y) { return y < root.getBoundingClientRect().top + G.surface ? 0 : 1; },
+          onPick: dip
+        });
+        grip();
+        wheels.setAttribute("role", "slider");
+        wheels.setAttribute("aria-label", "Turn the wheels. Enter dips");
+        wheels.setAttribute("aria-valuemin", 1); wheels.setAttribute("aria-valuemax", SIDES.length);
+        go.textContent = "Dip it";
+        root.classList.add("is-ready");
+      }
+      // the wheels roll in once every photo is there, or after 3 s on a slow line
+      Promise.race([art.load(SIDES, SAUCES), new Promise(function (r) { sc.later(r, 3000); })]).then(function () { if (alive) mount(); });
 
       sc.on(root, "click", function (e) {
         var b = e.target.closest("button");
-        if (!b) return;
+        if (!b || !api) return;
         if (phase === "dipping" && !wipe.hidden && (b === go || b === wipe)) surfaced();   // the choice shows just before the side is fully up
         if (b === go) { if (phase === "dipped") keep(); else dip(); }
         else if (b === wipe) clean();
@@ -403,39 +418,42 @@
         else if (b.matches("[data-order]")) order();
         else if (b.matches("[data-again]")) again();
       });
-      return function () { sc.end(); api.destroy(); };
+      return function () { alive = false; sc.end(); if (api) api.destroy(); };
     }
   };
 
   /* ============================== FASHION ============================== */
   /* both rails are hung by value; one credit is worth £1 */
   var YOURS = [
-    { name: "Cotton tee",        note: "Washed soft, no holes",      credits: 12, cut: "tee",    cloth: "white" },
-    { name: "Breton top",        note: "Hem let down once",          credits: 16, cut: "tee",    cloth: "breton", trim: "#27304a" },
-    { name: "Tartan shirt",      note: "One button replaced",        credits: 24, cut: "shirt",  cloth: "tartan", trim: "#24304a" },
-    { name: "Denim skirt",       note: "Faded evenly",               credits: 28, cut: "skirt",  cloth: "denim",  trim: "#c98a4b" },
-    { name: "Wool jumper",       note: "Left elbow re-knitted",      credits: 34, cut: "knit",   cloth: "wool",   trim: "#b7a98f" },
-    { name: "Straight jeans",    note: "Worn in, not out",           credits: 40, cut: "jeans",  cloth: "denim",  trim: "#e0a25e" },
-    { name: "Striped dress",     note: "Linen, two summers old",     credits: 46, cut: "dress",  cloth: "linen" },
-    { name: "Work jacket",       note: "Pocket corners reinforced",  credits: 55, cut: "jacket", cloth: "terracotta", detail: "work", trim: "#8f3e21" },
-    { name: "Satin shirt",       note: "Dry cleaned, pressed",       credits: 62, cut: "shirt",  cloth: "satin",  trim: "#6d1420" },
-    { name: "Houndstooth coat",  note: "New lining in 2023",         credits: 90, cut: "coat",   cloth: "houndstooth", detail: "tailored", trim: "#1f1d1b" }
+    { id: "tee-white",        name: "Cotton tee",        note: "Washed soft, no holes",     credits: 12 },
+    { id: "breton",           name: "Breton jumper",     note: "Cuffs re-knitted",          credits: 16 },
+    { id: "tartan-shirt",     name: "Tartan shirt",      note: "One button replaced",       credits: 24 },
+    { id: "denim-skirt",      name: "Denim skirt",       note: "Faded evenly",              credits: 28 },
+    { id: "jumper",           name: "Cable jumper",      note: "Left elbow re-knitted",     credits: 34 },
+    { id: "jeans",            name: "Straight jeans",    note: "Worn in, not out",          credits: 40 },
+    { id: "striped-dress",    name: "Striped dress",     note: "Linen, two summers old",    credits: 46 },
+    { id: "coat-1-new",       name: "Work jacket",       note: "Pocket corners reinforced", credits: 55 },
+    { id: "wool-jacket",      name: "Wool jacket",       note: "Dry cleaned, pressed",      credits: 62 },
+    { id: "houndstooth-coat", name: "Houndstooth coat",  note: "New lining in 2023",        credits: 90 }
   ];
   var THEIRS = [
-    { name: "Navy tee",          note: "Neckband resewn",            credits: 12, cut: "tee",    cloth: "navy",   trim: "#1b2238" },
-    { name: "White shirt",       note: "Collar turned",              credits: 18, cut: "shirt",  cloth: "white",  trim: "#fbf8f0" },
-    { name: "Cord skirt",        note: "Zip replaced",               credits: 24, cut: "skirt",  cloth: "rustcord", trim: "#c98a4b" },
-    { name: "Black jeans",       note: "Hem taken up, spare kept",   credits: 30, cut: "jeans",  cloth: "black",  trim: "#8f8b88" },
-    { name: "Darned jeans",      note: "Knee darned in red",         credits: 34, cut: "jeans",  cloth: "denim",  trim: "#e0a25e", darned: true },
-    { name: "Sage cardigan",     note: "Moth holes mended",          credits: 40, cut: "knit",   cloth: "sagewool", detail: "cardigan", trim: "#6f7a5e" },
-    { name: "Tartan skirt",      note: "Pleat re-stitched",          credits: 44, cut: "skirt",  cloth: "tartan", trim: "#c98a4b" },
-    { name: "Satin slip",        note: "Straps shortened",           credits: 50, cut: "slip",   cloth: "satin" },
-    { name: "Denim jacket",      note: "Cuffs rebound",              credits: 56, cut: "jacket", cloth: "denim",  detail: "work", trim: "#33475f" },
-    { name: "Cord blazer",       note: "Elbows patched inside",      credits: 64, cut: "jacket", cloth: "cord",   detail: "tailored", trim: "#6d4526" },
-    { name: "Camel coat",        note: "Two buttons matched",        credits: 85, cut: "coat",   cloth: "camel",  detail: "tailored", trim: "#8f6637" },
-    { name: "Tartan coat",       note: "Relined, hem weighted",      credits: 95, cut: "coat",   cloth: "tartan", detail: "tailored", trim: "#24304a" }
+    { id: "tee-navy",          name: "Navy tee",          note: "Neckband resewn",          credits: 12 },
+    { id: "oxford",            name: "Oxford shirt",      note: "Collar turned",            credits: 18 },
+    { id: "tartan-skirt",      name: "Tartan skirt",      note: "Pleat re-stitched",        credits: 24 },
+    { id: "black-jeans",       name: "Black jeans",       note: "Hem taken up, spare kept", credits: 30 },
+    { id: "rust-cords",        name: "Rust cords",        note: "Zip replaced",             credits: 34 },
+    { id: "cardigan",          name: "Sage cardigan",     note: "Moth holes mended",        credits: 40 },
+    { id: "houndstooth-skirt", name: "Houndstooth skirt", note: "Waistband let out",        credits: 44 },
+    { id: "slip",              name: "Satin slip",        note: "Straps shortened",         credits: 50 },
+    { id: "jacket-mended",     name: "Denim jacket",      note: "Elbow patched, hem rebound", credits: 56 },
+    { id: "cord-blazer",       name: "Cord blazer",       note: "Elbows patched inside",    credits: 64 },
+    { id: "camel-coat",        name: "Camel coat",        note: "Two buttons matched",      credits: 85 },
+    { id: "trench",            name: "Trench coat",       note: "Relined, belt remade",     credits: 95 }
   ];
-  var HUNG = 10, LEAN = 11, PARTED = .7, CROSS = 1.35;                // garments per turn · camera from above (deg) · extra room beside the nip (rad) · s to swap
+  var HUNG = 10, PARTED = .7, CROSS = 1.35;                           // garments per turn · extra room beside the nip (rad) · s to swap
+  /* measured on the photo of the rack: radius of the ring in photo px, sine and cosine of the angle the camera looks down at it,
+     radius over camera distance (how much bigger the near side is), radius of the tube over the radius of the ring */
+  var RACK = { r: 648, sin: .3246, cos: .9458, deep: .159, tube: .034 };
 
   var fashion = {
     id: "fashion", label: "Fashion",
@@ -444,7 +462,7 @@
     html:
       '<div class="rl" data-rl>' +
         '<header class="rl-head"><span class="rl-logo">Second Seam</span><h1>Turn your rail. Ours brings round what it is worth.</h1><span class="rl-place">Swap shop, 14 Thread Lane</span></header>' +
-        new Array(4).join('<div class="rl-racks" data-racks></div>') + '<div class="rl-wheels" data-wheels></div><div class="rl-racks" data-racks></div>' +
+        '<div class="rl-racks" aria-hidden="true"><div class="rl-far" data-far></div><div class="rl-far" data-far></div></div><div class="rl-wheels" data-wheels></div>' +
         '<div class="rl-info" data-info>' +
           '<div class="rl-col rl-col--l"><p class="rl-role">You bring</p><p class="rl-name pw__drum" data-nl aria-hidden="true"></p><p class="rl-note" data-tl></p></div>' +
           '<div class="rl-mid"><p class="rl-sum" aria-hidden="true"><span class="pw__drum" data-vl></span><span class="rl-op pw__drum" data-op></span><span class="pw__drum" data-vr></span></p>' +
@@ -470,36 +488,31 @@
       function render(it, side) {
         var c = cloth.make(it), el = document.createElement("div"), face = document.createElement("div"), thin = document.createElement("div");
         el.className = "rl-item"; face.className = "rl-face"; thin.className = "rl-thin";
-        face.appendChild(c.front); face.appendChild(c.shade); thin.appendChild(c.side);
+        face.appendChild(c.front); face.appendChild(c.tag); face.appendChild(c.shade); thin.appendChild(c.side);
         el.appendChild(face); el.appendChild(thin);
         el.garment = { cloth: c, face: face, thin: thin, a: 0, av: 0, stiff: 62 + rails[side].length * 7 % 40 };   // each hanger swings at its own pace
         rails[side].push(it);
         return el;
       }
-      /* the racks are flat scenes stacked around the garments: base, pole, ring with spokes, then the front half of each ring.
-         In one 3D scene every upright plane would cut the big ring planes, and the browser drops slivers of them */
-      var RING = [-4, -2.6, -1.3, 0, 1.3, 2.6, 4].map(function (d) { return '<i style="transform:rotateX(90deg) translateZ(' + d + 'px)"></i>'; }).join("");   // stacked rings read as a tube
-      var SPOKES = [-7, -9, -11].map(function (d) { return [0, 90].map(function (a) { return '<s style="transform:rotateY(' + a + 'deg) rotateX(90deg) translateZ(' + d + 'px)"></s>'; }).join(""); }).join("");
-      var SCENES = ['<b class="rl-floor"></b><b class="rl-foot"></b>', '<b class="rl-pole"></b>', '<div class="rl-turn">' + SPOKES + '</div>' + RING, RING];
-      var racks = Array.prototype.map.call(host.querySelectorAll("[data-racks]"), function (el, n) {
-        var one = '<div class="rl-hoop' + (n === 3 ? " rl-hoop--near" : "") + '">' + SCENES[n] + '</div>';
-        el.innerHTML = one + one;
+      /* the rack is a photo. Its far half of the ring and its shadow lie behind every garment; the rest (near half, spokes, pole,
+         base) is a plane through the axis, in one 3D scene with the garments: what hangs beyond the axis goes behind it */
+      var far = host.querySelectorAll("[data-far]"), near = [0, 1].map(function () {
+        var el = document.createElement("div");
+        el.className = "rl-near"; el.innerHTML = '<i class="rl-pole"></i><i class="rl-base"></i><i class="rl-ring"></i>';
         return el;
       });
-      var hoops = host.querySelectorAll(".rl-turn");
 
       function measure(w, h, dom) {
-        var small = w < 900, gh = small ? Math.min(h * .31, w * .78) : h * .42, gw = gh * cloth.size.w / cloth.size.h;
-        var R = small ? w * .43 : Math.min(w * .25, h * .43), gap = gw * (small ? .4 : .46), y = small ? h * .145 : h * .165;
+        var small = w < 900, gh = small ? Math.min(h * .31, w * .78) : h * .39, gw = gh * cloth.size.w / cloth.size.h;
+        var R = small ? w * .43 : Math.min(w * .25, h * .42), gap = gw * (small ? .4 : .46), y = h * (small ? .165 : .205), P;
+        P = R * RACK.cos / RACK.deep;
         G = { w: w, h: h, R: R, gap: gap, gh: gh };
         root.style.setProperty("--gw", gw + "px"); root.style.setProperty("--gh", gh + "px"); root.style.setProperty("--thin", gh * cloth.size.side / cloth.size.h + "px");
-        root.style.setProperty("--r", R + "px"); root.style.setProperty("--pole", h * (small ? .5 : .66) + "px");
-        dom.stage.style.perspectiveOrigin = "50% " + y + "px";
-        racks.forEach(function (el) { el.style.perspective = dom.stage.style.perspective; el.style.perspectiveOrigin = dom.stage.style.perspectiveOrigin; });
+        root.style.setProperty("--u", R / RACK.r + "px"); root.style.setProperty("--pole", h * (small ? .285 : .22) + "px");
+        dom.stage.style.perspective = P + "px"; dom.stage.style.perspectiveOrigin = "50% " + y + "px";
         dom.wheels.forEach(function (el, side) {
-          var tr = "translate3d(" + (w / 2 + (side ? 1 : -1) * (gap + R)).toFixed(1) + "px," + y.toFixed(1) + "px,0) rotateX(" + -LEAN + "deg)";
-          el.style.transform = tr;
-          racks.forEach(function (r) { r.children[side].style.transform = tr; });
+          el.style.transform = far[side].style.transform = "translate3d(" + (w / 2 + (side ? 1 : -1) * (gap + R)).toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+          if (!near[side].parentNode) el.appendChild(near[side]);
         });
         if (api) grip();
       }
@@ -510,7 +523,7 @@
         var g = k.el.garment, a = Math.abs(k.n), dir = k.side ? -1 : 1;
         var th = (k.n < 0 ? -1 : 1) * (a * Math.PI * 2 / HUNG + PARTED * Math.sin(Math.PI * Math.pow(Math.min(1, a * 2 / HUNG), .85)));   // neighbours are parted from the one you look at
         var cos = Math.cos(th), sin = Math.sin(th);
-        var x = dir * cos * G.R, y = 0, z = sin * G.R + k.f * 20, carry = 0;
+        var x = dir * cos * G.R, y = 0, z = 0, d = RACK.deep * sin, carry = 0;
         if (!reduced) {                                               // damped pendulum hanging behind the turn
           var goal = clamp(-k.spin * .16, -.6, .6);
           g.av += (g.stiff * (goal - g.a) - 3.4 * g.av) * dt;
@@ -523,7 +536,10 @@
           z += arc * G.R * (k.side ? -.35 : .28);
           carry = dir * arc * 11;
         }
-        k.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + z.toFixed(1) + "px) rotateX(" + LEAN + "deg) rotateY(" + (-dir * th * DEG).toFixed(2) + "deg) rotateX(" + (g.a * 26).toFixed(2) +
+        // where the camera of the photo sees this point of the ring, undone for the camera of this scene, which stands between the two racks
+        var off = (k.side ? 1 : -1) * (G.gap + G.R);
+        y += sin * G.R * RACK.sin - RACK.tube * G.R;
+        k.el.style.transform = "translate3d(" + (x - off * d).toFixed(1) + "px," + y.toFixed(1) + "px," + (d * G.R * RACK.cos / RACK.deep + z + k.f * 14).toFixed(1) + "px) rotateY(" + (-dir * th * DEG).toFixed(2) + "deg) rotateX(" + (g.a * 26).toFixed(2) +
           "deg) rotateZ(" + (dir * g.a * 15 + carry).toFixed(2) + "deg) scale(" + (.86 + .2 * k.f).toFixed(4) + ")";
         g.face.style.transform = cos * G.R + G.gap < 0 ? "scaleX(-1)" : "";   // from behind you see a back, not mirrored figures on the tag
         leaf(g.face, Math.abs(cos) > .1 ? k.vis : 0);
@@ -533,7 +549,6 @@
       function leaf(el, v) { el.style.opacity = v.toFixed(3); el.style.visibility = v < .01 ? "hidden" : "visible"; }
 
       function frame(dt) {
-        for (var i = 0; i < 2; i++) hoops[i].style.transform = "rotateY(" + ((i ? 1 : -1) * api.angle(i) * DEG).toFixed(2) + "deg)";
         if (!sw || !sw.t && !api.still()) return;
         var was = sw.t;
         sw.t = reduced ? 1 : Math.min(1, sw.t + dt / CROSS);
@@ -603,7 +618,8 @@
       wheels.setAttribute("role", "slider");
       wheels.setAttribute("aria-label", "Turn your rail. Enter swaps");
       wheels.setAttribute("aria-valuemin", 1); wheels.setAttribute("aria-valuemax", YOURS.length);
-      cloth.paint(Array.prototype.map.call(wheels.querySelectorAll(".rl-item"), function (el) { return el.garment.cloth; })).then(function () { if (alive) root.classList.add("is-hung"); });
+      var photos = cloth.paint(Array.prototype.map.call(wheels.querySelectorAll(".rl-item"), function (el) { return el.garment.cloth; }));
+      Promise.race([photos, new Promise(function (r) { sc.later(r, 3000); })]).then(function () { if (alive) root.classList.add("is-hung"); });
 
       sc.on(root, "click", function (e) {
         var b = e.target.closest("button");

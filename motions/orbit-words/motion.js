@@ -14,13 +14,16 @@
   var DEFAULTS = {
     words: ["Clarity", "Conviction", "Collaboration", "Care"], // anchor order: top, right, bottom, left
     order: [0, 3, 2, 1],   // turn in which each word appears (same indices as words)
+    steps: 3,              // stops the orbit makes; more than 3 keeps every word travelling on round the circle
+    from: 0,               // where the orbit stands before any scroll; .2 = eyebrow and first word are already there
     orbitEnd: 0.72,        // portion of section progress used for the orbit (the rest: hold, then fade)
-    fadeStart: 0.86,       // start fading at this progress
+    fadeStart: 0.86,       // start fading at this progress; 1 = never
     smooth: 0.045,         // lerp factor per frame (60fps) — smaller = "heavier"
     spin: 24,              // sway of the center object in degrees (rotateY) over the scroll; 0 = still
     html: false,           // true = words are trusted HTML (icons, prices…) instead of plain text
     objectRotate: 0,       // deg of in-plane rotation of the center object per orbit step (a turntable: 90)
-    onUpdate: null         // function({ p, n, s }) each frame: p = section progress, n = 0..3.5 appear, s = stepped 0..3
+    land: 0,               // > 0 = a word is set down from above, this much larger, solid almost at once; 0 = it fades in from a blur
+    onUpdate: null         // function({ p, n, s }) each frame: p = section progress, n = 0..steps + .5 appear, s = stepped 0..steps
   };
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -84,29 +87,30 @@
 
     function apply(v, p) {
       if (!home) measure();
-      var n = 3.5 * clamp01(v / 0.9);
-      var a = Math.min(n, 3), fl = Math.floor(a);
+      var n = o.from + (o.steps + 0.5 - o.from) * clamp01(v / 0.9);
+      var a = Math.min(n, o.steps), fl = Math.floor(a);
       var t = clamp01((a - fl - 0.2) / 0.6);
-      var s = Math.min(fl + t * t * (3 - 2 * t), 3);   // staircase: pause at each anchor, move with smoothstep
+      var s = Math.min(fl + t * t * (3 - 2 * t), o.steps);   // staircase: pause at each anchor, move with smoothstep
 
       items.forEach(function (it, i) {
         var turn = o.order[i];
         var op = clamp01((n - turn) / 0.16);
-        it.style.opacity = op;
-        it.style.filter = op < 1 ? "blur(" + ((1 - op) * 3).toFixed(2) + "px)" : "";
+        it.style.opacity = o.land ? clamp01(op * 7) : op;
+        it.style.filter = op < 1 && !o.land ? "blur(" + ((1 - op) * 3).toFixed(2) + "px)" : "";
         if (op <= 0) return;
         var pt = orbit(Math.max(0, s - turn));
-        it.style.transform = "translate(" + (pt.x - home[i].x).toFixed(1) + "px," + (pt.y - home[i].y).toFixed(1) + "px)";
+        it.style.transform = "translate(" + (pt.x - home[i].x).toFixed(1) + "px," + (pt.y - home[i].y).toFixed(1) + "px)" +
+          (o.land && op < 1 ? " scale(" + (1 + o.land * (1 - op) * (1 - op)).toFixed(4) + ")" : "");
       });
 
       // fade at the end of the section
-      var f = clamp01((p - o.fadeStart) / (1 - o.fadeStart));
+      var f = o.fadeStart < 1 ? clamp01((p - o.fadeStart) / (1 - o.fadeStart)) : 0;
       ring.style.opacity = 1 - f;
       ring.style.filter = f > 0 ? "blur(" + (f * 3).toFixed(2) + "px)" : "";
       if (eyebrow) {
-        var e = clamp01(p / 0.04) * (1 - f);
-        eyebrow.style.opacity = e;
-        eyebrow.style.transform = "translate(-50%," + ((1 - clamp01(p / 0.04)) * -14) + "px)";
+        var e = o.from > 0 ? 1 : clamp01(p / 0.04);
+        eyebrow.style.opacity = e * (1 - f);
+        eyebrow.style.transform = "translate(-50%," + ((1 - e) * -14) + "px)";
       }
       if (object && (o.spin || o.objectRotate)) {
         object.style.transform = "translate(-50%,-50%) rotateY(" + (Math.sin(p * Math.PI * 2) * o.spin).toFixed(2) + "deg)" +

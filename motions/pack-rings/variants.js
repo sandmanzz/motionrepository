@@ -3,7 +3,7 @@
  * turning as they go, input pushing the speed), new forms:
  *   original  quiz block: pouches fly past the headline, the wheel and the button push the tunnel
  *             (Delta Cafés rebuild)
- *   food      the big table: a turntable runs out of the kitchen wall. You drag it round, plates come faster or
+ *   food      the big table: a red tray runs out of the kitchen wall. You drag it round, plates come faster or
  *             wind back, and you grab the ones you want; an order winds the rest back into the kitchen (Patty Club)
  *   fashion   wash cycle: the tunnel is the drum behind a washing machine door. A timer dial runs wash (tumbles both
  *             ways), rinse (inwards) and spin; the dirt fades and the door opens on one mended piece (Second Seam)
@@ -29,41 +29,45 @@
   }
 
   /* ============================== ORIGINAL ============================== */
+  var PACKS = ["lagos", "sidamo", "huila", "dalat", "crema", "flores", "kivu", "tolima", "minas", "oaxaca"].map(function (n) {
+    return { src: "assets/pouch-" + n + ".webp" };
+  });
   var original = {
     id: "original", label: "Original",
     concept: "Quiz block: pouches zoom out past the headline, the wheel and the button push the tunnel",
     business: "Stock Roast — coffee roaster",
     html:
-      '<div class="demo-pad">Scroll — or wheel inside the rings ↓</div>' +
       '<section class="demo-quiz" data-rings>' +
         '<small>Roast Quiz</small>' +
         '<h2>What is your coffee profile?</h2>' +
         '<p>From intensity to balance, find the origin that suits your morning.</p>' +
         '<button class="demo-cta" type="button">Start the quiz <i aria-hidden="true">→</i></button>' +
-      '</section>' +
-      '<div class="demo-pad">End of demo</div>',
+      '</section>',
     start: function (host) {
-      var api = PackRings.mount(host.querySelector("[data-rings]"), { packs: PackRingsPacks(), cta: host.querySelector(".demo-cta") });
+      var api = PackRings.mount(host.querySelector("[data-rings]"), {
+        packs: PACKS, cta: host.querySelector(".demo-cta"),
+        packSize: function (w) { var h = Math.max(100, 40 + .104 * w); return [h * .655, h]; }   // tall pouches: 314 × 471 photos
+      });
       return api.destroy;
     }
   };
 
   /* ============================== FOOD ============================== */
   var MENU = [
-    { id: "club",   name: "Club smash",       price: 8.5 },
-    { id: "cone",   name: "Cone of fries",    price: 3.5 },
-    { id: "shake",  name: "Strawberry shake", price: 4.5 },
-    { id: "patty",  name: "Extra patty",      price: 2.5 },
-    { id: "double", name: "Double smash",     price: 10.5 },
-    { id: "mayo",   name: "Garlic mayo",      price: 1 },
-    { id: "fries",  name: "Sharing fries",    price: 5.5 },
-    { id: "bun",    name: "Sesame bun",       price: 1.5 }
+    { id: "club",    name: "Club smash",      price: 8.5 },
+    { id: "fries",   name: "Skin-on fries",   price: 3.5 },
+    { id: "rings",   name: "Onion rings",     price: 4 },
+    { id: "chicken", name: "Chicken strips",  price: 6.5 },
+    { id: "dips",    name: "Three dips",      price: 2 },
+    { id: "tots",    name: "Tater tots",      price: 4 },
+    { id: "pickle",  name: "Pickle spears",   price: 2.5 },
+    { id: "cheese",  name: "Mozzarella sticks", price: 5 }
   ];
   var RINGS = 3, SEATS = 12, SPOTS = 4;
 
   var food = {
     id: "food", label: "Food",
-    concept: "The big table: drag the turntable, grab plates as they pass; order and the rest winds back into the kitchen",
+    concept: "The big table: drag the tray, grab plates as they pass; order and the rest winds back into the kitchen",
     business: "Patty Club — smash-burger delivery",
     html:
       '<div class="bt" data-bt>' +
@@ -112,13 +116,14 @@
 
       var api = PackRings.mount(q("[data-rings]"), {
         packs: MENU, rings: RINGS, perRing: SEATS, phases: [.2, .53, .86],   // none unborn, also when it stands still
-        scaleFrom: .28, scaleTo: 1, restScale: 1, zoomDuration: 15, tilt: 5, yFrom: 0, yTo: 0, blur: 0, exit: .1, exitScale: .55, touch: false,
-        radius: function () { return G.r; },
-        packSize: function () { return [G.r * .24, G.r * .24]; },
+        scaleFrom: .1, scaleTo: 1, restScale: 1, zoomDuration: 17, tilt: 5, yFrom: 0, yTo: 0, blur: 0, touch: false,
+        birth: 0, introFade: false, exit: .024, exitScale: 0, exitFade: false,       // plates slide out from under the hatch and drop away at the rim, never see-through
+        radius: function () { return G.r * .775; },
+        packSize: function () { return [G.r * .3, G.r * .3]; },
         render: function (item, r, i) {
           var el = document.createElement("div");
           el.className = "bt-dish";
-          el.innerHTML = '<img src="assets/dish-' + item.id + '.webp" alt="" draggable="false"><span>' + money(item.price) + '</span>';
+          el.innerHTML = '<img src="assets/plate-' + item.id + '.webp" alt="" draggable="false"><span>' + money(item.price) + '</span>';
           el.dataset.n = dishes.push({ el: el, item: item, r: r, i: i, gone: false }) - 1;
           return el;
         },
@@ -151,8 +156,8 @@
         dishes.forEach(function (d) {
           if (d.gone) return;
           var w = api.where(d.r, d.i);
-          if (w.p < .2 || w.p > .9) return;
-          var s = Math.hypot(w.x, w.y - G.r * .74) - (d === front ? G.r * .07 : 0);   // the current one holds on a little
+          if (w.p < .25 || w.p > .96) return;
+          var s = Math.hypot(w.x, w.y - G.r * .64) - (d === front ? G.r * .07 : 0);   // the current one holds on a little
           if (s < score) { score = s; best = d; }
         });
         if (best === front) return;
@@ -173,7 +178,7 @@
           if (li.firstChild) return;
           var b = document.createElement("button");
           b.type = "button"; b.dataset.back = n; b.setAttribute("aria-label", "Put back " + t.item.name);
-          b.innerHTML = '<img src="assets/dish-' + t.item.id + '.webp" alt="">';
+          b.innerHTML = '<img src="assets/plate-' + t.item.id + '.webp" alt="">';
           li.appendChild(b);
         });
         var sum = total();
@@ -183,7 +188,7 @@
       function grab(d) {
         if (busy || !d || d.gone) return;
         var w = api.where(d.r, d.i), item = d.item, n = 0;
-        if (w.p < .06) return;                                        // still fading in at the hatch
+        if (w.p < .1) return;                                         // still under the hatch
         while (tray[n]) n++;
         if (n >= SPOTS) {
           status.textContent = "Your tray is full. Put a plate back or order.";
@@ -198,10 +203,10 @@
         if (!reduced) fly(item, w, n);
       }
       function fly(item, w, n) {
-        var li = spots[n], to = G.spots[n], size = G.r * .24, el = document.createElement("div");
+        var li = spots[n], to = G.spots[n], size = G.r * .3, el = document.createElement("div");
         var x = G.cx + w.x, y = G.cy + w.y, end = to.w / size;
         el.className = "bt-dish bt-fly";
-        el.innerHTML = '<img src="assets/dish-' + item.id + '.webp" alt="">';
+        el.innerHTML = '<img src="assets/plate-' + item.id + '.webp" alt="">';
         root.appendChild(el);
         li.firstChild.classList.add("is-landing");
         var at = function (px, py, s) { return "translate(" + px + "px," + py + "px) translate(-50%,-50%) scale(" + s + ")"; };
@@ -311,8 +316,6 @@
   var OFF = { id: "off", name: "Ready", note: "Load 112. Six pieces, bought back this week." };
   var SWEEP = 300;                                                    // degrees of the dial from off to open
 
-  var WAVE = '<svg viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20Q50 0 100 20T200 20T300 20T400 20T500 20T600 20T700 20T800 20V40H0Z"/></svg>';
-
   function dialMark(p, text) {
     var a = (p * SWEEP - 150) * Math.PI / 180, x = 120 + Math.sin(a) * 114, y = 120 - Math.cos(a) * 104;
     return '<text x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '">' + text + '</text>';
@@ -335,18 +338,18 @@
         '<div class="wc-machine">' +
           '<div class="wc-drum" data-drum>' +
             '<div class="wc-holes" data-holes></div><div class="wc-load" data-load></div>' +
-            '<div class="wc-water wc-water--dirty">' + WAVE + '</div><div class="wc-water wc-water--clear">' + WAVE + '</div>' +
-            '<div class="wc-suds" aria-hidden="true">' + new Array(13).join("<i></i>") + '</div>' +
+            '<div class="wc-water wc-water--dirty"><i></i></div><div class="wc-water wc-water--clear"><i></i></div>' +
+            '<div class="wc-suds" aria-hidden="true">' + new Array(5).join("<i></i>") + '</div>' +
           '</div>' +
-          '<img class="wc-piece" data-piece alt="Blue jeans on a hanger, the left knee darned in red thread" hidden>' +
-          '<div class="wc-door" aria-hidden="true"><i></i></div>' +
+          '<img class="wc-piece" data-piece alt="Blue jeans, the left knee darned by hand" hidden>' +
+          '<div class="wc-door" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="wc-panel" data-panel>' +
           '<h1>One good wash <em>before the mending.</em></h1>' +
           '<div class="wc-controls">' +
             '<div class="wc-dial" data-dial role="slider" tabindex="0" aria-label="Wash programme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
               '<svg viewBox="0 0 240 240" aria-hidden="true">' + dialTicks() + dialMark(0, "Off") + dialMark(.21, "Wash") + dialMark(.56, "Rinse") + dialMark(.85, "Spin") + dialMark(1, "Open") + '</svg>' +
-              '<i class="wc-knob" data-knob></i></div>' +
+              '<i class="wc-bezel"></i><i class="wc-knob" data-knob></i></div>' +
             '<div class="wc-read"><p class="wc-stage" role="status" data-name></p><p data-note></p>' +
               '<span class="wc-bar" aria-hidden="true"><i data-bar></i></span>' +
               '<button type="button" data-start></button></div>' +
@@ -380,9 +383,9 @@
         piece.src = g.mended;
         api = PackRings.mount(q("[data-load]"), {
           packs: g.load, rings: 3, perRing: 6, phases: [.12, .45, .78],
-          scaleFrom: .3, scaleTo: 2.3, restScale: 1, zoomDuration: 14, spinDuration: 120, tilt: 34, yFrom: 0, yTo: 0, blur: 3, stack: true, touch: false,
-          radius: function () { return G.r * .5; },
-          packSize: function () { return [G.r * .4, G.r * .425]; },
+          scaleFrom: .3, scaleTo: 2.3, restScale: 1, zoomDuration: 14, spinDuration: 120, tilt: 34, yFrom: 0, yTo: 0, blur: 2, stack: true, touch: false, birth: .09, introFade: false,
+          radius: function () { return G.r * .49; },
+          packSize: function () { return [G.r * .58, G.r * .62]; },
           render: function (item) {
             var el = document.createElement("div");
             el.className = "wc-cloth";

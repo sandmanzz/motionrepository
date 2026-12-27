@@ -1,15 +1,16 @@
 /*
  * Scribble Path — concept variants. Same engine (a line is drawn by the scroll, scrubbed with τ .3 s; every item
- * pops with back.out(3.5) when the line reaches it: the icon grows from width 0 and pushes its word aside, the
- * pill pops .02 later tilted −5°), new forms:
- *   original  services list: an orange scribble loops down the page, seven services switch on
- *   food      squeeze the tray: seen from above, a ketchup bottle rides the tip of the line and squeezes a
- *             ketchup zigzag across a paper tray liner. Each food it reaches drops onto the tray (burger, fries,
- *             pickles, dip, shake) with a price sticker, and the line ends on the receipt total (Patty Club)
- *   fashion   the fitting: a tailor's tape measure winds around a dress form, a loop at the neck, across the
- *             shoulders, round chest, waist and hip, then down to the hem. Each measurement pops out to the side
- *             as a callout with the number on a tape tag and what will be altered; the tape ends on the client's
+ * pops with back.out(3.5) when the line reaches it: the object grows from width 0 and pushes its word aside, the
+ * note pops .02 later), new forms:
+ *   original  services list: an orange marker rides the tip of a scribble that loops down the page and switches on
+ *             seven services, each with a real studio object between its two words
+ *   food      squeeze the tray: a ketchup bottle rides the tip of the line and squeezes it over a kraft tray liner.
+ *             Each food it reaches lands on the paper with its price, and the line ends on the receipt (Patty Club)
+ *   fashion   the fitting: a tailor's tape winds round a linen dress form, neck, shoulders, chest, waist, hip and
+ *             hem. Each number comes out to the side with what will be altered; the tape runs out on the client's
  *             fit card (Second Seam)
+ * Everything that stands for a real thing is a photo (assets/). The ketchup and the tape are pictures too, made from
+ * the same path the engine draws (tools/), and uncovered by it.
  *
  * window.ScribblePathVariants = [{ id, label, concept, business, html, start(host) → cleanup }]
  */
@@ -24,157 +25,230 @@
     }
     return best;
   }
-  // place each layer at a point of the viewBox; returns the line fraction (in order along the line) per item
-  function placeLayers(root, line, items, vb) {
-    var layers = root.querySelectorAll(".sp-layer"), from = 0;
-    return items.map(function (it, i) {
-      layers[i].style.setProperty("--y", (it.at[1] / vb[1] * 100) + "%");
-      layers[i].style.setProperty("--x", ((it.at[0] - vb[0] / 2) / vb[0] * 100) + "%");
-      layers[i].classList.toggle("sp-layer--r", it.at[0] > vb[0] / 2);                  // right half: captions hang to the left
-      from = nearestFraction(line, it.hit[0], it.hit[1], from);
-      return from;
+  // the line fraction (in order along the line) that pops each item
+  function pointsOf(line, items) { var from = 0; return items.map(function (it) { return from = nearestFraction(line, it.hit[0], it.hit[1], from); }); }
+
+  // Start when every picture and font is in (or after 2.5 s), so nothing pops in late; then the line draws itself up to
+  // the scroll position. mount() returns the engine instance.
+  function whenReady(host, mount) {
+    var sp = null, dead = false, raf = 0;
+    host.classList.add("is-loading");
+    void host.offsetWidth;                                   // asks for the fonts this version uses
+    if (document.fonts) document.fonts.ready.then(function () { if (!dead) host.classList.add("is-type"); });
+    var imgs = Array.prototype.map.call(host.querySelectorAll("img"), function (im) { return im.decode ? im.decode().catch(function () {}) : 0; });
+    var loaded = document.readyState === "complete" ? 0 : new Promise(function (r) { global.addEventListener("load", r, { once: true }); });
+    Promise.race([Promise.all(imgs.concat(loaded, document.fonts ? document.fonts.ready : 0)), new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
+      if (dead) return;
+      sp = global.sp = mount();
+      raf = requestAnimationFrame(function () { raf = requestAnimationFrame(function () {
+        if (global.scrollY < 4 && !matchMedia("(prefers-reduced-motion: reduce)").matches) { sp.seek(0); global.dispatchEvent(new Event("scroll")); }
+        host.classList.remove("is-loading", "is-type");
+      }); });
     });
+    return function () { dead = true; cancelAnimationFrame(raf); host.classList.remove("is-loading", "is-type"); if (sp) sp.destroy(); };
+  }
+
+  // the engine's start and end for which the line is drawn up to p while the page is still at the top, and is finished
+  // before the page runs out, whatever the window height
+  function range(root, p, end) {
+    var r = root.getBoundingClientRect(), vh = global.innerHeight, below = document.documentElement.scrollHeight - global.scrollY - r.bottom;
+    end = Math.max(end, 1.04 - below / vh);
+    return { start: (r.top + global.scrollY + p * (r.height - vh * end)) / (vh * (1 - p)), end: end };
+  }
+
+  // A picture that rides the tip of the line. pose(dx, t) → degrees, from the horizontal part of the direction of travel.
+  // The shadow is a second picture, turned a little further, so it meets the object only where it touches the page.
+  function rider(root, el, pose, shadowTurn) {
+    var shadow = el.querySelector(".sp-rider__shadow"), body = el.querySelector(".sp-rider__body"), W = 1, H = 1;
+    function size() { W = root.clientWidth; H = root.clientHeight; }
+    size(); global.addEventListener("resize", size);
+    return {
+      place: function (line, L, t) {
+        var vb = line.ownerSVGElement.viewBox.baseVal, p = line.getPointAtLength(L * t), a = line.getPointAtLength(Math.max(0, L * t - 16)), b = line.getPointAtLength(Math.min(L, L * t + 16));
+        var len = Math.hypot(b.x - a.x, b.y - a.y) || 1, turn = pose((b.x - a.x) / len, t);
+        el.style.transform = "translate3d(" + p.x / vb.width * W + "px," + p.y / vb.height * H + "px,0)";
+        body.style.transform = "rotate(" + turn + "deg)";
+        shadow.style.transform = "rotate(" + (turn + shadowTurn) + "deg)";
+      },
+      destroy: function () { global.removeEventListener("resize", size); }
+    };
+  }
+  function riderHtml(name, cls) {
+    return '<div class="sp-rider ' + cls + '" aria-hidden="true"><img class="sp-rider__shadow" src="assets/' + name + '-shadow.webp" alt=""><img class="sp-rider__body" src="assets/' + name + '.webp" alt=""></div>';
   }
 
   /* ---------------- ORIGINAL ---------------- */
   var LINE_D = "M1601 15C1241.24 56.6913 1025.14 308.977 1139.71 377.393C1191.45 408.29 1240.74 339.444 1181.39 282.059C1075.45 179.627 937.582 215.243 741.458 298.287C701.638 315.147 622.383 350.59 552.298 410.201C487.298 465.486 487.725 549.018 534.765 563.77C581.804 578.523 632.714 579.634 681.058 587.392C729.731 595.202 767.011 617.17 797.836 657.756C833.766 705.065 838.864 772.034 862.127 825.767C890.491 891.283 966.341 911.2 1033.5 915.638C1130.56 922.052 1195.74 891.215 1286.16 899.069C1347.7 904.414 1457.75 932.208 1466.92 1059.42C1477.81 1210.68 1340.4 1252.99 1221.76 1286.05C1118.2 1314.91 997.775 1397.54 862.127 1334.5C757.468 1285.86 666.411 1293.34 650.401 1384.21C634.391 1475.07 710.968 1532.13 837.283 1542.81C963.598 1553.5 1146.44 1534.93 1181.39 1676C1226.53 1858.21 954.075 1839.5 797.836 1839.5C661.891 1839.5 422.283 1807.72 385.5 1700C340.427 1568 635.939 1584.37 465.5 1917C414.516 2016.5 310 2165.31 15 2165.31";
   var LINE_M = "M542.705 10C465.727 48.981 92.8237 79.5116 92.8237 185.592C92.8237 291.673 352.712 336 346.322 440.868C339.933 545.736 104.278 543.251 92.8237 652.131C79.6013 777.82 353.287 765.564 346.322 898.5C339.358 1031.44 63.9084 911.5 68 1046C72.0916 1180.5 335.245 1170.41 328.309 1279.59C320.5 1402.5 -37.4522 1513.46 -135.704 1545.09";
-  function svc(y, x, a, icon, b, pill) {
-    return '<div class="sp-layer" style="--y:' + y + ';--x:' + x + '"><div class="sp-block"><span class="sp-word">' + a + '</span><span class="sp-icon"><svg viewBox="0 0 60 60">' + icon + '</svg></span>' +
-      (b ? '<span class="sp-word">' + b + '</span>' : "") + '<div class="sp-pill"><p>' + pill + '</p></div></div></div>';
+  // [y, x, word, word, object, width and height of the object in em, note]; the pictures carry a 14 % margin for their shadow
+  var SERVICES = [
+    ["5.5%", "25%", "Brand", "Naming", "balloon", 3.7, 3.5, "We find the word people remember and the story behind it."],
+    ["19.7%", "-17%", "Visual", "System", "swatches", 3.3, 3.24, "Logo, type, colour and rules that hold up on every surface."],
+    ["33.8%", "5%", "Web", "Sites", "laptop", 4.5, 3.44, "Fast, accessible websites that feel as good as they look."],
+    ["47.9%", "27%", "Illustration", "", "pencil", 2.45, 3.43, "Characters and drawings with a hand you can recognise."],
+    ["62%", "-10%", "Motion", "Design", "clapper", 3.2, 3.35, "Logos that move, product films and the small bits in between."],
+    ["76.1%", "18%", "Packaging", "Design", "box", 3.8, 3.38, "Boxes, labels and bags that get picked off the shelf first."],
+    ["90.2%", "-19%", "Art", "Direction", "camera", 4.5, 2.86, "Shoots and campaigns with one clear point of view."]
+  ];
+  function lineSvg(cls, vb, d) {
+    return '<svg class="sp-line ' + cls + ' sp-line--ghost" viewBox="0 0 ' + vb + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/></svg>' +
+      '<svg class="sp-line ' + cls + '" viewBox="0 0 ' + vb + '" preserveAspectRatio="none" aria-hidden="true"><path data-sp-line d="' + d + '"/></svg>';
+  }
+  function object(s, cls, unit) {
+    return '<span class="' + cls + '" style="--w:' + s[5] + unit + ';--h:' + s[6] + unit + '"><img src="assets/' + s[4] + '.webp" alt="">' + (s[4] === "laptop" ? '<span class="sp-screen"><img src="assets/site.webp" alt=""></span>' : "") + '</span>';
   }
   var original = [
     '<div class="demo-head"><span>Our services</span><h2>Here is what<br>we do best</h2></div>',
     '<section class="sp" data-sp>',
-    '  <svg class="sp-line sp-line--desktop sp-line--ghost" viewBox="0 0 1616 2187" preserveAspectRatio="none" aria-hidden="true"><path d="' + LINE_D + '"/></svg>',
-    '  <svg class="sp-line sp-line--desktop" viewBox="0 0 1616 2187" preserveAspectRatio="none" aria-hidden="true"><path data-sp-line d="' + LINE_D + '"/></svg>',
-    '  <svg class="sp-line sp-line--mobile sp-line--ghost" viewBox="0 0 407 1556" preserveAspectRatio="none" aria-hidden="true"><path d="' + LINE_M + '"/></svg>',
-    '  <svg class="sp-line sp-line--mobile" viewBox="0 0 407 1556" preserveAspectRatio="none" aria-hidden="true"><path data-sp-line d="' + LINE_M + '"/></svg>',
-    '  <svg class="sp-pin" viewBox="0 0 33 38" aria-hidden="true"><ellipse cx="20.5" cy="34.5" rx="12.5" ry="3.5" fill="#000"/><ellipse cx="12.5" cy="18" rx="12.4" ry="18" fill="#ff5400" stroke="#000" stroke-width="1"/><ellipse cx="9" cy="18" rx="6" ry="13" fill="#ff7a3d"/></svg>',
-    svc("5.5%", "27%", "Brand", '<g class="sp-spin"><path d="M30 6l6 16 17 1-13 11 4 17-14-9-14 9 4-17L7 23l17-1z" fill="#ff5400" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></g>', "Naming", "We find the word people remember and the story behind it."),
-    svc("19.7%", "-17%", "Visual", '<g class="sp-pulse"><circle cx="22" cy="30" r="14" fill="#ff5400" stroke="#000" stroke-width="2.5"/><rect x="28" y="16" width="26" height="26" rx="4" fill="#ffd2bd" stroke="#000" stroke-width="2.5"/></g>', "System", "Logo, type, colour and rules that hold up on every surface."),
-    svc("33.8%", "5%", "Web", '<rect x="6" y="10" width="48" height="40" rx="5" fill="#fff" stroke="#000" stroke-width="2.5"/><path d="M6 20h48" stroke="#000" stroke-width="2.5"/><clipPath id="sp-web"><rect x="8" y="22" width="44" height="26"/></clipPath><g clip-path="url(#sp-web)"><g class="sp-scroll"><rect x="12" y="26" width="24" height="6" rx="2" fill="#ff5400"/><rect x="12" y="36" width="36" height="4" rx="2" fill="#ffb28c"/><rect x="12" y="44" width="30" height="4" rx="2" fill="#ffb28c"/><rect x="12" y="52" width="36" height="4" rx="2" fill="#ffb28c"/></g></g>', "Sites", "Fast, accessible websites that feel as good as they look."),
-    svc("47.9%", "30%", "Illustration", '<g class="sp-wag"><path d="M14 46l4-12 26-26 8 8-26 26z" fill="#ff5400" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 46l12-4-8-8z" fill="#ffd2bd" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></g><path d="M8 54c8-4 14 2 22-2" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>', "", "Characters and drawings with a hand you can recognise."),
-    svc("62%", "-10%", "Motion", '<circle cx="30" cy="30" r="24" fill="#ffd2bd" stroke="#000" stroke-width="2.5"/><g class="sp-pulse"><path d="M25 19l16 11-16 11z" fill="#ff5400" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></g>', "Design", "Logos that move, product films and the small bits in between."),
-    svc("76.1%", "20%", "Packaging", '<path d="M10 26h40v26H10z" fill="#ff5400" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/><g class="sp-bob"><path d="M8 18h44v9H8z" fill="#ffd2bd" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></g><path d="M30 26v26" stroke="#000" stroke-width="2.5"/>', "Design", "Boxes, labels and bags that get picked off the shelf first."),
-    svc("90.2%", "-21%", "Art", '<circle cx="30" cy="30" r="22" fill="#fff" stroke="#000" stroke-width="2.5"/><g class="sp-blink"><circle cx="30" cy="30" r="8" fill="#ff5400" stroke="#000" stroke-width="2.5"/></g><path d="M30 2v10M30 48v10M2 30h10M48 30h10" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>', "Direction", "Shoots and campaigns with one clear point of view."),
+    lineSvg("sp-line--desktop", "1616 2187", LINE_D),
+    lineSvg("sp-line--mobile", "407 1556", LINE_M),
+    SERVICES.map(function (s) {
+      var note = '<span class="sp-pill">' + s[7] + '</span>';
+      return '<div class="sp-layer' + (parseFloat(s[1]) > 15 ? " sp-layer--edge" : "") + '" style="--y:' + s[0] + ';--x:' + s[1] + '"><div class="sp-block"><span class="sp-word">' + s[2] + (s[3] ? "" : note) + '</span>' +
+        object(s, "sp-icon", "em") + (s[3] ? '<span class="sp-word">' + s[3] + note + '</span>' : "") + '</div></div>';
+    }).join("\n"),
+    riderHtml("marker", "sp-marker"),
     '</section>',
-    '<div class="demo-end">End of services</div>'
+    '<div class="demo-end"><div class="demo-end__row" aria-hidden="true">' + SERVICES.map(function (s) { return object(s, "sp-object", "em"); }).join("") + '</div><p>End of services</p></div>'
   ].join("\n");
 
+  function startOriginal(host) {
+    var root = host.querySelector("[data-sp]"), pen = rider(root, root.querySelector(".sp-marker"), function (dx, t) {
+      return -Math.asin(dx * .82) * 180 / Math.PI * Math.min(1, (1 - t) / .05);              // the felt tip points where it is going; it stands up at the end
+    }, 13);
+    var off = whenReady(host, function () {
+      var at = range(root, .215, .7);
+      return ScribblePath.mount(root, { start: at.start, end: at.end, tilt: 3, onRender: function (T, line, L) { pen.place(line, L, Math.max(0, Math.min(1, T))); } });
+    });
+    return function () { off(); pen.destroy(); };
+  }
+
   /* ---------------- FOOD — squeeze the tray ----------------
-   * Tray 1200 × 1700, seen from above. The ketchup line runs through every item; at[] is where the item lands,
-   * hit[] the point on the line that drops it. */
-  var KETCHUP = "M1130 70C930 60 760 120 660 190C560 260 420 220 380 270C330 330 190 330 200 410C210 480 460 420 600 450C720 475 780 470 850 530" +
-    "C930 600 1060 640 1000 700C940 760 760 650 620 720C500 780 380 760 330 830C280 900 150 930 200 990C250 1050 480 960 620 1010C720 1045 790 1040 860 1090" +
-    "C940 1150 1080 1200 1010 1250C940 1300 760 1190 640 1250C540 1300 440 1290 380 1350C320 1410 180 1430 230 1490C280 1550 520 1490 640 1530C720 1556 770 1556 820 1570";
+   * The liner is 1200 × 2420, seen from above. The ketchup line snakes down it: every food lies on a bend, its name
+   * and price in the clear between two runs. hit[] is the point on the line that drops it. */
+  var KETCHUP = "M1130 96C960 40 850 150 700 118C540 84 480 74 350 110C210 150 150 220 172 322C196 432 300 498 452 470C610 440 700 540 850 498" +
+    "C980 462 1062 540 1040 668C1018 790 930 850 790 834C640 816 560 900 420 862C260 820 150 900 166 1040C182 1170 300 1222 450 1192C600 1162 700 1256 860 1218" +
+    "C1000 1186 1060 1270 1036 1394C1010 1520 920 1576 780 1552C630 1526 560 1622 420 1584C260 1540 150 1620 168 1758C186 1884 300 1950 450 1908C590 1870 690 1880 780 1950C812 1976 826 2000 834 2030";
   var FOOD_ITEMS = [
-    { at: [380, 262], hit: [380, 270], word: "Double", price: "$10.50", note: "2 patties · 2 cheese",
-      icon: '<circle cx="50" cy="50" r="44" fill="#5a2f1d" stroke="#1d1410" stroke-width="3"/><path d="M14 40l20-4-6 18 24-10-4 22 22-12 4 20 12-30" fill="#f2b705" stroke="#1d1410" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="38" fill="#e9a94b" stroke="#1d1410" stroke-width="3"/><g class="spf-seeds" fill="#fff3df"><ellipse cx="36" cy="36" rx="3.5" ry="2" transform="rotate(30 36 36)"/><ellipse cx="58" cy="32" rx="3.5" ry="2"/><ellipse cx="66" cy="52" rx="3.5" ry="2" transform="rotate(-40 66 52)"/><ellipse cx="44" cy="58" rx="3.5" ry="2" transform="rotate(20 44 58)"/><ellipse cx="54" cy="70" rx="3.5" ry="2"/><ellipse cx="30" cy="54" rx="3.5" ry="2" transform="rotate(70 30 54)"/></g>' },
-    { at: [850, 530], hit: [850, 530], word: "Fries", price: "$3.50", note: "crinkle cut, salted twice",
-      icon: '<g class="spf-wiggle"><path d="M30 30l4 -22M40 28l2-24M50 28l0-22M60 28l-2-24M70 30l-4-20M36 30l-6-16M64 30l8-16" stroke="#f2b705" stroke-width="9" stroke-linecap="round"/><path d="M30 30l4 -22M40 28l2-24M50 28l0-22M60 28l-2-24M70 30l-4-20" stroke="#1d1410" stroke-width="2" stroke-linecap="round" fill="none" opacity=".35"/></g><path d="M18 30h64l-8 62H26z" fill="#d7261e" stroke="#1d1410" stroke-width="3" stroke-linejoin="round"/><path d="M38 52c4 8 20 8 24 0" fill="none" stroke="#fff3df" stroke-width="4" stroke-linecap="round"/>' },
-    { at: [330, 830], hit: [330, 830], word: "Pickles", price: "$1.00", note: "house dill, extra brine",
-      icon: '<circle cx="50" cy="50" r="40" fill="#fffdf8" stroke="#1d1410" stroke-width="3"/><g stroke="#1d1410" stroke-width="2.5"><circle cx="38" cy="42" r="13" fill="#86a83a"/><circle cx="62" cy="44" r="12" fill="#86a83a"/><circle cx="48" cy="64" r="13" fill="#86a83a"/></g><g fill="#c9dc7a"><circle cx="38" cy="42" r="6"/><circle cx="62" cy="44" r="5.5"/><circle cx="48" cy="64" r="6"/></g>' },
-    { at: [860, 1090], hit: [860, 1090], word: "Dip", price: "$0.50", note: "club sauce, for the fries",
-      icon: '<circle cx="50" cy="50" r="34" fill="#fffdf8" stroke="#1d1410" stroke-width="3"/><circle cx="50" cy="50" r="26" fill="#f08a3c" stroke="#1d1410" stroke-width="2.5"/><g class="spf-spin"><path d="M50 50c8-6 4-16-4-14-10 2-12 16-2 22 12 6 24-4 20-16" fill="none" stroke="#ffd7b5" stroke-width="4" stroke-linecap="round"/></g>' },
-    { at: [380, 1350], hit: [380, 1350], word: "Shake", price: "$4.50", note: "malted vanilla",
-      icon: '<circle cx="50" cy="50" r="38" fill="#fff3df" stroke="#1d1410" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="#f6d9c4" stroke="#1d1410" stroke-width="2.5"/><g class="spf-spin"><circle cx="58" cy="42" r="7" fill="#d7261e" stroke="#1d1410" stroke-width="2.5"/></g><path d="M50 50l34-34" stroke="#d7261e" stroke-width="7" stroke-linecap="round"/><path d="M50 50l34-34" stroke="#fff3df" stroke-width="2" stroke-dasharray="4 5"/>' },
-    { at: [820, 1570], hit: [820, 1570], word: "Total", price: "$20.00", note: "Delivered in 25 min · Pay now", last: true,
-      icon: '<path d="M22 8h56v84l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5z" fill="#fffdf8" stroke="#1d1410" stroke-width="3" stroke-linejoin="round"/><path d="M32 26h36M32 38h28M32 50h36M32 62h20" stroke="#1d1410" stroke-width="3" stroke-linecap="round"/><g class="sp-blink"><circle cx="64" cy="70" r="12" fill="none" stroke="#d7261e" stroke-width="3"/></g>' }
+    { at: [292, 318], hit: [172, 322], img: "double", w: 380, h: 311, word: "Double", price: "$10.50", note: "2 patties · 2 cheese" },
+    { at: [968, 668], hit: [1040, 668], img: "fries", w: 172, h: 362, word: "Fries", price: "$3.50", note: "crinkle cut, salted twice" },
+    { at: [262, 1040], hit: [166, 1040], img: "pickles", w: 262, h: 290, word: "Pickles", price: "$1.00", note: "house dill, extra brine" },
+    { at: [946, 1394], hit: [1036, 1394], img: "dip", w: 256, h: 238, word: "Dip", price: "$0.50", note: "club sauce, for the fries" },
+    { at: [264, 1752], hit: [168, 1758], img: "shake", w: 212, h: 385, word: "Shake", price: "$4.50", note: "malted vanilla" },
+    { at: [850, 2190], hit: [834, 2030], w: 360, h: 500, word: "Total", price: "$20.00", note: "Delivered in 25 min · Pay now", last: true }
   ];
-  var BOTTLE = '<svg viewBox="0 0 60 160"><path d="M24 4h12l2 18H22z" fill="#fff3df" stroke="#1d1410" stroke-width="3" stroke-linejoin="round"/><path d="M14 30c0-6 4-8 16-8s16 2 16 8v110c0 10-6 14-16 14s-16-4-16-14z" fill="#d7261e" stroke="#1d1410" stroke-width="3"/><rect x="18" y="62" width="24" height="44" rx="4" fill="#fff3df" stroke="#1d1410" stroke-width="2.5"/><path d="M24 78h12M24 88h8" stroke="#1d1410" stroke-width="3" stroke-linecap="round"/><path d="M20 36v20" stroke="#fff3df" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>';
+  var RECEIPT = '<span class="spf-receipt"><b>Patty Club</b><small>Order 0412 · tray 7</small>' + FOOD_ITEMS.slice(0, 5).map(function (it) { return '<i>' + it.word + '<u>' + it.price.slice(1) + '</u></i>'; }).join("") + '<i class="spf-sum">Total<u>$20.00</u></i><small>Thank you. Eat it hot.</small></span>';
   var food = [
     '<div class="spf-head"><b>Patty Club</b><h1>Squeeze<br>your tray.</h1><p>Scroll and the ketchup goes down. Everything it touches lands on your order.</p></div>',
     '<section class="sp spf" data-sp>',
-    '  <svg class="spf-tray" viewBox="0 0 1200 1700" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="spf-check" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#fffaf0"/><rect width="40" height="40" fill="#f6d6cf"/><rect x="40" y="40" width="40" height="40" fill="#f6d6cf"/></pattern></defs>' +
-      '<rect x="40" y="30" width="1120" height="1640" rx="60" fill="#d7261e" stroke="#1d1410" stroke-width="6"/><path d="M90 80h1020v1540H90z" fill="url(#spf-check)" stroke="#1d1410" stroke-width="3"/></svg>',
-    '  <svg class="sp-line sp-line--ghost spf-line" viewBox="0 0 1200 1700" preserveAspectRatio="none" aria-hidden="true"><path d="' + KETCHUP + '"/></svg>',
-    '  <svg class="sp-line spf-line" viewBox="0 0 1200 1700" preserveAspectRatio="none" aria-hidden="true"><path data-sp-line d="' + KETCHUP + '"/><path class="spf-gloss" d="' + KETCHUP + '"/></svg>',
-    '  <div class="spf-bottle" data-spf-bottle aria-hidden="true">' + BOTTLE + '</div>',
+    '  <img class="spf-liner" src="assets/liner.webp" alt="">',
+    '  <svg class="sp-line spf-line" viewBox="0 0 1200 2420" aria-hidden="true"><defs><pattern id="spf-ketchup" width="1200" height="2420" patternUnits="userSpaceOnUse"><image href="assets/ketchup.webp" width="1200" height="2420"/></pattern></defs>',
+    '    <path data-sp-line d="' + KETCHUP + '"/><path class="spf-squeeze" d="' + KETCHUP + '"/></svg>',
+    '  <img class="spf-preload" src="assets/ketchup.webp" alt="">',
     FOOD_ITEMS.map(function (it) {
-      return '<div class="sp-layer' + (it.last ? ' spf-last' : '') + '"><div class="sp-block"><span class="sp-icon"><svg viewBox="0 0 100 100">' + it.icon + '</svg></span>' +
-        '<span class="sp-word">' + it.word + '</span><div class="sp-pill"><b>' + it.price + '</b><p>' + it.note + '</p></div></div></div>';
+      return '<div class="sp-layer' + (it.at[0] > 600 ? " spf-right" : "") + (it.last ? " spf-last" : "") + '" style="--px:' + it.at[0] + ';--py:' + it.at[1] + ';--w:' + it.w + ';--h:' + it.h + '"><div class="sp-block">' +
+        '<span class="sp-icon">' + (it.last ? RECEIPT : '<img src="assets/' + it.img + '.webp" alt="">') + '</span>' +
+        '<div class="spf-text"><span class="sp-word">' + it.word + '</span><div class="sp-pill"><b>' + it.price + '</b><p>' + it.note + '</p></div></div></div></div>';
     }).join("\n"),
+    riderHtml("bottle", "spf-bottle"),
     '</section>',
     '<div class="spf-end"><a href="#pay">Pay $20.00</a></div>'
   ].join("\n");
 
   function startFood(host) {
-    var root = host.querySelector("[data-sp]"), line = root.querySelector("[data-sp-line]"), gloss = root.querySelector(".spf-gloss");
-    var bottle = root.querySelector("[data-spf-bottle]"), L = line.getTotalLength();
-    var pts = placeLayers(root, line, FOOD_ITEMS, [1200, 1700]);
-    gloss.style.strokeDasharray = L + " " + L;
-    var sp = ScribblePath.mount(root, {
-      points: pts,
-      onRender: function (T) {
-        var t = Math.max(0, Math.min(1, T));
-        gloss.style.strokeDashoffset = L * (1 - t);
-        // the bottle rides the tip of the line and leans against the direction it is moving
-        var a = line.getPointAtLength(L * t), b = line.getPointAtLength(Math.min(L, L * t + 4));
-        var dx = b.x - a.x, len = Math.hypot(dx, b.y - a.y) || 1, lean = Math.max(-28, Math.min(28, -dx / len * 28));
-        bottle.style.transform = "translate(" + (a.x / 1200 * root.offsetWidth) + "px," + (a.y / 1700 * root.offsetHeight) + "px) rotate(" + (180 + lean) + "deg)";
-        bottle.style.opacity = t > 0 && t < 1 ? 1 : 0;
-      }
+    var root = host.querySelector("[data-sp]"), line = root.querySelector("[data-sp-line]"), squeeze = root.querySelector(".spf-squeeze"), L = line.getTotalLength();
+    var el = root.querySelector(".spf-bottle"), bottle = rider(root, el, function (dx) { return 180 - dx * 30; }, 14);     // it leans against the direction it moves in
+    squeeze.style.strokeDasharray = L + " " + (L + 100);
+    var off = whenReady(host, function () {
+      var at = range(root, .087, .8);
+      return ScribblePath.mount(root, {
+        points: [0].concat(pointsOf(line, FOOD_ITEMS).slice(1)), step: .07,                     // the burger is there from the first squeeze
+        start: at.start, end: at.end, tilt: 0,
+        onRender: function (T) {
+          var t = Math.max(0, Math.min(1, T));
+          squeeze.style.strokeDashoffset = L * (1 - t) + 24;                         // the round end of the uncovered part sits under the nozzle
+          bottle.place(line, L, t);
+          el.style.opacity = Math.max(0, Math.min(1, (1.03 - T) / .03));              // empty: it leaves when the receipt is down
+        }
+      });
     });
-    global.sp = sp;
-    return function () { sp.destroy(); };
+    return function () { off(); bottle.destroy(); };
   }
 
   /* ---------------- FASHION — the fitting ----------------
-   * Dress form 1200 × 2000. The tape loops: neck, shoulder line, chest, waist, hip (each loop: front arc then
-   * back arc), drops to the hem and runs out to the fit card. */
-  var TAPE = "M1150 70C1000 110 760 200 670 300" +
-    "A70 20 0 0 1 530 300A70 20 0 0 1 640 282" +
-    "C760 300 850 380 820 420L380 420C300 440 320 590 370 600" +
-    "A230 40 0 0 0 830 600A230 40 0 0 0 420 588" +
-    "C380 700 420 800 430 830A170 34 0 0 0 770 830A170 34 0 0 0 470 820" +
-    "C380 900 340 1000 350 1040A250 44 0 0 0 850 1040A250 44 0 0 0 400 1028" +
-    "C360 1100 560 1140 600 1170C640 1300 900 1400 880 1500C860 1620 520 1650 380 1760";
+   * 1200 × 2400. TAPE is printed by tools/tape.mjs together with the two tape pictures: its loose end hangs over the left
+   * shoulder, it goes round the form six times (each front from right to left, then hidden behind it) and runs out to the fit card.
+   * "+" pieces lie on the front and each has its own mask line, "-" pieces are hidden, the tip just travels there. */
+  var TAPE = [
+    "+M462 742L465 715L466 689L467 663L468 636L468 610L468 584L469 557L469 531L469 504L470 478L471 451L473 425L475 398L478 372L482 345L487 319L492 294L499 268L502 258",
+    "-M502 258L528 258L555 261L581 264L608 270L634 277L659 285L677 291",
+    "+M677 291L655 297L629 299L603 300L576 300L550 299L524 296L510 292",
+    "-M510 292L534 301L559 311L585 320L611 329L635 338L661 347L686 355L711 364L737 373L762 382L787 391L813 400L839 410L863 419L874 423",
+    "+M874 423L849 429L822 431L796 433L768 434L741 435L714 436L688 436L660 437L632 437L606 437L579 437L553 437L527 437L499 437L473 436L445 435L418 434L392 433L365 432L339 429L313 425L311 423",
+    "-M311 423L335 433L360 442L386 452L412 461L438 470L465 479L490 488L515 497L542 506L568 515L595 524L621 533L647 542L672 550L698 559L724 568L750 578L775 587L800 596L820 605",
+    "+M820 605L797 614L771 617L745 620L718 622L691 623L664 624L638 625L611 625L584 625L557 625L531 625L503 624L477 623L450 621L423 619L397 616L371 611L359 605",
+    "-M359 605L382 618L405 631L429 643L452 655L476 667L501 680L525 692L549 704L574 716L598 729L622 741L647 753L671 766L694 778L718 790L741 803L752 810",
+    "+M752 810L729 820L703 824L676 826L649 828L623 829L596 829L570 829L543 828L516 827L490 825L464 822L438 816L431 810",
+    "-M431 810L452 826L473 842L495 858L517 873L539 889L561 904L583 919L607 935L628 950L650 964L672 979L695 995L718 1010L740 1025L762 1041L784 1056L805 1072L827 1088L848 1104L848 1104",
+    "+M848 1104L824 1115L798 1119L772 1122L744 1125L717 1126L690 1128L664 1129L636 1129L608 1130L582 1130L554 1129L527 1129L500 1128L473 1127L445 1125L419 1123L393 1120L366 1116L341 1109L337 1104",
+    "-M337 1104L360 1117L383 1128L408 1140L433 1152L458 1164L483 1176L507 1187L531 1198L557 1209L582 1221L607 1232L632 1244L657 1255L681 1266L705 1277L730 1289L755 1301L779 1313L802 1324L822 1335",
+    "+M822 1335L798 1342L771 1345L745 1347L719 1349L692 1350L666 1350L640 1351L613 1351L586 1351L558 1351L532 1351L504 1350L477 1349L451 1348L424 1346L396 1344L370 1344L344 1346L319 1352L294 1360L271 1372L249 1387L230 1406L213 1427L200 1449L190 1474L182 1500L177 1525L174 1551L174 1578L176 1605L180 1631L186 1657L194 1682L205 1706L218 1729L233 1751L251 1771L272 1788L296 1802L321 1811L347 1816L373 1817L400 1817L426 1815L453 1811L480 1807L506 1803L534 1799L560 1796L586 1793L613 1792L640 1791L667 1792L694 1796L720 1800L746 1807L760 1812"];
   var FIT = [
-    { at: [930, 290], hit: [600, 320], word: "Neck", num: "39", unit: "cm", note: "Collar stays. It fits." },
-    { at: [210, 400], hit: [600, 420], word: "Shoulder", num: "46", unit: "cm", note: "Ease the back seam by 1 cm." },
-    { at: [955, 610], hit: [600, 640], word: "Chest", num: "98", unit: "cm", note: "Let out 2 cm at the side seams." },
-    { at: [190, 830], hit: [600, 864], word: "Waist", num: "84", unit: "cm", note: "Take in 3 cm, keep the darts." },
-    { at: [965, 1040], hit: [600, 1084], word: "Hip", num: "102", unit: "cm", note: "Leave as it is: room to move." },
-    { at: [220, 1180], hit: [600, 1170], word: "Hem", num: "−4", unit: "cm", note: "Drop the hem, the old line pressed out." },
-    { at: [560, 1780], hit: [380, 1760], word: "Fit card", num: "✓", unit: "saved", note: "Your measurements stay on file for every alteration.", last: true }
+    { y: 291, side: "l", lead: 218, hit: [600, 300], word: "Neck", num: "39", unit: "cm", note: "Collar stays. It fits." },
+    { y: 423, side: "r", lead: 26, hit: [600, 437], word: "Shoulder", num: "46", unit: "cm", note: "Ease the back seam by 1 cm." },
+    { y: 605, side: "l", lead: 50, hit: [600, 627], word: "Chest", num: "98", unit: "cm", note: "Let out 2 cm at the side seams." },
+    { y: 810, side: "r", lead: 146, hit: [600, 830], word: "Waist", num: "84", unit: "cm", note: "Take in 3 cm, keep the darts." },
+    { y: 1104, side: "l", lead: 34, hit: [600, 1130], word: "Hip", num: "102", unit: "cm", note: "Leave as it is: room to move." },
+    { y: 1335, side: "r", lead: 76, hit: [600, 1351], word: "Hem", num: "−4", unit: "cm", note: "Drop the hem, the old line pressed out." }
   ];
-  var FORM = '<svg class="sps-form" viewBox="0 0 1200 2000" preserveAspectRatio="none" aria-hidden="true">' +
-    '<path d="M600 1180v460M600 1640l-150 110M600 1640l150 110M600 1640v130" stroke="#1f1d1b" stroke-width="14" stroke-linecap="round" fill="none"/>' +
-    '<path d="M560 250h80l8 40c80 10 150 40 190 110 20 60 10 130-10 190-20 70-40 140-60 230 20 90 70 160 80 230 6 60-20 100-60 130H408c-40-30-66-70-60-130 10-70 60-140 80-230-20-90-40-160-60-230-20-60-30-130-10-190 40-70 110-100 190-110z" fill="#efe7da" stroke="#1f1d1b" stroke-width="5" stroke-linejoin="round"/>' +
-    '<path d="M600 290v870" stroke="#b5532f" stroke-width="3" stroke-dasharray="10 10" fill="none"/>' +
-    '<path d="M560 250c0-30 80-30 80 0" fill="#1f1d1b"/></svg>';
+  var CARD = { hit: [760, 1812], word: "Fit card", note: "Saved. Your measurements stay on file for every alteration." };
   var fashion = [
-    '<div class="sps-head"><p>Second Seam · alterations</p><h1>The <em>fitting.</em></h1><p>Scroll and the tape goes round. Seven numbers, then we know what to change.</p></div>',
+    '<div class="sps-head"><p>Second Seam · alterations</p><p>Scroll and the tape goes round. Six numbers, then we know what to change.</p><h1>The <em>fitting.</em></h1></div>',
     '<section class="sp sps" data-sp>',
-    FORM,
-    '  <svg class="sp-line sps-tape" viewBox="0 0 1200 2000" preserveAspectRatio="none" aria-hidden="true">',
-    '    <defs><mask id="sps-reveal" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1400" height="2200"><path data-sp-line d="' + TAPE + '"/></mask></defs>',
-    '    <path class="sps-ghost" d="' + TAPE + '"/>',
-    '    <g mask="url(#sps-reveal)"><path class="sps-band" d="' + TAPE + '"/><path class="sps-fill" d="' + TAPE + '"/><path class="sps-ticks" d="' + TAPE + '"/><path class="sps-ticks sps-ticks--10" d="' + TAPE + '"/></g>',
+    '  <img class="sps-form" src="assets/form.webp" alt="Linen dress form on a turned wooden stand">',
+    '  <svg class="sp-line sps-tape" viewBox="0 0 1200 2400" aria-hidden="true">',
+    '    <defs>' + ["end", "tape"].map(function (id, k) {
+      return '<mask id="sps-' + id + '" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1500" height="2600">' + TAPE.map(function (d, i) { return d[0] === "+" && (i === 0) === (k === 0) ? '<path data-i="' + i + '" d="' + d.slice(1) + '"/>' : ""; }).join("") + '</mask>';
+    }).join("") + '</defs>',
+    '    <path data-sp-line d="' + TAPE.map(function (d, i) { return i ? d.slice(1).replace("M", "L") : d.slice(1); }).join("") + '"/>',
+    '    <image href="assets/tape-end.webp" width="1200" height="2400" mask="url(#sps-end)"/><image href="assets/tape.webp" width="1200" height="2400" mask="url(#sps-tape)"/>',
     '  </svg>',
+    '  <img class="spf-preload" src="assets/tape-end.webp" alt=""><img class="spf-preload" src="assets/tape.webp" alt="">',
     FIT.map(function (it) {
-      return '<div class="sp-layer' + (it.last ? ' sps-last' : '') + '"><div class="sp-block"><span class="sp-word">' + it.word + '</span>' +
-        '<span class="sp-icon"><svg viewBox="0 0 90 48"><path d="M3 6h84v36H3z" fill="#e9d27a" stroke="#1f1d1b" stroke-width="2.5"/><path d="M12 6v8M24 6v12M36 6v8M48 6v12M60 6v8M72 6v12" stroke="#1f1d1b" stroke-width="2"/><text x="45" y="38" text-anchor="middle">' + it.num + '</text></svg></span>' +
-        '<span class="sp-word sps-unit">' + it.unit + '</span><div class="sp-pill"><p>' + it.note + '</p></div></div></div>';
+      return '<div class="sp-layer sps-' + it.side + '" style="--py:' + it.y + ';--lead:' + it.lead + '"><div class="sp-block"><span class="sp-word">' + it.word + '</span>' +
+        '<div class="sps-row"><span class="sp-icon">' + it.num + '</span><span class="sps-unit">' + it.unit + '</span></div><div class="sp-pill"><p>' + it.note + '</p></div></div></div>';
     }).join("\n"),
+    '<div class="sp-layer sps-last"><div class="sp-block"><span class="sp-icon"><span class="sps-card"><b>' + CARD.word + '</b><small>Client 0212 · measured today</small>' + FIT.map(function (it) { return '<i>' + it.word + '<u>' + it.num + ' cm</u></i>'; }).join("") + '</span></span>' +
+      '<div class="sp-pill"><p>' + CARD.note + '</p></div></div></div>',
     '</section>',
     '<div class="sps-end"><a href="#book">Book the alteration · from £24</a></div>'
   ].join("\n");
 
   function startFashion(host) {
     var root = host.querySelector("[data-sp]"), line = root.querySelector("[data-sp-line]");
-    var sp = ScribblePath.mount(root, { points: placeLayers(root, line, FIT, [1200, 2000]) });
-    global.sp = sp;
-    return function () { sp.destroy(); };
+    var at = 0, pieces = TAPE.map(function (d, i) {
+      var el = root.querySelector('mask [data-i="' + i + '"]'), len, p = el;
+      if (!p) { p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d.slice(1)); }
+      len = p.getTotalLength();
+      if (el) el.style.strokeDasharray = len + " " + (len + 10);
+      return { el: el, from: (at += len) - len, len: len, last: -1 };
+    }).filter(function (p) { return p.el; });
+    function uncover(T, line, L) {
+      var d = Math.max(0, Math.min(1, T)) * L;
+      pieces.forEach(function (p) { var v = p.len - Math.max(0, Math.min(p.len, d - p.from)); if (v !== p.last) p.el.style.strokeDashoffset = p.last = v; });
+    }
+    return whenReady(host, function () {
+      var r = range(root, .2, .75);
+      return ScribblePath.mount(root, { onRender: uncover, points: pointsOf(line, FIT.concat(CARD)), start: r.start, end: r.end, tilt: 0 });
+    });
   }
 
   global.ScribblePathVariants = [
-    { id: "original", label: "Original", concept: "Services list: an orange scribble loops down the page, each service switches on as it passes", business: "Branding & illustration studio",
-      html: original, start: function (host) { var s = ScribblePath.mount(host.querySelector("[data-sp]")); global.sp = s; return function () { s.destroy(); }; } },
-    { id: "food", label: "Food", concept: "Squeeze the tray: a ketchup bottle rides the line across a tray liner, every food it touches drops on with a price sticker, it ends on the receipt", business: "Patty Club — smash-burger delivery",
+    { id: "original", label: "Original", concept: "Services list: a marker draws an orange scribble down the page, each service switches on as it passes", business: "Branding & illustration studio",
+      html: original, start: startOriginal },
+    { id: "food", label: "Food", concept: "Squeeze the tray: a ketchup bottle rides the line across a kraft tray liner, every food it touches lands with its price, it ends on the receipt", business: "Patty Club — smash-burger delivery",
       html: food, start: startFood },
-    { id: "fashion", label: "Fashion", concept: "The fitting: a tape measure winds round a dress form, each measurement pops out with what gets altered, it ends on the fit card", business: "Second Seam — circular resale & repair",
+    { id: "fashion", label: "Fashion", concept: "The fitting: a tape measure winds round a dress form, each measurement comes out with what gets altered, it ends on the fit card", business: "Second Seam — circular resale & repair",
       html: fashion, start: startFashion }
   ];
 })(window);

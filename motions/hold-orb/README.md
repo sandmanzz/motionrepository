@@ -21,18 +21,24 @@ The three regular polytope families that exist in every dimension. Pick one with
 - **Tilt:** both get a stronger base tilt (`[yz, xz]` = `[1.12, −0.38]` and `[0.72, −0.5]`), so the third axis rises up the screen instead of straight at the camera.
 
 ## Concept variants (Food, Fashion)
-Two brand objects sit in the same switcher (`?v=food`, `?v=fashion`). The ratchet, timings (1.1 s per stage), glow pipeline and sound engine are unchanged; each stage pulls a **brand object** out of the point (segments tagged by stage in `variants.js`).
+Two brand objects sit in the same switcher (`?v=food`, `?v=fashion`). The ratchet, timings (1.1 s per stage), glow pipeline and sound engine are unchanged; each stage pulls a **brand object** out of the point. The light only throws sparks (short segments tagged by stage); the object itself is made of photos that develop out of the glow (`onFrame`, see below).
 
 Same silk, different garment: what holding *produces* on the page changes. The centred stanza is removed and a variant panel reacts to `onLatch` / `onComplete` (`variants.css`):
 
 | | Original | Food — "Ticket printer" | Fashion — "Repair card" |
 | --- | --- | --- | --- |
-| Object built by holding | tesseract (point → line → square → cube → 4D) | a smash burger (seed → grill line → cheese → bun, patty, lettuce → burger) | a mended shirt (needle → thread → patch → button → shirt) |
+| Object built by holding | tesseract (point → line → square → cube → 4D) | a double smash burger, one photo per layer: patty → cheese → bun, lettuce, second patty and pickles → top bun lands and the stack closes | a mended linen shirt: needle → darned patch → pearl button → the shirt appears and the three settle on it |
 | What each latched stage does | adds a line of the stanza in the centre | **prints a line** on a receipt hanging from a printer slot at the top | **ticks a step** on a repair card beside the object |
 | What completion does | finale line | **ORDER UP** stamp + "Add to bag" | **Mended** stamp |
 | Room / sound | near-black, neutral chord | warm grill brown, brighter major chord | indigo, soft sines |
 
 "Fold it back" resets the panel.
+
+How the photos follow the hold (`BURGER`, `SHIRT` and `follow()` in `variants.js`):
+- Each piece has a `stage`; its own progress is `clamp(level − stage + 1, 0, 1)`. Because it reads the shown level, letting go too early pulls the piece back into the dark.
+- Every piece is two copies of one photo: a bright, blurred one that shows first (0 → 0.4, gone by 1) and the sharp one over it (0.22 → 0.86). Only `transform` and `opacity` change per frame.
+- Until the last stage the layers stay apart (`open`); from level 3 to 4 they close up (burger) or travel to their place on the shirt (`to`).
+- The cursor parallax of the camera moves nearer pieces further. `prefers-reduced-motion` switches off the idle sway.
 
 ## How it works
 
@@ -131,6 +137,7 @@ The section needs a real viewport (it is `100svh`). Markup hooks:
 | `labels` | `line, square, cube, tesseract` | Cursor label after release (the next shape) |
 | `cursorHint` | `"hold"` | Cursor label before the first press |
 | `sound` | `false` | Start with sound on (browsers still need a user gesture) |
+| `onFrame(level, time, azimuth, elevation)` | `null` | Called on every frame with the shown level (0 to 4, continuous) and the camera parallax in radians, so page elements can follow the hold |
 | `onLatch(n)` / `onComplete()` | `null` | Callbacks. `root.dataset.dimension` also mirrors the latch |
 | `shapes` | `null` | Custom objects `{ id: { segments, pose: [yz, xz], spin3d: true, scale: 1 } }`, max 64 segments each (see Concept variants) |
 | `tint` | `[.905, .905, .905]` | Particle colour of the polytopes (and of segments without a colour) |

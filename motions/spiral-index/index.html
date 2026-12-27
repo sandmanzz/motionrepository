@@ -34,6 +34,10 @@
         host.innerHTML = v.html;                       // own markup, trusted
         document.body.dataset.variant = v.id;
         cleanup = v.start(host);
+        // show the page when its photos are decoded (1.5 s at most), so nothing pops in
+        host.style.opacity = 0;
+        var all = v.photos.map(function (src) { var im = new Image(); im.src = src; return im.decode().catch(function () {}); });
+        Promise.race([Promise.all(all), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { host.style.opacity = ""; });
         var s = host.querySelector("[data-si]"); if (s) s.focus({ preventScroll: true });
       }
       VariantSwitcher.mount({

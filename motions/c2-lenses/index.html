@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="variants.css">
   <link rel="stylesheet" href="switcher.css">
   <style>
-    html, body { margin: 0; background: #141414; overflow-x: hidden; }
+    html, body { margin: 0; background: #141414; overflow-x: clip; }   /* clip, not hidden: hidden makes a scroller and the sticky word ring stops sticking */
+    .c2 .c2__title { padding: 0 .833vw 76px; }                             /* room for the variant switcher */
     body[data-variant="food"] { background: #2b1610; }
     body[data-variant="fashion"] { background: #1f1d1b; }
   </style>
@@ -71,7 +72,7 @@
   </div>
   <!-- ====== MOTION: end of copy ====== -->
 
-  <!-- ====== Concept variants: same structure, new copy + code-drawn art in place of the photos ====== -->
+  <!-- ====== Concept variants: same structure, new copy and photos ====== -->
   <template data-variant="food">
     <div class="c2 c2--food" data-motion>
       <div class="c2__bg" aria-hidden="true">
@@ -165,7 +166,7 @@
       </div>
 
       <section class="c2__masked">
-        <h2>Thirty-six buttons become one shirt, sewn back to life</h2>
+        <h2>Four hundred buttons become one shirt, sewn back to life</h2>
       </section>
       <section class="c2__after">
         <h3>Last weekend — The menders</h3>
@@ -193,11 +194,11 @@
         document.body.dataset.variant = id;
         var vs = document.querySelector(".vs"); if (vs) vs.style.setProperty("--vs-bg", v.vsBg);
         window.scrollTo(0, 0);
-        // the letters are split and measured on mount, so wait for this concept's fonts first
+        // the letters are split and measured on mount, so wait for this concept's fonts, and for the photos its shapes are cut from
         var fonts = (v.fonts || []).map(function (f) { return document.fonts ? document.fonts.load(f).catch(function () {}) : null; });
-        Promise.all(fonts).then(function () {
+        Promise.all([v.prepare ? v.prepare() : v.options].concat(fonts)).then(function (got) {
           if (my !== token) return;
-          c2 = window.c2 = C2Lenses.mount(next, v.options);
+          c2 = window.c2 = C2Lenses.mount(next, got[0]);
         });
       }
 

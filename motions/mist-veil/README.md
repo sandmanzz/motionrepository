@@ -96,15 +96,15 @@ Rule: same silk, different garment. Every variant keeps the effect (their mouse 
 
 | | Original | Food — Patty Club "The pick-up window" | Fashion — Second Seam "The steam press" |
 | --- | --- | --- | --- |
-| The page is | a full-screen dark gate | a **shop front**: awning, neon, a steamed-up window in a frame, a receipt beside it | a **product page**: the shirt on a hanger on the left, details and a meter on the right |
-| The veil is | grainy dark `#13151f` over a fog field | **steam on the glass** (`veilArt`: droplets, drips, the neon's red glow); behind it the kitchen pass (`world`: tiles, heat lamps, a ticket rail, five order bags) | **the creased shirt** (`veilArt`); behind it the same shirt pressed (`world`) |
-| The logo is | rings, a peak and sound waves | a finger doodle in the steam, "♡ #42?" | tailor's chalk marks: fold lines, an arrow, a cross |
-| The trail | a thin smoky wisp that fades | a **wipe** (`thickness .07`, `strength 8`) that fogs back like the original | the **iron**: `hold .999`, so each pass blooms a little and stays pressed; a drawn iron follows the cursor |
+| The page is | a full-screen dark gate | a **shop window at night**: the steamed-up window fills the left, the receipt hangs in the light of a heat lamp on the wall beside it | a **product page**: the shirt on a rail fills the left half, details and a meter on the right |
+| The veil is | grainy dark `#13151f` over a fog field | **steam on the glass** (`veilArt`: a soft copy of the photo under a warm haze, fine beads, drips that let the clear photo through; only inside the glass, the frame stays sharp); behind it the kitchen pass (`world`: `pass.webp` with a paper ticket painted on each of the four bags) | **the creased shirt** (`veilArt`, `shirt-creased.webp`); behind it the same shirt pressed (`world`, `shirt-pressed.webp`, the same size and position) |
+| The logo is | rings, a peak and sound waves | empty; the finger writing "♡ #42?" is part of the steam and shows the clear glass | tailor's chalk marks: fold lines, an arrow, a cross |
+| The trail | a thin smoky wisp that fades | a **wipe** (`thickness .07`, `strength 8`) that fogs back like the original | the **iron**: `hold .999`, so each pass blooms a little and stays pressed; a photo of an iron follows the cursor |
 | Feedback | none | `coverage()` over bag #42 (only after your own first move, so the idle ghost cannot find it) | `coverage()` over the shirt fills a "Creases out" meter |
-| How it ends | "Enter" dissolves the veil | your bag is uncovered → the window opens (`enter`), the receipt is stamped **Ready**, "Hand it over" | at 45 % the last creases dissolve (`enter`) → "£68 · Reserve it"; "Crumple it again" remounts |
+| How it ends | "Enter" dissolves the veil | your bag is uncovered → the window opens (`enter`), the receipt is stamped **Ready**, "Hand it over", then "Start over" | at 45 % the last creases dissolve (`enter`) → "£68 · Reserve it"; "Crumple it again" remounts |
 | Without wiping | — | "Can't see it? Ask the counter" | "Press it for me" |
 
-Reduced motion: the engine stamps nothing, so the buttons above are the way through; both open with a near-instant `enter`. All pictures are drawn on canvas: no new assets.
+Reduced motion: the engine stamps nothing, so the buttons above are the way through; both open with a near-instant `enter`. The kitchen, the lamp, the shirts and the iron are photos in `assets/`; still drawn on canvas are the steam, the tickets, the rail and the chalk lines. `ready()` waits for the photos and fonts (max 2.5 s) before it mounts, and repaints if one comes late.
 
 ## Assets
-None. Font: Jost from Google Fonts (the original uses PP Frama and a geometric sans for the wordmark).
+The Original uses none. Variants: `pass`, `prop-lamp`, `shirt-creased` + `shirt-pressed` (a registered pair, tinted terracotta), `iron` (all `.webp`). Font: Jost from Google Fonts (the original uses PP Frama and a geometric sans for the wordmark).

@@ -50,13 +50,14 @@ Returns `{ replay(), destroy() }`.
 | Variant | Business | What the effect becomes | Ending |
 | --- | --- | --- | --- |
 | **Original** | OUTFIT®, fashion studio site | A preloader that plays by itself: six looks land on one pile, `000` → `100`. | The wipe reveals the page. |
-| **Food**: deal me dinner | Patty Club, smash-burger delivery | A card game. Five face-down cards are thrown on a pile; **Deal** throws them out face up and each landing adds its price. The big word calls the hand like poker ("Full house" = main + side + drink, £3 off). Tap a card to turn it down, redeal up to twice. | Cards shrink, the counter wipes up, the order ticket slides out. |
-| **Fashion**: weigh-in | Second Seam, circular resale & repair | A drop-off counter. Drag, flick or tap garments onto a hanging scale: each lands at its own angle, the pan dips on a spring, the needle swings and the counter shows grams. The big word names the cloth. | The pile shrinks into a parcel, the wipe reveals what each cloth becomes (strips as wide as their weight) and the credit. |
+| **Food**: deal me dinner | Patty Club, smash-burger delivery | A card game. Five face-down cards are thrown on a pile; **Deal** throws them out face up and each landing adds its price. The big word calls the hand like poker ("Full house" = main + side + drink, £3 off). Tap a card to turn it down, redeal up to twice. | Cards shrink, the counter wipes up, the kept dishes land side by side on the counter and the order ticket slides out. |
+| **Fashion**: weigh-in | Second Seam, circular resale & repair | A drop-off counter. Drag, flick or tap garments onto a hanging scale: each lands at its own angle and stands in a walnut tray, the tray dips on a spring, the needle swings and the counter shows grams. The big word names the cloth. | The pile shrinks into a paper bag, the wipe reveals what each cloth becomes (strips as wide as their weight) and the credit. |
 
 `variants.js` exposes `window.OutfitLoaderVariants = [{ id, label, concept, business, html, start(host) → cleanup }]`. `switcher.js` / `switcher.css` are demo chrome only.
 
 - Everything is a real `<button>`: cards are toggles, garments can be thrown with Enter or Space, and focus moves to the new scene after each wipe. The scene you cannot see is `inert`.
 - `prefers-reduced-motion`: every throw, count and wipe jumps to its end state; nothing is skipped.
+- The pictures are loaded and decoded before the first card is thrown (at most 2.5 s).
 - Layout is read on load, on resize and when fonts are ready. Frames write `transform`, `opacity` and `clip-path`, plus the counter's text as in the original.
 - The garment drag captures the pointer on press, not after the drag threshold: a quick flick can leave the slot before its first move event.
 
@@ -71,8 +72,12 @@ For scenes that are driven by hand instead of by a loader. `mount()` does not us
 
 ## Assets
 - `look-01` to `look-06.webp`: the original's photos. The chest logo on `look-01` was retouched out.
-- `fab-*.webp`: cloth for the garments and strips. Denim, flannel and tweed are cut from `scatter-stats/assets/tex-*.webp`, wool from `zoom-field/assets/p12.webp`, cotton and satin from `look-01` and `look-06`.
-- Menu cards, garment outlines, scale and parcel are inline SVG in `variants.js`.
+- `dish-*.webp`: the twelve dishes on the menu cards (transparent, up to 520 px wide). `dish-fries` is composed: a photo of three fries, repeated, in the boat of the tots photo.
+- `card-back.webp`: the burger with two tops on the back of every card, stacked from single layer photos. Paper, ink panel and gold line are CSS.
+- `g-*.webp`: the six garments and the bag, each on a 600 px square with its shadow baked in (light from the upper left). `w` and `h` in `GARMENTS` say what the garment fills of that square, so it can stand in the tray at any angle.
+- `scale.webp`, `scale-hook.webp`, `scale-hub.webp`: one photo of a grocer's hanging scale. The dial with its top hook on a wall bolt stands still; the lower hook rides on the tray. Its 96 printed marks are 25 g each (`FULL` in `variants.js`), only the numbers and the counter are typed. `pointer.webp` and `scale-rod.webp` (the pointer, the rods and the spring) are a photo of a sewing needle.
+- `pan-back.webp`, `pan-front.webp`: a walnut tray laid back in perspective, with its own rim as the front wall. The back lies behind the pile, the front before it.
+- `fab-*.webp`: cloth for the strips of the last scene. Denim, flannel and tweed are cut from `_raw/cutouts/lib/tex-*.webp`; wool, satin and cotton from the original photos of `look-04`, `look-06` and `look-01`.
 
 ## Theme (custom properties on `.ol`)
 `--ol-bg`, `--ol-ink`, `--ol-card`, `--ol-word`, `--ol-count`, `--ol-font`, `--ol-word-font`, `--ol-word-weight`.

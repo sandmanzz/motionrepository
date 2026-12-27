@@ -54,21 +54,24 @@ Cards rotating along a helix path, from [ebuka.marketing](https://ebuka.marketin
 | `fonts` | `null` | Extra font strings to wait for before drawing faces, e.g. `["40px 'Archivo Black'"]` |
 | `face` | `null` | Custom face drawer `function (ctx, w, h, item, options)`; `w×h` is the card in texture px (400 wide), a 64px margin around it may be drawn into (strings, shadows) |
 | `backFace` | `null` | Custom back drawer `function (ctx, w, h, options)` |
+| `texScale` | `1` | Texture pixels per face unit. `2` keeps photos and small type sharp on large cards; face code still works in 400 units |
 
 ## Notes
 - Requires WebGL2 (mipmaps for non-power-of-two textures). Without WebGL2 the container gets the class `ch--nogl`.
 - The hidden `.ch__sr` list holds item names for screen readers.
 
 ## Concept variants
-Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` brings its own markup (`extra`), its own layout (`variants.css`), the card drawings (`face` / `backFace`, drawn in code) and an `after(api, items)` hook that wires the page to the helix.
+Switch with the floating switcher, or open `index.html?v=food` / `?v=fashion`. Each variant in `variants.js` brings its own markup (`extra`), its own layout (`variants.css`), the printed faces (`face` / `backFace`: type on canvas around real product photos from `assets/`, given per item as `src` and handed to `face` as `item.image`) and an `after(api, items)` hook that wires the page to the helix.
 
 Same silk, different garment: curved cards on a helix with depth blur, dimming and shear. How it moves and what the card at the front means change.
 
 | | Original | Food — "Pick your smash" | Fashion — "One coat, four owners" |
 | --- | --- | --- | --- |
-| Layout | copy left, helix centre, stats right | **full-bleed red stage**: the helix in the middle, the front burger's name huge and outlined behind it, a bag counter, an action bar | **sticky scroll story**: chapter text on the left, helix on the right, 420vh tall |
+| Layout | copy left, helix centre, stats right | **full-bleed red stage**: large tickets in the middle, the front burger's name huge in the free corner bottom left, a bag counter, one "Add to bag" button with the price | **sticky scroll story**: chapter text on the left, helix on the right, 420vh tall |
 | How it moves | spins on its own, drag to nudge | **still until you drag**, then it **snaps** to one card (`speed 0`, `snap`) | **driven by scroll**: `setPosition(progress · 3)`, no autoplay, no drag |
-| What a card is | a playing card (client logo) | a kitchen ticket for one burger | one **owner** of the same trench coat (1987, 1999, 2012, 2026) |
+| What a card is | a playing card (client logo) | a printed ticket with a tear-off stub for one burger: the photo as wide as the paper | one **owner** of the same trench coat (1987, 1999, 2012, 2026): one photographed coat, framed on what changed (new with black buttons, horn buttons, the let-down hem sewn by hand, the darned elbow) and paler each time |
 | The card at the front means | nothing | the **selected burger**: name + price update; "Add to bag" counts and turns to the next burger | the **current chapter**: title, story and a four-step progress bar update |
 
-Engine additions (defaults keep the original): `snap`, `onFront(itemIndex)`, and the API `goto(n)`, `setPosition(x)`, `position`.
+The photos in `assets/` are cut-outs with their contact shadow baked in. Faces are drawn when every photo has loaded (5 s limit), all at once; the root then gets the class `ch--ready`, which the demo uses to fade the helix in. On screens up to 1100 px the fashion text sits on top and the helix scrolls under it with a closer camera (`viewHeight` 640, read at mount).
+
+Engine additions (defaults keep the original): `texScale`, the `ch--ready` class, `snap`, `onFront(itemIndex)`, and the API `goto(n)`, `setPosition(x)`, `position`.

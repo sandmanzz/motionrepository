@@ -11,7 +11,7 @@
  * Scrolling into the bio pops a bust out of the fog that turns and follows the
  * cursor; the bio lines rise, and hovered letters drop off the page.
  *
- * Another scene can replace all of that: `scene: { glsl, glyph, uniforms }` swaps the ray-cast scene and
+ * Another scene can replace all of that: `scene: { glsl, glyph, uniforms, textures }` swaps the ray-cast scene and
  * the melt for the caller's own GLSL and keeps the camera, material, ramp, lens, wake and shockwaves.
  *
  * AsciiForm.mount(root, options) -> { destroy, ripple, skipIntro, state, cells,
@@ -52,7 +52,7 @@
     lightDecay: 10,          // falloff exponent of the point light
     rampSteps: null,         // density steps; null = ramp.length - 1 (a bigger atlas can hold several glyph sets)
     drawGlyph: null,         // fn(ctx, i, w, h): draw atlas cell i instead of ramp[i]
-    scene: null,             // { glsl, glyph, uniforms() }: a custom scene, see README "Custom scenes"
+    scene: null,             // { glsl, glyph, uniforms(), textures }: a custom scene, see README "Custom scenes"
     onFrame: null            // fn(dt, t, { melt, idle, x, y, amount }) before each frame, dt in s; return true to force a render
   };
 
@@ -379,6 +379,22 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
 
+    // pictures a custom scene samples: scene.textures = { uniformName: loaded image }, on units 2 and up
+    var pictures = Object.keys((o.scene && o.scene.textures) || {}).map(function (name) {
+      var t = gl.createTexture();
+      texParams(t, gl.LINEAR, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, o.scene.textures[name]);
+      return { name: name, tex: t };
+    });
+    function bindPictures(prg) {
+      pictures.forEach(function (p, i) {
+        if (!prg.u[p.name]) return;
+        gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform1i(prg.u[p.name], 2 + i);
+      });
+    }
+
     // glyph atlas: one 12x16 cell per ramp step, 10px monospace, pen at (1, 12)
     function buildAtlas() {
       var c = document.createElement("canvas"), x = c.getContext("2d");
@@ -656,7 +672,7 @@
       var custom = o.scene ? o.scene.uniforms() : null;
       if (custom) {
         gl.uniform2f(U.uView, W, H); gl.uniform2f(U.uTexel, 1 / o.sceneScale, 1 / o.sceneScale);
-        setCustom(scenePrg, custom);
+        setCustom(scenePrg, custom); bindPictures(scenePrg);
       }
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -690,7 +706,7 @@
       }
       gl.uniform3fv(U.uTrail, trailArr);
       gl.uniform3f(U.uColor, ink[0] / 255, ink[1] / 255, ink[2] / 255);
-      if (custom) setCustom(glyphPrg, custom);
+      if (custom) { setCustom(glyphPrg, custom); bindPictures(glyphPrg); }
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, cols * rows);
     }
 
@@ -834,6 +850,7 @@
         listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
         text.destroy();
         gl.deleteTexture(sceneTex); gl.deleteTexture(atlasTex); gl.deleteTexture(maskTex);
+        pictures.forEach(function (p) { gl.deleteTexture(p.tex); });
         gl.deleteFramebuffer(fbo); gl.deleteProgram(scenePrg.p); gl.deleteProgram(glyphPrg.p); gl.deleteVertexArray(vao);
         tweens = [];
       },

@@ -853,6 +853,7 @@
       }
 
       updateCursor(dt);
+      if (o.onFrame) o.onFrame(U.level, S.time, look.az.value, look.el.value);   // page-owned pictures can follow the ratchet
       if (R && S.w && S.h) R.draw(uniforms(dt));
       if (S.visible && !doc.hidden) S.raf = win.requestAnimationFrame(frame);
       else { S.running = false; S.last = 0; }

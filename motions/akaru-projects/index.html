@@ -13,7 +13,7 @@
   <style>
     html, body { margin: 0; }
     body { transition: opacity .25s; }
-    body.is-swapping { opacity: 0; }
+    body.is-swapping, body.is-loading { opacity: 0; }
   </style>
 </head>
 <body>
@@ -21,20 +21,25 @@
   <main data-motion></main>
   <!-- ====== MOTION: end ====== -->
 
-  <script src="haberdashery.js"></script>
   <script src="motion.js"></script>
   <script src="variants.js"></script>
   <script src="switcher.js"></script>
   <script>
     // Demo wiring: each concept brings its own markup and mounts the same engine on it.
     (function () {
-      var host = document.querySelector("[data-motion]"), V = window.AkaruProjectsVariants, cleanup = null, timer = 0, first = true;
+      var host = document.querySelector("[data-motion]"), V = window.AkaruProjectsVariants, cleanup = null, timer = 0, first = true, turn = 0;
       function apply(v) {
         if (cleanup) cleanup();
         host.innerHTML = v.html;                       // own markup, trusted
         document.body.dataset.variant = v.id;
         scrollTo(0, 0);
         cleanup = v.start(host);
+        // the photos come first; a slow network gets the page after 3 s
+        var my = ++turn, imgs = Array.from(host.querySelectorAll("img")).map(function (i) { return i.complete || new Promise(function (ok) { i.onload = i.onerror = ok; }); });
+        document.body.classList.add("is-loading");
+        Promise.race([Promise.all(imgs), new Promise(function (ok) { setTimeout(ok, 3000); })]).then(function () {
+          if (my === turn) document.body.classList.remove("is-loading");
+        });
       }
       VariantSwitcher.mount({
         variants: V, value: "original", storageKey: "vs:akaru-projects",

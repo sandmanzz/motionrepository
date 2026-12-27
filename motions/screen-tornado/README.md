@@ -89,17 +89,21 @@ Only used with `scene: "solid"`. The rings, sway, spin and burst are the same co
 | Option | Purpose |
 | --- | --- |
 | `place(panel, pose, state)` | Called for every panel on every frame. `pose` arrives with the engine's `th` (angle), `radius` and `y`; the callback fills in the shape. `state` has `dt, spinVel, spinOffset, clock, burst, reduced` and the burst factors `grow, rise, appear` |
-| `solids` | Turned props (cone, dress form): `{ points: [[radius, y], …], texture, round, squash, gloss, flat, yaw, y, scale, alpha }`. The last four can be changed at any time through `api.solids` |
-| `light` | `{ dir, sun, sky, ground }`, colours 0–1 |
+| `solids` | Turned props that wear a picture (a waistband): `{ points: [[radius, y], …], texture, round, squash, rough, ghost, unseen, yaw, y, scale, alpha }`. `rough` 0 is glossy, 1 is matt; `ghost` casts no shadow, `unseen` casts one and is not drawn (the shadow of a cut-out). The last four can be changed at any time through `api.solids` |
+| `cards` | Photographed cut-outs that always face the camera, at any depth: `{ image, at, w, h, pivot, turn, sx, sy, push, alpha, tint }`. `pivot` is the share of width and height from the lower left that stands on `at`; `push` moves only the place in the depth order, so the back and the front of one bowl can stand behind and before what is in it. Every field is live |
+| `floor` | `{ y, size, alpha, tint, contact: [radius, strength] }`: an invisible floor that takes the shadows and hides what is below it; `contact` darkens it round the axis. Live as `api.floor` |
+| `photo` | `{ image, box: [left, bottom, width, height] }`: a photographed cut-out standing on the axis. `api.photo(image)` swaps the picture |
+| `shadow` | `{ at, reach, blur, strength }`: what the shadow map covers and how soft it is |
+| `light` | `{ dir, sun, sky, ground }` in linear light; `sun` may go over 1 |
 | `thread` | Colour of the drawn seams on cloth |
 | `camera` | Also takes `shift: [x, y]` (moves the picture, in units of half the screen) and `up` (tilts it). The portrait pull-back is off |
 
 A pose is a segment between three points (start, middle, end), as `R` (radius), `Y` (height) and, for ribbons, `T` (thickness), over an `arc` around `th`:
-- `kind: "tube"`: `cap [start, end, length]` rounds the ends off (`[1, 1, .5]` with equal lengths makes a ball), `flute [depth, count, phase start, phase end]`, two colours `colA`/`colB` with `mix [share at start, share at end, twist start, twist end]`, `ao`, `gloss`.
+- `kind: "tube"`: wears the photograph given to `api.skin(image)`, one rope unrolled so that a row is an angle round it; `rope [start, end]` is the stretch of the picture in tiles. `cap [start, end, length]` rounds the ends off, `flute [depth, count, phase start, phase end]` raises ridges that should fall on those in the picture, two grades `colA`/`colB` recolour it with `mix [share at start, share at end, twist start, twist end]`, `ao`, `ghost`.
 - `kind: "cloth"`: `R` and `Y` run from the top edge to the hem. `fold [depth, count, phase, offset]`, `twist` (the hem lags behind, rad), `local` (the panel's own angle, so folds run on over the seams), `tex`, `crop [scale u, scale v, offset u, offset v]`, `lining` (seen from below), `hi` (marks the chosen panel).
 - Both: `bend [x, z, stretch, from height]` with `bendDir` (1 above, −1 below that height), and `hide`.
 
-API next to `spin`, `replay` and `destroy`: `turn(rad)` (rigid, no inertia), `idle(rate)` (0 eases the drift and sway to a stop), `panels`, `add(panel)`, `remove(panel)`, `solids`, `texture(source, repeat)`, `camera(cam)`, `project([x, y, z])` → px, `pick(clientX, clientY)` → the cloth panel under a point.
+API next to `spin`, `replay` and `destroy`: `turn(rad)` (rigid, no inertia), `idle(rate)` (0 eases the drift and sway to a stop), `panels`, `add(panel)`, `remove(panel)`, `solids`, `skin(image)`, `card(options)` / `uncard(card)`, `texture(source, repeat, cutout)` (`cutout` for a card made later), `camera(cam)`, `project([x, y, z])` → px, `pick(clientX, clientY)` → the cloth panel under a point.
 
 ## Variants
 Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fashion`.
@@ -107,7 +111,7 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Portfolio hero: project screens orbit a figure, scrolling spins them into a tornado. | Rebuild of the Yuusuke home scene. |
-| Food (`?v=food`) | Patty Club, "The swirl". The funnel stands on its head under a soft-serve nozzle. Hold the red lever and its ribbons whirl down, ring by ring, and join into one rope on the cone. The spin comes from the pull and eases out; every ribbon that lands nudges the pile and the last one makes it wobble. Swap flavour on the way and both run side by side for two turns. A topping comes down the same way. Then the counter drops away and the cone is handed over with a name made from what is in it, and a price. | The panels are used up: they leave the funnel and become the product. Each landing is the intro burst for one panel. |
+| Food (`?v=food`) | Patty Club, "The swirl". The funnel stands on its head under a soft-serve nozzle. Hold the red lever and its ribbons whirl down, ring by ring, and join into one rope in a waffle bowl. The spin comes from the pull and eases out; every ribbon that lands nudges the pile and the last one makes it wobble. Swap flavour on the way and both run side by side for two turns. A strawberry, two fries or a chilli drops on top. Then the machine lifts out of the picture and the bowl is handed over with a name made from what is in it, and a price. | The panels are used up: they leave the funnel and become the product. Each landing is the intro burst for one panel. |
 | Fashion (`?v=fashion`) | Second Seam, "Give it a twirl". The rings are the three tiers of a skirt cut from remnants, on a dress form. Drag, scroll, use the arrow keys or press "Twirl it": the tiers turn against each other, lift one after another and fall back with a sway, and a tape shows the hem's height. At full twirl you look up under the hem and find the darned hole. Click a panel to sew in the remnant you hold. "Make it up" lets the skirt come to rest beside a maker's card with exactly the remnants used, to reserve. | Spin speed drives the shape: ring radius and height are the result, not a setting. |
 
 Keyboard:
@@ -120,6 +124,7 @@ Without WebGL2 both variants show one plain sentence instead of controls that tu
 
 How the shapes work:
 - **Rope**: `ropeRadius(s)`, `ropeWidth(s)` and `ropeHeight(s)` describe the finished swirl; the height is the running sum of the width, so turns always touch. Ribbon *i* covers `s = i … i + 1`. In the air the same ribbon sits in the funnel at `(i − poured) / 5` turns above the pile.
+- **Skin**: every ribbon wears one photograph of piped soft serve. The ridges of the mesh run at the slope and phase of the ridges in the picture (6 per turn), so relief, light and shadow agree. Strawberry, chocolate and honeycomb are colour grades of that vanilla.
 - **Flare**: `F = v² / (v² + .0021)`, and each tier is a spring (stiffness 70, 40, 24) towards a mix of `F` and the tier above. A tier's angle goes from 34°, 23°, 16° to 64°, 84°, 101°, and its end is the next tier's start.
 - **Camera**: it drops as the hem rises, so that you look under it. The intro is seen from above and keeps the secret.
 
@@ -133,7 +138,10 @@ How the shapes work:
 
 ## Notes
 - The wheel is captured inside the element (`preventDefault`), so this is meant as a full-screen hero, like the original.
-- Variant assets, no Higgsfield credits: `fab-*.webp` come from `outfit-loader/assets`, `tex-darn.webp` from `pack-rings/assets`. Cone, sleeve, ice cream, machine, dress form and the lettering under the hem are drawn in code.
+- Variant assets, all from photographs:
+  - Food: `head`, `lever-rod`, `lever-ball` (one photographed soft-serve head; the lever is cut out as its own piece so it tilts, and the steel behind it is filled from the plate beside it), `bowl-back` and `bowl-front` (one photographed waffle bowl, split at its rim so the ice cream stands in it), `rope` (piped soft serve, 8 ridges per 1024 × 160 tile), `top-strawberry`, `top-fries`, `top-chilli` (toppings), `pick-*` (crops of a photographed swirl in the four grades).
+  - Fashion: `form` (dress form, a stretch of its shaft taken out), `waistband` (corduroy waistband), `fab-*` (cotton and satin cropped from the `outfit-loader` looks), `tex-darn` (from `pack-rings`), `tape` (photographed tape cloth and brass end, printed scale).
+- Food and Fashion wait until their pictures are decoded, 2.5 or 3 seconds at most, before the intro plays.
 - To use a food or fashion version, copy its block from `variants.js` with the helpers above it, its rules from `variants.css`, and `motion.js`/`motion.css`. `switcher.*` is demo chrome.
 - Photos reused from the library (`zoom-field`). The figure (`assets/figure.webp`) is a Higgsfield GPT Image 2.6 transparent render (high, 2K, 2 credits); source PNG in `_raw/screen-tornado/`. Without `figure`, a drawn silhouette is used.
 - Not included: the original's rigged character animation, shockwave and particle burst, chromatic glitch and bloom post-processing, and the "cases" route where the panels gather into a small tilted ring.

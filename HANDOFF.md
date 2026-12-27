@@ -17,6 +17,7 @@ Read order before your first task: **this file → [README.md](README.md) → [P
   - All repo content is **English only**: docs, code comments, demo copy, registry, alt text, `<html lang="en">`. No Indonesian in files.
   - The owner writes in **Indonesian**, so reply to them in Indonesian.
 - **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F. Every motion now ships an Original, a Food and a Fashion version, and a new motion is expected to get them too (§3b).
+- **No vector pictures.** Anything that is a real thing (food, clothes, furniture, tools, places) is a photo at luxury production level, in Originals too. Drawing is allowed only where it *is* the effect (glyphs, dither, particles, ink, lines) or is interface (icons, rules, paper). Judge every version by eye as a creative director before showing it.
 - Replace the original brand, logos, photos and copy with our own: neutral demo copy, library photos, or Higgsfield images (see §6).
 
 ---
@@ -61,7 +62,7 @@ Folder layout and the current motion list are in [README.md](README.md).
 
 - Before building, write one line per variant: *the effect acts on ___, laid out as ___, the user does ___, and it ends with ___.* If it could be described as "the same page in other colours", start again. Every variant has a beginning, something to do, an ending (an order, a price, a kit, a booking) and a way to start over.
 - Brands, the same everywhere: **Patty Club** (food) and **Second Seam** (fashion). Colours and fonts are at the end of PATTERNS.md §3F.
-- Files in the motion folder: `variants.js` (`window.<Name>Variants`, a list with the original first), `variants.css`, `switcher.js` + `switcher.css` (byte-identical copies in every folder; never edit just one), and drawing helpers such as `garments.js` or `sauce.js` where needed.
+- Files in the motion folder: `variants.js` (`window.<Name>Variants`, a list with the original first), `variants.css`, `switcher.js` + `switcher.css` (byte-identical copies in every folder; never edit just one), and helpers such as `sides.js` or `sauce.js` where needed.
 - Engine changes for a variant are **additive options** in `motion.js`. With the defaults the original must look and move exactly as before.
 - Register: `variants` and `files` in `motions/registry.js`, "(+ Food, Fashion variants)" in README.md and PATTERNS.md §1, a row in the README variants table, new techniques in PATTERNS.md §3F, and a variants section in the motion's own README.
 
@@ -97,7 +98,6 @@ Folder layout and the current motion list are in [README.md](README.md).
 ```js
 {
   id: "folder-name",
-  frame: "viewport",          // ONLY for scroll/sticky/full-screen motions (100vh & sticky need a real viewport)
   title: "Title Case Name",
   summary: "One or two sentences describing what the viewer sees and does.",
   category: "Scroll",         // Scroll | Interaction | Layout | Loader | Hover
@@ -126,19 +126,23 @@ Folder layout and the current motion list are in [README.md](README.md).
 - Play every variant **to its ending and through its restart**, and also: click as fast as you can during transitions, run it with WebGL disabled, and look at 375×812. Those four checks found most of the bugs in the last round (a tap swallowed by an invisible layer, controls frozen by a fast click, crashes without WebGL2).
 - Always check the **console for errors**, both on the demo page and in the gallery (`index.html` must show `N / N MOTIONS`).
 - Run `node --check motions/<id>/motion.js`.
-- Check the viewer (`viewer.html?m=<id>`). If sticky or 100vh breaks there, the entry needs `frame: "viewport"`.
+- Check the viewer (`viewer.html?m=<id>`). The frame is one screen high and the demo scrolls inside it, so `vh` and sticky work. Scroll to the end of every variant there: the page must stop growing.
 - Be honest in the report. Say what you verified and what only the owner can judge: smoothness in a real browser, cursor trails, touch.
 
 ---
 
 ## 6. Assets & Higgsfield
 
-- Reuse library photos first: `motions/zoom-field/assets/p01…p19.webp` (Higgsfield-generated, free to reuse). Copy the ones you need into the new motion's `assets/`.
+- Reuse library photos first, and copy what you need into the motion's own `assets/`:
+  - `_raw/cutouts/lib/`: 166 pictures, nearly all transparent cut-outs (food, garments, fabrics, props, coffee pouches, and since the last round: soft serve and its machine, blender, sewing machine, zip, chest and drawer, turntable, enamel tray, washer door, scale, round rack, dye tub, belts, boxes, an aerial city, a coat front). `_raw/cutouts/cut.py` cuts them out of the source sheets beside it.
+  - `_raw/cutouts/build/` holds the one-off scripts that made each motion's pictures. They contain absolute paths. **Do not rerun** `../plates.py`, `../trench-relief.py`, `wheels.py`, `rail.py` or `ow-assets.py`: they make older pictures and would overwrite the current ones. The newer ones are `wheels-washer-scale/`, `shelf-belt-board.py`, `pg-*.mjs`, `iso-prints.py` and `rods.py`.
+  - `motions/zoom-field/assets/p01…p19.webp`: scenes and places.
+- A cut-out needs a contact shadow and the same light direction as the page, or it looks pasted on.
 - **Higgsfield credits cost real money.**
   - Generate only when the owner has granted a **budget for this request**.
   - Estimate first and stay under the budget.
   - Report the credits used.
-  - Prices: GPT Image 2.6 medium 2K = 1 credit; high + transparent = 2.75 credits.
+  - Prices paid for GPT Image 2.6 in December 2026: medium 2K = 1.75; high 2K = 2 (transparent or not); high 1K transparent = 1.25; high 4K transparent = 3.25. A sheet of many objects in one 2K picture is the cheapest way to get a set.
   - Batch at most about 12 requests. A 429 error is not billed, so just resend.
 - Convert to webp: `cwebp -q 80 -resize 1600 0 in.png -o out.webp` (add `-alpha_q 100` for transparent). Keep the source PNG/MP4 in `_raw/<id>/`.
 - Recipes: PATTERNS.md §6.
@@ -166,7 +170,7 @@ Folder layout and the current motion list are in [README.md](README.md).
 ## 9. Lessons already learned (don't repeat them)
 
 PATTERNS.md §4 has the full list. The ones that cost the most time:
-- An iframe as tall as the document breaks vh/sticky. Use `frame: "viewport"`.
+- An iframe as tall as the document breaks vh/sticky. The viewer therefore gives every demo a one-screen frame.
 - Measure the source's `rem`, scroll pacing (scroll units per viewport) and easing. GSAP's default ease is `power1.out`, and child timelines may differ.
 - `scrollWidth` lies with transformed children; use `offsetWidth`.
 - A stacking context (`transform`, `opacity<1`, `filter`) on a parent kills `mix-blend-mode`.
@@ -177,28 +181,30 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 
 ---
 
-## 10. Current state (2026-12-25)
+## 10. Current state (2026-12-27)
 
 - 35 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
-- **All 35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). The last eight to get them were `word-blocks`, `dither-hand`, `screen-tornado`, `press-wheels`, `ascii-form`, `bracket-scroll`, `ink-comic` and `akaru-projects`.
+- **All 35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). In December 2026 every vector picture in them was replaced by a photo, Originals included; a second pass then removed the last rendered or wireframe objects from the 70 Food and Fashion versions. What is still drawn there on purpose: type, icons and arrows, dial ticks, printed paper, shadows, and lines that are the effect itself (route, thread, stitches, sauce, chalk, glyphs, dots).
 - The newest motions are `split-gate`, `o-portal` and `hop-block`.
 - `docs/` holds the cross-motion knowledge: `fundamentals.md` (machinery) and `recipes.md` (request → blocks). Per-motion numbers stay in each motion's README.
-- No Higgsfield budget is open. The last eight pairs of variants used no new images.
+- Higgsfield: 25 of the 30 credits granted on 2026-12-27 are spent. The other 5 belonged to that request, so ask before using them.
+- The switcher is one 42 px row, byte-identical in every folder. Leave about 84 px free at the bottom centre of every scene for it.
 - Run `git status` and `git log origin/main..main` to see what is committed and pushed.
 
 ### Tested in the last round
-The last eight pairs were played in Chromium at 1280×800 and opened at 375×812, and all 24 versions open in the viewer without console errors. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
+All 70 Food and Fashion versions were opened in Chromium at 1280×720, looked at, checked for sideways scrolling at 2000×1000 and loaded in the viewer. The 20 motions rebuilt in this round were also played, most of them at 1920 and 375 wide too. The Originals whose engine gained options were opened again. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
 
 ### Known issues, none of them blocking
-- `akaru-projects`, original: on phones the project titles overlap their small text (reported while building the variants, there before them, not fixed).
-- `akaru-projects`, Food: a very fast flick can skip a station. With four or more items, tall food overlaps on the laid tray.
-- `akaru-projects`, Fashion: on phones the finished kit scrolls its title off the top.
+- `ascii-form`, Fashion: the back of the finished jumper is the front photo mirrored, and edge-on it looks like a pillow, because there is one photo of it.
+- `screen-tornado`, Food: where ribbons cross in the air, slightly jagged edges show up close.
+- `particle-hero`, Food and Fashion: more than 300,000 particles on desktop. About 62 fps in the test browser; not tried on a weak machine.
+- `zoom-field`, Food: "Checkout" is a dead link.
 - `bracket-scroll`, original: inactive photos now show at their intended 0.7 opacity (they stayed almost invisible after the intro before). The small header text is harder to read while a photo passes behind it.
 - `ink-comic`, original: compared with the engine before the variants, about 1,100 of 4.7 million colour values differ once the small panels are in. Not visible side by side; the cause was not traced.
 - The floating switcher can cover the bottom of a scene at some sizes. It is demo chrome and can be dragged away.
 
 ### Sensible next steps
 1. The owner looks through the new variants in a real browser and on a phone, and says which feel wrong.
-2. Fix the `akaru-projects` titles on phones.
+2. If the owner wants it: a photo of the back of the Aran jumper, for `ascii-form` Fashion.
 3. Add the five motions that [docs/recipes.md](docs/recipes.md) does not mention yet: `ascii-form`, `word-blocks`, `hop-block`, `o-portal`, `split-gate`.
 4. A new reference site: follow §4, then add its two variants (§3b).

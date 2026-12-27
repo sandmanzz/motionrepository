@@ -1,132 +1,72 @@
 /*
- * Ink Comic — artwork for the "Paid in cloth" variant: a Second Seam credit note, drawn in code.
+ * Ink Comic — artwork for the "Paid in cloth" variant: a Second Seam credit note. Garments, portrait and paper are
+ * photos; only the security print (guilloche, braid, rules) and the lettering are drawn.
  *
- *   InkComicNote.garments(done)     done({ atlas, crops: [{ name, value, code, crop, picture }], PORTRAIT })
- *     atlas = the wanderer's portrait and every garment on one canvas, for the shader to engrave
+ *   InkComicNote.garments(done)     done({ atlas, crops: [{ name, value, code, crop, picture }], PORTRAIT, portrait, paper })
+ *     atlas = the coat of the portrait and every garment on one canvas, evened out in tone, for the shader to print
+ *     picture = the same garment as it lies on the counter, the plain photo
  *   InkComicNote.layout(w, h)       where everything sits on a note of w × h px
- *   InkComicNote.page(ctx, layout, state)   the flat print: guilloche, border, lettering, signature (transparent paper)
+ *   InkComicNote.page(ctx, layout, state)   the flat print on its paper: guilloche, border, lettering, signature
  *   InkComicNote.sheet(canvas, …)   the uncut sheet: neighbouring notes in pale ink and crop marks
- *
- * The garment drawings follow pack-rings/garments.js (silhouette, fabric photo, seams).
  */
 (function (global) {
   "use strict";
 
   var TAU = Math.PI * 2, INK = "#1f1d1b", CLAY = "#b5532f", PAPER = "#f3ecdf";
-  var SEAM = "rgba(31,29,27,.6)", GW = 320, GH = 340;
+  var GW = 320, GH = 340, PW = 470, PH = 745, AIR = 25;                 // the portrait has a little air above the collar
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function part(p, a, b) { return clamp01((p - a) / (b - a)); }
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 
   /* ============================== garments ============================== */
-  var JEANS = new Path2D("M98 18H222Q230 62 236 112Q242 220 242 324H176L161 142L144 324H78Q78 220 84 112Q90 62 98 18Z");
-  var SHIRT = new Path2D("M130 30Q160 46 190 30L232 48Q262 118 292 204L250 226L226 150Q224 226 230 306Q160 318 90 306Q96 226 94 150L70 226L28 204Q58 118 88 48Z");
-  var COAT = new Path2D("M132 22H188L232 42Q262 122 284 232L244 244L224 158Q226 240 240 328H80Q94 240 96 158L76 244L36 232Q58 122 88 42Z");
-  var KNIT = new Path2D("M128 34Q160 58 192 34L238 54Q272 130 290 236L250 246L228 160Q230 230 226 300H94Q90 230 92 160L70 246L30 236Q48 130 82 54Z");
-  var DRESS = new Path2D("M116 22H128Q134 74 160 78Q186 74 192 22H204Q206 74 222 98Q210 130 208 152Q236 240 254 322Q160 338 66 322Q84 240 112 152Q110 130 98 98Q114 74 116 22Z");
-
-  function cover(g, img, x, y, w, h) {
-    var s = Math.max(w / img.width, h / img.height);
-    g.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
-  }
-  function line(g, d, color, width, dash) {
-    g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash || []);
-    g.stroke(new Path2D(d)); g.setLineDash([]);
-  }
-  function dots(g, list, color, r) {
-    g.fillStyle = color;
-    list.forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], r, 0, TAU); g.fill(); });
-  }
-  function body(g, path, fill) {
-    g.save(); g.clip(path);
-    fill();
-    var s = g.createLinearGradient(40, 0, 280, 0);
-    s.addColorStop(0, "rgba(31,29,27,.42)"); s.addColorStop(.3, "rgba(255,255,255,.08)");
-    s.addColorStop(.55, "rgba(255,255,255,.06)"); s.addColorStop(1, "rgba(31,29,27,.46)");
-    g.fillStyle = s; g.fillRect(0, 0, GW, GH);
-    g.restore();
-    g.strokeStyle = SEAM; g.lineWidth = 2.5; g.lineJoin = "round"; g.stroke(path);
-  }
   var LIST = [
-    { name: "Jeans", value: 12, code: "JN", draw: function (g, t) {
-      body(g, JEANS, function () {
-        g.drawImage(t.denim, 74, 14, 88, 314);
-        g.save(); g.translate(248, 0); g.scale(-1, 1); g.drawImage(t.denim, 0, 14, 88, 314); g.restore();
-      });
-      line(g, "M95 40Q160 48 225 40M160 44V142M100 48Q104 84 92 100M220 48Q216 84 228 100", SEAM, 2.4);
-      line(g, "M168 46Q176 104 162 132M96 36Q160 43 224 36M150 318L160 160L170 318", "#e0a25e", 1.6, [5, 3]);
-      dots(g, [[160, 30]], "#c98a4b", 5);
-    } },
-    { name: "Tartan shirt", value: 6, code: "TS", draw: function (g, t) {
-      body(g, SHIRT, function () { cover(g, t.tartan, 20, 20, 280, 300); });
-      line(g, "M94 150Q92 100 88 60M226 150Q228 100 232 60M160 44V310M152 44V310", SEAM, 2);
-      g.fillStyle = "#24304a"; g.fill(new Path2D("M130 30L160 48L142 74L118 38ZM190 30L160 48L178 74L202 38Z"));
-      dots(g, [[156, 92], [156, 140], [156, 188], [156, 236], [156, 284]], "#e4dccd", 4);
-    } },
-    { name: "Tweed coat", value: 24, code: "TC", draw: function (g, t) {
-      body(g, COAT, function () { cover(g, t.houndstooth, 20, 10, 280, 320); });
-      line(g, "M96 158Q94 104 90 60M224 158Q226 104 230 60M160 150V328", SEAM, 2.5);
-      g.fillStyle = INK; g.fill(new Path2D("M132 22L160 150L106 92L116 82L104 70ZM188 22L160 150L214 92L204 82L216 70Z"));
-      dots(g, [[172, 172], [172, 222], [172, 272]], CLAY, 6);
-      line(g, "M100 226H140M182 226H222", INK, 5);
-    } },
-    { name: "Wool jumper", value: 10, code: "WJ", draw: function (g, t) {
-      body(g, KNIT, function () { cover(g, t.knit, 26, 30, 270, 274); });
-      line(g, "M92 160Q90 110 86 70M228 160Q230 110 234 70M94 278H226", SEAM, 2);
-      line(g, "M128 34Q160 58 192 34", "#b7a98f", 9);
-      for (var x = 100; x < 226; x += 9) line(g, "M" + x + " 280V299", "rgba(31,29,27,.3)", 2);
-    } },
-    { name: "Work jacket", value: 18, code: "WK", draw: function (g) {
-      body(g, SHIRT, function () { g.fillStyle = CLAY; g.fillRect(0, 0, GW, GH); });
-      line(g, "M94 150Q92 100 88 60M226 150Q228 100 232 60M160 46V310", SEAM, 2.5);
-      line(g, "M168 50V308M104 190H146V240H104ZM178 190H220V240H178ZM178 104H216V138H178Z", "#f0c9a8", 1.8, [5, 4]);
-      g.fillStyle = "#8f3e21"; g.fill(new Path2D("M130 30L160 48L138 82L112 40ZM190 30L160 48L182 82L208 40Z"));
-      dots(g, [[160, 100], [160, 150], [160, 200], [160, 250]], INK, 4.5);
-    } },
-    { name: "Linen dress", value: 8, code: "LD", draw: function (g) {
-      body(g, DRESS, function () {
-        g.fillStyle = "#efe8da"; g.fillRect(0, 0, GW, GH);
-        g.fillStyle = "rgba(181,83,47,.5)"; for (var x = 60; x < 262; x += 18) g.fillRect(x, 0, 4, GH);
-      });
-      line(g, "M112 152Q160 162 208 152", INK, 5);
-      line(g, "M130 158Q118 240 108 326M160 160V330M190 158Q202 240 212 326", SEAM, 1.6);
-    } }
+    { name: "Jeans", value: 12, code: "JN", photo: "g-jeans" },
+    { name: "Tartan shirt", value: 6, code: "TS", photo: "g-tartan-shirt" },
+    { name: "Tweed coat", value: 24, code: "TC", photo: "g-houndstooth-coat" },
+    { name: "Wool jumper", value: 10, code: "WJ", photo: "g-jumper" },
+    { name: "Work jacket", value: 18, code: "WK", photo: "g-rust-shirt" },
+    { name: "Linen dress", value: 8, code: "LD", photo: "g-white-dress" }
   ];
 
-  /* the portrait: hood, face and shoulder out of the full figure */
-  var FACE = { x: .535, y: 0, w: .37, h: .32 }, PW = 560, PH = 730;
-
-  /* drawn small first: the weave of the wool would turn into specks, an engraver only wants the folds */
-  function portrait(g, m) {
-    var c = canvas(PW / 2, PH / 2), p = c.getContext("2d"), glow;
-    function man() { p.drawImage(m, FACE.x * m.width, FACE.y * m.height, FACE.w * m.width, FACE.h * m.height, 0, 0, c.width, c.height); }
-    p.imageSmoothingQuality = "high";
-    man();
-    glow = p.createRadialGradient(PW * .35, PH * .22, 0, PW * .35, PH * .22, PW * .13);     // a lamp on the face, which sits deep in the hood
-    glow.addColorStop(0, "rgba(255,255,255,.34)"); glow.addColorStop(1, "rgba(255,255,255,0)");
-    p.globalCompositeOperation = "color-dodge"; p.fillStyle = glow; p.fillRect(0, 0, c.width, c.height);
-    p.globalCompositeOperation = "destination-in"; man();
-    g.drawImage(c, 0, 0, PW, PH);
+  /* the whole garment, for the counter */
+  function whole(img) {
+    var c = canvas(GW, GH), s = Math.min(GW / img.width, GH / img.height), w = img.width * s, h = img.height * s, g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, (GW - w) / 2, GH - h, w, h);
+    return c;
+  }
+  /* for the printer: grey, and every cloth, pale or dark, stretched over the same range of light, so the folds carry it */
+  function sitter(img, w, h, fill) {
+    var c = canvas(w, h), g = c.getContext("2d"), s = Math.min(w * fill / img.width, h * fill / img.height), light = [], i;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
+    var d = g.getImageData(0, 0, w, h), p = d.data;
+    function lum(i) { return p[i] * .299 + p[i + 1] * .587 + p[i + 2] * .114; }
+    for (i = 0; i < p.length; i += 16) if (p[i + 3] > 200) light.push(lum(i));
+    light.sort(function (a, b) { return a - b; });
+    var low = light[Math.floor(light.length * .02)], high = light[Math.floor(light.length * .97)];
+    for (i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 * (.08 + .5 * clamp01((lum(i) - low) / (high - low)));
+    g.putImageData(d, 0, 0);
+    return c;
   }
 
   function garments(done) {
-    var t = {}, W = PW + GW * 3, H = PH;
-    Promise.all([["wanderer", "wanderer"], ["denim", "tex-denim"], ["tartan", "tex-tartan"], ["houndstooth", "tex-houndstooth"], ["knit", "tex-knit"]].map(function (f) {
-      var img = t[f[0]] = new Image();
-      img.src = "assets/" + f[1] + ".webp";
-      return img.decode();
-    })).then(function () {
-      var atlas = canvas(W, H), g = atlas.getContext("2d"), m = t.wanderer;
-      portrait(g, m);
+    var W = PW + GW * 3, H = PH;
+    Promise.all(["portrait", "paper"].concat(LIST.map(function (item) { return item.photo; })).map(function (name) {
+      var img = new Image();
+      img.src = "assets/" + name + ".webp";
+      return img.decode().then(function () { return img; });
+    })).then(function (photos) {
+      var atlas = canvas(W, H), g = atlas.getContext("2d");
+      g.drawImage(sitter(photos[0], PW, PH - AIR, 1), 0, AIR);
       done({
-        atlas: atlas,
+        atlas: atlas, portrait: photos[0], paper: photos[1],
         PORTRAIT: [0, 0, PW / W, PH / H],
         crops: LIST.map(function (item, i) {
-          var c = canvas(GW, GH), x = PW + (i % 3) * GW, y = Math.floor(i / 3) * 360;
-          item.draw(c.getContext("2d"), t);
-          g.drawImage(c, x, y);
-          return { name: item.name, value: item.value, code: item.code, picture: c, crop: [x / W, y / H, GW / W, GH / H] };
+          var x = PW + (i % 3) * GW, y = Math.floor(i / 3) * 360;
+          g.drawImage(sitter(photos[i + 2], GW, GH, .97), x, y);
+          return { name: item.name, value: item.value, code: item.code, picture: whole(photos[i + 2]), crop: [x / W, y / H, GW / W, GH / H] };
         })
       });
     });
@@ -138,17 +78,17 @@
     if (wide) {
       var r = w - u * 2.2;                                                // whatever is wider than 2.2 : 1 goes to the watermark field
       L.rose = [u * .5, u * .47, u * .35]; L.sum = u * .34;
-      L.title = [u * .95, u * .23, u * .132]; L.sub = [u * .955, u * .325, u * .07]; L.good = [u * .955, u * .4, u * .032];
-      L.vignette = { x: u * 1.09, y: u * .615, w: u * .25, h: u * .28 };
-      L.sign = [u * .95, u * .89, u * .52];
+      L.title = [u * .95, u * .23, u * .132]; L.sub = [u * .955, u * .325, u * .07]; L.good = [u * .955, u * .405, u * .04];
+      L.vignette = { x: u * 1.1, y: u * .625, w: u * .254, h: u * .27 };
+      L.sign = [u * .95, u * .9, u * .52];
       L.mark = [u * 1.26, u * .43, u * .28 + r, u * .46];
-      L.thread = [u * 1.575 + r, Math.max(1.6, u * .0065)];
+      L.thread = [u * 1.575 + r, Math.max(1.1, u * .0042)];
       L.window = [u * 1.63 + r, u * .1, u * .47, u * .72];
-      L.serial = [u * 1.63 + r, u * .9, u * .034]; L.made = [u * .1, u * .925, u * .03];
+      L.serial = [u * 1.63 + r, u * .895, u * .038]; L.made = [u * .1, u * .925, u * .036];
     } else {
       L.rose = [u * .32, u * .59, u * .235]; L.sum = u * .24;
       L.title = [u * .08, u * .2, u * .13]; L.sub = [u * .085, u * .29, u * .07];
-      L.vignette = { x: u * .7, y: u * .42, w: u * .2, h: u * .22 };
+      L.vignette = { x: u * .71, y: u * .45, w: u * .24, h: u * .26 };
       L.sign = [u * .62, u * .87, u * .62];
       L.mark = [u * .585, u * .55, u * .2, u * .26];
       L.thread = [u * .835, 1.6];
@@ -159,15 +99,14 @@
   }
 
   /* ============================== engraving ============================== */
-  /* a lathe rosette: nested rings whose petals drift, drawn one after another as p goes 0..1 */
+  /* a lathe rosette: many hairline rings whose petals drift a little from one to the next, so they weave a net */
   function rosette(g, cx, cy, R, n, petals, depth, twist, p, color, width) {
-    var done = p * n;
     g.strokeStyle = color; g.lineWidth = width;
-    for (var i = 0; i < done; i++) {
-      var k = (i + 1) / n, base = R * (.24 + .76 * k) / (1 + depth), end = Math.min(1, done - i) * TAU;
+    for (var i = 0; i < p * n; i++) {
+      var base = R * (.3 + .7 * (i + 1) / n) / (1 + depth);
       g.beginPath();
-      for (var a = 0; a <= end + .001; a += TAU / 240) {
-        var r = base * (1 + depth * Math.cos(a * petals + i * twist)) * (1 + .03 * Math.cos(a * petals * 3 - i * twist));
+      for (var j = 0; j <= 300; j++) {
+        var a = j / 300 * TAU, r = base * (1 + depth * Math.cos(a * petals + i * twist)) * (1 + .035 * Math.cos(a * petals * 3 - i * twist * 2));
         g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
       }
       g.stroke();
@@ -213,51 +152,66 @@
   /* the sum, cut with fine lines like the numerals on an engraved plate */
   var plate = null;
   function sum(g, L, k, text, fine) {
-    var size = L.sum * (text.length > 2 ? .92 : 1.1), w = Math.ceil(size * 1.8 * k), h = Math.ceil(size * 1.3 * k);
+    var size = L.sum * (text.length > 2 ? .92 : 1.1), w = Math.ceil(size * 1.8 * k), h = Math.ceil(size * 1.3 * k), x = L.rose[0] - w / k / 2, y = L.rose[1] - h / k * .53;
+    g.save(); g.globalCompositeOperation = "destination-out"; g.lineJoin = "round"; g.lineWidth = size * .15;
+    g.font = "400 " + size + "px 'Instrument Serif', serif"; g.textAlign = "center"; g.strokeText(text, x + w / k / 2, y + h / k * .76); g.fillText(text, x + w / k / 2, y + h / k * .76); g.restore();
     plate = plate || canvas(1, 1);
     plate.width = w; plate.height = h;
     var p = plate.getContext("2d");
     p.font = "400 " + size * k + "px 'Instrument Serif', serif"; p.textAlign = "center"; p.textBaseline = "alphabetic";
-    p.lineJoin = "round"; p.strokeStyle = PAPER; p.lineWidth = size * k * .13;
-    p.strokeText(text, w / 2, h * .76);
     p.fillStyle = INK; p.fillText(text, w / 2, h * .76);
-    p.globalCompositeOperation = "source-atop"; p.fillStyle = PAPER;
-    var gap = Math.max(3, size * k * .045);
-    for (var y = h * .76 - gap; y > h * .3; y -= gap) p.fillRect(0, y, w, gap * .42 * fine * (y / h - .2) * 1.7);
-    p.globalCompositeOperation = "source-over";
-    g.drawImage(plate, L.rose[0] - w / k / 2, L.rose[1] - h / k * .53, w / k, h / k);
+    p.globalCompositeOperation = "destination-out";
+    var gap = Math.max(3, size * k * .032);
+    for (var l = h * .76 - gap; l > h * .3; l -= gap) p.fillRect(0, l, w, gap * .5 * fine * Math.max(0, l / h - .25) * 1.7);
+    g.drawImage(plate, x, y, w / k, h / k);
   }
 
-  /* state: { v (0..1 engraved so far), sum, made, serial, until, light, strokes ([[x, y] in 0..1]) } */
+  /* state: { v (0..1 printed so far), sum, made, serial, until, light, strokes ([[x, y] in 0..1]), paper (photo), portrait (photo, only for the neighbours) } */
   function page(ctx, L, s) {
     var k = ctx.canvas.width / L.w, u = L.h, v = s.v, hair = Math.max(.6, u * .0021);
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, L.w, L.h);
-    field(ctx, L, part(v, 0, .55), "rgba(181,83,47,.3)");
-    rosette(ctx, L.rose[0], L.rose[1], L.rose[2], 26, 12, .13, .32, .2 + .8 * part(v, 0, .75), CLAY, hair);
-    rosette(ctx, L.rose[0], L.rose[1], L.rose[2] * .8, 12, 7, .2, -.5, part(v, .35, .9), "rgba(31,29,27,.75)", hair * .8);
-    if (L.wide) rosette(ctx, L.mark[0] + L.mark[2] * .5, u * .66, u * .2, 11, 9, .1, .4, part(v, .5, 1) * (1 - s.light), "rgba(181,83,47,.42)", hair * .8);
-    var m = u * .045;
-    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, u * .004); ctx.strokeRect(m * .45, m * .45, L.w - m * .9, u - m * .9);
-    braid(ctx, m, m, L.w - m * 2, u - m * 2, u * .015, u * .085, 5, .12 + .88 * part(v, .05, .5), CLAY, hair);
-    braid(ctx, m, m, L.w - m * 2, u - m * 2, u * .019, u * .17, 3, part(v, .4, .85), INK, hair * .8);
+    field(ctx, L, .35 + .65 * part(v, 0, .55), "rgba(181,83,47,.26)");
+    rosette(ctx, L.rose[0], L.rose[1], L.rose[2], 30, 22, .075, .3, .5 + .5 * part(v, 0, .75), "rgba(181,83,47,.75)", hair * .55);
+    rosette(ctx, L.rose[0], L.rose[1], L.rose[2], 30, 22, .075, -.3, .5 + .5 * part(v, 0, .75), "rgba(181,83,47,.75)", hair * .55);
+    rosette(ctx, L.rose[0], L.rose[1], L.rose[2] * .74, 14, 16, .09, .4, part(v, .3, .9), "rgba(31,29,27,.5)", hair * .5);
+    rosette(ctx, L.rose[0], L.rose[1], L.rose[2] * .74, 14, 16, .09, -.4, part(v, .3, .9), "rgba(31,29,27,.5)", hair * .5);
+    if (L.wide) rosette(ctx, L.mark[0] + L.mark[2] * .5, u * .66, u * .2, 18, 16, .09, .4, part(v, .4, 1) * (1 - s.light), "rgba(181,83,47,.5)", hair * .5);
+    if (L.wide) rosette(ctx, L.mark[0] + L.mark[2] * .5, u * .66, u * .2, 18, 16, .09, -.4, part(v, .4, 1) * (1 - s.light), "rgba(181,83,47,.5)", hair * .5);
+    var m = u * .045, w = L.window, g;
+    ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, u * .003); ctx.strokeRect(m * .45, m * .45, L.w - m * .9, u - m * .9);
+    braid(ctx, m, m, L.w - m * 2, u - m * 2, u * .015, u * .085, 6, .12 + .88 * part(v, .05, .5), CLAY, hair * .6);
+    braid(ctx, m, m, L.w - m * 2, u - m * 2, u * .019, u * .17, 4, part(v, .4, .85), INK, hair * .5);
+
+    // the window behind the coat: a dark ground, turned on the same lathe
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out"; ctx.fillRect(w[0] - 5, w[1] - 5, w[2] + 10, w[3] + 10);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath(); ctx.rect(w[0], w[1], w[2], w[3]); ctx.clip();
+    g = ctx.createRadialGradient(w[0] + w[2] * .3, w[1] + w[3] * .2, 0, w[0] + w[2] * .4, w[1] + w[3] * .4, w[3] * .85);
+    g.addColorStop(0, "#6d4030"); g.addColorStop(1, "#241c19"); ctx.fillStyle = g; ctx.fillRect(w[0], w[1], w[2], w[3]);
+    rosette(ctx, w[0] + w[2] / 2, w[1] + w[3] * .42, w[3] * .95, 46, 26, .06, .4, 1, "rgba(233,190,160,.3)", hair * .5);
+    if (s.portrait) ctx.drawImage(s.portrait, w[0], w[1] + w[2] * .053, w[2], w[2] * s.portrait.height / s.portrait.width);
+    ctx.restore();
+    ctx.lineWidth = Math.max(.75, u * .0025); ctx.strokeRect(w[0] - 3, w[1] - 3, w[2] + 6, w[3] + 6);
 
     ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
-    ctx.fillStyle = INK;
-    [L.title, L.sub].forEach(function (b, i) {                            // paper-coloured halo: the waves stop short of the lettering
-      ctx.strokeStyle = PAPER; ctx.lineWidth = u * .03;
+    ctx.save(); ctx.globalCompositeOperation = "destination-out";
+    [L.title, L.sub].forEach(function (b, i) {                            // the waves stop short of the lettering
+      ctx.lineWidth = u * .03;
       ctx.font = (i ? "italic " : "") + "400 " + b[2] + "px 'Instrument Serif', serif"; ctx.textAlign = "left";
       ctx.strokeText(i ? "Credit note" : "Second Seam", b[0], b[1]);
     });
+    ctx.restore(); ctx.fillStyle = INK;
     serif(ctx, "Second Seam", L.title[0], L.title[1], L.title[2]);
     ctx.fillStyle = CLAY; serif(ctx, "Credit note", L.sub[0], L.sub[1], L.sub[2], true);
     ctx.fillStyle = INK;
     if (L.good) mono(ctx, "For mended clothes, and mending", L.good[0], L.good[1], L.good[2], u * .62);
-    if (L.good && s.until) mono(ctx, s.until, L.good[0], L.good[1] + u * .045, L.good[2], u * .62);
+    if (L.good && s.until) mono(ctx, s.until, L.good[0], L.good[1] + u * .054, L.good[2], u * .62);
     if (L.made && s.made) {                                               // from the bottom up, three garments to a line
       var rows = [], all = s.made.slice();
       while (all.length) rows.push(all.splice(0, 3).join(", "));
-      rows.forEach(function (t, i) { mono(ctx, i ? t : "Paid with " + t + (rows[1] ? "," : ""), L.made[0], L.made[1] - (rows.length - 1 - i) * u * .036, L.made[2], u * .8); });
+      rows.forEach(function (t, i) { mono(ctx, i ? t : "Paid with " + t + (rows[1] ? "," : ""), L.made[0], L.made[1] - (rows.length - 1 - i) * u * .043, L.made[2], u * .8); });
     }
     if (s.serial) mono(ctx, s.serial, L.serial[0], L.serial[1], L.serial[2], L.wide ? L.window[2] : u * .48);
 
@@ -275,19 +229,28 @@
       ctx.stroke();
     });
     sum(ctx, L, k, "£" + s.sum, part(v, .1, .6));
+    ctx.globalCompositeOperation = "destination-over"; cotton(ctx, s.paper, L.w, L.h); ctx.globalCompositeOperation = "source-over";
+  }
+
+  /* the stock: one photo of cotton paper, laid as a seamless tile */
+  function cotton(g, photo, w, h) {
+    if (!photo) return;
+    var tile = g.createPattern(photo, "repeat");
+    tile.setTransform(new DOMMatrix().scale(.7)); g.fillStyle = tile; g.fillRect(0, 0, w, h);
   }
 
   /* neighbours on the uncut sheet, and the marks the knife follows */
-  function sheet(c, w, h, x, y, L, k) {
+  function sheet(c, w, h, x, y, L, k, art) {
     c.width = Math.round(w * k); c.height = Math.round(h * k);
     var one = canvas(Math.round(L.w * k), Math.round(L.h * k)), g = c.getContext("2d"), gap = Math.max(16, L.h * .06);
-    page(one.getContext("2d"), L, { v: .8, sum: 20, strokes: [], light: 0 });
+    page(one.getContext("2d"), L, { v: .8, sum: 20, strokes: [], light: 0, portrait: art.portrait });
     g.setTransform(k, 0, 0, k, 0, 0);
-    g.globalAlpha = .34;
+    cotton(g, art.paper, w, h);
+    g.globalAlpha = .3;
     for (var i = -2; i < 3; i++) for (var j = -2; j < 3; j++) {
       if (i || j) g.drawImage(one, x + i * (L.w + gap), y + j * (L.h + gap), L.w, L.h);
     }
-    g.globalAlpha = 1; g.strokeStyle = INK; g.lineWidth = 1;
+    g.globalAlpha = 1; g.strokeStyle = INK; g.lineWidth = .75;
     var m = gap / 2, a = gap * .8;
     [[x, y, -1, -1], [x + L.w, y, 1, -1], [x, y + L.h, -1, 1], [x + L.w, y + L.h, 1, 1]].forEach(function (p) {
       g.beginPath();

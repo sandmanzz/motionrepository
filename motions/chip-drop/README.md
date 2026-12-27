@@ -85,6 +85,11 @@ Hooks: `[data-cd-pile]` (required), `.cd-chip` (the bodies; their order = preloa
 | `gravity` | `{ x: -15, y: 2000 }` | px/s² |
 | `restitution` | `0.65` | Bounciness |
 | `friction` | `0.1` | Chip friction (the floor uses 0.6) |
+| `spawnAngle` | `0.75` | Full width of the random start angle (rad) |
+| `spawnSpread` | `null` | A number = centred random drop, ±spread·W/2 (null = the original drop) |
+| `spawnX` | `null` | `[0..1]` of the pile width per chip, for an ordered drop; wins over `spawnSpread` |
+| `upright` | `0` | rad/s² that turns awake chips back to level, for things with a right way up |
+| `dividers` | `[]` | Static walls inside the pile: `[{ x: 0..1, h: 0..1, w: px }]` (`w` defaults to 8) |
 | `airFriction` | `0.03` | Velocity loss per 60 Hz frame |
 | `dragStiffness` | `0.2` | Fraction of the grab gap closed per 60 Hz frame |
 | `mobileBreakpoint` | `768` | At or below this width: no preloader, chips laid out as a static wrap |
@@ -93,9 +98,9 @@ Theme: `--cd-bg`, `--cd-text`, `--cd-line`, `--cd-line-soft`, `--cd-font`, and `
 
 ## Notes
 - **Reduced motion and ≤ 768 px** (as in the original): no preloader and no physics. Chips wrap as normal inline tags (`.cd--static`).
-- The original's chip icons are Lucide line icons. Here each chip has a pastel clay icon (Higgsfield, one 4×2 sprite sheet sliced into 8 webp files). The pastel backgrounds keep the original's colors.
+- The original's chip icons are Lucide line icons. Here each chip carries a small product photo from one orange studio set (clapper, marker, headphones, box, camera, laptop, pencil, loupe) on warm paper tones.
 - Matter.js was replaced by our own engine so the folder stays dependency-free. The tuning needed to make a pile settle without jitter is in PATTERNS.md §4, pitfall 9.
-- Assets: `icon-*.webp` and `still.webp` were generated for this motion (sources in `_raw/chip-drop/`). `field.webp` is copied from `zoom-field`.
+- Assets: `icon-*.webp` are cut-outs from `_raw/cutouts` (the headphones come from `product-swap`, recoloured); `still.webp` was generated for this motion (`_raw/chip-drop/`). `field.webp` is copied from `zoom-field`.
 
 ## Concept variants
 Switch with the floating switcher in the demo, or open `index.html?v=food` / `?v=fashion`. Each variant has its own markup (`<template data-variant>`), its own layout (`variants.css`), engine options and a small `setup` that reads the bodies (`variants.js`).
@@ -104,10 +109,16 @@ Same silk, different garment: the falling preloader and the rigid-body pile stay
 
 | | Original | Food — "Build your smash" | Fashion — "Sort the pile" |
 | --- | --- | --- | --- |
-| What falls | studio service tags | nine **burger layers** in build order (bottom bun → patties → cheese → pickles → tomato → lettuce → top bun), each shaped like the layer | eight **folded garments** (fabric swatches with a sewn-in label: trench, denim, knit, silk slip…) |
-| Where it lands | a box beside the headline | a narrow **takeaway box** in the middle of the page (`spawnSpread .12`, no sideways gravity) | a full-width **shelf with three cubbies** (`dividers` at ⅓ and ⅔, 62 % high; `spawnSpread .9`) |
-| Physics temperament | bouncy (restitution .65, friction .1) | a slap, not a bounce (restitution .15, friction .7), so the layers stay stacked | soft (restitution .25, friction .5) |
+| What falls | studio service tags | nine **burger layers** in build order (bottom bun → patties → cheese → pickles → tomato → lettuce → top bun), each a **photo of the real layer** | eight **photos of folded garments** with a paper size tag: cable knit, denim, linen shirt, cords, cardigan, tee, tartan shirt, wool throw |
+| Where it lands | a box beside the headline | an open **takeaway box** at the right (`spawnSpread .05`, no sideways gravity): the photographed lid stands behind the pile, the front of the tray covers its foot | a full-width **oak shelf with three bays** and brass label holders (`dividers` at ⅓ and ⅔, 62 % high; `spawnX` gives every piece its bay) |
+| Physics temperament | bouncy (restitution .65, friction .1) | a slap, not a bounce (restitution .15, friction .7), so the layers stay stacked | soft (restitution .12, friction .7) |
 | What dragging means | play | straighten the burger | **sort**: KEEP / MEND / RESELL |
 | How it ends | — | the ticket reads the **stack height** (cm) and judges it: top bun on top and no layer tilted > ~10° = "Order up" | live **counts per cubby** and a status line ("3 pieces go to the repair bench on Tuesday") |
 
-Engine options added for this (defaults keep the original): `spawnSpread` (centred random spawn) and `dividers` (`[{ x, h }]` static walls inside the pile, kept in place on resize). The demo reads `api.bodies` four times a second for the readouts.
+Bodies are thinner than their photos: `.cd-chip` is only as high as the layer or the fold is thick, and the `<img>` stands on its bottom edge and rises above it. So the layers overlap like a real burger and collars sit in front of the piece above. Sizes hang on one variable (`--w` = bun width, `--f` = fold width).
+
+The shelf is one photo of an oak cubby drawn out to three bays (`shelf-inside.webp`: back panel tiled, corners, floor and the sides of the two low dividers put in the same perspective), with its frame as `oak-top`, `oak-post` and `oak-base.webp`. `label.webp` is a photographed brass holder with a paper card. Without physics each bay is the cubby photo itself (`cubby.webp`) as a `border-image`.
+
+Without physics (phones, reduced motion) CSS stacks the same photos: the burger is finished in its box, the clothes are sorted into three bays. The demo mounts a version once its fonts and photos are ready, 2.5 s at most.
+
+Engine options added for this (defaults keep the original): `spawnSpread`, `spawnX`, `spawnAngle`, `upright` and `dividers`. The demo reads `api.bodies` four times a second for the readouts.

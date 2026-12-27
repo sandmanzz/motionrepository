@@ -19,7 +19,7 @@
   "use strict";
 
   var DEFAULTS = {
-    packs: [],              // [{ src, alt? }] — or { canvas } drawn in code; cycled to fill every slot
+    packs: [],              // [{ src, alt? }] — or { canvas }; cycled to fill every slot
     perRing: 18,            // packs per ring
     rings: 3,
     phases: [0, 0.33, 0.66],// zoom progress offset per ring
@@ -45,6 +45,8 @@
     hoverBoost: 24,         // spin time while the CTA is hovered
     cta: null,              // element: hover = spin-up + settle to scale 1, click = breathe
     intro: true,
+    introFade: true,        // false = the intro only scales up, solid from the first frame
+    birth: 1 / 6,           // share of the zoom pass in which a newborn ring fades in; 0 = it is solid from the start
 
     /* additions for contained rings (the defaults leave the original untouched) */
     render: null,           // (pack, r, i) → element shown instead of the <img>
@@ -52,6 +54,7 @@
     blur: 4,                // px of blur a newborn ring starts with
     exit: 0,                // last share of the zoom pass over which items fade out (0 = they leave the screen instead)
     exitScale: 1,           // item scale at the end of that exit (< 1 = falls away)
+    exitFade: true,         // false = items stay solid while they leave (use with exitScale 0)
     stack: false,           // keep bigger rings on top (needed once items overlap)
     touch: true,            // touch drag pushes the tunnel
     onLap: null,            // (r, dir) a ring wrapped round: dir 1 = reborn in the middle, −1 = came back in from the edge
@@ -130,7 +133,7 @@
     }
 
     /* ---------- state ---------- */
-    var S = { v: 0, hover: 1, zoom: 1, spin: 1, fieldScale: o.intro && !reduced ? 0.1 : o.restScale, fieldOpacity: o.intro && !reduced ? 0 : 1 };
+    var S = { v: 0, hover: 1, zoom: 1, spin: 1, fieldScale: o.intro && !reduced ? 0.1 : o.restScale, fieldOpacity: o.intro && o.introFade && !reduced ? 0 : 1 };
     var tweens = [];
     function run(list) { list.forEach(function (t) { tweens.push(t); }); }
     if (o.intro && !reduced) run([tween(S, "fieldScale", o.restScale, 3, p2out), tween(S, "fieldOpacity", 1, 3.5, p3io)]);
@@ -145,10 +148,10 @@
         var p = R.p, s = o.scaleFrom + (o.scaleTo - o.scaleFrom) * p;
         R.el.style.transform = "rotate(" + (-R.spin * 360).toFixed(3) + "deg) scale(" + s.toFixed(4) + ")";
         var y = (o.yFrom + (o.yTo - o.yFrom) * p1in(p)) * M.w;
-        var c = clamp(p * 6, 0, 1), cin = p1in(c);
+        var c = o.birth ? clamp(p / o.birth, 0, 1) : 1, cin = p1in(c);
         var out = o.exit ? clamp((p - 1 + o.exit) / o.exit, 0, 1) : 0;
-        var blur = (1 - cin) * o.blur, op = cin * (1 - out * out);
-        var fall = out ? " scale(" + (1 + (o.exitScale - 1) * out).toFixed(4) + ")" : "";
+        var blur = (1 - cin) * o.blur, op = o.exitFade ? cin * (1 - out * out) : cin;
+        var fall = out ? " scale(" + (1 + (o.exitScale - 1) * (o.exitFade ? out : out * out)).toFixed(4) + ")" : "";
         if (o.stack && R.z !== (R.z = Math.round(p * 20))) R.el.style.zIndex = R.z;
         R.slots.forEach(function (k) {
           // the slot is turned by its ring angle (i·20°); the lift turns it back upright, then rises along screen-up

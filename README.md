@@ -85,31 +85,31 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 | `split-gate` | Split Gate (+ Food, Fashion variants) | monument.tv |
 
 ## Concept variants
-Some motions ship extra concepts for other businesses, switched with a floating, draggable switcher inside the demo (or `?v=<id>`; the viewer lists them). The motion stays the same; its visual elements are replaced by role to fit the business. Method and brands: `PATTERNS.md` §3F.
+Some motions ship extra concepts for other businesses, switched with a floating, draggable switcher inside the demo (or `?v=<id>`; the viewer lists them). The motion stays the same; the form changes: layout, what the effect acts on, what the user does and how it ends. Pictures of real things are photos, never drawings. Method and brands: `PATTERNS.md` §3F.
 
 | Motion | Variants |
 | --- | --- |
-| `card-helix` | Food — Patty Club order tickets · Fashion — Second Seam hang tags |
-| `drift-footer` | Food — Patty Club burger bar · Fashion — Second Seam atelier |
-| `ink-logo` | Food — a ketchup burger that floods the page red · Fashion — indigo "Ss" monogram dyeing linen |
-| `particle-hero` | Food — a burger in particles with ketchup accent · Fashion — a trench coat with mending thread |
-| `orbit-words` | Food — glossy burger, menu words orbit · Fashion — thread spool, repair words orbit |
-| `scatter-stats` | Food — gingham & sesame inside the digits · Fashion — houndstooth, denim, tartan inside the digits |
-| `chip-drop` | Food — menu chips rain and pile · Fashion — woven garment labels rain and pile |
-| `pixel-paint` | Food — pixel burgers on kraft paper · Fashion — cross-stitch motifs on linen |
-| `hold-orb` | Shapes — Tesseract (original) · Simplex · Orthoplex; Food — seed to smash burger · Fashion — needle to shirt |
-| `iso-studio` | Food — isometric burger, griddle, ticket rail · Fashion — garment stack, clothes rail, sewing table |
-| `c2-lenses` | Food — sesame buns form PC · Fashion — buttons and spools form SS |
+| `card-helix` | Food — large order tickets snap to one burger, which goes in the bag · Fashion — one trench coat, four owners, told by scrolling hang tags |
+| `drift-footer` | Food — a kitchen pass: tickets on the rail, plates along the steel shelf · Fashion — garments pulled out along a clothesline |
+| `ink-logo` | Food — a takeaway bag that soaks up the ketchup of its own printed name · Fashion — a linen panel standing in a tub of indigo that climbs its folds |
+| `particle-hero` | Food — a night flight over a real city in particles, the route in red · Fashion — a photographed trench coat unpicked at its seams, held by terracotta thread |
+| `orbit-words` | Food — an oak turntable brings sides round to your seat and onto the bill · Fashion — a denim jacket goes from torn to mended as its repair stages travel round it |
+| `scatter-stats` | Food — a receipt, then a pickup board that calls each order beside its photo · Fashion — a care label, then size tags filled with the garment's own cloth |
+| `chip-drop` | Food — nine burger layers fall into an open box · Fashion — folded clothes fall into a three-bay oak shelf to be sorted: keep, mend, resell |
+| `pixel-paint` | Food — press a griddle: patties spread, sear and are served · Fashion — darn the moth holes of an Aran jumper |
+| `hold-orb` | Shapes — Tesseract (original) · Simplex · Orthoplex; Food — a photographed burger builds up layer by layer while you hold · Fashion — needle, darned patch and button settle on a real shirt |
+| `iso-studio` | Food — a kitchen display with a live order status and heat-camera prints that turn into photos · Fashion — a tailor's ledger whose verb keeps changing and whose cyanotypes develop into colour |
+| `c2-lenses` | Food — 44 photo lenses slide together into a burger · Fashion — about 440 buttons gather into a shirt |
 | `tilt-stack` | Food — burger layers stack upward, the order ticket lands last · Fashion — patches land on a worn jacket's tears, a repair tag pins on |
-| `brush-cards` | Food — sauce zig-zag turns sketched menu rows into cooked items, a tray ends in an order · Fashion — dye strokes mend a 3×3 quilt for good, then it is cut into a coat |
-| `flight-path` | Food — a scooter drives a street map to your door, ETA counts down · Fashion — a needle sews round a shirt pattern, thread laid behind it, label stitched last |
+| `brush-cards` | Food — sauce zig-zag turns kraft-paper prints into full-colour dishes, a tray ends in an order · Fashion — dye strokes mend a 3×3 quilt for good, then it is cut into a coat |
+| `flight-path` | Food — a scooter drives the real streets of an aerial photo to your door, ETA counts down · Fashion — a needle sews round shirt pieces cut from real linen, thread laid behind it, label stitched last |
 | `word-blocks` | Food — slide up the head count, named boxes drop into a stepped tower for the office · Fashion — a stockroom lift: ask for a piece, the cubbies cycle round until yours opens |
-| `dither-hand` | Food — hold to blend a shake whose cells get finer, then it is named, priced and poured · Fashion — a pedal sewing machine; rush the curve and the stitches wander |
-| `screen-tornado` | Food — pull the lever and whirl soft serve onto a cone, then top it · Fashion — twirl a skirt of remnants until the hem shows its mend |
+| `dither-hand` | Food — hold to blend: a photographed blender comes out of its glyph cells, then the shake is named, priced and poured · Fashion — a photographed cast-iron sewing machine on a pedal; rush the curve and the stitches wander |
+| `screen-tornado` | Food — pull the lever and whirl soft serve into a waffle bowl, then top it · Fashion — twirl a skirt of remnants until the hem shows its mend |
 | `press-wheels` | Food — sides hang above, sauces ride below: hold one wheel, turn the other, dip · Fashion — two swap rails geared by value: yours turns, its match comes round |
-| `ascii-form` | Food — hold a heat lamp over a cheeseburger and serve before the cheese hits the board · Fashion — knit a jumper row by row from the chart; it unravels if you stop |
+| `ascii-form` | Food — hold a heat lamp over a cheeseburger and serve before the cheese hits the board · Fashion — knit a jumper row by row from the chart; it unravels if you stop, and once bound off it turns into the photograph it was read from |
 | `bracket-scroll` | Food — scroll round 24 hours, the brackets close on a delivery slot · Fashion — run three films past the crop marks, circle three frames, get a printed spread |
-| `ink-comic` | Food — a heat slider drives a hot-sauce label wild, then the label is pressed onto the bottle · Fashion — old clothes engrave a shop credit note: hold it to the light, sign it, cut it out |
+| `ink-comic` | Food — a heat slider inks photographed chillies onto a gold-foil hot-sauce label, then the label is pressed onto the bottle · Fashion — old clothes print a shop credit note: hold it to the light, sign it, cut it out |
 | `akaru-projects` | Food — push a tray along a cafeteria counter that opens up hatch by hatch, the till prints the bill · Fashion — scroll runs three drawers out of a chest, your picks are laid out as a priced mending kit |
 
 ## Projects

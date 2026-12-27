@@ -223,7 +223,7 @@
 .ak--static .ak__featBg { position: absolute; inset: 0; }
 .ak--static .ak__featContent { min-height: 40vw; }
 .ak--static .ak__featImg img { transform: none !important; }
-.ak--static .ak__featTitle { font-size: 12vw; }
+.ak--static .ak__featTitle { font-size: 12vw; top: 58%; }   /* below the two-line details */
 .ak--static .ak__feat .ak__featHead > *, .ak--static .ak__featTitle span, .ak--static .ak__featBtn, .ak--static .ak__desc * { transform: none !important; }
 .ak--static .ak__list { padding-top: 0; }
 .ak--static .ak__card { height: 78vw; }

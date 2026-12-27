@@ -43,12 +43,12 @@ One big word sits in a dark field. As you scroll, see-through wireframe cubes ap
 | Variant | Form | What changes |
 | --- | --- | --- |
 | Original | + Studio, scroll story | As described above, driven by `WordBlocks.mount`. |
-| Food (`?v=food`) | Patty Club, "Feed the office". The cubes are cardboard takeaway boxes with a name on the front and lid and the dish on the sides. A "How many mouths?" slider (4 to 120) drops them in, bottom layer first, while the camera climbs from the front to nearly overhead. Dish counts, price and bike / cargo bike / van follow. Point at a box to see whose it is, drag to turn the table. Ordering closes the gaps, runs comets round the steps and prints a delivery slip. | A configurator on one screen, no scroll. The pyramid is the order itself and the slider is the timeline. Solid boxes with a depth buffer. |
-| Fashion (`?v=fashion`) | Second Seam, "The stockroom lift". The cubes are cubbies on a paternoster loop: 18 shelves (6 kinds × 3 decades) × 5 sizes. A call panel asks for a piece; the loop runs the short way round, the cubby lights up on its way, stops in front, its neighbours fade, the camera moves in and the door swings open on the piece, its story and its price. Reserve it, or send it back up. | The conveyor is the interaction. Layers travel a closed loop and one block opens. Reserved cubbies keep their tag. |
+| Food (`?v=food`) | Patty Club, "Feed the office". The cubes are kraft takeaway boxes on a round walnut board, with a printed name label on the front, the name and a round dish sticker on the lid and the dish on the sides. A "How many mouths?" slider (4 to 120) drops them in, bottom layer first, while the camera climbs from the front to nearly overhead. Dish counts, price and the ride (scooter, cargo bike, three cargo bikes) follow. Point at a box to see whose it is, drag to turn the table. Ordering closes the gaps, runs comets round the steps and prints a delivery slip. | A configurator on one screen, no scroll. The pyramid is the order itself and the slider is the timeline. Solid boxes with a depth buffer. |
+| Fashion (`?v=fashion`) | Second Seam, "The stockroom lift". The cubes are oak cubbies on a paternoster loop, each with a photographed garment on a hanger and its card in a brass holder on the shelf edge: 18 shelves (6 kinds × 3 decades) × 5 sizes. A call panel asks for a piece; the loop runs the short way round, the cubby lights up on its way, stops in front, its neighbours go dark, the camera moves in and the glass door swings open on the piece, its story and its price. Reserve it, or send it back up. | The conveyor is the interaction. Layers travel a closed loop and one block opens. Reserved cubbies keep their tag. |
 
 How the food tower grows without moving a box: every full pyramid (4, 20, 56, 120 boxes) is the previous one plus a skin, one wider ring on the floor and each old ring repeated one step higher. Seat order is skin by skin, bottom up, fronts first (`SEATS` in `variants.js`). `tier(n)` turns the count into 0–3 and drives pitch, yaw and distance.
 
-How the lift runs: shelf *r* sits at `wrap(r − pos) · pitch` along a loop of two straight runs and two half turns (`rail(u)`). `wrap` picks the short way. Speed is `min(6, √(2·5·distance))` shelves/s, reached at 9 shelves/s².
+How the lift runs: shelf *r* sits `wrap(r − pos)` shelves along a loop of two straight runs and two half turns (`rail(shelves)`). Distance on the loop is counted in cubbies (`max(|dy| / height, |dz| / depth)`), not in metres, so neighbours spread out where they pass each other diagonally and never cut into one another. `wrap` picks the short way. Speed is `min(6, √(2·5·distance))` shelves/s, reached at 9 shelves/s².
 
 Keyboard: the food slider takes arrows, Page Up/Down, Home and End, plus − / + buttons; previous / next buttons walk through the boxes that can be seen. The lift uses native radio buttons and a submit button. Focus moves to the slip or the piece, and back to the controls afterwards. Dragging the lift and clicking a cubby are pointer shortcuts for the same form.
 
@@ -111,13 +111,15 @@ const scene = WordBlocks.scene(root, {
 | `atlas` | `{}` | id → `{ text, px, weight, font, tracking, base }` or `{ draw(ctx, w, h), w, h }` |
 | `size` | `[1, 1, 1]` | Block width, height, depth |
 | `solid` | `false` | Opaque blocks with a depth buffer instead of see-through ones |
+| `open` | `false` | With `solid`: you can look into the blocks. Faces turned away show their `inner` marks |
 | `near` / `far` | `.5` / `200` | Clip planes. Keep `near` large for `solid` |
+| `step` | `.002` | How far each mark lies above the one before it, in world units. Use less (`.0004`) when a block carries many marks; a mark with `flush: true` ignores it and lies exactly on its face |
 | `edge` / `edgeWidth` / `edgeColor` | `.2` / `.5` / black | Edge opacity, device px on each side of the edge, colour |
 | `comets` / `cometColor` / `cometHot` | `false` / white / white | Ambient comets, their colour and head colour |
 | `hover` / `tilt` | `true` / `[6, 3]` | Comet on the face under the mouse; pointer tilt in degrees |
 | `onFrame(dt, now)` / `onResize(w, h)` / `onHover(i)` | `null` | Move blocks here and return `true` while something moves; measure here; hovered block or −1 |
 
-Block extras: `swing` turns the front face on its left edge (marks with `door: true` go with it), and a mark's negative `lift` puts it inside the block. API: `look(pos, target, tanHalfFov, shift, up)`, `project(point)`, `pick(event)`, `comet(i, normal, delay, life)`, `hold(i, normal)`, `refresh()`, `touch()`, `destroy()`. `destroy()` also gives the WebGL context back, so use a new canvas to mount again. `WordBlocks.rgb("#hex")` returns a colour array.
+Block extras: `swing` turns the front face on its left edge (marks with `door: true` go with it), `tint` (0–1) darkens the whole block, and a mark's negative `lift` puts it inside the block. With `open`, a mark's `inner` colour shows it on the inside of its face and `outer: false` hides it from outside. API: `look(pos, target, tanHalfFov, shift, up)`, `project(point)`, `pick(event)`, `comet(i, normal, delay, life)`, `hold(i, normal)`, `refresh()`, `touch()`, `destroy()`. `destroy()` also gives the WebGL context back, so use a new canvas to mount again. `WordBlocks.rgb("#hex")` returns a colour array.
 
 ## Notes / differences from the original
 
@@ -133,8 +135,10 @@ Block extras: `swing` turns the front face on its left edge (marks with `door: t
 
 ## Assets
 
-No images were generated. The original and the food variant use none; boxes, labels and vehicles are drawn in code.
-- `tex-cotton|flannel|satin|tweed|wool.webp`: our own fabric photos from `outfit-loader/assets/fab-*.webp`.
-- `tex-knit.webp` and `tex-darn.webp`: from `pack-rings/assets/`.
-- `tex-denim.webp`: `pack-rings/assets/tex-denim.webp` plus its mirror image, so it fills a whole garment.
-- The garments are drawn in `garments.js` (silhouettes shared with `pack-rings/garments.js`), filled with those fabrics or a drawn pattern, each with its mend.
+All in `assets/`; the original uses none. `prepare()` loads them before the variant starts.
+
+- `kraft-front|side|lid.webp`: the faces of a photographed kraft burger box, straightened with a perspective transform: its folds, its cut edges, the tuck tab and the shadow under the lid are in the photo.
+- `board.webp`, `board-rim.webp`: one photo of a round walnut board. The top ellipse is laid back to a circle; the rim is unrolled into a strip that stands round it in 72 slices (half of them mirrored, so it closes). That is why it fits at every camera angle and turns with the table.
+- `cubby-*.webp`: one photo of an oak cubby taken apart into back, left, right, top, floor and front frame, each straightened, so the depth, the shade and the light inside are the photo's own. `cubby-side.webp` is its back panel without the shade, used outside. `cubby-label.webp` is a brass label holder cut from a photographed chest, made wider in the middle.
+- `cargo-bike.webp`, `scooter-side.webp`, `hanger.webp`, `g-*.webp` (18 garments): cut-out photos. Names, stories and repairs in `SHELVES` describe what the photo shows.
+- Made in code: the print on the labels and stickers (with the fibres of the kraft photo over it), contact shadows, the shadow a higher box throws on the lid beside it, and each garment's shadow on the back panel (its own outline, blurred).

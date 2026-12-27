@@ -23,7 +23,7 @@ Numbers come from the source bundle (`Layout.astro…js`, `Bottom.astro…js`).
 2. Paste the original's markup (the `html` of the first entry in `variants.js`).
 3. Load `motion.css` + `motion.js`, then call `DitherHand.mount(el, options)`.
 
-To use the food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css` (fashion also needs `assets/`). `switcher.*` is demo chrome.
+To use the food or fashion version instead, copy its block from `variants.js` and its rules from `variants.css` (both need `assets/`). `switcher.*` is demo chrome.
 
 ```js
 const dh = DitherHand.mount(document.querySelector("[data-motion]"), { cell: 12, dust: 450 });
@@ -43,14 +43,25 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | The lab hand. Hold anywhere for speed. | Rebuild of AstroDither. |
-| Food (`?v=food`) | Patty Club, "Hold to blend". The object is a glass blender with strawberries, ice and ice cream in it, on a tiled kitchen wall. The yellow button on its base is the real one. Holding runs the motor: the scaled clock is the blend timer, the speed is the rpm, the pieces ride the vortex and shrink, and the glyph cells go from 15 px to 5 px. Let go and it coasts, so you stop a little early. Under 1.5 s is Cold Fruit Salad, under 8 s The Rubble, under 14 s Strawberry Thick, then Pink Soup (a pound off). Hold again to go further, or pour it: the jug lifts, tilts and fills a cup with the name, time and price on it. | One clock value decides the texture, the picture and the product. The dither resolution carries meaning. Light page, solid shards. |
-| Fashion (`?v=fashion`) | Second Seam, "Foot on the pedal". The object is a sewing machine; a strip of cloth runs the full width under its needle. Holding is the pedal and speed is stitches a minute. The handwheel, the needle bar and the feed run on the same clock, and every whole turn places one real stitch. Three jobs: a hem (any speed), a torn pocket (under 450), an elbow patch (under 240). Over the limit the cloth slips and the stitches wander. Then you cut the strip off, and the label counts what you sewed, crooked ones included; its own seam is a sample of yours. | Horizontal layout along the cloth. The skill is feathering the hold instead of holding on. The trace you leave is the ending. |
+| Food (`?v=food`) | Patty Club, "Hold to blend". The object is a photograph of a glass blender with strawberries, ice and ice cream in it, on the steel counter of a dim kitchen. At rest its base is the photo and its top is still glyph cells; the pointer clears a patch, and holding brings the whole picture through. The control is the steel knob in the photo: it turns with the motor. The scaled clock is the blend timer, the speed is the rpm, the contents turn behind glass that stands still, lumps dissolve into a second photo of the same blender full of shake, and the cells go from 8 px to 4.5 px. Let go and it coasts, so you stop a little early. Under 1.5 s is Cold Fruit Salad, under 8 s The Rubble, under 14 s Strawberry Thick, then Pink Soup (a pound off, and the picture starts to break up again). Hold again to go further, or pour it: the shake crosses the frame as loose cells and settles into a photographed glass with the name, time and price on it. | One clock value decides the texture, the picture and the product. The dither is what the photo comes out of. Warm dark page. |
+| Fashion (`?v=fashion`) | Second Seam, "Foot on the pedal". The object is one photograph of a cast-iron sewing machine, taken apart: needle bar, take-up lever, the post on the head, spool and handwheel move on the same clock. A strip of photographed shirting, denim, wool and houndstooth runs the full width under its foot on a linen table. Holding the pedal (black enamel and gold line, cut from the same photo) brings the machine out of its glyph cells, and speed is stitches a minute. Every whole turn places one real stitch, a length of photographed thread. Three jobs: a hem (any speed), a torn pocket (under 450), an elbow patch (under 240). Over the limit the cloth slips, the stitches wander and the picture shakes loose into cells. Then you cut the strip off, and the label counts what you sewed, crooked ones included; its own seam is a sample of yours. | Horizontal layout along the cloth. The skill is feathering the hold instead of holding on. The trace you leave is the ending. |
 
-Keyboard: the blender button and the pedal take Space or Enter, held down. Losing focus lets go. A click from assistive tech counts as a one-second press. Focus moves to the result at the end, and back to the button on restart. Mouse and touch can also hold anywhere on the picture.
+Keyboard: the blender knob and the pedal take Space or Enter, held down. Losing focus lets go. A click from assistive tech counts as a one-second press. Focus moves to the result at the end, and back to the button on restart. Mouse and touch can also hold anywhere on the picture.
 
 `prefers-reduced-motion` (and browsers without WebGL2): nothing moves by itself. Each press blends 2.5 s more, or sews one whole job at the right speed. Pouring and cutting jump to their end picture.
 
-Assets: `fab-tweed.webp` is copied from `outfit-loader`; `fab-wool.webp` (from `outfit-loader`) and `fab-denim.webp` (from `pack-rings`) were cropped, evened out and mirrored into seamless tiles. The striped shirting, tiles, cutting mat and both machines are drawn in code.
+Assets: all pictures come from our own generated photos.
+
+| File | What it is |
+| --- | --- |
+| `blender-full.webp`, `blender-shake.webp` | The same blender before and after |
+| `shake-glass.webp` | The chocolate shake of the drinks set, regraded to strawberry |
+| `kitchen.webp`, `counter.webp` | Lamps and steel shelf of `_raw/cutouts/pass.png`, thrown out of focus |
+| `machine.webp` | The sewing machine without its moving parts, the holes filled from the photo around them |
+| `machine-parts.webp` | Those parts: needle bar, foot, take-up lever, post, presser bar, needle |
+| `pedal.webp`, `stitch.webp` | Enamel, lip and gold line of the machine; one stitch of its thread |
+| `curtain.webp` | Linen folds, blurred, behind the table |
+| `fab-*.webp` | Flat pieces of photographed cloth, evened out and stitched into seamless tiles |
 
 ## Options
 | Option | Default | Purpose |
@@ -72,6 +83,7 @@ Assets: `fab-tweed.webp` is copied from `outfit-loader`; `fab-wool.webp` (from `
 | `scene` | the hand | Another model, see below |
 | `palette` | from `colors` | One entry per material: `{ border, paper, line, mid, fill }` as `[r,g,b]`; `null` leaves that part of the cell see-through |
 | `layers` | `[]` | `{ canvas, rect: [x, y, w, h], dirty }` in CSS px, drawn behind the model and smeared with it. Set `dirty = true` after repainting the canvas |
+| `photos` | `[]` | Photographs instead of a model, see below |
 | `fit` | hand framing | `({ w, h, unit }) → { scale, x, y, streak }` in world units (`unit` = world units per CSS px), read every frame, so it can also move the camera. `streak` 0–1 calms the barrel blur |
 | `yaw` / `pitch` | steady turn / `0` | `yaw(elapsed) → radians`; camera tilt in radians |
 | `cellMin` | `cell` | Smallest cell `setCell()` may ask for |
@@ -107,6 +119,21 @@ DitherHand.mount(el, {
 `DitherHand.wire` builds lines for `capsule`, `box`, `lathe` (surface of revolution) and `lines`. With `glass`, a ray that hits nothing solid tests a second shape and shows only its rim, so contents stay visible inside it.
 
 
+### Showing a photograph instead of a model
+```js
+DitherHand.mount(el, {
+  photos: [{
+    textures: { uPic: { source: img } },             // image or canvas; may be set later, uploads when it changes
+    declare: "uniform sampler2D uPic; uniform float uOpen;\n",
+    glsl: "vec4 photo(vec2 px){ return pic(uPic, px / vec2(396., 866.), 1.); }\n" +      // CSS px from the top left, premultiplied
+          "float reveal(vec2 px){ return uOpen; }\n",   // 0 = glyph cells, 1 = the photo itself
+    uniforms: () => ({ uOpen: open }),               // read every frame: numbers, or arrays of 2 to 4
+    at: 1, paper: .9, gamma: 1                       // how many layers lie beneath it; how solid the cell ground is; tone of the glyphs
+  }]
+});
+```
+Every cell samples the photo once and draws the glyph of its brightness in its colour. It flips to the full-resolution photo at its own moment as `reveal` passes, so a picture resolves cell by cell. `photo()` is ordinary GLSL, so parts of the picture can turn, slide or be composed from an atlas in there. Helpers: `pic(sampler, uv, k)` (`k` = texture px per CSS px, picks the mip level), `over(a, b)`, `noise`, `hash`, and `grain`, the size of the current sample in CSS px. With `photos` the hand, its wireframe and `project()` are not set up; dust, layers, clock and edge blur work as before.
+
 Markup hooks: `[data-dh-canvas]`, `[data-dh-timer]`, `[data-dh-speed]` (button cycling the base speed), `[data-dh-speed-value]`.
 
 ## Notes / differences from the original
@@ -116,4 +143,5 @@ Markup hooks: `[data-dh-canvas]`, `[data-dh-timer]`, `[data-dh-speed]` (button c
 - Left out: the mouse fluid simulation (it only adds a dither ripple trail — see `dither-trail` for that), the audio kick reactivity, and the "slow" hint ribbon at high speed.
 - Speed button: in the source it only matters on touch devices; here it sets the base speed everywhere.
 - Reduced motion: the original renders one still frame at 0.35x scale, no loop and no hold.
+- Food and Fashion wait for their photographs (at most 4 s) before they fade in.
 - Cell borders are never thinner than one device pixel, so small cells keep their grid.

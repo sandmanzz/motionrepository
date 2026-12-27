@@ -1,77 +1,129 @@
 /* Chip Drop — concept variant layouts (demo only). Hooks are the same; the forms are new. */
 
 /* ================= FOOD — Patty Club: build your smash ================= */
-.cdf { --cd-bg: #fff3df; --cd-text: #2b1610; --cd-font: "Space Mono", ui-monospace, monospace; }
-.cdf .cd-header a:first-child { font-family: "Archivo Black", sans-serif; text-transform: uppercase; }
-.cdf-stage { flex: 1; display: grid; grid-template-columns: 1fr minmax(340px, 400px) 1fr; align-items: end; gap: 3rem; padding: 96px 40px 0; }
-.cdf-head { align-self: center; }
-.cdf .cd-title { font-family: "Archivo Black", sans-serif; text-transform: uppercase; font-size: clamp(3rem, 6vw, 6.5rem); letter-spacing: -.02em; }
+/* --w = bun width. Every layer, the box and the physics bodies are sized from it. */
+.cdf { --w: min(540px, 34vw, 57vh); --cd-bg: #fff3df; --cd-text: #2b1610; --cd-font: "Space Mono", ui-monospace, monospace; }
+.cdf { background: radial-gradient(ellipse 48% 62% at 70% 44%, #fffaf0, rgba(255, 250, 240, 0)), var(--cd-bg); }
+.cdf .cd-header { border: 0; background: none; padding: 22px 40px; font-size: 1rem; }
+.cdf .cd-header a:first-child { font-family: "Archivo Black", sans-serif; font-size: 1.2rem; text-transform: uppercase; color: #d7261e; }
+.cdf .cd-footer { padding: 18px 40px; font-size: .8rem; }
+.cdf-stage { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; gap: 34px 4vw; padding: 76px 40px 40px; }
+.cdf-head { align-self: end; }
+.cdf .cd-title { font-family: "Archivo Black", sans-serif; text-transform: uppercase; font-size: clamp(3rem, 6.9vw, 8.4rem); line-height: .9; letter-spacing: -.035em; }
 .cdf .cd-sub { font-size: 1rem; }
 
-.cdf-box { position: relative; height: min(68vh, 620px); }
-.cdf .cd-pile { position: absolute; inset: 0 22px 64px; min-height: 0; margin: 0; overflow: visible; }
-.cdf-box::before { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: #c9965a; border-radius: 0 0 10px 10px; }
-.cdf-box-front { position: absolute; inset: auto 0 0; height: 64px; display: flex; align-items: center; justify-content: center; gap: 12px; background: linear-gradient(#d8a768, #c08a4c); border-top: 3px solid #a87038; border-radius: 0 0 10px 10px; color: #2b1610; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; z-index: 2; }
-.cdf-box-front b { font-family: "Archivo Black", sans-serif; font-size: 22px; color: #d7261e; }
+/* the box: the lid stands behind, the burger falls in, the front of the tray closes it (three cuts of one box photo) */
+.cdf-box { grid-column: 2; grid-row: 1 / span 2; align-self: center; position: relative; width: calc(var(--w) * 1.42); height: calc(var(--w) * 1.19); margin-right: 1vw; user-select: none; -webkit-user-select: none; }
+.cdf-box::before { content: ""; position: absolute; left: 2%; right: -6%; bottom: calc(var(--w) * -.05); height: calc(var(--w) * .13); background: radial-gradient(closest-side, rgba(43, 18, 6, .5), rgba(43, 18, 6, 0)); }
+.cdf-lid { position: absolute; left: 0; bottom: calc(var(--w) * .1); width: 100%; height: auto; }
+.cdf .cd-pile { position: absolute; inset: 0 8.5% calc(var(--w) * .085); min-height: 0; margin: 0; overflow: visible; }
+.cdf-tray { position: absolute; inset: auto 0 0; height: calc(var(--w) * .15); z-index: 2; pointer-events: none; }
+.cdf-tray img { display: block; width: 100%; height: 100%; }
+.cdf-tray p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; color: #4a2513; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; mix-blend-mode: multiply; }
+.cdf-tray b { font: 400 22px "Archivo Black", sans-serif; letter-spacing: 0; color: #c01c14; }
 
-/* ingredient slabs: the same look for the pile chips and the big preloader clones */
-[data-ing] { justify-content: center; border: 0; font-family: "Space Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2b1610; padding: 0; }
-.cdf .cd-chip[data-ing] { width: 300px; height: 40px; cursor: grab; }
-.cdf .cd-chip[data-ing]:hover { color: inherit; }
-[data-ing="bun-b"] { background: #e9a447; border-radius: 10px 10px 28px 28px; height: 44px !important; }
-[data-ing="bun-t"] { background: radial-gradient(circle at 30% 30%, #fff6e5 0 3px, transparent 4px) 0 0 / 34px 18px, #e9a447; border-radius: 150px 150px 12px 12px / 90px 90px 12px 12px; height: 86px !important; width: 316px !important; }
-[data-ing="patty"] { background: #5a2e1a; color: #fff3df !important; border-radius: 16px; height: 46px !important; width: 296px !important; }
-[data-ing="cheese"] { background: #f6c431; border-radius: 4px; height: 18px !important; width: 330px !important; font-size: 10px; }
-[data-ing="lettuce"] { background: #6dbb3f; border-radius: 30px 10px 30px 10px; height: 26px !important; width: 320px !important; color: #173d06 !important; font-size: 11px; }
-[data-ing="tomato"] { background: #e2412f; border-radius: 30px; height: 24px !important; width: 270px !important; color: #fff3df !important; font-size: 11px; }
-[data-ing="pickle"] { background: repeating-linear-gradient(90deg, #8aa83a 0 40px, transparent 40px 52px); border-radius: 20px; height: 18px !important; width: 250px !important; color: #2b1610; font-size: 10px; }
-.cd-fall__chip[data-ing] { font-size: 28px; width: 520px; height: 80px; }
-.cd-fall__chip[data-ing="bun-t"] { height: 150px !important; width: 540px !important; }
-.cd-fall__chip[data-ing="cheese"], .cd-fall__chip[data-ing="pickle"] { height: 40px !important; width: 560px !important; font-size: 20px; }
-.cd-fall__chip[data-ing="patty"] { height: 90px !important; width: 500px !important; }
-.cd-fall__chip[data-ing="lettuce"], .cd-fall__chip[data-ing="tomato"] { height: 50px !important; width: 540px !important; font-size: 22px; }
+/* a layer: the box is the physics body (its thickness), the photo stands on its bottom edge and is taller */
+[data-ing] { --k: 1; padding: 0; border: 0; background: none; }
+.cdf .cd-chip[data-ing] { display: block; width: calc(var(--w) * var(--k)); height: calc(var(--w) * var(--t)); padding: 0; border: 0; background: none; }
+.cdf [data-ing]::before { content: ""; position: absolute; left: 5%; right: 5%; bottom: calc(var(--w) * -.014); height: calc(var(--w) * .056); background: radial-gradient(closest-side, rgba(43, 18, 6, .6), rgba(43, 18, 6, 0)); }
+.cdf .cd-chip[data-ing] img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+[data-ing="bun-b"] { --t: .105; }
+[data-ing="patty"] { --k: 1.04; --t: .075; }
+[data-ing="cheese"] { --t: .062; }
+[data-ing="pickle"] { --k: .9; --t: .045; }
+[data-ing="tomato"] { --k: .94; --t: .05; }
+[data-ing="lettuce"] { --k: 1.05; --t: .09; }
+[data-ing="bun-t"] { --t: .29; }
+.cd-fall__chip[data-ing] { padding: 0; width: calc(min(760px, 52vw) * var(--k)); }
+.cd-fall__chip[data-ing]::before { display: none; }
+.cd-fall__chip[data-ing] img { width: 100%; height: auto; }
 
-.cdf-ticket { align-self: center; justify-self: start; width: 260px; padding: 18px 20px 22px; background: #fffaf0; transform: rotate(2deg); box-shadow: 0 14px 30px rgba(80, 40, 10, .15); font-size: 13px; opacity: 0; }
-.cdf-ticket h2 { margin: 0 0 10px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px dashed #c8ad8b; padding-bottom: 8px; }
-.cdf-ticket ol { margin: 0 0 12px; padding-left: 18px; line-height: 1.8; }
-.cdf-meter { margin: 0; display: flex; align-items: baseline; gap: 8px; border-top: 1px dashed #c8ad8b; padding-top: 10px; }
-.cdf-meter b { font-family: "Archivo Black", sans-serif; font-size: 40px; font-weight: 400; color: #d7261e; }
-.cdf-verdict { margin: 8px 0 0; color: #8a5a3c; }
+.cdf-ticket { align-self: start; box-sizing: border-box; width: min(100%, 430px); display: grid; grid-template-columns: 1fr auto; gap: 0 24px; padding: 20px 24px 22px; background: linear-gradient(120deg, #fffdf8, #fbf3e4); box-shadow: 14px 24px 44px -16px rgba(80, 40, 10, .28); font-size: 13px; opacity: 0; }
+.cdf-ticket h2 { grid-column: 1 / -1; margin: 0 0 14px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(43, 22, 16, .18); padding-bottom: 12px; }
+.cdf-ticket ol { margin: 0; padding: 0; list-style: none; line-height: 1.75; }
+.cdf-meter { margin: 0; align-self: end; text-align: right; white-space: nowrap; }
+.cdf-meter span { display: block; font-size: 12px; color: #7a5a48; }
+.cdf-meter b { font-family: "Archivo Black", sans-serif; font-size: 46px; line-height: 1; font-weight: 400; color: #d7261e; }
+.cdf-verdict { grid-column: 1 / -1; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(43, 22, 16, .18); color: #7a5a48; }
 .cdf--done .cdf-verdict { color: #2b1610; font-weight: 700; }
 
-/* ================= FASHION — Second Seam: sort the pile ================= */
-.cdk { --cd-bg: #e9e2d4; --cd-text: #1f1d1b; --cd-font: "IBM Plex Mono", ui-monospace, monospace; }
-.cdk .cd-header a:first-child { font-family: "Instrument Serif", serif; font-size: 1.5rem; }
-.cdk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding: 110px 40px 28px; }
-.cdk .cd-title { font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; font-weight: 400; font-size: clamp(3.4rem, 7.5vw, 8rem); letter-spacing: -.01em; }
-.cdk .cd-sub { margin: 0 0 1rem; max-width: 30ch; font-size: .95rem; text-align: right; }
-.cdk-shelf { position: relative; margin: 0 40px; height: min(46vh, 430px); border: 10px solid #8a6a4a; border-top-width: 0; background: linear-gradient(#ded4c2, #d3c7b0); box-shadow: inset 0 -12px 0 #7a5c3e; }
-.cdk-shelf::before, .cdk-shelf::after { content: ""; position: absolute; bottom: 0; width: 8px; height: 62%; background: #8a6a4a; z-index: 1; }
-.cdk-shelf::before { left: calc(33.333% - 4px); } .cdk-shelf::after { left: calc(66.666% - 4px); }
-.cdk .cd-pile { position: absolute; inset: 0 0 12px; min-height: 0; margin: 0; overflow: visible; }
-.cdk-cubbies { position: absolute; inset: auto -10px -44px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-.cdk-cubbies b { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 26px; letter-spacing: 0; color: #b5532f; margin-left: 6px; }
-.cdk-status { margin: 64px 40px 0; font-size: .9rem; opacity: 0; }
+.cd--static .cd-drag { display: none; }
 
-/* folded garments: a fabric swatch with a sewn-in label */
-[data-cloth] { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; padding: 10px 12px !important; border: 0; border-radius: 4px; font-family: "IBM Plex Mono", monospace; text-transform: none; letter-spacing: 0; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .12), inset 0 3px 0 rgba(255, 255, 255, .2); }
-[data-cloth] b { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 1.35em; line-height: 1; background: #f3eee4; color: #1f1d1b; padding: 2px 6px; }
-[data-cloth] small { font-size: .55em; background: #f3eee4; color: #6f675c; padding: 1px 6px 3px; }
-.cdk .cd-chip[data-cloth] { font-size: 17px; width: 170px; height: 74px; cursor: grab; }
-.cdk .cd-chip[data-cloth]:hover { color: inherit; filter: brightness(1.05); }
-[data-cloth="trench"] { background: #b89a6a; width: 210px !important; height: 82px !important; }
-[data-cloth="denim"] { background: repeating-linear-gradient(135deg, #2f4a78 0 2px, #26406b 2px 5px); }
-[data-cloth="knit"] { background: repeating-linear-gradient(90deg, #c9b79a 0 6px, #bba886 6px 12px); height: 96px !important; }
-[data-cloth="silk"] { background: linear-gradient(120deg, #7e1f2c, #b23a48 60%, #7e1f2c); height: 48px !important; }
-[data-cloth="shirt"] { background: repeating-linear-gradient(0deg, #e8edf5 0 4px, #c9d5e8 4px 6px); }
-[data-cloth="tweed"] { background: repeating-conic-gradient(#6b5a44 0 25%, #8c7a5e 0 50%) 0 0 / 8px 8px; width: 190px !important; }
-[data-cloth="cord"] { background: repeating-linear-gradient(90deg, #8f5b34 0 5px, #7a4c2a 5px 8px); height: 62px !important; }
-[data-cloth="linen"] { background: #e6dfd0; outline: 1px solid #cfc5b2; }
-.cd-fall__chip[data-cloth] { font-size: 30px; width: 300px; height: 130px; }
+/* no physics (phones, reduced motion): the layers stand stacked in the box */
+.cdf.cd--static .cd-pile { display: flex; flex-flow: column-reverse nowrap; align-items: center; justify-content: flex-start; gap: 0; }
+.cdf.cd--static .cd-chip { position: relative; flex: none; }
+.cdf.cd--static .cdf-ticket, .cdk.cd--static .cdk-status { opacity: 1; }
+
+/* ================= FASHION — Second Seam: sort the pile ================= */
+/* --f = width of a folded piece; the shelf boards are cut from photographed oak */
+.cdk { --f: min(21vw, 45vh, 430px); --lip: 46px; --cd-bg: #e9e2d4; --cd-text: #1f1d1b; --cd-font: "IBM Plex Mono", ui-monospace, monospace; }
+.cdk { background: radial-gradient(ellipse 70% 60% at 24% 0, #f5f0e6, rgba(245, 240, 230, 0)), linear-gradient(#e9e2d4, #ddd3c1); }
+.cdk .cd-header { border: 0; background: none; padding: 20px 40px; font-size: .95rem; }
+.cdk .cd-header nav { align-items: baseline; }
+.cdk .cd-header a:first-child { font-family: "Instrument Serif", serif; font-size: 1.6rem; }
+.cdk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; padding: 82px 40px 26px; }
+.cdk .cd-title { font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; font-weight: 400; font-size: clamp(3.2rem, 6.9vw, 8.6rem); line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.cdk .cd-line { display: inline-block; padding: 0 .06em .12em 0; }
+.cdk .cd-sub { margin: 0 0 .9rem; max-width: 44ch; font-size: .9rem; text-align: right; }
+
+.cdk-shelf { position: relative; margin: 0 40px; height: min(53vh, 570px); padding: 22px 22px var(--lip); box-sizing: border-box; user-select: none; -webkit-user-select: none;
+  background: url(assets/oak-top.webp) 0 0 / 100% 22px no-repeat, url(assets/oak-post.webp) 0 0 / 22px 100% no-repeat, url(assets/oak-post.webp) 100% 0 / 22px 100% no-repeat; box-shadow: 0 1px 2px rgba(60, 40, 20, .4), 18px 34px 50px -20px rgba(60, 40, 20, .6); }
+/* the inside is one photographed cubby drawn out to three bays: back, corners, floor and the sides of the low dividers */
+.cdk-shelf::before { content: ""; position: absolute; inset: 22px 22px var(--lip); background: url(assets/shelf-inside.webp) 0 0 / 100% 100%; box-shadow: inset 0 1px 3px rgba(40, 22, 8, .6); }
+.cdk .cd-pile { position: relative; height: 100%; min-height: 0; margin: 0; overflow: visible; }
+/* the front edges of the dividers, as high as the physics walls */
+.cdk .cd-pile::before, .cdk .cd-pile::after { content: ""; position: absolute; bottom: 0; width: 22px; height: 62%; background: url(assets/oak-post.webp) 0 0 / 100% 160%; box-shadow: inset 0 1px 0 rgba(255, 226, 170, .6), 2px 0 5px rgba(40, 22, 8, .35); }
+.cdk .cd-pile::before { left: calc(33.333% - 11px); } .cdk .cd-pile::after { left: calc(66.667% - 11px); }
+/* the front edge of the bottom board carries the labels: paper cards in brass holders */
+.cdk-cubbies { position: absolute; inset: auto 0 0; height: var(--lip); display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; background: url(assets/oak-base.webp) 50% 50% / 100% 100%; box-shadow: inset 0 1px 0 rgba(255, 226, 170, .45); }
+.cdk-cubbies > span, .cdk-lip { box-sizing: border-box; width: 216px; height: 36px; background: url(assets/label.webp) 0 0 / 100% 100%; filter: drop-shadow(0 1px 1px rgba(40, 18, 4, .6)); font-size: 12px; line-height: 35px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.cdk-shelf b[data-count] { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 21px; line-height: 1; letter-spacing: 0; color: #a8421f; margin-left: 6px; vertical-align: -2px; }
+.cdk-status { margin: 24px 40px 0; font-size: .9rem; opacity: 0; }
+.cdk .cd-footer { margin-top: auto; padding: 18px 40px; font-size: .8rem; }
+
+/* a folded piece: the box is the physics body (the fold), the photo stands on its bottom edge, collars rise above it */
+[data-cloth] { --r: .3; padding: 0; border: 0; background: none; }
+.cdk .cd-chip[data-cloth] { z-index: 1; display: block; width: var(--f); height: calc(var(--f) * var(--r)); padding: 0; border: 0; background: none; color: inherit; }
+.cdk .cd-chip[data-cloth]::before { content: ""; position: absolute; left: 0; right: -3%; bottom: -7%; height: 26%; background: radial-gradient(closest-side, rgba(30, 16, 6, .62), rgba(30, 16, 6, 0)); }
+.cdk .cd-chip[data-cloth] > img { position: absolute; left: -1%; bottom: 0; width: 102%; height: auto; }
+[data-cloth="jumper"] { --r: .262; } [data-cloth="rust-shirt"] { --r: .262; } [data-cloth="cardigan"] { --r: .258; } [data-cloth="tartan"] { --r: .244; }
+[data-cloth="tee"] { --r: .23; } [data-cloth="jeans"] { --r: .268; } [data-cloth="cords"] { --r: .252; } [data-cloth="blanket"] { --r: .246; }
+/* the small paper size tag */
+.cdk-tag { position: absolute; left: 5%; bottom: 12%; display: flex; flex-direction: column; padding: 4px 9px 5px; background: linear-gradient(120deg, #fdfaf4, #f1eadd); box-shadow: 1px 2px 4px rgba(20, 12, 6, .45); letter-spacing: 0; text-transform: none; line-height: 1.15; pointer-events: none; }
+.cdk-tag b { font: italic 400 17px/1 "Instrument Serif", serif; }
+.cdk-tag small { font-size: 10px; color: #6f675c; }
+.cd-fall__chip[data-cloth] { padding: 0; width: min(620px, 44vw); }
+.cd-fall__chip[data-cloth] > img { width: 100%; height: auto; }
+.cd-fall__chip .cdk-tag { display: none; }
+
+/* no physics (phones, reduced motion): three bays, already sorted */
+.cdk.cd--static .cdk-shelf { height: auto; padding: 0; background: none; box-shadow: none; }
+.cdk.cd--static .cdk-shelf::before, .cdk.cd--static .cd-pile::before, .cdk.cd--static .cd-pile::after, .cdk.cd--static .cdk-cubbies { display: none; }
+.cdk.cd--static .cd-pile { display: flex; flex-wrap: nowrap; gap: 0; align-items: stretch; }
+.cdk-bay { flex: 1; min-height: min(46vh, 480px); box-sizing: border-box; position: relative; display: flex; flex-direction: column-reverse; align-items: center; padding: 40px 22px var(--lip);
+  border-image: url(assets/cubby.webp) 50 50 46 52 fill / 22px 22px var(--lip); border-image-outset: 0; }   /* the cubby itself: its frame keeps its width, its inside stretches */
+.cdk.cd--static .cd-chip { position: relative; flex: none; }
+.cdk-lip { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); white-space: nowrap; }
 
 @media (max-width: 1024px) {
-  .cdf-stage { grid-template-columns: 1fr; justify-items: center; }
-  .cdf-ticket { justify-self: center; }
-  .cdk-head { flex-direction: column; align-items: flex-start; }
+  .cdf { --w: min(62vw, 46vh); }
+  .cdf-stage { grid-template-columns: 1fr; justify-items: center; gap: 28px; padding: 84px 24px 24px; }
+  .cdf-head { justify-self: start; }
+  .cdf-box { grid-column: 1; grid-row: auto; height: calc(var(--w) * .98); margin: 0; }
+  .cdf .cd-title { font-size: clamp(3.4rem, 15vw, 8rem); }
+  .cdf .cd-header, .cdf .cd-footer, .cdk .cd-header, .cdk .cd-footer { padding-left: 24px; padding-right: 24px; }
+  .cdk-head { flex-direction: column; align-items: flex-start; gap: .6rem; padding: 84px 24px 24px; }
+  .cdk .cd-title { white-space: normal; font-size: clamp(3.4rem, 15vw, 7rem); line-height: .92; }
+  .cdk .cd-line { display: block; }
   .cdk .cd-sub { text-align: left; }
+  .cdk-shelf, .cdk-status { margin-left: 24px; margin-right: 24px; }
+}
+@media (max-width: 768px) {
+  .cdk { --f: min(74vw, 420px); }
+  .cdk.cd--static .cd-pile { flex-direction: column; }
+  .cdk-bay { min-height: 0; padding-top: 40px; }
+  .cd .cd-footer { padding-bottom: 110px; }         /* clear of the demo switcher */
+  .cdf .cd-header a { white-space: nowrap; }
+  .cdf .cd-header, .cdf .cd-header nav { gap: 16px; }
+  .cdf .cd-header { font-size: .85rem; } .cdf .cd-header a:first-child { font-size: 1rem; }
 }

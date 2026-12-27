@@ -14,7 +14,8 @@
  * Counter: digits are vertical 0–9 strips inside clipping windows on a white card;
  *   black digits + photos on top with mix-blend-mode: lighten = photo visible only inside the digits.
  *   Each text block is one viewport tall; a block becomes active when it covers the viewport middle
- *   (Framer: 50% visibility threshold). Strips roll with a critically damped spring (~1.6 s settle).
+ *   (Framer: 50% visibility threshold). Optional [data-panel] elements inside the sticky layer (one per block)
+ *   stay in place and switch together with the number; the blocks are then only the scroll length. Strips roll with a critically damped spring (~1.6 s settle).
  */
 (function (global) {
   "use strict";
@@ -118,6 +119,7 @@
     var card = el.querySelector(".ss-card");
     var wins = [].slice.call(card.querySelectorAll(".ss-win"));
     var photos = [].slice.call(card.querySelectorAll(".ss-photo"));
+    var panels = [].slice.call(el.querySelectorAll("[data-panel]"));
 
     // build 0–9 strips
     var strips = wins.map(function (w) {
@@ -131,7 +133,7 @@
       while (v.length < wins.length) v = "0" + v;
       return v.slice(-wins.length).split("").map(Number);
     });
-    var lines = blocks.map(function (b) {
+    var lines = blocks.concat(panels).map(function (b) {
       var out = [];
       [].forEach.call(b.querySelectorAll("[data-lines]"), function (t) { out = out.concat(splitLines(t)); });
       return out;
@@ -162,6 +164,7 @@
       if (i === idx) return;
       idx = i;
       blocks.forEach(function (b, k) { b.classList.toggle("is-active", k === i); });
+      panels.forEach(function (p, k) { p.classList.toggle("is-active", k === i); p.inert = k !== i; });
       photos.forEach(function (p, k) { p.classList.toggle("is-active", k === i % photos.length); });
       strips.forEach(function (s, k) { s.t = values[i][k]; if (instant) { s.x = s.t; s.v = 0; renderStrip(s); } });
       card.setAttribute("aria-label", blocks[i].dataset.stat);

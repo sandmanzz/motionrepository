@@ -139,34 +139,33 @@
   var MENU = {
     double:  { name: "Double smash",     price: 10.5, w: 122, r: 324 / 420, stand: "wide" },
     honey:   { name: "Hot honey smash",  price: 9.5,  w: 118, r: 363 / 420, stand: "wide" },
-    fries:   { name: "Cone of fries",    price: 3.5,  w: 56,  r: 632 / 300, stand: "tall" },
-    sharing: { name: "Sharing fries",    price: 5.5,  w: 126, r: 269 / 420, stand: "wide" },
-    ketchup: { name: "Ketchup",          price: .5,   w: 62,  r: 1, stand: "pot" },
-    mustard: { name: "Mustard",          price: .5,   w: 62,  r: 1, stand: "pot" },
-    mayo:    { name: "Garlic mayo",      price: 1,    w: 62,  r: 1, stand: "pot" },
+    sharing: { name: "Sharing fries",    price: 5.5,  w: 126, r: 310 / 440, stand: "wide" },
+    rings:   { name: "Onion rings",      price: 4,    w: 76,  r: 382 / 300, stand: "wide" },
+    ketchup: { name: "Ketchup",          price: .5,   w: 62,  r: 232 / 260, stand: "pot" },
+    mustard: { name: "Mustard",          price: .5,   w: 62,  r: 243 / 260, stand: "pot" },
+    mayo:    { name: "Garlic mayo",      price: 1,    w: 62,  r: 242 / 260, stand: "pot" },
     shake:   { name: "Strawberry shake", price: 4.5,  w: 60,  r: 545 / 300, stand: "tall" },
-    vanilla: { name: "Vanilla shake",    price: 4.5,  w: 60,  r: 545 / 300, stand: "tall" }
+    choc:    { name: "Chocolate shake",  price: 4.5,  w: 46,  r: 768 / 300, stand: "tall" }
   };
   var STATIONS = [
     { id: "grill",  name: "Grill",  alt: "Two smash patties on the griddle, one under melting cheese", goods: ["double", "honey"] },
-    { id: "fryer",  name: "Fryer",  alt: "A pile of salted fries", goods: ["fries", "sharing"] },
+    { id: "fryer",  name: "Fryer",  alt: "A pile of salted fries", goods: ["sharing", "rings"] },
     { id: "sauces", name: "Sauces", alt: "A zigzag of ketchup on brown paper", goods: ["ketchup", "mustard", "mayo"] },
-    { id: "shakes", name: "Shakes", alt: "A strawberry shake with a striped straw", goods: ["shake", "vanilla"] },
+    { id: "shakes", name: "Shakes", alt: "A strawberry shake with a striped straw", goods: ["shake", "choc"] },
     { id: "till",   name: "Till",   alt: "Our cook behind the counter, holding out a burger", goods: [] }
   ];
   var TILL = STATIONS.length, TABLE = TILL + 1;                       // stops: 0 start, 1–5 stations, 6 the table
   var PLACES = [[-.31, -.21], [0, -.23], [.31, -.21], [-.31, .23], [0, .21], [.31, .23]];
-  var LAID = [-5, 3, 6, -7, 4, 8];                                    // degrees each place is turned once it lies on the table
+  var LAID = [-3, 2, 3, -3, 2, 3];                                    // degrees each place is turned once it lies on the table
   /* a half-empty tray is laid with its few things larger and in the middle: { size, places } by how many there are */
   var FEW = {
-    1: { size: 1.7, at: [[0, 0]] }, 2: { size: 1.5, at: [[-.21, 0], [.21, 0]] }, 3: { size: 1.12, at: [[-.3, 0], [0, 0], [.3, 0]] },
-    4: { size: 1.12, at: [[-.21, -.21], [.21, -.21], [-.21, .21], [.21, .21]] }
+    1: { size: 2, at: [[0, 0]] }, 2: { size: 1.55, at: [[-.21, 0], [.21, 0]] }, 3: { size: 1.15, at: [[-.3, 0], [0, 0], [.3, 0]] },
+    4: { size: 1.3, at: [[-.21, -.21], [.21, -.21], [-.21, .21], [.21, .21]] }
   };
   var LOOKS = { wide: [1, 0, 2, 4, 3, 5], tall: [3, 5, 4, 0, 2, 1], pot: [4, 1, 3, 5, 0, 2] };
-  var UNIT = 430, DEEP = .62, LOW = .36;                              // tray width in units, its depth, and how flat it looks on the rail
+  var UNIT = 430, DEEP = .725, LOW = .36;                              // tray width in units, its depth, and how flat it looks on the rail
 
   function art(id) { return '<img src="assets/cut-' + id + '.webp" alt="" width="100" height="' + Math.round(100 * MENU[id].r) + '" draggable="false">'; }
-  function pot(id) { return MENU[id].stand === "pot" ? '<i class="tc-pot"></i>' : ""; }
 
   var food = {
     id: "food", label: "Food",
@@ -194,7 +193,7 @@
                 (s.goods.length ?
                   '<ul class="tc-goods">' + s.goods.map(function (g) {
                     return '<li data-good="' + g + '"><button type="button" data-take="' + g + '">' +
-                      '<span class="tc-art tc-art--' + MENU[g].stand + '">' + pot(g) + art(g) + '</span>' +
+                      '<span class="tc-art tc-art--' + MENU[g].stand + '">' + art(g) + '</span>' +
                       '<span class="tc-tag"><b>' + MENU[g].name + '</b><span>' + money(MENU[g].price) + '</span></span></button></li>';
                   }).join("") + '</ul>' :
                   '<div class="tc-till"><p data-say></p><button type="button" data-ring></button></div>' +
@@ -242,11 +241,13 @@
         G = {
           w: w, h: h, W: W, x0: x0, x1: w * (small ? .04 : .05), rem: w / 144, c: c,
           from: peek.map(function (p, i) { return p * w - (x0 + i * W); }),
-          rail: { x0: w * (small ? .4 : .25), x: w * (small ? .46 : .36), y: h * .765, f: Math.min(w * (small ? .66 : .33), 460) / UNIT },
+          rail: { x0: w * (small ? .4 : .25), x: w * (small ? .46 : .36), y: h * .785, f: Math.min(w * (small ? .66 : .3), h * .56, 460) / UNIT },
           table: { x: small ? w / 2 : w * c + (w * (1 - c)) / 2, y: top + room / 2, f: Math.min(wide, room / DEEP, 900) / UNIT }
         };
         root.style.setProperty("--tc-w", px(W) + "px");
         root.style.setProperty("--tc-x", px(x0) + "px");
+        root.style.setProperty("--tc-r", G.rail.f);
+        G.post = UNIT * G.rail.f * .3 * 5.23;                         // from one post of the rail to the next, as in variants.css
         root.style.setProperty("--tc-f", G.table.f);                  // the tray is laid out at its large size and scaled down on the rail
         S.forEach(function (s) {
           s.goods.forEach(function (g) {
@@ -265,7 +266,7 @@
       function render(s) {
         var x = -camera(s);
         track.style.transform = "translate3d(" + px(x) + "px,0,0)";
-        joints.style.transform = "translate3d(" + px(x % G.W) + "px,0,0)";
+        joints.style.transform = "translate3d(" + px(x % G.post) + "px,0,0)";
         S.forEach(function (st, i) {
           st.el.style.transform = "translate3d(" + px(AK.catchUp(G.from[i], s, i)) + "px,0,0)";
           var a = AK.arrive(s, i);
@@ -294,10 +295,10 @@
         lip.style.transform = at(f * lerp(13, 7, q));
         taken.forEach(function (t) {
           var m = MENU[t.id], p = PLACES[t.place], tall = m.stand === "tall" ? 1 : .6;
-          var grow = lerp(1, t.big, q), edge = Math.max(0, 122 - t.h * grow / 2), scale = z * grow;
+          var grow = lerp(1, t.big, q), edge = Math.max(0, 142 - t.h * grow / 2), scale = z * grow;
           var x = cx + (lerp(p[0], t.lie[0], q) * UNIT + t.slide.x * (1 - q * .5)) * f;
           var y = cy + lerp(p[1] * UNIT * DEEP, clamp(t.lie[1] * UNIT * DEEP, -edge, edge), q) * f * k;     // tall things lie nearer the middle
-          y -= t.h * f * .5 * (1 - q) - (m.stand === "pot" ? 12 * f * (1 - q) : 0);          // standing on its base, or lying on its middle
+          y -= t.h * f * .5 * (1 - q);          // standing on its base, or lying on its middle
           var turn = t.slide.x * .45 * tall * (1 - q) + LAID[t.place] * q;
           if (t.fly < 1) {
             var e = ease.p1InOut(t.fly);
@@ -305,7 +306,6 @@
             scale = lerp(t.scale, scale, e); turn += Math.sin(Math.PI * t.fly) * 9;
           }
           t.el.style.transform = "translate3d(" + px(x) + "px," + px(y) + "px,0) translate(-50%,-50%) rotate(" + turn.toFixed(2) + "deg) scale(" + scale.toFixed(4) + ")";
-          if (t.top) t.top.style.transform = "scaleY(" + lerp(.52, 1, t.fly < 1 ? 0 : q).toFixed(3) + ")";
         });
       }
       /* runs every frame: what the hand, the flights and the sliding food still have to do */
@@ -355,10 +355,10 @@
         el.type = "button"; el.className = "tc-item"; el.dataset.item = "";
         el.setAttribute("aria-label", "Put back " + MENU[id].name);
         el.style.zIndex = place > 2 ? 2 : 1;                          // front row over back row
-        el.innerHTML = pot(id) + art(id);
+        el.innerHTML = art(id);
         load.appendChild(el);
         var t = {
-          id: id, el: el, place: place, top: MENU[id].stand === "pot" ? el.querySelector("img") : null,
+          id: id, el: el, place: place,
           slide: loose(95 + place * 9, 7.5, .045, 13), fly: reduced ? 1 : 0,
           x: panelX(stop - 1, s) + good.x, y: good.y, scale: good.w / (MENU[id].w * G.table.f)
         };
@@ -379,7 +379,7 @@
         var few = FEW[taken.length];
         taken.slice().sort(function (a, b) { return a.place - b.place; }).forEach(function (t, i) {
           t.lie = few ? few.at[i] : PLACES[t.place];
-          t.big = Math.min((few ? few.size : 1) * (MENU[t.id].stand === "tall" ? 1.3 : 1), 225 / t.h);
+          t.big = Math.min((few ? few.size : 1.1) * (MENU[t.id].stand === "tall" ? 1.3 : 1), (taken.length < 4 ? 250 : 145) / t.h);    // two rows never overlap
         });
       }
       function tally() {
@@ -476,7 +476,7 @@
         drag = null;
         root.classList.remove("is-dragging");
         if (d.moved) {
-          var gone = (d.tray ? 1.8 : -1) * (d.dx + (e.timeStamp - d.t < 90 ? clamp(d.v, -2, 2) * 150 : 0)) / G.W, n = Math.sign(gone) * Math.floor(Math.abs(gone) + .72);
+          var gone = (d.tray ? 1.8 : -1) * (d.dx + (e.timeStamp - d.t < 90 ? clamp(d.v, -2, 2) * 150 : 0)) / G.W, n = Math.sign(gone) * Math.min(Math.floor(Math.abs(gone) + .72), Math.max(1, Math.round((d.tray ? 1.8 : 1) * Math.abs(d.dx) / G.W)));    // a flick never skips a station
           go(Math.round(d.from) + n);
         } else if (e.type === "pointerup") {
           if ((hit = d.hit.closest("[data-item]"))) putBack(hit);
@@ -536,10 +536,10 @@
       { id: "moss",       name: "Moss wool",          price: 3.4, fixes: "Moth holes in a jumper" }
     ] },
     { id: "buttons", name: "Buttons", goods: [
-      { id: "horn",    name: "Horn, four",        price: 4.5, fixes: "The front of a winter coat" },
-      { id: "shell",   name: "Shell, six",        price: 3.8, fixes: "Shirt cuffs and collars" },
-      { id: "brass",   name: "Brass, three",      price: 4.2, fixes: "Dungarees and work jackets" },
-      { id: "toggles", name: "Toggles, a pair",   price: 5,   fixes: "A duffle that will not close" }
+      { id: "navy",    name: "Navy horn, four",  price: 4.5, fixes: "The front of a winter coat" },
+      { id: "pearl",   name: "Pearl, six",       price: 3.8, fixes: "Shirt cuffs and collars" },
+      { id: "clay",    name: "Marbled, three",   price: 4.2, fixes: "Dungarees and work jackets" },
+      { id: "mustard", name: "Mustard, a pair",  price: 3.6, fixes: "A cardigan that will not close" }
     ] },
     { id: "patches", name: "Patches", goods: [
       { id: "denim",  name: "Washed denim",   price: 3.5, fixes: "A blown-out knee" },
@@ -550,7 +550,7 @@
       { id: "darn",   name: "Darned square",  price: 4.5, fixes: "Any hole you would rather show off" }
     ] }
   ];
-  var ROOM = 7, ROLL = { name: "Linen roll, two needles", price: 6, fixes: "Comes with every kit" };
+  var ROOM = 7, ROLL = { name: "Felt book, two needles", price: 6, fixes: "Comes with every kit" };
   /* the timeline, in the engine's units: three runs, the closing with the shrink, then the list */
   var RUN = 1.25, RUNS = [.12, 1.77, 3.42], CLOSE = 5.1, LIST = 6.5, ROWS = 1.7, LIFT = 8.3, END = 9.2;
   var STOPS = [0, RUNS[0] + 1.35, RUNS[1] + 1.35, RUNS[2] + 1.35, END];
@@ -571,21 +571,23 @@
       '<section class="dr" data-dr><div class="dr-stage" data-stage>' +
         '<header class="dr-head" data-head><h2 tabindex="-1" data-title>Your mending kit</h2><p data-sum-up></p></header>' +
         '<div class="dr-scene" data-scene><div class="dr-track" data-track>' +
-          '<div class="dr-top"><h1>Three drawers, one small kit.</h1><p>Scroll and they run out one after the other. Take what your clothes are asking for.</p>' +
-            '<div class="dr-pile" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>' +
+          '<div class="dr-wall"></div><div class="dr-frame"></div>' +
+          '<div class="dr-top"><div class="dr-pilebox"><img class="dr-pile" src="assets/pile.webp" width="800" height="691" alt=""></div>' +
+            '<div class="dr-text"><h1>Three drawers, one small kit.</h1><p>Scroll and they run out one after the other. Take what your clothes are asking for.</p></div></div>' +
+          '<div class="dr-run">' +
           DRAWERS.map(function (d, i) {
             return '<section class="dr-drawer dr-drawer--' + d.id + '" data-drawer aria-label="' + d.name + '" style="z-index:' + (4 - i) + '">' +
               '<div class="dr-well" data-well><ul>' + d.goods.map(function (g) {
-                return '<li><button type="button" aria-pressed="false" data-thing="' + g.id + '"><img data-art="' + g.id + '" alt="" width="300" height="240"><span><b>' + g.name + '</b><i>' + money(g.price) + '</i></span></button></li>';
+                return '<li><button type="button" aria-pressed="false" data-thing="' + g.id + '"><img src="assets/kit-' + g.id + '.webp" alt="" width="480" height="384"><span><b>' + g.name + '</b><i>' + money(g.price) + '</i></span></button></li>';
               }).join("") + '</ul></div>' +
               '<button type="button" class="dr-front" data-front="' + i + '"><span class="dr-label">' + d.name + '</span></button></section>';
           }).join("") +
-          '<div class="dr-frame"></div>' +
+          '</div>' +
         '</div></div>' +
         '<section class="dr-list" data-list aria-label="What is in the kit"><ol data-rows></ol>' +
           '<div class="dr-foot" data-foot><p class="dr-total"><span>The kit</span><b data-total></b></p><p data-note></p>' +
           '<button type="button" data-reserve></button></div></section>' +
-        '<div class="dr-cloth" data-cloth><div class="dr-needles" data-needles><svg viewBox="0 0 120 150" aria-hidden="true"><path class="felt" d="M14 12H106V138H14Z"/><path class="hem" d="M21 19H99V131H21Z"/><path class="pin" d="M42 34L50 116M70 30L74 120"/><path class="eye" d="M41.4 29L42.6 39M69.8 25L70.4 35"/><path class="yarn" d="M42 33C20 40 26 70 44 66S96 60 88 88S60 104 62 118"/></svg></div><div data-kit></div>' +
+        '<div class="dr-cloth" data-cloth><div class="dr-needles" data-needles><img src="assets/kit-needles.webp" alt="" width="480" height="384"></div><div data-kit></div>' +
           '<p class="dr-tag" aria-hidden="true">Held for you<b>Kit 014</b></p></div>' +
         '<button type="button" class="dr-chip" data-chip></button>' +
         '<p class="dr-sr" role="status" data-status></p>' +
@@ -595,7 +597,7 @@
       var root = q("[data-dr]"), stage = q("[data-stage]"), scene = q("[data-scene]"), track = q("[data-track]"), head = q("[data-head]");
       var cloth = q("[data-cloth]"), kit = q("[data-kit]"), needles = q("[data-needles]"), chip = q("[data-chip]"), list = q("[data-list]"), rows = q("[data-rows]"), foot = q("[data-foot]");
       var reserve = q("[data-reserve]"), status = q("[data-status]");
-      var reduced = isReduced(), sc = scope(), loop = null, alive = true, art = {}, picked = [], held = false, here = -1, shown = null, full = 0, flights = [], arrive = null;
+      var reduced = isReduced(), sc = scope(), loop = null, alive = true, picked = [], held = false, here = -1, shown = null, full = 0, flights = [], arrive = null;
       var D = Array.prototype.map.call(host.querySelectorAll("[data-drawer]"), function (el, i) {
         return {
           el: el, well: el.querySelector("[data-well]"), front: el.querySelector("[data-front]"), y: 0, v: 0,
@@ -609,22 +611,27 @@
       var G = {};
       function fit() {
         var w = stage.clientWidth, h = stage.clientHeight, small = w < 900;
-        var F = h * .15, I = h * (small ? .54 : .55), gap = small ? 12 : 22, cw = small ? w - 24 : Math.min(w * .7 - 96, 980);
-        G = { w: w, h: h, small: small, F: F, H: F + I, T: h * .5, stop: h * (small ? .15 : .085), rem: w / 144, c: small ? .32 : .3 };
-        G.from = [F, F * 1.8, F * 2.4].map(function (c, i) { return c - (i + 1) * G.H; });        // closed: the lower fronts show less, as seen from above
+        /* the chest: everything in pixels of its photo (U), 2028 wide, or 960 for the narrow cut on a phone */
+        var W = small ? Math.min(w + 10, h * .6) : Math.min((w - 270) * 1.08, h * 1.38), U = W / (small ? 960 : 2028);   // on a wide screen the small roll keeps its place beside it
+        var F = 222 * U, stop = small ? h * .15 : F * .33;            // stop: what stays in view above an open drawer, just below the label
+        var I = small ? Math.min(816 * 1.3 * U, h * .9 - stop - 2 * F) : 1878 * .409 * U, top = clamp(h * .915 - 3 * F - 14, 500 * U, (small ? 1500 : 900) * U);
+        var o = Math.max(small ? 10 : 14, (h * .915 - 3 * F - top) / 2), gap = small ? 12 : 22, cw = small ? w - 24 : Math.min(w * .7 - 96, 1200);
+        G = { w: w, h: h, small: small, F: F, H: F + I, T: o + top, stop: stop, rem: w / 144, c: small ? .22 : .3 };
+        G.from = [1, 2, 3].map(function (n) { return n * (F - G.H); });   // closed: the fronts lie edge to edge, as in the photo
         G.unit = h * .79;                                             // the original's pacing
         root.style.height = px(G.unit * END + h) + "px";
-        [["t", G.T], ["f", F], ["i", I], ["cw", cw]].forEach(function (v) { root.style.setProperty("--dr-" + v[0], px(v[1]) + "px"); });
-        var ch = small ? cw * .74 : Math.min(h - 276, cw * .66);
+        root.style.setProperty("--u", U + "px");
+        [["w", W], ["o", o], ["t", G.T], ["f", F], ["i", I], ["cw", cw]].forEach(function (v) { root.style.setProperty("--dr-" + v[0], px(v[1]) + "px"); });
+        var ch = small ? cw * .6 : Math.min(h - 276, cw * .66);
         root.style.setProperty("--dr-ch", px(ch) + "px");
         G.top = root.getBoundingClientRect().top + scrollY;
         G.cw = cw; G.ch = ch;
         G.mini = { x: gap, y: gap * (small ? 1 : .6), s: (small ? 80 : 132) / cw };
-        G.cloth = { x: small ? 12 : (w * .7 - cw) / 2, y: small ? h * .32 + 12 : 138 };
+        G.cloth = { x: small ? 12 : (w * .7 - cw) / 2, y: small ? h * G.c + 20 : 138 };
         G.listY = small ? G.cloth.y + ch + 14 : h * G.c + 22;
-        G.foot = foot.offsetHeight; G.row = small ? 42 : 46;
+        G.foot = foot.offsetHeight;
+        rowHeight();
         list.style.top = px(G.listY) + "px";
-        root.style.setProperty("--dr-row", G.row + "px");
         D.forEach(function (d) {
           d.things.forEach(function (t) {
             var x = t.el.offsetWidth / 2, y = t.el.firstChild.offsetHeight / 2;
@@ -633,6 +640,13 @@
           });
         });
         if (loop) loop.invalidate();
+      }
+
+      /* the list always fits under the chest, so the title never has to leave: more things, tighter lines */
+      function rowHeight() {
+        G.row = clamp((G.h - G.listY - G.foot - (G.small ? 74 : 24)) / (picked.length + 1), G.small ? 28 : 36, G.small ? 42 : 46);
+        root.style.setProperty("--dr-row", px(G.row) + "px");
+        root.classList.toggle("is-tight", G.row < (G.small ? 38 : 40));
       }
 
       /* ---------- the timeline: a pure function of t ---------- */
@@ -644,7 +658,7 @@
       function camera(ft) { return ft <= 1 ? (G.T - G.stop) * ft : G.T - G.stop + G.H * (ft - 1); }
       function drawerY(i, ft) { return G.T + i * G.H + AK.catchUp(G.from[i], ft, i + 1); }
       function render(t) {
-        var ft = arrived(t), lift = -Math.max(0, G.listY + (picked.length + 1) * G.row + G.foot + (G.small ? 146 : 20) - G.h) * seg(t, LIFT, END - LIFT - .1, ease.p1InOut);
+        var ft = arrived(t), lift = -Math.max(0, G.listY + (picked.length + 1) * G.row + G.foot + (G.small ? 74 : 20) - G.h) * seg(t, LIFT, END - LIFT - .1, ease.p1InOut);
         track.style.transform = "translate3d(0," + px(-camera(ft)) + "px,0)";
         D.forEach(function (d, i) { d.el.style.transform = "translate3d(0," + px(drawerY(i, ft)) + "px,0)"; });
         contents(ft);
@@ -716,10 +730,11 @@
         return '<li><div><i>' + no + '</i><p><b>' + info.name + '</b><span>' + info.fixes + '</span></p><em>' + money(info.price) + '</em></div><u></u></li>';
       }
       function tally() {
+        if (G.h) rowHeight();
         rows.innerHTML = row("", ROLL) + picked.map(function (p, j) { p.no.textContent = j + 1; return row(j + 1, p.th.info); }).join("");
         q("[data-total]").textContent = money(sum());
         chip.innerHTML = picked.length ? "<b>" + picked.length + " of " + ROOM + "</b> See the kit" : "<b>Your roll</b> Empty so far";
-        q("[data-sum-up]").textContent = picked.length ? "Everything you took, and what it is for." : "Only the roll so far. The drawers are still up there.";
+        q("[data-sum-up]").textContent = held ? "Kit 014 is yours until Saturday." : picked.length ? "Everything you took, and what it is for." : "Only the roll so far. The drawers are still up there.";
         q("[data-note]").textContent = held ? "Kit 014 is yours. Collect it by Saturday, pay at the bench." : "Reserve it now, pay when you collect it.";
         reserve.textContent = held ? "Put it all back" : "Reserve this kit";
         root.classList.toggle("is-held", held);
@@ -738,8 +753,7 @@
         if (at > -1) picked.splice(at, 1)[0].el.remove();
         else {
           var el = document.createElement("div"), p;
-          el.className = "dr-kit"; el.innerHTML = '<img alt=""><b></b>';
-          if (art[th.info.id]) el.firstChild.src = art[th.info.id]; else el.firstChild.dataset.art = th.info.id;
+          el.className = "dr-kit"; el.innerHTML = '<img src="assets/kit-' + th.info.id + '.webp" alt="" width="480" height="384"><b></b>';
           kit.appendChild(el);
           picked.push(p = { th: th, el: el, no: el.lastChild });
           if (!reduced) fly(th, p);
@@ -751,7 +765,7 @@
       function fly(th, p) {
         var ft = arrived(loop.value()), i = DRAWERS.map(function (d) { return d.goods.indexOf(th.info) > -1; }).indexOf(true);
         var x = th.x, y = drawerY(i, ft) - camera(ft) + th.y, tx = G.mini.x + G.cw * G.mini.s / 2, ty = G.mini.y + G.ch * G.mini.s / 2, img = new Image();
-        img.src = art[th.info.id] || ""; img.className = "dr-fly"; img.alt = "";
+        img.src = "assets/kit-" + th.info.id + ".webp"; img.className = "dr-fly"; img.alt = "";
         img.style.width = th.w + "px";
         stage.appendChild(img);
         p.el.classList.add("is-coming");
@@ -787,12 +801,6 @@
       });
       sc.on(global, "resize", fit);
       if (document.fonts) document.fonts.ready.then(function () { if (alive) fit(); });
-      global.AkaruHaberdashery(function (made) {
-        if (!alive) return;
-        art = made;
-        each(host.querySelectorAll("[data-art]"), function (img) { img.src = made[img.dataset.art]; });
-      });
-
       tally(); fit();
       function target() { return AK.clamp01((scrollY - G.top) / (G.unit * END)) * END; }
       loop = AK.follow({ target: target, render: render, tick: tick, smooth: reduced ? 1 : .1 });

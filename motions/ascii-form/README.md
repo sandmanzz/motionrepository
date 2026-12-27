@@ -10,14 +10,24 @@ Flip between them with the floating switcher or `?v=original`, `?v=food`, `?v=fa
 | Variant | Concept | What changes |
 | --- | --- | --- |
 | Original (`?v=original`) | Mika Strand, interactive developer. A monogram condenses out of character noise, a bust follows the cursor, an idle page melts. | Rebuild of the reference. |
-| Food (`?v=food`) | Patty Club, "Melt it". The point light is a heat lamp on a cord. Pull it over a cheeseburger made of characters: where it lingers, the cheese sags, glows and runs down in columns. A dashed ring round the bottom bun shows how far it should go. Serve too early, unevenly, on time or too late; the burger is folded into greaseproof paper with the verdict and a price. | The melt is caused by heat and touches only the cheese. The user decides when it ends. |
-| Fashion (`?v=fashion`) | Second Seam, "Knit from the chart". Every character is a stitch symbol sitting in a square of chart paper. A jumper was left at row 31 of 72; hold to knit the rest. Leave it alone for 4 s and it unravels from the needle, any input catches it. It ends bound off, turning slowly beside a label with yarns, size and price. | The garment picks the symbol, the light only picks its weight. The idle melt becomes unravelling. |
+| Food (`?v=food`) | Patty Club, "Melt it". The point light is a heat lamp on a cord. Pull it over a photographed cheeseburger made of characters (four photographs wrapped round a solid give each character its weight and colour): where it lingers, the cheese sags, glows and runs down in columns. A dashed ring round the bottom bun shows how far it should go. Serve too early, unevenly, on time or too late; the burger is folded into greaseproof paper with the verdict and a price. | The melt is caused by heat and touches only the cheese. The user decides when it ends. |
+| Fashion (`?v=fashion`) | Second Seam, "Knit from the chart". Every character is a stitch symbol on a square of wool, chosen, coloured and weighted by a photograph of an Aran jumper, so its cables stay readable. A jumper was left at row 31 of 72 against a linen cloth, two bamboo needles in it and its yarn running back to the ball; the rows still to come show faintly. Hold to knit the rest: the ball gets smaller. Leave it alone for 4 s and it unravels from the needle, any input catches it. Bound off, it turns to face you and the characters give way, row by row, to the photograph they were read from. Turn it and it is characters again. | The photographed fabric picks the symbol, its light picks weight and colour. The idle melt becomes unravelling, and the reward is the real thing. |
 
 Keyboard: the lamp is a slider (left/right move it, up/down change its height). In the knitting variant hold Space or Enter on the button, or use the arrow keys anywhere (up/right knit a row, down/left undo one; once finished they turn the jumper). The wheel knits too. Focus moves to the verdict or the label at the end, and back to the controls on restart.
 
 `prefers-reduced-motion`: nothing moves by itself. The lamp heats in doses, one per key press or stretch of drag; the knit button adds five rows per press; nothing unravels and the finished jumper turns only when you turn it. Every ending is reachable.
 
-Files: `scenes.js` holds the two scenes (GLSL and atlas), `variants.js` the markup and stories, `variants.css` the pages. No image assets: everything is drawn in code. `index.html` loads its fonts from Google Fonts.
+Files: `scenes.js` holds the two scenes (GLSL and atlas), `variants.js` the markup and stories, `variants.css` the pages. `index.html` loads its fonts from Google Fonts.
+
+Pictures in `assets/`, all from photographs:
+- `burger-layers.webp`: top bun, cheese, patty, bottom bun, one 640 x 160 strip each, edges bled outwards. The scene samples it for tone, the glyph pass for colour.
+- `jumper-map.webp` (lossless, 240 x 272): red = thickness, green = stitch (`knit`, `purl`, `right`, `left` as 0, 60, 120, 180, read from the lie of the yarn), blue = the photograph's light with the cables lifted out of their ground.
+- `jumper.webp` (the photograph the finished piece turns into, laid exactly over the characters) and `jumper-shadow.webp` (its blurred outline, the shadow on the cloth).
+- `yarn-ball.webp`, `needle.webp`, `yarn.webp`: one photograph of a yarn ball with bamboo needles, taken apart: the ball, a needle, and a strand as a repeating tile that is laid along the working yarn on a small canvas.
+- `backdrop.webp`: a photographed linen hanging, dyed clay.
+- `lamp.webp`, `paper.webp`: the lamp and the greaseproof paper.
+
+The scene waits for its picture to decode; if the picture or WebGL2 is missing the page says so. The original uses no pictures.
 
 ## How it works
 All numbers come from the source bundle (`_nuxt/CqmcaeVK.js`: the ASCII effect and the scene class; `_nuxt/BC66KIH3.js`: loader, falling letters, scramble; `_nuxt/B3W-aES6.js`: hero and intro sections) and were checked on the live page at 1440×820 (root font-size 10.29 px = 100vw/140).
@@ -97,10 +107,11 @@ Markup hooks: `[data-af-canvas]`, `[data-af-loader]` (+ `-name`, `-role`, `-bar`
 | `onFrame` | `null` | `fn(dt, t, { melt, idle, x, y, amount })` before each frame; return `true` to force a render |
 
 ### Custom scenes
-`scene: { glsl, glyph, uniforms }` replaces the monogram, bust, noise and page-wide melt, and keeps the camera, material, ramp, lens, wake, shockwaves and wobble.
+`scene: { glsl, glyph, uniforms, textures }` replaces the monogram, bust, noise and page-wide melt, and keeps the camera, material, ramp, lens, wake, shockwaves and wobble.
 
 - `glsl` defines `vec4 scene(vec3 rd, vec2 px)`: the ray and the cell's position in CSS px. It returns `(paper, a, b, c)`, with `paper` 1 = empty cell and 0 = densest glyph, and three free channels (8 bits each). `shade(P, N, base)`, `cnoise`, `sdE`, `sdC`, `smin`, `smax` are available.
 - `glyph` defines `void glyph(vec2 cell, vec2 pos, vec4 s, inout vec2 offset, inout float idx, inout float alpha, inout vec3 color)`. It runs per character in the vertex shader after the lens and shockwaves, and can move, swap, fade or tint it.
+- `textures` (optional) is `{ uniformName: image }` with images that are already loaded. Declare `uniform sampler2D uniformName;` in either part; row 0 is the top of the picture.
 - `uniforms()` returns `{ name: value }` each frame (float, vec2 to vec4, mat3, arrays); each value goes to whichever shader declares it. Do not reuse the engine's own uniform names (`uCell`, `uTime`, `uLight`…).
 
 The handle then also has `setLight(x, y, z, i)`, `update(options)` (re-measures), `invalidate()`, `wake()` (counts as input), and `toWorld(px, py, z)` / `toScreen([x, y, z])` to keep DOM parts on the figure. `AsciiForm.pose(rx, ry, spin, face)` returns the rotation matrices `{ m, inv }`.

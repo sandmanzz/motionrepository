@@ -29,8 +29,10 @@ A scroll section from [Switchblade](https://switchblade-awwwards.vercel.app/): a
 | --- | --- | --- |
 | `words` | 4 words | Anchor order: top, right, bottom, left (exactly 4) |
 | `order` | `[0,3,2,1]` | Turn in which each word appears |
+| `steps` | `3` | Stops the orbit makes |
+| `from` | `0` | Orbit value shown before any scroll; `.2` = eyebrow and first word are there from the start |
 | `orbitEnd` | `0.72` | Portion of section progress used for the orbit |
-| `fadeStart` | `0.86` | Where the fade-out starts |
+| `fadeStart` | `0.86` | Where the fade-out starts; `1` = never |
 | `smooth` | `0.045` | Lerp factor per frame |
 | `spin` | `24` | rotateY sway of the center object (degrees), `0` = still |
 
@@ -48,10 +50,19 @@ Same silk, different garment: the stepped clockwise orbit (polar interpolation b
 
 | | Original | Food — "Lazy Susan" | Fashion — "Repair tracker" |
 | --- | --- | --- | --- |
-| Point of view | front, a floating mark | **top-down table**, dark wood room | editorial page, the orbit pushed to the **right half** |
-| Centre | chrome star swaying (rotateY) | a round turntable with a burger on a plate that **turns with the orbit** (`objectRotate: 90` per step) | a coat whose **mend stitches draw in** as the orbit advances (`--mend` from `onUpdate`) |
-| What orbits | four words | four **sides** with a drawing and a price (fries, shake, onion rings, pickles), centred on the table rim | four **repair stages** as pills (Collected → Assessed → Mended → Back on the rail) |
-| What a position means | nothing | the bottom anchor is **your seat**: a side that has passed it is served onto the receipt, with a running total | the newest stage becomes the big headline on the left, with its description, ETA and a progress bar |
-| How it ends | fades | "Everything is on the table", total $29 | "Back on the rail · Ready" |
+| Point of view | front, a floating mark | **top-down table**, walnut in low light | editorial page, the orbit pushed to the **right** |
+| Centre | chrome star swaying (rotateY) | an oak turntable with a double smash on a plate that **turns with the orbit** (`objectRotate: 90` per step) | a torn denim jacket that is **sewn up** as the orbit advances |
+| What orbits | four words | four **plates** with a price (fries, chicken strips, onion rings, pickles), standing on the board and turning with it | four **repair stages** as pills (Collected → Assessed → Mended → Back on the rail) |
+| What a position means | nothing | the bottom anchor is **your seat**: a plate that reaches it is served onto the receipt, with a running total | the newest stage becomes the big headline on the left, with its description, ETA and a progress bar |
+| How it ends | the words fade, the star stays | "Everything is on the table", total $29 | "Back on the rail · Ready" |
 
-Engine options added (defaults keep the original): `html` (words as trusted HTML), `objectRotate` (deg of in-plane turn of the centre per step), `onUpdate({ p, n, s })`.
+All three open on their full composition (`from: .2`), there is no spacer before or after the section.
+
+**The mend.** `jacket-worn.webp` and `jacket-mended.webp` are the same photo before and after the repair. A canvas wipes the mended one over the worn one, box by box (elbow, button, pocket, hem: `FIXES` in `variants.js`), while a terracotta running stitch follows the seam behind a needle. The thread is the only thing drawn in code.
+
+Engine options added (defaults keep the original): `html` (words as trusted HTML), `objectRotate` (deg of in-plane turn of the centre per step), `steps` (stops of the orbit, default 3; more than 3 keeps every word travelling), `from` (orbit value before any scroll), `fadeStart: 1` (never fade), `land` (a word is set down from above, this much larger, instead of fading in), `onUpdate({ p, n, s })`.
+
+## Assets
+- `star.webp`: chrome star render.
+- `turntable.webp`: a photo of an oak lazy Susan, brought to a true circle, with its light taken off. `turntable-light.webp` is that light, on a layer that does not turn. `table.webp`: walnut and mahogany boards from photos, in low light.
+- `club.webp`, `food-*.webp`: food photos that turn on `plate.webp`, a white enamel plate that does not, so its shine stays towards the lamp. `jacket-*.webp`, `needle.webp`: cut-out photos; `jacket-shadow.webp` is the jacket's own outline, blurred.

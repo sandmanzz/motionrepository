@@ -38,6 +38,7 @@
     logo: null,           // [[x, y], …] world positions of the shapes (y up); null = the C2 logo (26 circles)
     drawShape: null,      // custom shape: function (ctx, R, index, gradient, options), drawn centred at 0,0
                           // inside the camera/pulse transform; null = gradient circle
+    stagger: 0.1,         // seconds between two shapes on load; the pulse runs at .8 of it
     composite: "lighter"  // canvas compositing between shapes ("lighter" = additive, like the original)
   };
 
@@ -226,9 +227,9 @@
         // scale: reveal on load (stagger .1, power2.out 1.2s) and pulse in the carousel
         var sx = 1;
         if (revealStart < 0) sx = 0;
-        else if (!reduced) sx = p2Out(clamp01((now - revealStart) / 1000 / 1.2 - i * 0.1 / 1.2));
+        else if (!reduced) sx = p2Out(clamp01((now - revealStart) / 1000 / 1.2 - i * o.stagger / 1.2));
         if (pulseStart > 0 && !reduced) {
-          var t = (now - pulseStart) / 1000 - i * 0.08;
+          var t = (now - pulseStart) / 1000 - i * o.stagger * 0.8;
           if (t > 0 && t < 1.2) sx *= 1 - 0.2 * p2Out(t / 1.2);
           else if (t >= 1 && t < 4.5) sx *= 0.8 + 0.2 * p4InOut(clamp01((t - 1) / 3.5));
         }
