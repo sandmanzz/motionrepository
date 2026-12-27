@@ -18,3 +18,8 @@
   .ph[data-variant="food"] .ph__fallback, .ph[data-variant="fashion"] .ph__fallback { padding: 260px 0 84px; }
   .ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { display: none; }
 }
+
+/* interface text at a readable size, set as words instead of spaced capitals */
+.ph[data-variant="food"] .ph__nav, .ph[data-variant="fashion"] .ph__nav { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.ph[data-variant="food"] .ph__eyebrow, .ph[data-variant="fashion"] .ph__eyebrow, .ph[data-variant="food"] .ph__hint, .ph[data-variant="fashion"] .ph__hint { font-size: 14px; letter-spacing: 0; text-indent: 0; text-transform: none; }
+.ph[data-variant="food"] .ph__copy::after, .ph[data-variant="fashion"] .ph__copy::after { font-size: 14px; line-height: 1.7; }

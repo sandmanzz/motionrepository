@@ -140,6 +140,7 @@ Folder layout and the current motion list are in [README.md](README.md).
 - A cut-out needs a contact shadow and the same light direction as the page, or it looks pasted on.
 - **Higgsfield credits cost real money.**
   - Generate only when the owner has granted a **budget for this request**.
+  - Order of work, every time: **plan, roast the plan, then generate**. Write what each picture is for and where the text sits on it, criticise that list hard (is it needed, does the library already have it, will it look like stock?), fix it, and only then spend credits.
   - Estimate first and stay under the budget.
   - Report the credits used.
   - Prices paid for GPT Image 2.6 in December 2026: medium 2K = 1.75; high 2K = 2 (transparent or not); high 1K transparent = 1.25; high 4K transparent = 3.25. A sheet of many objects in one 2K picture is the cheapest way to get a set.
@@ -181,18 +182,19 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 
 ---
 
-## 10. Current state (2026-12-27)
+## 10. Current state (2026-12-28)
 
 - 35 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
 - **All 35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). In December 2026 every vector picture in them was replaced by a photo, Originals included; a second pass then removed the last rendered or wireframe objects from the 70 Food and Fashion versions. What is still drawn there on purpose: type, icons and arrows, dial ticks, printed paper, shadows, and lines that are the effect itself (route, thread, stitches, sauce, chalk, glyphs, dots).
 - The newest motions are `split-gate`, `o-portal` and `hop-block`.
 - `docs/` holds the cross-motion knowledge: `fundamentals.md` (machinery) and `recipes.md` (request → blocks). Per-motion numbers stay in each motion's README.
-- Higgsfield: 25 of the 30 credits granted on 2026-12-27 are spent. The other 5 belonged to that request, so ask before using them.
+- The 70 Food and Fashion versions share one interface system since the last round: brand fonts for interface text, monospace only on printed things, one button shape per brand (PATTERNS.md §3F, last lines). Six new closing photos are in `_raw/closings/`.
+- Higgsfield: 12 of the 20 credits granted for that interface round are spent. The other 8 belonged to that request, so ask before using them.
 - The switcher is one 42 px row, byte-identical in every folder. Leave about 84 px free at the bottom centre of every scene for it.
 - Run `git status` and `git log origin/main..main` to see what is committed and pushed.
 
 ### Tested in the last round
-All 70 Food and Fashion versions were opened in Chromium at 1280×720, looked at, checked for sideways scrolling at 2000×1000 and loaded in the viewer. The 20 motions rebuilt in this round were also played, most of them at 1920 and 375 wide too. The Originals whose engine gained options were opened again. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
+All 70 Food and Fashion versions were opened in Chromium at 1280×720 and at 375×812, looked at, checked for sideways scrolling (0 px at 2000×1000 for all) and loaded in the viewer (70 of 70). All 35 Originals were opened again after the font links changed: no errors, same fonts. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
 
 ### Known issues, none of them blocking
 - `ascii-form`, Fashion: the back of the finished jumper is the front photo mirrored, and edge-on it looks like a pillow, because there is one photo of it.

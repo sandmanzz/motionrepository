@@ -38,6 +38,7 @@ How the photos follow the hold (`BURGER`, `SHIRT` and `follow()` in `variants.js
 - Each piece has a `stage`; its own progress is `clamp(level − stage + 1, 0, 1)`. Because it reads the shown level, letting go too early pulls the piece back into the dark.
 - Every piece is two copies of one photo: a bright, blurred one that shows first (0 → 0.4, gone by 1) and the sharp one over it (0.22 → 0.86). Only `transform` and `opacity` change per frame.
 - Until the last stage the layers stay apart (`open`); from level 3 to 4 they close up (burger) or travel to their place on the shirt (`to`).
+- Behind it sits a blurred photo of the place (`.ho-room`, `assets/room-*.webp`, blend mode screen). Its opacity is `0.5 + 0.45 × ease(level / 4)`, so the room lights up as you hold.
 - The cursor parallax of the camera moves nearer pieces further. `prefers-reduced-motion` switches off the idle sway.
 
 ## How it works

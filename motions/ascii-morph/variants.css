@@ -2,7 +2,7 @@
 
 /* ================= ORIGINAL — studio hero ================= */
 body[data-variant="original"] { background: #efeee8; color: #111; }
-.amo { font: 400 14px/1.5 "IBM Plex Mono", monospace; }
+.amo { font: 400 15px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .amo-nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 4vw; text-transform: uppercase; font-size: 12px; letter-spacing: .08em; }
 .amo-nav b { font: 400 22px "Archivo Black", sans-serif; letter-spacing: -.02em; text-transform: none; }
 .amo-nav nav { display: flex; gap: 28px; } .amo-nav a { color: inherit; text-decoration: none; }
@@ -19,7 +19,7 @@ body[data-variant="original"] { background: #efeee8; color: #111; }
 
 /* ================= FOOD — order counter ================= */
 body[data-variant="food"] { background: #d7261e; color: #fff3df; }
-.amf { display: grid; grid-template-columns: minmax(320px, 36vw) 1fr; min-height: 100vh; font-family: "Space Mono", monospace; }
+.amf { display: grid; grid-template-columns: minmax(320px, 36vw) 1fr; min-height: 100vh; font-family: Archivo, "Helvetica Neue", Arial, sans-serif; }
 .amf-menu { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 36px 40px 36px; box-sizing: border-box; background: radial-gradient(60vw 60vh at 20% 10%, #e33a2f, #c71f18); }
 .amf-kicker { margin: 0; font-size: 14px; }
 .amf-menu h1 { margin: 18px 0 0; font: 400 min(4.9vw, 10vh)/.9 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.035em; }
@@ -29,7 +29,7 @@ body[data-variant="food"] { background: #d7261e; color: #fff3df; }
 .amf-menu li button b { font: 400 clamp(17px, 1.5vw, 26px) "Archivo Black", sans-serif; letter-spacing: -.02em; }
 .amf-menu li button i { font-style: normal; }
 .amf-menu li button.is-on { color: #ffd23c; } .amf-menu li button.is-on img, .amf-menu li button:hover img { transform: scale(1.22); }
-.amf-order { margin-top: 24px; width: 100%; padding: 20px; border: 0; border-radius: 6px; background: #f2b705; color: #2b1610; font: 400 19px "Archivo Black", sans-serif; cursor: pointer; }
+.amf-order { margin-top: 24px; width: 100%; padding: 20px; border: 0; border-radius: 999px; background: #f2b705; color: #2b1610; font: 400 19px "Archivo Black", sans-serif; cursor: pointer; }
 .amf-order:active { transform: scale(.98); }
 .amf-menu button:focus-visible { outline: 2px solid #fff3df; outline-offset: 3px; }
 .amf-screen { position: relative; display: flex; flex-direction: column; isolation: isolate; padding: 36px 40px 34px; min-height: 70vh; box-sizing: border-box; background: #150b07; }
@@ -45,7 +45,7 @@ body[data-variant="food"] { background: #d7261e; color: #fff3df; }
 
 /* ================= FASHION — life of a shirt ================= */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.amk { height: 600vh; font-family: "IBM Plex Mono", monospace; }
+.amk { height: 600vh; font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .amk-sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
 .amk-left { position: relative; padding: 8vh 0 8vh 6vw; }
 .amk-kicker { margin: 0; font-size: 14px; color: #6f675c; }

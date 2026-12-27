@@ -25,24 +25,24 @@
       concept: "The words print into a receipt; a pickup board calls the number and shows the order",
       business: "Patty Club — smash-burger delivery + weekly club",
       theme: {
-        "--ss-bg": "#fff3df", "--ss-ink": "#2b1610", "--ss-muted": "#8a5a3c", "--ss-font": "'Space Mono', ui-monospace, monospace",
+        "--ss-bg": "#fff3df", "--ss-ink": "#2b1610", "--ss-muted": "#8a5a3c", "--ss-font": "Archivo, 'Helvetica Neue', Arial, sans-serif",
         "--ss-card": "#fff3df", "--ss-digit": "#000", "--ss-digit-font": "'Archivo Black', 'Arial Black', sans-serif", "--ss-digit-weight": "400",
         "--ss-btn-fg": "#fff3df", "--ss-panel": "rgba(255,243,223,.9)"
       },
       vsBg: "rgba(43,22,16,.88)",
-      nav: { brand: "Patty Club®", links: ["MENU", "CLUB", "KITCHENS", "ORDER"] }
+      nav: { brand: "Patty Club", links: ["MENU", "CLUB", "KITCHENS", "ORDER"] }
     },
     {
       id: "fashion", label: "Fashion",
       concept: "The words weave into a care label; the size on the tag rolls with the garment beside it",
       business: "Second Seam — circular fashion: buy, mend, resell",
       theme: {
-        "--ss-bg": "#e4dccd", "--ss-ink": "#1f1d1b", "--ss-muted": "#6f675c", "--ss-font": "'IBM Plex Mono', ui-monospace, monospace",
+        "--ss-bg": "#e4dccd", "--ss-ink": "#1f1d1b", "--ss-muted": "#6f675c", "--ss-font": "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif",
         "--ss-card": "#e4dccd", "--ss-digit": "#000", "--ss-digit-font": "'Playfair Display', Georgia, serif", "--ss-digit-style": "italic",
         "--ss-digit-weight": "900",   /* Instrument Serif is too thin to carry a textile inside the strokes */ "--ss-btn-fg": "#e4dccd", "--ss-panel": "rgba(228,220,205,.9)"
       },
       vsBg: "rgba(31,29,27,.86)",
-      nav: { brand: "Second Seam®", links: ["SHOP", "SELL", "REPAIR", "JOURNAL"] }
+      nav: { brand: "Second Seam", links: ["SHOP", "SELL", "REPAIR", "JOURNAL"] }
     }
   ];
 })(window);

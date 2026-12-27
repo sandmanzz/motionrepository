@@ -105,7 +105,7 @@
       concept: "A lazy Susan: sides ride the turning table and get served to your receipt",
       business: "Patty Club — share-plates for the table",
       cls: "ow--food",
-      theme: { bg: "#1d0f0a", fg: "#fff3df", font: "\"Space Mono\", monospace", vsBg: "rgba(20,10,6,.9)" },
+      theme: { bg: "#1d0f0a", fg: "#fff3df", font: "Archivo, 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(20,10,6,.9)" },
       eyebrow: ["Patty Club", "Table for four"],
       object: '<div class="owf-board"><img src="assets/turntable.webp" alt=""></div>',
       words: SIDES.map(plate),
@@ -138,7 +138,7 @@
       concept: "A repair tracker: stages orbit a torn jacket that is sewn up as you scroll",
       business: "Second Seam — mail-in repairs",
       cls: "ow--fashion",
-      theme: { bg: "#e4dccd", fg: "#1f1d1b", font: "\"IBM Plex Mono\", monospace", vsBg: "rgba(31,29,27,.86)" },
+      theme: { bg: "#e4dccd", fg: "#1f1d1b", font: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(31,29,27,.86)" },
       eyebrow: ["Second Seam", "Repair no. 2291"],
       object: '<div class="owk-jacket"><img class="owk-shade" src="assets/jacket-shadow.webp" alt=""><img hidden data-worn src="assets/jacket-worn.webp" alt=""><img hidden data-mended src="assets/jacket-mended.webp" alt="">' +
         '<canvas data-jacket width="875" height="1052" role="img" aria-label="A denim jacket being mended"></canvas><img class="owk-needle" data-needle src="assets/needle.webp" alt=""></div>',

@@ -28,7 +28,7 @@ body[data-variant="original"] { background: #fff; font-family: Inter, "Helvetica
   overflow: hidden;
   background: #16140f;
   color: var(--rc-ink);
-  font: 400 14px/1.5 "Space Mono", ui-monospace, monospace;
+  font: 400 15px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif;
 }
 .rc *, .rc *::before, .rc *::after { box-sizing: border-box; }
 .rc h1, .rc h2, .rc p { margin: 0; }
@@ -120,7 +120,7 @@ body[data-variant="original"] { background: #fff; font-family: Inter, "Helvetica
 .rc-done { padding: 14px 18px 12px; border-top: 1px solid rgba(43,22,16,.16); }
 .rc-done h2 { font-size: 19px; line-height: 1.2; outline: none; }
 .rc-done p { margin-top: 4px; font-size: 13px; }
-.rc-done button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--rc-ink); font: 400 13px/1 "Space Mono", monospace; text-decoration: underline; text-underline-offset: 4px; }
+.rc-done button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--rc-ink); font: 400 14px/1 Archivo, "Helvetica Neue", Arial, sans-serif; text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---- the rider: waits on the road beside the shop, headlight on after dark ---- */
 .rc-bike { position: absolute; z-index: 3; left: calc(50% + 200px); bottom: 14px; width: clamp(140px, 11.5vw, 230px); pointer-events: none; }
@@ -168,7 +168,7 @@ body[data-variant="original"] { background: #fff; font-family: Inter, "Helvetica
   overflow: hidden;
   background: var(--cs-ink);
   color: var(--cs-ink);
-  font: 400 14px/1.45 "IBM Plex Mono", ui-monospace, monospace;
+  font: 400 15px/1.45 "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 }
 .cs *, .cs *::before, .cs *::after { box-sizing: border-box; }
 .cs h1, .cs h2, .cs p, .cs ol, .cs figure { margin: 0; padding: 0; }
@@ -254,7 +254,7 @@ body[data-variant="original"] { background: #fff; font-family: Inter, "Helvetica
 @keyframes cs-pop { from { opacity: 0; transform: scale(.8); } }
 .cs-picks p:empty { display: none; }
 .cs-next { display: grid; gap: 8px; width: 172px; }
-.cs-print, .cs-back { min-height: 48px; padding: 0 14px; border: 0; background: var(--cs-clay); color: #fff; font: 500 15px/1 "IBM Plex Mono", monospace; transition: background-color .2s; }
+.cs-print, .cs-back { min-height: 48px; padding: 0 14px; border: 0; background: var(--cs-clay); color: #fff; font: 500 16px/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; transition: background-color .2s; border-radius: 2px; }
 .cs-print:hover { background: var(--cs-ink); }
 .cs-print[hidden] { display: none; }
 

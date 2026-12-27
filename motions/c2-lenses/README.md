@@ -57,6 +57,7 @@ Same silk, different garment: in the original the shapes form a **monogram**. In
 | The cursor | pushes lenses apart | pulls the burger to pieces, which slide back into one photo | spills the buttons, which sew themselves back |
 | Word ring | Share. Connect. Learn. | the build order: **Bun. Patty. Cheese.** | the garment parts: **Collar. Cuff. Hem.** |
 | Masked headline | "Combined lenses bring the world into sharper focus" | "Forty-four pieces become one burger, built in front of you" | "Four hundred buttons become one shirt, sewn back to life" |
+| Below the scene | the source's next block | the menu: six burgers with prices | a photo of the menders at their table |
 
 Notes:
 - **Sprites**: `prepare()` loads the photos and paints every lens or button once to its own small canvas (with its rim, glass and shadow); a frame only calls `drawImage`. The shapes are sorted by distance from where the camera starts, so the first screen fills at once.

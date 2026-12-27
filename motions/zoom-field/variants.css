@@ -12,11 +12,11 @@ body:not([data-variant="original"]) .zf:not(.is-deep) .zf__tile { will-change: a
 
 /* ================= FOOD — order from the wall (Patty Club) ================= */
 body[data-variant="food"] { background: #fff3df; }
-body[data-variant="food"] .zf { --zf-bg: #fff3df; --zf-ink: #2b1610; --zf-logo-font: "Archivo Black", sans-serif; --zf-font: "Space Mono", monospace; }
+body[data-variant="food"] .zf { --zf-bg: #fff3df; --zf-ink: #2b1610; --zf-logo-font: "Archivo Black", sans-serif; --zf-font: Archivo, "Helvetica Neue", Arial, sans-serif; }
 body[data-variant="food"] .zf__logo { color: #f9e4c1; letter-spacing: -.04em; }
 body[data-variant="food"] .zf__tile { background: none; overflow: visible; }
 body[data-variant="food"] .zf__label { background: #2b1610; color: #fff3df; font-size: 12px; }
-.zff-head { white-space: nowrap; position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 28px; height: 68px; padding: 0 28px; box-sizing: border-box; background: #fff3df; border-bottom: 1px solid rgba(43, 22, 16, .14); font: 400 12px "Space Mono", monospace; color: #2b1610; }
+.zff-head { white-space: nowrap; position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; gap: 28px; height: 68px; padding: 0 28px; box-sizing: border-box; background: #fff3df; border-bottom: 1px solid rgba(43, 22, 16, .14); font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; color: #2b1610; }
 .zff-head > b { font: 400 21px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.02em; }
 .zff-head > span { color: #7d5b48; }
 /* a printed card: the stock colour, light from the upper left, the photo, one line of type */
@@ -30,8 +30,8 @@ body[data-variant="food"] .zf__label { background: #2b1610; color: #fff3df; font
 .zff-pic img { object-fit: contain; filter: none !important; }
 .zff-card--cover .zff-pic { padding: 0; }
 .zff-card--cover .zff-pic img { object-fit: cover; }
-.zff-card p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 3cqw 5.5cqw 5cqw; font: 400 clamp(10px, 4cqw, 18px)/1.2 "Space Mono", monospace; }
-.zff-card b { font: 400 clamp(11px, 5cqw, 23px)/1.05 "Archivo Black", sans-serif; letter-spacing: -.02em; }
+.zff-card p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 3cqw 5.5cqw 5cqw; font: 400 clamp(12px, 4.6cqw, 19px)/1.2 Archivo, "Helvetica Neue", Arial, sans-serif; }
+.zff-card b { font: 400 clamp(12px, 5cqw, 23px)/1.05 "Archivo Black", sans-serif; letter-spacing: -.02em; }
 .zff-card--cover p { padding-top: 4.5cqw; }
 .zff-qty { position: absolute; top: 4cqw; right: 4cqw; display: grid; place-items: center; width: clamp(28px, 14cqw, 60px); aspect-ratio: 1; border-radius: 50%; background: #2b1610; color: #fff3df; font: 400 clamp(12px, 5cqw, 22px) "Archivo Black", sans-serif; transform: scale(0); }
 .zff-card--ink .zff-qty { background: #f2b705; color: #2b1610; }
@@ -52,11 +52,11 @@ body[data-variant="food"] .zf__label { background: #2b1610; color: #fff3df; font
 
 /* ================= FASHION — the archive by colour (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; }
-body[data-variant="fashion"] .zf { --zf-bg: #e4dccd; --zf-ink: #1f1d1b; --zf-logo-font: "Instrument Serif", serif; --zf-font: "IBM Plex Mono", monospace; }
+body[data-variant="fashion"] .zf { --zf-bg: #e4dccd; --zf-ink: #1f1d1b; --zf-logo-font: "Instrument Serif", serif; --zf-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 body[data-variant="fashion"] .zf__logo { font-style: italic; color: #d5cab6; }
 body[data-variant="fashion"] .zf__tile { background: none; }
 body[data-variant="fashion"] .zf__label { border-radius: 0; background: #1f1d1b; color: #e4dccd; font-size: 12px; }
-.zfs-head { position: fixed; inset: 0 0 auto; z-index: 10; display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; align-items: center; gap: 28px; height: 68px; padding: 0 30px; box-sizing: border-box; background: #e4dccd; border-bottom: 1px solid rgba(31, 29, 27, .18); font: 400 12px "IBM Plex Mono", monospace; color: #1f1d1b; pointer-events: none; }
+.zfs-head { position: fixed; inset: 0 0 auto; z-index: 10; display: grid; grid-template-columns: 1fr minmax(0, 420px) 1fr; align-items: center; gap: 28px; height: 68px; padding: 0 30px; box-sizing: border-box; background: #e4dccd; border-bottom: 1px solid rgba(31, 29, 27, .18); font: 400 13px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #1f1d1b; pointer-events: none; }
 .zfs-head b { font: 400 28px/1 "Instrument Serif", serif; }
 .zfs-head > span { text-align: right; color: #6f675c; }
 /* three levels of detail in every tile; the zoom target picks one (onZoom) */
@@ -68,7 +68,7 @@ body[data-variant="fashion"] .zf__label { border-radius: 0; background: #1f1d1b;
 .zfs-tag b { margin-bottom: .2em; font: 400 clamp(12px, 6.6cqw, 30px)/1 "Instrument Serif", serif; color: #1f1d1b; }
 .zfs-tag em { margin-top: .2em; font: italic 400 clamp(12px, 6.6cqw, 30px)/1 "Instrument Serif", serif; color: #b5532f; }
 .zf.zfs--far .zf__tile .zfs-swatch, .zfs--near .zfs-tag { opacity: 1; }
-.zfs-scale { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; padding-top: 12px; border-top: 1px solid #1f1d1b; font-size: 11px; }
+.zfs-scale { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; padding-top: 12px; border-top: 1px solid #1f1d1b; font-size: 13px; }
 .zfs-scale span:nth-of-type(2) { text-align: center; } .zfs-scale span:last-child { text-align: right; }
 .zfs-scale i { position: absolute; top: -5px; left: 0; width: 100%; height: 9px; }
 .zfs-scale i::before { content: ""; position: absolute; left: -4px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #b5532f; }
@@ -77,7 +77,7 @@ body[data-variant="fashion"] .zf__label { border-radius: 0; background: #1f1d1b;
 }
 @media (max-width: 767px) {
   .zfs-head { height: 60px; padding: 0 16px; gap: 22px; } .zfs-head b { font-size: 22px; white-space: nowrap; }
-  .zfs-scale { font-size: 9px; }
+  .zfs-scale { font-size: 12px; }
   .zfs-tag { width: 78%; }
 }
 @media (prefers-reduced-motion: reduce) {

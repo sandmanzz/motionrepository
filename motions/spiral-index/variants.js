@@ -134,7 +134,7 @@
       from = shown; t = 0; dur = 0.55 + 0.09 * Math.abs(built - from); if (!raf) raf = requestAnimationFrame(tick);
     }
     var si = SpiralIndex.mount(root, {
-      items: LAYERS, loop: false, font: "Space Mono", fontSize: 13, labelColor: "#2b1610",
+      items: LAYERS, loop: false, font: "Archivo", fontSize: 13, labelColor: "#2b1610",
       label: function (it) { return it.counter + "  " + it.title.toUpperCase(); },
       paint: function (c, it, i, x, y, tw, th) {
         var W = Math.min(tw * 1.12, th * 1.7), p = PICS[it.kind];
@@ -192,7 +192,7 @@
     var coats = [].slice.call(root.querySelectorAll("[data-sis-coat] img")), cur = 0;
     function dress() { coats.forEach(function (im, i) { im.classList.toggle("is-on", i === cur); }); }   // CSS crossfades in place
     var si = SpiralIndex.mount(root, {
-      items: LIVES, loop: false, font: "IBM Plex Mono", fontSize: 13, labelColor: "#1f1d1b",
+      items: LIVES, loop: false, font: "Instrument Sans", fontSize: 13, labelColor: "#1f1d1b",
       label: function (it) { return it.counter + "  " + it.client; },
       paint: function (c, it, i, x, y, w, h) {
         var im = coats[i], s = Math.min(w * 0.88 / 560, h * 0.9 / 720);

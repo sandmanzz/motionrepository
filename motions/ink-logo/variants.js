@@ -39,7 +39,7 @@
       concept: "The name printed in ketchup on a takeaway bag; scrolling soaks the bag",
       business: "Patty Club — smash-burger delivery + weekly club",
       theme: { paper: "#fff3df", ink: "#d7261e", accent: "#f2b705", display: "'Archivo Black', 'Arial Black', sans-serif", displayWeight: 400,
-        mono: "'Space Mono', ui-monospace, monospace", body: "'Space Mono', ui-monospace, monospace", vsBg: "rgba(43,22,16,.88)", upper: true },
+        mono: "Archivo, 'Helvetica Neue', Arial, sans-serif", body: "Archivo, 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(43,22,16,.88)", upper: true },
       copy: {
         label: "Patty Club", fallback: "Patty Club", metaTop: "Bag Nº 0412", metaBottom: "Scroll to soak the bag",
         phrase: "Smashed<br>to order.",
@@ -64,7 +64,7 @@
       concept: "A linen panel hanging in a tub of indigo; scrolling lets the dye climb it",
       business: "Second Seam — circular fashion: buy, mend, resell",
       theme: { paper: "#e4dccd", ink: "#1f2a44", accent: "#b5532f", display: "'Instrument Serif', Georgia, serif", displayWeight: 400, italic: true,
-        mono: "'IBM Plex Mono', ui-monospace, monospace", body: "'IBM Plex Mono', ui-monospace, monospace", vsBg: "rgba(31,29,27,.86)" },
+        mono: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", body: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(31,29,27,.86)" },
       copy: {
         label: "Second Seam", fallback: "Ss", metaTop: "Tub 3 · indigo", metaBottom: "Scroll to dip the cloth",
         phrase: "Made to<br>last twice.",

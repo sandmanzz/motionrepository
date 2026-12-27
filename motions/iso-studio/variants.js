@@ -72,7 +72,7 @@
       concept: "A tailor's repair ledger: melting entries, rays from a pin cushion, cyanotype prints that develop into garments",
       business: "Second Seam — circular fashion: buy, mend, resell",
       vsBg: "rgba(31,29,27,.86)",
-      nav: { brand: "SECOND SEAM", links: ["Shop", "Sell", "Repairs", "Journal"], cta: "Visit ↗" },
+      nav: { brand: "Second Seam", links: ["Shop", "Sell", "Repairs", "Journal"], cta: "Visit ↗" },
       options: { scrub: true, ramp: ".-+x×X#" }
     }
   ];

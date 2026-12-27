@@ -117,11 +117,11 @@
     { id: "original", label: "Original", concept: "Gradient lenses forming C2", business: "Creative-business conference", vsBg: "rgba(20,20,20,.84)", options: {} },
     {
       id: "food", label: "Food", concept: "Forty-four lenses, each with its piece of one giant burger; the camera starts on the sesame seeds", business: "Patty Club — a weekly burger drop", vsBg: "rgba(43,22,16,.88)",
-      fonts: ["400 40px 'Archivo Black'", "400 16px 'Space Mono'"], prepare: burger
+      fonts: ["400 40px 'Archivo Black'", "500 16px Archivo"], prepare: burger
     },
     {
       id: "fashion", label: "Fashion", concept: "Four hundred buttons fill a shirt; the camera starts among them", business: "Second Seam — a weekend of repair", vsBg: "rgba(31,29,27,.86)",
-      fonts: ["italic 40px 'Instrument Serif'", "400 40px 'Instrument Serif'", "400 16px 'IBM Plex Mono'"], prepare: shirt
+      fonts: ["italic 40px 'Instrument Serif'", "400 40px 'Instrument Serif'", "400 16px 'Instrument Sans'"], prepare: shirt
     }
   ];
 })(window);

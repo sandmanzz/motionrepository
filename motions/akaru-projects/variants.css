@@ -18,7 +18,7 @@ body[data-variant="food"] { background: #f2b705; overscroll-behavior: none; }
   --tc-w: 62vw; --tc-x: 50vw; --tc-f: 1.6; --tc-r: .9;   /* station width, first station, tray scale on the table and on the rail: set by fit() */
   position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip;
   background: var(--mustard); color: var(--ink);
-  font: 400 15px/1.4 "Space Mono", monospace;
+  font: 400 16px/1.4 Archivo, "Helvetica Neue", Arial, sans-serif;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
 }
 .tc.is-dragging { cursor: grabbing; }
@@ -133,7 +133,7 @@ body[data-variant="food"] { background: #f2b705; overscroll-behavior: none; }
 .tc-bill::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px; background: conic-gradient(from -45deg at 50% 100%, #f7f0e2 90deg, transparent 0) 0 0 / 14px 8px; }
 .tc .tc-bill h2 { display: flex; justify-content: space-between; align-items: center; height: var(--tc-head); font: 400 20px/1 "Archivo Black", sans-serif; outline: none; }
 .tc-bill h2 span { font: 400 14px/1 "Space Mono", monospace; }
-.tc-bill li, .tc-total { display: flex; justify-content: space-between; gap: 12px; height: var(--tc-row); align-items: center; font-size: 14px; white-space: nowrap; }
+.tc-bill li, .tc-total { font-family: "Space Mono", monospace; display: flex; justify-content: space-between; gap: 12px; height: var(--tc-row); align-items: center; font-size: 14px; white-space: nowrap; }
 .tc .tc-total { margin-top: 8px; padding-top: 6px; height: 42px; border-top: 1px solid rgba(43, 22, 16, .4); font-size: 18px; font-weight: 700; }
 .tc .tc-note { min-height: 42px; margin: 6px 0 12px; font-size: 13px; line-height: 1.45; }
 .tc .tc-pay { width: 100%; }
@@ -191,7 +191,7 @@ body[data-variant="fashion"] { background: #e4dccd; }
   --u: .49px; --dr-w: 78vw; --dr-o: 14px; --dr-t: 44vh; --dr-f: 15vh; --dr-i: 52vh; --dr-cw: 880px; --dr-ch: 560px; --dr-row: 46px;    /* set by fit(); --u is one pixel of the chest photo */
   --paper: url(assets/paper.webp) 30% 20% / 420px auto;
   position: relative; height: 820vh; background: var(--linen); color: var(--ink);
-  font: 400 14px/1.4 "IBM Plex Mono", monospace;
+  font: 400 15px/1.4 "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 }
 .dr *, .dr *::before, .dr *::after { box-sizing: border-box; }
 .dr h1, .dr h2, .dr p, .dr ul, .dr ol { margin: 0; padding: 0; list-style: none; font-weight: 400; }
@@ -254,7 +254,7 @@ body[data-variant="fashion"] { background: #e4dccd; }
 .dr .dr-drawer--patches .dr-front { background-image: url(assets/front-patches.webp); }
 .dr-front:hover { transform: translateY(2px); }
 .dr .dr-front:focus-visible { outline: 3px solid #f3e9d8; outline-offset: -9px; box-shadow: none; }
-.dr-label { position: absolute; left: 44%; width: 11.8%; top: 28.5%; height: 37.5%; display: grid; place-items: center; color: #2a211a; font: 500 max(13px, calc(var(--u) * 37))/1 "IBM Plex Mono", monospace; letter-spacing: -.02em; }   /* typed on the blank card in the brass holder */
+.dr-label { position: absolute; left: 44%; width: 11.8%; top: 28.5%; height: 37.5%; display: grid; place-items: center; color: #2a211a; font: 500 max(14px, calc(var(--u) * 37))/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; }   /* typed on the blank card in the brass holder */
 
 /* the cloth: a small roll in the corner while you pick, spread out at the end */
 .dr-cloth { position: absolute; left: 0; top: 0; width: var(--dr-cw); height: var(--dr-ch); transform-origin: 0 0; opacity: 0; transition: opacity .3s; will-change: transform; pointer-events: none; }
@@ -298,7 +298,7 @@ body[data-variant="fashion"] { background: #e4dccd; }
 .dr-total span { font-size: 14px; }
 .dr-total b { font: 400 38px/1.05 "Instrument Serif", serif; }
 .dr-foot p + p { min-height: 38px; font-size: 13px; }
-.dr .dr-foot button { width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 99px; background: var(--clay-dark); color: #fff; font: 400 21px/1 "Instrument Serif", serif; }
+.dr .dr-foot button { width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 2px; background: var(--clay-dark); color: #fff; font: 500 16px/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .dr .dr-foot button:hover { background: var(--ink); }
 
 @media (min-width: 900px) and (max-width: 1199px) {

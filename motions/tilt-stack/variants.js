@@ -82,7 +82,7 @@
     '    <p class="tsf-tk-foot">Ready in 6 min · pick-up counter 2</p>',
     '  </article>',
     '</section>',
-    '<div class="tsf-end">' + img("pass", "The kitchen pass: four paper bags waiting under two red heat lamps", 1800, 1018) + '<div><p>Stacked. Your ticket is on the rail.</p><a href="#">Order the Club Stack →</a></div></div>'
+    '<div class="tsf-end">' + img("end-pass", "The finished burger on the steel pass, under a rail of order tickets", 2200, 1244) + '<div><p>Stacked. Six minutes from now it’s yours.</p><a href="#">Order the Club Stack →</a></div></div>'
   ].join("\n");
 
   function startFood(host) {

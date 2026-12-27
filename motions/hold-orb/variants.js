@@ -65,10 +65,11 @@
       var S = panel._set;
       if (!S) {
         var box = panel.querySelector(".ho-set");
-        S = panel._set = { box: box, w: 0, all: Array.prototype.map.call(box.children, function (e) { return { el: e, glow: e.children[0], photo: e.children[1], on: null }; }) };
+        S = panel._set = { box: box, room: panel.querySelector(".ho-room"), w: 0, all: Array.prototype.map.call(box.children, function (e) { return { el: e, glow: e.children[0], photo: e.children[1], on: null }; }) };
         S.ro = new ResizeObserver(function () { S.w = box.clientWidth; }); S.ro.observe(box); S.w = box.clientWidth;
       }
       var last = ease(3, 4, level);
+      S.room.style.opacity = (0.5 + 0.45 * ease(0, 4, level)).toFixed(3);          // the lights come up as you hold
       list.forEach(function (p, i) {
         var E = S.all[i], f = Math.max(0, Math.min(1, level - p.stage + 1)), on = f > 0.001;
         if (on !== E.on) { E.on = on; E.el.style.visibility = on ? "visible" : "hidden"; }
@@ -98,7 +99,7 @@
     polytope: base,
     food: {
       css: { "--ho-ink": "#1a0d08", "--ho-paper": "#fff3df", "--ho-paper-2": "#fff3dfbd", "--ho-paper-3": "#fff3df8a", "--ho-paper-4": "#fff3df3d",
-        "--ho-accent": "#f2b705", "--ho-sans": "'Archivo Black', 'Arial Black', sans-serif", "--ho-mono": "'Space Mono', ui-monospace, monospace",
+        "--ho-accent": "#f2b705", "--ho-sans": "'Archivo Black', 'Arial Black', sans-serif", "--ho-mono": "Archivo, 'Helvetica Neue', Arial, sans-serif",
         "--ho-voice-style": "normal", "--ho-voice-tracking": "0" },
       // warm grill room, major chord in a brighter register, square-ish sizzle
       look: { tint: [1.5, 0.86, 0.4], room: [[0.15, 0.07, 0.04], [0.035, 0.012, 0.006]], chord: [48, 55, 60, 64], bloomChord: [52, 55, 60, 67], drone: 36, wave: "triangle" },
@@ -107,7 +108,7 @@
     },
     fashion: {
       css: { "--ho-ink": "#141a2b", "--ho-paper": "#e4dccd", "--ho-paper-2": "#e4dccdbd", "--ho-paper-3": "#e4dccd8a", "--ho-paper-4": "#e4dccd3d",
-        "--ho-accent": "#d0643f", "--ho-sans": "'Instrument Serif', Georgia, serif", "--ho-mono": "'IBM Plex Mono', ui-monospace, monospace",
+        "--ho-accent": "#d0643f", "--ho-sans": "'Instrument Serif', Georgia, serif", "--ho-mono": "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif",
         "--ho-voice-style": "italic", "--ho-voice-tracking": "0" },
       // indigo room, soft sines, a calmer minor-to-major resolve
       look: { tint: [1.25, 1.15, 1.0], room: [[0.09, 0.12, 0.21], [0.02, 0.028, 0.06]], chord: [50, 57, 62, 65], bloomChord: [50, 57, 62, 66], drone: 38, wave: "sine" },
@@ -120,7 +121,7 @@
     {
       id: "food", label: "Food", concept: "Ticket printer: every stage you hold for prints a line, then ORDER UP", business: "Patty Club — seed → grill → cheese → stack → burger", theme: "food", shape: "food",
       frame: follow(BURGER),
-      panel: set("hof-set", BURGER, "Double smash burger with melted cheese") + '<aside class="hof-printer" data-ho-ui><div class="hof-slot"></div><div class="hof-paper"><p class="hof-head">PATTY CLUB · #0412</p><ol data-lines></ol><p class="hof-stamp">ORDER UP</p><a class="hof-cta" href="#">Add to bag →</a></div></aside>',
+      panel: '<div class="ho-room hof-room"></div>' + set("hof-set", BURGER, "Double smash burger with melted cheese") + '<aside class="hof-printer" data-ho-ui><div class="hof-slot"></div><div class="hof-paper"><p class="hof-head">PATTY CLUB · #0412</p><ol data-lines></ol><p class="hof-stamp">ORDER UP</p><a class="hof-cta" href="#">Add to bag →</a></div></aside>',
       lines: ["1× GRILL LINE ......... 230°", "1× AMERICAN CHEESE .... MELT", "1× STACK: BUN·PATTY·LETTUCE", "1× SMASH BURGER ....... $11"],
       copy: {
         stanza: ["A seed, pressed, becomes the grill line.", "The grill, pressed, melts a slice of cheese.", "The cheese pulls up the bun, the patty, the lettuce.", "Hold a little longer,"],
@@ -131,7 +132,7 @@
     {
       id: "fashion", label: "Fashion", concept: "Repair card: every stage you hold for ticks a step, then MENDED", business: "Second Seam — needle → thread → patch → button → shirt", theme: "fashion", shape: "fashion",
       frame: follow(SHIRT),
-      panel: set("hok-set", SHIRT, "Linen shirt on a wooden hanger, patched and pressed") + '<aside class="hok-card" data-ho-ui><p class="hok-kicker">Repair card · Nº 2291</p><h3>Linen shirt, size M</h3><ul data-lines><li>Thread the needle</li><li>Patch the elbow</li><li>Sew the button back</li><li>Press the shirt</li></ul><p class="hok-stamp">Mended</p></aside>',
+      panel: '<div class="ho-room hok-room"></div>' + set("hok-set", SHIRT, "Linen shirt on a wooden hanger, patched and pressed") + '<aside class="hok-card" data-ho-ui><p class="hok-kicker">Repair card · Nº 2291</p><h3>Linen shirt, size M</h3><ul data-lines><li>Thread the needle</li><li>Patch the elbow</li><li>Sew the button back</li><li>Press the shirt</li></ul><p class="hok-stamp">Mended</p></aside>',
       copy: {
         stanza: ["A needle point draws out a thread.", "The thread stitches a patch.", "The patch holds a button in place.", "Keep holding, and the mend"],
         finale: "becomes a shirt worth wearing again.",

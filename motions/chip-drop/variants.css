@@ -2,7 +2,7 @@
 
 /* ================= FOOD — Patty Club: build your smash ================= */
 /* --w = bun width. Every layer, the box and the physics bodies are sized from it. */
-.cdf { --w: min(540px, 34vw, 57vh); --cd-bg: #fff3df; --cd-text: #2b1610; --cd-font: "Space Mono", ui-monospace, monospace; }
+.cdf { --w: min(540px, 34vw, 57vh); --cd-bg: #fff3df; --cd-text: #2b1610; --cd-font: Archivo, "Helvetica Neue", Arial, sans-serif; }
 .cdf { background: radial-gradient(ellipse 48% 62% at 70% 44%, #fffaf0, rgba(255, 250, 240, 0)), var(--cd-bg); }
 .cdf .cd-header { border: 0; background: none; padding: 22px 40px; font-size: 1rem; }
 .cdf .cd-header a:first-child { font-family: "Archivo Black", sans-serif; font-size: 1.2rem; text-transform: uppercase; color: #d7261e; }
@@ -38,7 +38,7 @@
 .cd-fall__chip[data-ing]::before { display: none; }
 .cd-fall__chip[data-ing] img { width: 100%; height: auto; }
 
-.cdf-ticket { align-self: start; box-sizing: border-box; width: min(100%, 430px); display: grid; grid-template-columns: 1fr auto; gap: 0 24px; padding: 20px 24px 22px; background: linear-gradient(120deg, #fffdf8, #fbf3e4); box-shadow: 14px 24px 44px -16px rgba(80, 40, 10, .28); font-size: 13px; opacity: 0; }
+.cdf-ticket { font-family: "Space Mono", monospace; align-self: start; box-sizing: border-box; width: min(100%, 430px); display: grid; grid-template-columns: 1fr auto; gap: 0 24px; padding: 20px 24px 22px; background: linear-gradient(120deg, #fffdf8, #fbf3e4); box-shadow: 14px 24px 44px -16px rgba(80, 40, 10, .28); font-size: 13px; opacity: 0; }
 .cdf-ticket h2 { grid-column: 1 / -1; margin: 0 0 14px; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid rgba(43, 22, 16, .18); padding-bottom: 12px; }
 .cdf-ticket ol { margin: 0; padding: 0; list-style: none; line-height: 1.75; }
 .cdf-meter { margin: 0; align-self: end; text-align: right; white-space: nowrap; }
@@ -56,7 +56,7 @@
 
 /* ================= FASHION — Second Seam: sort the pile ================= */
 /* --f = width of a folded piece; the shelf boards are cut from photographed oak */
-.cdk { --f: min(21vw, 45vh, 430px); --lip: 46px; --cd-bg: #e9e2d4; --cd-text: #1f1d1b; --cd-font: "IBM Plex Mono", ui-monospace, monospace; }
+.cdk { --f: min(21vw, 45vh, 430px); --lip: 46px; --cd-bg: #e9e2d4; --cd-text: #1f1d1b; --cd-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .cdk { background: radial-gradient(ellipse 70% 60% at 24% 0, #f5f0e6, rgba(245, 240, 230, 0)), linear-gradient(#e9e2d4, #ddd3c1); }
 .cdk .cd-header { border: 0; background: none; padding: 20px 40px; font-size: .95rem; }
 .cdk .cd-header nav { align-items: baseline; }
@@ -89,9 +89,9 @@
 [data-cloth="jumper"] { --r: .262; } [data-cloth="rust-shirt"] { --r: .262; } [data-cloth="cardigan"] { --r: .258; } [data-cloth="tartan"] { --r: .244; }
 [data-cloth="tee"] { --r: .23; } [data-cloth="jeans"] { --r: .268; } [data-cloth="cords"] { --r: .252; } [data-cloth="blanket"] { --r: .246; }
 /* the small paper size tag */
-.cdk-tag { position: absolute; left: 5%; bottom: 12%; display: flex; flex-direction: column; padding: 4px 9px 5px; background: linear-gradient(120deg, #fdfaf4, #f1eadd); box-shadow: 1px 2px 4px rgba(20, 12, 6, .45); letter-spacing: 0; text-transform: none; line-height: 1.15; pointer-events: none; }
+.cdk-tag { font-family: "IBM Plex Mono", monospace; position: absolute; left: 5%; bottom: 12%; display: flex; flex-direction: column; padding: 4px 9px 5px; background: linear-gradient(120deg, #fdfaf4, #f1eadd); box-shadow: 1px 2px 4px rgba(20, 12, 6, .45); letter-spacing: 0; text-transform: none; line-height: 1.15; pointer-events: none; }
 .cdk-tag b { font: italic 400 17px/1 "Instrument Serif", serif; }
-.cdk-tag small { font-size: 10px; color: #6f675c; }
+.cdk-tag small { font-size: 11px; color: #6f675c; }
 .cd-fall__chip[data-cloth] { padding: 0; width: min(620px, 44vw); }
 .cd-fall__chip[data-cloth] > img { width: 100%; height: auto; }
 .cd-fall__chip .cdk-tag { display: none; }

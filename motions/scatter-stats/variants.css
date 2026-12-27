@@ -20,7 +20,7 @@ footer .ss-btn { opacity: 1; transform: none; margin: 0; }
 
 /* ================= FOOD — the receipt and the pickup board ================= */
 .ssf .ss-h, .ssf h1, .ssf-close h2 { font-family: "Archivo Black", "Arial Black", sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: -.035em; }
-.ssf .ss-btn { font-size: 16px; padding: 14px 24px; border-radius: 6px; background: #d7261e; color: #fff; }
+.ssf .ss-btn { font: 400 15px/1.2 "Archivo Black", sans-serif; padding: 16px 26px; border-radius: 999px; background: #d7261e; color: #fff; }
 .ssf-open { position: relative; z-index: 2; height: 100vh; min-height: 560px; overflow: hidden; background: radial-gradient(70vw 70vw at 66% 40%, #fff8ea, #fbe3b8 62%, #f3cf92); }
 .ssf-open h1 { position: absolute; left: 0; right: 0; top: 78px; margin: 0; text-align: center; white-space: nowrap; font-size: 10.6vw; line-height: .9; color: #d7261e; }
 .ssf-open img { position: absolute; left: 50%; bottom: 74px; translate: -50% 0; width: min(48vw, 80vh); filter: drop-shadow(0 40px 28px rgba(92, 44, 10, .4)); }
@@ -65,7 +65,7 @@ footer .ss-btn { opacity: 1; transform: none; margin: 0; }
 
 /* ================= FASHION — the care label and the size tag ================= */
 .ssk .ss-h, .ssk h1, .ssk-close h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
-.ssk .ss-btn { font-size: 15px; border-radius: 0; padding: 15px 24px; }
+.ssk .ss-btn { font-size: 15px; border-radius: 2px; font-weight: 500; padding: 15px 24px; }
 .ssk-open { position: relative; z-index: 2; height: 100vh; min-height: 580px; overflow: hidden; background: radial-gradient(70vw 80vh at 66% 26%, #f4eee2, #e4dccd 60%, #d2c6b0); }
 .ssk-open img { position: absolute; right: 0; top: 84px; width: auto; height: calc(100vh - 124px); max-width: 66vw; object-fit: cover; object-position: 0 0; }
 .ssk-open h1 { position: absolute; left: 40px; bottom: max(24vh, 190px); margin: 0; font-size: min(5.9vw, 13vh); line-height: .96; }
@@ -133,3 +133,7 @@ footer .ss-btn { opacity: 1; transform: none; margin: 0; }
   .ssk-close ul { grid-template-columns: 1fr; gap: 34px; } .ssk-close li img { height: 44vh; }
 }
 @media (prefers-reduced-motion: reduce) { .ssf .ss-panel__pic, .ssf .ss-panel__pic img, .ssf .ss-panel__say, [data-motion] { transition: none; } }
+
+/* the bar carries each brand's own wordmark */
+body[data-variant="food"] .demo-nav b { font: 400 20px/1 "Archivo Black", sans-serif; letter-spacing: -.02em; }
+body[data-variant="fashion"] .demo-nav b { font: 400 26px/1 "Instrument Serif", serif; letter-spacing: -.02em; }

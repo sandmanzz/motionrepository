@@ -75,6 +75,7 @@ For scenes that are driven by hand instead of by a loader. `mount()` does not us
 - `dish-*.webp`: the twelve dishes on the menu cards (transparent, up to 520 px wide). `dish-fries` is composed: a photo of three fries, repeated, in the boat of the tots photo.
 - `card-back.webp`: the burger with two tops on the back of every card, stacked from single layer photos. Paper, ink panel and gold line are CSS.
 - `g-*.webp`: the six garments and the bag, each on a 600 px square with its shadow baked in (light from the upper left). `w` and `h` in `GARMENTS` say what the garment fills of that square, so it can stand in the tray at any angle.
+- `table-red.webp`: the red table the cards are dealt on, recoloured from the akaru-projects table photo.
 - `scale.webp`, `scale-hook.webp`, `scale-hub.webp`: one photo of a grocer's hanging scale. The dial with its top hook on a wall bolt stands still; the lower hook rides on the tray. Its 96 printed marks are 25 g each (`FULL` in `variants.js`), only the numbers and the counter are typed. `pointer.webp` and `scale-rod.webp` (the pointer, the rods and the spring) are a photo of a sewing needle.
 - `pan-back.webp`, `pan-front.webp`: a walnut tray laid back in perspective, with its own rim as the front wall. The back lies behind the pile, the front before it.
 - `fab-*.webp`: cloth for the strips of the last scene. Denim, flannel and tweed are cut from `_raw/cutouts/lib/tex-*.webp`; wool, satin and cotton from the original photos of `look-04`, `look-06` and `look-01`.

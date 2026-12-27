@@ -3,7 +3,7 @@
 /* ================= FOOD — lazy Susan, seen from above ================= */
 /* --d is the board. A plate is .28 d and its centre rides .34 d out, so it always stands on the wood. */
 .ow--food { --d: min(82vh, 50vw); --cx: 38%; --cy: 44.5%; --ow-height: 640vh;
-  --ow-bg: #1d0f0a; --ow-ink: #fff3df; --ow-muted: #e9c9a0; --ow-font: "Space Mono", monospace; --ow-object: var(--d);
+  --ow-bg: #1d0f0a; --ow-ink: #fff3df; --ow-muted: #e9c9a0; --ow-font: Archivo, "Helvetica Neue", Arial, sans-serif; --ow-object: var(--d);
   --ow-top-y: calc(var(--cy) - .34 * var(--d)); --ow-bottom-y: calc(var(--cy) + .34 * var(--d)); --ow-side-y: var(--cy);
   --ow-right-x: calc(var(--cx) + .34 * var(--d)); --ow-left-x: calc(var(--cx) - .34 * var(--d)); }
 .ow--food .ow__stage { background: #1d0f0a url("assets/table.webp") center / cover; }
@@ -33,8 +33,8 @@
 .owf-tag i { font-style: normal; color: #c11f18; font-weight: 700; }
 .ow--food .ow__eyebrow { left: 4vw; top: 5vh; margin-left: 0; translate: 50% 0; }
 .ow--food .ow__pill { border: 0; padding: 0 0 0 12px; border-left: 1px solid rgba(233, 201, 160, .4); border-radius: 0; font-weight: 400; }
-.owf-seat { position: absolute; left: var(--cx); top: calc(var(--cy) + .5 * var(--d) + 10px); transform: translateX(-50%); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #e9c9a0; }
-.owf-receipt { position: absolute; right: 7vw; top: 45%; transform: translateY(-50%); width: clamp(260px, 23vw, 360px); padding: 30px 28px 24px; background: linear-gradient(120deg, #fffdf7, #f3ebdc); color: #2b1610; font-size: clamp(13px, 1vw, 16px); box-shadow: 0 2px 3px rgba(8, 3, 0, .4), 14px 26px 50px rgba(8, 3, 0, .55); }
+.owf-seat { position: absolute; left: var(--cx); top: calc(var(--cy) + .5 * var(--d) + 10px); transform: translateX(-50%); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #e9c9a0; }
+.owf-receipt { font-family: "Space Mono", monospace; position: absolute; right: 7vw; top: 45%; transform: translateY(-50%); width: clamp(260px, 23vw, 360px); padding: 30px 28px 24px; background: linear-gradient(120deg, #fffdf7, #f3ebdc); color: #2b1610; font-size: clamp(13px, 1vw, 16px); box-shadow: 0 2px 3px rgba(8, 3, 0, .4), 14px 26px 50px rgba(8, 3, 0, .55); }
 .owf-receipt h3 { margin: 0 0 18px; font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -.02em; line-height: 1; }
 .owf-receipt ol { list-style: none; margin: 0; padding: 12px 0; min-height: calc(5 * 1.9em + 24px); line-height: 1.9; border-top: 1px solid rgba(43, 22, 16, .18); border-bottom: 1px solid rgba(43, 22, 16, .18); }
 .owf-receipt li { display: flex; justify-content: space-between; animation: owf-in .35s ease-out; }
@@ -44,7 +44,7 @@
 .owf-hint { margin: 12px 0 0; color: #7a5a45; font-size: 12px; }
 
 /* ================= FASHION — repair tracker ================= */
-.ow--fashion { --cx: 69%; --cy: 47%; --ow-bg: #e4dccd; --ow-ink: #1f1d1b; --ow-muted: #6f675c; --ow-font: "IBM Plex Mono", monospace;
+.ow--fashion { --cx: 69%; --cy: 47%; --ow-bg: #e4dccd; --ow-ink: #1f1d1b; --ow-muted: #6f675c; --ow-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --ow-object: min(66vh, 42vw); --ow-top-y: 7.5%; --ow-bottom-y: 87%; --ow-side-y: 44%; --ow-right-x: min(calc(var(--cx) + 25vw), calc(100% - 100px)); --ow-left-x: calc(var(--cx) - 21vw); --ow-height: 480vh; }
 .ow--fashion .ow__stage { background: radial-gradient(90vw 110vh at 60% 30%, #efe9dd, #e4dccd 55%, #d5cab6); }
 .ow--fashion .ow__object { left: var(--cx); top: var(--cy); }
@@ -58,7 +58,7 @@
 .owk-shade { position: absolute; left: -8.5%; top: -5%; width: 122.86%; height: 119%; }
 .owk-needle { position: absolute; left: 0; top: 0; height: 26%; margin: -26% 0 0 -.9%; transform-origin: 9% 100%; opacity: 0; transition: opacity .25s; }
 .owk-stage { display: flex; align-items: baseline; gap: 10px; padding: 7px 16px 10px; border-radius: 999px; background: #f8f4eb; box-shadow: 0 1px 2px rgba(60, 42, 26, .2), 0 10px 24px rgba(60, 42, 26, .16); transition: background-color .35s, color .35s; }
-.owk-stage i { font-style: normal; font-size: 11px; color: #a08e76; }
+.owk-stage i { font-style: normal; font-size: 13px; color: #a08e76; }
 .owk-stage b { font-family: "Instrument Serif", serif; font-weight: 400; font-size: 22px; line-height: 1; }
 .owk-stage.is-now { background: #1f1d1b; color: #f8f4eb; }
 .owk-panel { position: absolute; left: 5vw; top: 48%; transform: translateY(-50%); width: 32vw; }
@@ -71,7 +71,7 @@
 
 @media (max-width: 1023px) {
   .ow--food { --d: min(94vw, 50vh); --cx: 50%; --cy: calc(9vh + .5 * var(--d)); }
-  .ow--food .ow__eyebrow, .ow--fashion .ow__eyebrow { top: 3.5vh; }
+  .ow--food .ow__eyebrow, .ow--fashion .ow__eyebrow { top: 3.5vh; font-size: 12px; }
   .owf-tag { font-size: 11px; padding: 4px 8px 5px; gap: 6px; }
   .owf-receipt { top: calc(9vh + var(--d) + 40px); bottom: auto; right: 5vw; left: 5vw; width: auto; transform: none; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; column-gap: 24px; font-size: 12px; }
   .owf-receipt h3 { grid-column: 1; margin: 0 0 8px; font-size: 20px; }
@@ -81,7 +81,7 @@
   .ow--fashion { --cx: 50%; --cy: 34%; --ow-object: min(40vh, 92vw); --ow-top-y: 10%; --ow-side-y: 33%; --ow-bottom-y: 57.5%; --ow-left-x: 19%; --ow-right-x: 81%; }
   .owk-stage { padding: 5px 11px 7px; gap: 7px; }
   .owk-stage b { font-size: 17px; }
-  .owk-stage i { font-size: 10px; }
+  .owk-stage i { font-size: 12px; }
   .owk-panel { left: 6vw; right: 6vw; top: 62.5%; transform: none; width: auto; }
   .owk-panel h2 { font-size: 46px; margin: .12em 0 .16em; }
   .owk-panel .owk-eta { margin-top: 8px; }

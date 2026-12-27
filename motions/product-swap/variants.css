@@ -7,23 +7,23 @@ body[data-variant="original"] { background: #fff; }
 body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 /* one belt; the heading, three belts and the chips fit the first screen, with room for the version switcher under them */
 .psf { --head: clamp(112px, 15vh, 160px); --row: clamp(132px, (100vh - 206px - var(--head)) / 3, 260px); }
-.psf-head { position: sticky; top: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; min-height: 64px; padding: 8px clamp(16px, 5vw, 72px); box-sizing: border-box; background: #2b1610; color: #fff3df; font: 400 13px/1.4 "Space Mono", monospace; }
+.psf-head { position: sticky; top: 0; z-index: 900; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; min-height: 64px; padding: 8px clamp(16px, 5vw, 72px); box-sizing: border-box; background: #2b1610; color: #fff3df; font: 400 14px/1.4 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .psf-head b { font: 400 20px "Archivo Black", sans-serif; color: #f2b705; }
 .psf-head p { flex: 1; margin: 0; text-align: right; }
-.psf-btn { flex-shrink: 0; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: #f2b705; color: #2b1610; font: 700 13px "Space Mono", monospace; cursor: pointer; }
+.psf-btn { flex-shrink: 0; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: #f2b705; color: #2b1610; font: 700 14px Archivo, "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .psf-btn:disabled { background: rgba(255, 243, 223, .14); color: #fff3df; cursor: default; }
 .psf-btn:focus-visible { outline: 3px solid #fff3df; outline-offset: 3px; }
 .psf-page { position: relative; padding: 0 0 84px; background: radial-gradient(70% 520px at 50% 60px, #fffaf0, transparent) no-repeat; }
 .psf-intro { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: clamp(200px, 17vw, 330px); min-height: var(--head); padding: 14px clamp(16px, 5vw, 72px) 20px; box-sizing: border-box; }
-.psf-k { margin: 0 0 8px; font: 700 12px "Space Mono", monospace; color: #d7261e; }
+.psf-k { margin: 0 0 8px; font: 700 13px Archivo, "Helvetica Neue", Arial, sans-serif; color: #d7261e; }
 .psf-intro h1 { margin: 0; font: 400 clamp(20px, 2.9vw, 58px)/.95 "Archivo Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap; }
-.psf-intro > p { max-width: 42ch; margin: 0; font: 400 14px/1.55 "Space Mono", monospace; }
+.psf-intro > p { max-width: 42ch; margin: 0; font: 400 15px/1.55 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .psf-lamp { position: absolute; left: 50%; bottom: 3px; z-index: 2; height: calc(100% - 3px); max-width: none; transform: translateX(-50%); }
 
 .ps.psf-belt {
   --ps-bg: transparent; --ps-ink: #2b1610; --ps-accent: #d7261e; --ps-line: rgba(43,22,16,.25);
   --ps-card: clamp(92px, calc(var(--row) * .8), 200px); --ps-fade: 250ms; --ps-model-ratio: 1.52;
-  --ps-font: "Archivo Black", sans-serif; --ps-mono: "Space Mono", monospace;
+  --ps-font: "Archivo Black", sans-serif; --ps-mono: Archivo, "Helvetica Neue", Arial, sans-serif;
   /* the belt roots dissolve into the grid below, so the three stages touch (one rack) and the chips gather under them */
   display: contents;
 }
@@ -36,7 +36,7 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 .psf-belt .ps__card { height: calc(var(--row) * .62 + 30px); padding: 0; border: 0; background: none; color: #2b1610; transition: none; }
 .psf-belt .ps__card::before { content: ""; position: absolute; left: 4%; right: -4%; bottom: 22px; height: 14px; background: radial-gradient(50% 50% at 50% 50%, rgba(8, 5, 4, .85), rgba(8, 5, 4, .35) 55%, transparent); }
 .psf-belt .ps__card-img { position: relative; object-position: 50% 100%; }
-.psf-belt .ps__card-label { position: relative; align-self: center; height: 18px; margin: 10px 0 2px; padding: 0 7px; line-height: 18px; font-size: clamp(10px, .78vw, 12px); font-weight: 700; background: linear-gradient(165deg, #fffdf6, #f3e8d2); border-radius: 1px; box-shadow: 0 1px 1px rgba(0, 0, 0, .5), 2px 3px 5px rgba(0, 0, 0, .35); }
+.psf-belt .ps__card-label { position: relative; align-self: center; height: 18px; margin: 10px 0 2px; padding: 0 7px; line-height: 18px; font-size: clamp(12px, .86vw, 14px); font-weight: 700; background: linear-gradient(165deg, #fffdf6, #f3e8d2); border-radius: 1px; box-shadow: 0 1px 1px rgba(0, 0, 0, .5), 2px 3px 5px rgba(0, 0, 0, .35); }
 .psf-belt .ps__card.is-active { box-shadow: none; }
 .psf-belt .ps__card.is-active .ps__card-label, .psf-belt .ps__card:hover .ps__card-label { color: #2b1610; background: #f2b705; }
 
@@ -53,7 +53,7 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 .psf-belt--sip .ps__model { --top: 8.5%; --foot: 10.5%; background-image: url(assets/food/rack-sip.webp); }
 .psf-shelf { position: absolute; left: 17%; bottom: calc(var(--foot) - 4.5%); width: 72%; height: 9%; background: radial-gradient(50% 50% at 50% 50%, rgba(40, 14, 2, .8), rgba(40, 14, 2, .35) 60%, transparent); }
 .psf-belt .ps__layer { inset: var(--top) 12% auto; width: 76%; height: calc(100% - var(--top) - var(--foot)); }
-.psf-tag { position: absolute; left: 11.5%; top: var(--top); z-index: 3; margin: 8px; color: #fff3df; font: 400 12px/1 "Space Mono", monospace; }
+.psf-tag { position: absolute; left: 11.5%; top: var(--top); z-index: 3; margin: 8px; color: #fff3df; font: 400 13px/1 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .psf-tag::after { content: " · kept"; opacity: 0; }
 .psf-belt.is-kept .psf-tag { left: 1.5%; margin: 4px; padding: 6px 10px; border-radius: 999px; background: #f2b705; color: #2b1610; font-weight: 700; }
 .psf-belt.is-kept .psf-tag::after { opacity: 1; }
@@ -80,14 +80,14 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
   .psf-intro > p { max-width: 24ch; font-size: 12.5px; }
   .psf-lamp { left: auto; right: 14px; height: 112px; bottom: 8px; transform: none; }
   .psf-belts { grid-template-columns: 1fr; }
-  .psf-belt .ps__controls::before { content: attr(aria-label); flex-basis: 100%; margin-bottom: 4px; text-align: center; font: 400 12px "Space Mono", monospace; }
+  .psf-belt .ps__controls::before { content: attr(aria-label); flex-basis: 100%; margin-bottom: 4px; text-align: center; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; }
   .psf-belt--main .ps__controls { grid-row: 4; } .psf-belt--side .ps__controls { grid-row: 5; } .psf-belt--sip .ps__controls { grid-row: 6; }
   .psf-ticket { left: 12px; right: 12px; width: auto; top: 112px; }
 }
 
 /* ================= FASHION — dye line (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.pss-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 clamp(16px, 4vw, 64px); font: 400 13px "IBM Plex Mono", monospace; }
+.pss-head { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 clamp(16px, 4vw, 64px); font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .pss-head b { font: 400 28px "Instrument Serif", serif; }
 .pss-head nav { display: flex; gap: 22px; }
 /* the line spans the whole page and sags under the shirt; words sit left and right of it */
@@ -95,35 +95,35 @@ body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .ps.pss-line {
   --ps-bg: transparent; --ps-ink: #1f1d1b; --ps-accent: #b5532f; --ps-card-bg: transparent; --ps-line: rgba(31,29,27,.3);
   --ps-card: clamp(84px, min(8vw, 14vh), 150px); --ps-fade: 700ms; --ps-model-ratio: 780 / 1000;
-  --ps-font: "Instrument Serif", serif; --ps-mono: "IBM Plex Mono", monospace;
+  --ps-font: "Instrument Serif", serif; --ps-mono: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   display: contents;
 }
 .pss-line .ps__stage { grid-area: 1 / 1 / -1 / -1; height: auto; margin: 64px calc(-1 * clamp(16px, 4vw, 64px)) -60px; padding-bottom: 74px; overflow: hidden; isolation: isolate; }
 .pss-rope { position: absolute; left: 0; top: 0; width: 100%; }
 .pss-line .ps__card { height: calc(var(--ps-card) * 1.275 + 18px); padding: 0; border: 0; background: none; transition: none; }
 .pss-line .ps__card-img { flex: none; height: calc(var(--ps-card) * 1.275); }
-.pss-line .ps__card-label { height: 18px; margin: 0; line-height: 18px; font-size: clamp(10px, .8vw, 12px); font-weight: 400; }
+.pss-line .ps__card-label { height: 18px; margin: 0; line-height: 18px; font-size: clamp(12px, .86vw, 14px); font-weight: 400; }
 .pss-line .ps__card.is-active { box-shadow: none; }
 .pss-line .ps__model { bottom: auto; }
 .pss-line .ps__layer { object-position: 50% 0; }
 .pss-info, .pss-dye, .pss-book, .pss-line .ps__controls { position: relative; z-index: 1; }
 .pss-info { grid-area: 2 / 1 / -1 / 2; align-self: end; }
-.pss-k { margin: 0 0 14px; font: 400 13px "IBM Plex Mono", monospace; color: #9c4422; }
+.pss-k { margin: 0 0 14px; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #9c4422; }
 .pss-info h1 { margin: 0 0 18px; font: 400 clamp(40px, 5.2vw, 100px)/.95 "Instrument Serif", serif; letter-spacing: -.01em; white-space: nowrap; }
-.pss-info > p:last-child { max-width: 36ch; margin: 0; font: 400 13px/1.6 "IBM Plex Mono", monospace; }
+.pss-info > p:last-child { max-width: 36ch; margin: 0; font: 400 14px/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .pss-dye { grid-area: 2 / 3; display: flex; gap: 16px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid rgba(31,29,27,.25); }
 .pss-dye i { flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; background: #93a0ae url(assets/dye/shirt.webp) 28% 66% / 420px auto; background-blend-mode: multiply; box-shadow: inset 0 0 0 1px rgba(31,29,27,.2), 3px 6px 12px rgba(50,34,16,.25); transition: background-color .7s; }
 .pss-dye b { display: block; font: 400 30px/1.1 "Instrument Serif", serif; }
-.pss-dye span { font: 400 12px/1.5 "IBM Plex Mono", monospace; }
+.pss-dye span { font: 400 13px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .pss-line .ps__controls { grid-area: 3 / 3; justify-content: flex-start; padding: 16px 0; border: 0; background: none; }
 .pss-line .ps__chip { min-height: 34px; padding: 0 12px; }
 .pss-line .ps__chip[aria-pressed="true"] { background: #1f1d1b; border-color: #1f1d1b; color: #f0eade; }
 .pss-book { grid-area: 4 / 3; }
 .pss-buy { display: flex; align-items: center; gap: 18px; font: 400 40px/1 "Instrument Serif", serif; }
-.pss-btn { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: #a84a28; color: #fff8ec; font: 500 13px "IBM Plex Mono", monospace; cursor: pointer; }
+.pss-btn { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: #a84a28; color: #fff8ec; font: 500 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .pss-btn:disabled { background: rgba(31,29,27,.12); color: #1f1d1b; cursor: default; }
 .pss-btn:focus-visible { outline: 2px solid #1f1d1b; outline-offset: 3px; }
-.pss-note { min-height: 3em; margin: 12px 0 0; font: 400 12px/1.5 "IBM Plex Mono", monospace; color: #8f3d1f; }
+.pss-note { min-height: 3em; margin: 12px 0 0; font: 400 13px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #8f3d1f; }
 @media (max-width: 820px) {
   .pss-page { grid-template: none; grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 130px; }
   .pss-line .ps__stage { grid-area: 1 / 1; height: min(118vw, 58vh); margin-bottom: 0; padding-bottom: 0; }

@@ -152,7 +152,7 @@
     }).join("\n"),
     riderHtml("bottle", "spf-bottle"),
     '</section>',
-    '<div class="spf-end"><a href="#pay">Pay $20.00</a></div>'
+    '<section class="spf-end"><img src="assets/end-booth.webp" width="2200" height="1244" alt="The order on a steel tray in a red diner booth: double smash, fries, pickles, dip and a shake"><div><h2>That’s your<br>tray, table 7.</h2><p>Five things, still hot. Pay here and stay in your seat.</p><a href="#pay">Pay $20.00</a></div></section>'
   ].join("\n");
 
   function startFood(host) {
@@ -221,7 +221,7 @@
     '<div class="sp-layer sps-last"><div class="sp-block"><span class="sp-icon"><span class="sps-card"><b>' + CARD.word + '</b><small>Client 0212 · measured today</small>' + FIT.map(function (it) { return '<i>' + it.word + '<u>' + it.num + ' cm</u></i>'; }).join("") + '</span></span>' +
       '<div class="sp-pill"><p>' + CARD.note + '</p></div></div></div>',
     '</section>',
-    '<div class="sps-end"><a href="#book">Book the alteration · from £24</a></div>'
+    '<section class="sps-end"><img src="assets/end-hem.webp" width="2200" height="1244" alt="A tailor kneels to pin the hem of a houndstooth coat"><div><h2>Pinned today,<br><em>worn on Friday.</em></h2><p>We keep your numbers on file, so the next coat only needs one visit.</p><a href="#book">Book the alteration · from £24</a></div></section>'
   ].join("\n");
 
   function startFashion(host) {

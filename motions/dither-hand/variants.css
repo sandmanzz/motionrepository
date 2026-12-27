@@ -6,12 +6,12 @@ body[data-variant="original"] { background: #080808; }
 @media (max-width: 899px) { .dh-hud--bottom { bottom: 76px; mix-blend-mode: difference; } }
 
 /* ============================== FOOD — Patty Club ============================== */
-.hb { --cream: #fff3df; --red: #d7261e; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #1c0f0a; color: var(--cream); font: 400 16px/1.5 "Space Mono", monospace; user-select: none; -webkit-user-select: none; touch-action: none; }
+.hb { --cream: #fff3df; --red: #d7261e; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #1c0f0a; color: var(--cream); font: 400 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
 .hb > * { transition: opacity .5s; }
 .hb:not(.is-ready) > * { opacity: 0; }
 .hb [hidden] { display: none; }
 .hb h1, .hb h2, .hb p, .hb ol { margin: 0; padding: 0; list-style: none; }
-.hb button { font: 700 15px/1.2 "Space Mono", monospace; cursor: pointer; }
+.hb button { font: 700 16px/1.2 Archivo, "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .hb button:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
 .hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -47,13 +47,13 @@ body[data-variant="original"] { background: #080808; }
 .hb-hold::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 243, 223, .92), 0 0 22px 4px rgba(255, 214, 160, .4); animation: hb-call 2.2s ease-in-out infinite; }
 @keyframes hb-call { 50% { transform: scale(1.09); opacity: .35; } }
 .is-holding .hb-hold::before { animation: none; transform: scale(.97); }
-.hb-hold span { position: absolute; left: 50%; top: calc(100% + 9px); transform: translateX(-50%); font: 700 13px/1 "Space Mono", monospace; white-space: nowrap; text-shadow: 0 1px 2px rgba(60, 0, 0, .7); }
+.hb-hold span { position: absolute; left: 50%; top: calc(100% + 9px); transform: translateX(-50%); font: 700 14px/1 Archivo, "Helvetica Neue", Arial, sans-serif; white-space: nowrap; text-shadow: 0 1px 2px rgba(60, 0, 0, .7); }
 .is-pouring .hb-hold { visibility: hidden; }
 
 /* a paper label on the cup */
 .hb-sticker { position: absolute; left: 0; top: 0; width: 146px; box-sizing: border-box; padding: 11px 9px 10px; background: linear-gradient(90deg, rgba(70, 30, 20, .34), rgba(70, 30, 20, 0) 22%, rgba(255, 255, 255, .5) 38%, rgba(70, 30, 20, 0) 60%, rgba(70, 30, 20, .42)), #f3e8d5; color: #2b1610; border-radius: 50% / 3px; box-shadow: 0 1px 3px rgba(60, 10, 14, .55); text-align: center; pointer-events: none; }
 .hb .hb-sticker { opacity: 0; }
-.hb-sticker i { display: block; padding-bottom: 9px; border-bottom: 1px solid rgba(43, 22, 16, .3); font: 400 12px/1 "Space Mono", monospace; }
+.hb-sticker i { display: block; padding-bottom: 9px; border-bottom: 1px solid rgba(43, 22, 16, .3); font: 400 13px/1 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .hb-sticker b { display: block; margin: 9px 0 8px; font: 400 17px/.98 "Archivo Black", sans-serif; text-transform: uppercase; color: #c81f18; letter-spacing: -.02em; }
 .hb-sticker span { font-size: 12px; }
 .hb.is-served .hb-sticker { opacity: 1; }
@@ -90,12 +90,12 @@ body[data-variant="original"] { background: #080808; }
 @media (max-width: 899px) { .hb.dh-nogl { background-position: 50% 78%, 0 0, 50%; background-size: auto 48%, auto, cover; } .hb.dh-nogl .hb-hold, .hb.dh-nogl .hb-sticker { left: calc(50% - 1.3vh); top: 79.9%; } }
 
 /* ============================== FASHION — Second Seam ============================== */
-.fp { --ink: #1f1d1b; --clay: #b5532f; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #e4dccd; color: var(--ink); font: 400 15px/1.5 "IBM Plex Mono", monospace; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fp { --ink: #1f1d1b; --clay: #b5532f; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #e4dccd; color: var(--ink); font: 400 16px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
 .fp > * { transition: opacity .5s; }
 .fp:not(.is-ready) > * { opacity: 0; }
 .fp [hidden] { display: none; }
 .fp h1, .fp h2, .fp p, .fp ol, .fp ul { margin: 0; padding: 0; list-style: none; }
-.fp button { font: 500 15px/1.2 "IBM Plex Mono", monospace; cursor: pointer; }
+.fp button { font: 500 16px/1.2 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .fp button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .fp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -131,7 +131,7 @@ body[data-variant="original"] { background: #080808; }
 .fp-pedal span { display: grid; place-items: center; box-sizing: border-box; height: 100%; padding: 26px 22px 6px; font: 400 25px/1 "Instrument Serif", serif; text-align: center; }
 @media (hover: hover) { .fp .fp-pedal:hover { color: #fff6dc; } }
 .fp .fp-pedal.is-down { transform: perspective(420px) rotateX(-13deg) translateY(3px); filter: brightness(1.16) drop-shadow(0 4px 5px rgba(50, 34, 16, .5)); }
-.fp-cut { grid-column: 2; grid-row: 1 / span 3; min-height: 64px; border: 0; background: var(--clay); color: #fff8ee; }
+.fp-cut { grid-column: 2; grid-row: 1 / span 3; min-height: 64px; border: 0; background: var(--clay); color: #fff8ee; border-radius: 2px; }
 
 .fp-label { position: absolute; left: clamp(18px, 2.8vw, 40px); top: 78px; width: min(38vw, 480px); box-sizing: border-box; padding: 10px 26px 24px; background: #fbf6ec; box-shadow: 0 26px 54px rgba(60, 42, 22, .28), 0 2px 5px rgba(60, 42, 22, .18); transform-origin: 50% 0; animation: fp-hang .7s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes fp-hang { from { opacity: 0; transform: translateY(-26px) rotate(-3deg); } to { opacity: 1; transform: none; } }
@@ -145,7 +145,7 @@ body[data-variant="original"] { background: #080808; }
 .fp-label li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(31, 29, 27, .2); }
 .fp .fp-label ul + p { margin-top: 12px; }
 .fp-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-.fp-btn { min-height: 48px; padding: 0 18px; border: 1px solid var(--ink); background: var(--ink); color: #fbf6ec; transition: background-color .2s, color .2s; }
+.fp-btn { min-height: 48px; padding: 0 18px; border: 1px solid var(--ink); background: var(--ink); color: #fbf6ec; transition: background-color .2s, color .2s; border-radius: 2px; }
 .fp-btn--line { background: transparent; color: var(--ink); }
 .fp .fp-btn:disabled { background: transparent; color: var(--ink); border-color: transparent; padding: 0; cursor: default; }
 @media (hover: hover) { .fp-btn--line:hover { background: var(--ink); color: #fbf6ec; } .fp-btn:not(.fp-btn--line):not(:disabled):hover, .fp-cut:hover { background: #96401f; border-color: #96401f; } }

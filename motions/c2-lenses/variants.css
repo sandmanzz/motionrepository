@@ -15,7 +15,7 @@
   --c2-font: "Archivo Black", "Arial Black", sans-serif;
   --c2-logo-blend: normal;           /* photographs, not light */
 }
-.c2--food .c2__hl, .c2--food .c2__after p { font-family: "Space Mono", ui-monospace, monospace; font-weight: 400; }
+.c2--food .c2__hl, .c2--food .c2__after p { font-family: Archivo, "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
 .c2--food .c2__hl h2 { font-family: "Archivo Black", sans-serif; text-transform: uppercase; }
 .c2--food .c2__title, .c2--food .c2__date, .c2--food .c2__word { letter-spacing: -0.04em; }
 .c2--food .c2__masked h2 { letter-spacing: -0.05em; line-height: 0.86; }
@@ -34,15 +34,31 @@
 }
 .c2--fashion .c2__title, .c2--fashion .c2__date, .c2--fashion .c2__word, .c2--fashion .c2__masked h2 { font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
 .c2--fashion .c2__masked h2 { text-transform: none; line-height: 0.86; }
-.c2--fashion .c2__hl, .c2--fashion .c2__after p { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; }
+.c2--fashion .c2__hl, .c2--fashion .c2__after p { font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
 .c2--fashion .c2__hl h2 { font-family: "Instrument Serif", serif; font-style: italic; font-size: 2.6vw; }
 .c2--fashion .c2__after h3 { font-style: italic; font-weight: 400; font-size: 2.6vw; }
 .c2--fashion .c2__ctaBtn { font-family: "Instrument Serif", serif; font-style: italic; text-transform: none; background: #e4dccd; }
+
+/* what happened last time: the six burgers on one line, the crew round one table */
+.c2--food .c2__after { padding-bottom: 9vw; row-gap: 5vw; }
+.c2__menu { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 1.667vw; margin: 0; padding: 0; list-style: none; }
+.c2__menu li { display: grid; grid-template-rows: 13vw auto auto; align-items: end; justify-items: center; text-align: center; }
+.c2__menu img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.c2__menu li:nth-child(-n+4) img { filter: drop-shadow(0 .5vw .4vw rgba(70, 30, 8, .28)); }          /* the last two carry their own */
+.c2__menu b { margin-top: 1.4vw; font: 400 max(15px, 1.35vw)/1.1 "Archivo Black", sans-serif; letter-spacing: -.02em; }
+.c2__menu span { margin-top: .5vw; font: 500 max(14px, 1.15vw)/1.3 Archivo, "Helvetica Neue", Arial, sans-serif; color: #b3170f; }
+.c2--fashion .c2__after { padding: 8vw .833vw 0; row-gap: 5vw; }
+.c2__crew { grid-column: 1 / -1; display: block; width: calc(100% + 1.667vw); max-width: none; height: auto; margin: 0 -.833vw; }
 
 /* the host photo fills its panel in full colour */
 .c2--food .c2__ctaFig, .c2--fashion .c2__ctaFig { padding: 0; overflow: hidden; }
 .c2--food .c2__ctaFig img, .c2--fashion .c2__ctaFig img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; }
 
 @media (max-width: 1023px) {
+  .c2__menu { grid-template-columns: repeat(2, 1fr); gap: 9vw 4vw; }
+  .c2__menu li { grid-template-rows: 30vw auto auto; }
+  .c2--food .c2__after { padding: 14vw 4vw 32vw; }
+  .c2--fashion .c2__after { padding: 14vw 4vw 0; row-gap: 6vw; }
+  .c2__crew { width: 100vw; height: 110vw; margin: 0 -4vw; object-fit: cover; object-position: 60% 50%; }
   .c2--fashion .c2__hl h2, .c2--fashion .c2__after h3 { font-size: 6vw; }
 }

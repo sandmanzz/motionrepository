@@ -301,7 +301,9 @@ The rows below are building blocks that still help *inside* a new form; "re-skin
 | **Accordion maths without markup** | The horizontal accordion's two curves as pure functions, `catchUp` (panel starts early, then catches up) and `arrive`, so the same overlap can run on another axis or input: a counter opened by a dragged tray, drawers pulled out by scroll | akaru-projects `motion.js` |
 | **Floating variant switcher** | Fixed pill, drag anywhere (4px threshold so clicks still work, the click after a drag is swallowed), clamped to the viewport with an eased settle, position in `localStorage`, `?v=<id>` in the URL, arrow keys on the grip. Demo chrome only: copied into each motion folder (`switcher.js/.css`) | card-helix, drift-footer |
 
-Variant brands used so far (keep them consistent across motions): **Patty Club** (smash-burger delivery + weekly club; ketchup #d7261e, mustard #f2b705, cream #fff3df; Archivo Black + Space Mono) and **Second Seam** (circular fashion: buy, mend, resell; linen #e4dccd, charcoal #1f1d1b, terracotta #b5532f; Instrument Serif + IBM Plex Mono).
+Variant brands used so far (keep them consistent across motions): **Patty Club** (smash-burger delivery + weekly club; ketchup #d7261e, mustard #f2b705, cream #fff3df; Archivo Black for display, Archivo for interface text) and **Second Seam** (circular fashion: buy, mend, resell; linen #e4dccd, charcoal #1f1d1b, terracotta #b5532f; Instrument Serif for display, Instrument Sans for interface text).
+
+Interface rules of the two brands: monospace (Space Mono, IBM Plex Mono) only on things that are printed in the scene, such as receipts, tickets, hang tags, film edges, scales and stamps. Patty Club buttons are pills; Second Seam buttons have 2 px corners. Interface text is 12 px or larger; print inside a photo may be smaller. A scrolling variant ends on a full-screen photo with one line and one action, not on an empty page.
 
 ### G. Index by technique family
 

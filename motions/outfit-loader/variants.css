@@ -28,14 +28,14 @@
   --red: #d7261e; --mustard: #f2b705; --cream: #fff3df; --ink: #2b1610;
   --card: min(16.2vw, (76vh - 253px) * .66);
   position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
-  font: 400 14px/1.45 "Space Mono", ui-monospace, monospace; color: var(--ink);
+  font: 400 15px/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--ink);
 }
 .dd *, .wi * { box-sizing: border-box; }
 .dd-sr, .wi-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dd-table, .dd-ticket { position: absolute; inset: 0; padding: 20px clamp(16px, 3vw, 44px) var(--free); }
 .dd-table {                                                   /* one lamp, upper left: every shadow follows it */
   display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; row-gap: clamp(8px, 2vh, 20px);
-  overflow: hidden; background: radial-gradient(110% 100% at 30% 0, #e63a30, var(--red) 42%, #a3150e 100%); color: var(--cream);
+  overflow: hidden; background: var(--red) url(assets/table-red.webp) 0 0 / cover; color: var(--cream);
 }
 .dd-head { display: flex; justify-content: space-between; align-items: center; font: 400 18px/1 "Archivo Black", sans-serif; text-transform: uppercase; }
 .dd-count { margin: 0; overflow: hidden; font: 700 clamp(28px, 4vw, 52px)/1.1 "Space Mono", monospace; color: #ffd042; font-variant-numeric: tabular-nums; }
@@ -60,8 +60,8 @@
 }
 .dd-face > * { position: absolute; }
 .dd-face i { inset: 4.5% 6.3% 19%; border-radius: calc(var(--card) * .025); background: var(--panel); }
-.dd-face b { left: 11.5%; top: 8%; color: var(--on); font: 700 calc(var(--card) * .1)/1 "Space Mono", monospace; letter-spacing: -.04em; }
-.dd-face small { right: 11.5%; top: 8.6%; color: var(--on); font: 400 max(8px, var(--card) * .056)/1.4 "Space Mono", monospace; }
+.dd-face b { left: 11.5%; top: 8%; color: var(--on); font: 700 calc(var(--card) * .1)/1 Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.04em; }
+.dd-face small { right: 11.5%; top: 8.6%; color: var(--on); font: 400 max(9px, var(--card) * .056)/1.4 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .dd-face small::first-letter { text-transform: uppercase; }
 .dd-face em { left: 6.3%; right: 4%; bottom: 0; height: 19%; display: flex; align-items: center; font: 400 max(9px, var(--card) * .085)/1.02 "Archivo Black", sans-serif; text-transform: uppercase; letter-spacing: -.02em; }
 .dd-face u { left: calc(50% - var(--w) / 2); bottom: 23.5%; width: var(--w); }
@@ -85,7 +85,7 @@
 .dd-actions, .wi-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .dd-actions button {
   min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px;
-  background: var(--mustard); color: var(--ink); font: 700 14px/1 "Space Mono", monospace; white-space: nowrap;
+  background: var(--mustard); color: var(--ink); font: 700 15px/1 Archivo, "Helvetica Neue", Arial, sans-serif; white-space: nowrap;
 }
 .dd-actions button.is-light { background: var(--cream); }
 .dd-actions button.is-quiet { border-color: currentColor; background: transparent; }
@@ -109,7 +109,7 @@
 .dd-counter u img { height: 100%; object-fit: contain; object-position: 50% 100%; }
 .dd-counter u::before { height: calc(var(--u) * .16); bottom: calc(var(--u) * -.055); }
 .dd-bill { display: grid; gap: 22px; }
-.dd-slip {
+.dd-slip { font-family: "Space Mono", monospace;
   padding: 28px 26px 34px; background: linear-gradient(135deg, #fffaf0, #fdf0da 70%, #f5e5ca);
   -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / 12px 100%;
           mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / 12px 100%;
@@ -140,7 +140,7 @@
   --linen: #e4dccd; --char: #1f1d1b; --terra: #b5532f;
   --h: calc(100vh - var(--free) - 66px);        /* height of the scale */
   position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden;
-  font: 400 13px/1.5 "IBM Plex Mono", ui-monospace, monospace; color: var(--char);
+  font: 400 14px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: var(--char);
 }
 .wi-stage, .wi-after { position: absolute; inset: 0; padding: 20px clamp(16px, 3vw, 44px) var(--free); }
 .wi-stage {                                                   /* a linen wall, lit from the upper left */
@@ -172,7 +172,7 @@
 .wi-actions { align-items: center; gap: 10px 22px; }
 .wi-actions button {
   min-height: 48px; padding: 0 22px; border: 1px solid var(--char); border-radius: 2px;
-  background: var(--char); color: var(--linen); font: 500 13px/1 "IBM Plex Mono", monospace; white-space: nowrap;
+  background: var(--char); color: var(--linen); font: 500 14px/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; white-space: nowrap;
 }
 .wi-actions button:disabled { background: transparent; color: rgba(31, 29, 27, .7); border-color: rgba(31, 29, 27, .3); cursor: default; }
 .wi :focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }

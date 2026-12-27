@@ -5,7 +5,7 @@ body[data-variant="original"] { background: #13151f; }
 
 /* ================= FOOD — the pick-up window (Patty Club) ================= */
 body[data-variant="food"] { background: #17110e; color: #2b1610; }
-.mvf-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 60px; box-sizing: border-box; padding: 0 32px; background: #17110e; color: #fff3df; font: 400 12px "Space Mono", monospace; letter-spacing: .04em; }
+.mvf-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 60px; box-sizing: border-box; padding: 0 32px; background: #17110e; color: #fff3df; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; }
 .mvf-head b { font: 400 18px "Archivo Black", sans-serif; letter-spacing: -.01em; }
 .mvf-page { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 520px); padding-top: 60px; }
 .mvf-front, .mvf-wall, .mvs-shot { opacity: 0; transition: opacity .6s ease; }
@@ -14,7 +14,7 @@ body[data-variant="food"] { background: #17110e; color: #2b1610; }
 .mv.mvf-glass { position: absolute; inset: 0; min-height: 0; background: #17110e; cursor: grab; touch-action: none; }
 .mv--nogl.mvf-glass { background: #17110e url(assets/pass.webp) 100% 100% / cover; }
 .mvf-front::after { content: ""; position: absolute; inset: auto 0 0; height: 64px; background: linear-gradient(transparent, #17110e 62%); pointer-events: none; }
-.mvf-sill { position: absolute; z-index: 1; left: 32px; bottom: 14px; margin: 0; color: #fff3df; font: 400 12px "Space Mono", monospace; letter-spacing: .04em; pointer-events: none; }
+.mvf-sill { position: absolute; z-index: 1; left: 32px; bottom: 14px; margin: 0; color: #fff3df; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; pointer-events: none; }
 .mvf-wall { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 0 clamp(20px, 3vw, 56px) 40px; background: radial-gradient(90% 60% at 50% 46%, #6b3a24 0%, #3a2219 45%, #17110e 100%); }
 .mvf-lamp { display: block; width: clamp(150px, 26vh, 270px); height: auto; margin-top: -2px; }
 .mvf-receipt { position: relative; width: 100%; max-width: clamp(330px, 21vw, 400px); box-sizing: border-box; padding: 24px 24px 22px; background: linear-gradient(168deg, #fffdf8, #f4ead9); box-shadow: 0 2px 4px rgba(0,0,0,.25), 8px 22px 44px rgba(0,0,0,.45); font: 400 13px/1.55 "Space Mono", monospace; }
@@ -45,7 +45,7 @@ body[data-variant="food"] { background: #17110e; color: #2b1610; }
 
 /* ================= FASHION — the steam press (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
-.mvs-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; font: 400 13px "IBM Plex Mono", monospace; pointer-events: none; }
+.mvs-head { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
 .mvs-head b { font: 400 28px "Instrument Serif", serif; }
 .mvs-head nav { display: flex; gap: 22px; }
 .mvs-page { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: grid; grid-template-columns: 54vw minmax(0, 1fr); gap: clamp(24px, 5vw, 96px); align-items: center; padding-right: clamp(20px, 4vw, 80px); }
@@ -54,19 +54,19 @@ body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .mv--nogl.mvs-press { background: #dcd3c3 url(assets/shirt-pressed.webp) 50% 60% / auto 82% no-repeat; }
 .mvs-iron { position: absolute; top: 0; left: 0; z-index: 2; width: clamp(130px, 13vw, 210px); height: auto; pointer-events: none; opacity: 0; transition: opacity .2s; }
 .mvs-info { padding: 90px 0 110px; }
-.mvs-k { margin: 0 0 14px; font: 400 13px "IBM Plex Mono", monospace; color: #9c4527; }
+.mvs-k { margin: 0 0 14px; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #9c4527; }
 .mvs-info h1 { margin: 0 0 18px; font: 400 clamp(40px, 5.2vw, 92px)/.96 "Instrument Serif", serif; letter-spacing: -.015em; }
-.mvs-info > p:not(.mvs-k) { max-width: 42ch; margin: 0 0 26px; font: 400 clamp(14px, 1vw, 18px)/1.6 "IBM Plex Mono", monospace; }
-.mvs-meter { display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 400px; font: 400 13px "IBM Plex Mono", monospace; }
+.mvs-info > p:not(.mvs-k) { max-width: 42ch; margin: 0 0 26px; font: 400 clamp(15px, 1vw, 19px)/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
+.mvs-meter { display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 400px; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .mvs-meter i { grid-column: 1 / -1; height: 2px; background: rgba(31,29,27,.2); }
 .mvs-meter em { display: block; height: 100%; background: #b5532f; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
 .mvs-done { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height .6s ease, opacity .6s ease .3s, margin .6s, visibility 0s .9s; }
 .is-pressed .mvs-done { max-height: 160px; opacity: 1; visibility: visible; margin-top: 26px; transition: max-height .6s ease, opacity .6s ease .3s, margin .6s; }
 .mvs-buy { display: flex; align-items: center; gap: 18px; font: 400 34px "Instrument Serif", serif; }
-.mvs-btn { padding: 14px 28px; border: 0; border-radius: 999px; background: #1f1d1b; color: #e4dccd; font: 500 14px "IBM Plex Mono", monospace; cursor: pointer; }
+.mvs-btn { padding: 14px 28px; border: 0; border-radius: 2px; background: #1f1d1b; color: #e4dccd; font: 500 15px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .mvs-btn:disabled { background: #b5532f; cursor: default; }
 .mvs-row { display: flex; gap: 22px; margin-top: 26px; }
-.mvs-quiet { padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: inherit; font: 400 13px "IBM Plex Mono", monospace; cursor: pointer; }
+.mvs-quiet { padding: 4px 0; border: 0; border-bottom: 1px solid currentColor; background: none; color: inherit; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .is-pressed [data-mvs-auto] { display: none; }
 .mvs-page:not(.is-pressed) [data-mvs-again] { display: none; }
 .mvs-btn:focus-visible, .mvs-quiet:focus-visible { outline: 2px solid #b5532f; outline-offset: 3px; }

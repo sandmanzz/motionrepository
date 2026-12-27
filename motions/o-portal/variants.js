@@ -97,7 +97,7 @@
             }).join("") +
           '</div>' +
         '</section>' +
-        '<section class="pc-after"><p>Ticket #058 · on the grill · ready in 9 min</p></section>' +
+        '<section class="pc-after"><h2>On the grill.<br>Ready in nine.</h2><div><b>#058</b><p>Watch for your number above counter 2. We call it once, loudly.</p></div></section>' +
       '</div>',
     start: function (host) {
       var root = host.querySelector("[data-op]"), track = root.querySelectorAll("[data-track] li"), order = root.querySelector("[data-order]"), done = false;

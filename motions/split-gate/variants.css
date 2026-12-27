@@ -40,7 +40,7 @@
 .lw-end .lw-serif { max-width: 22ch; font-size: clamp(30px, 4.4vw, 68px); }
 
 /* ============================== FOOD — Patty Club ============================== */
-.pb { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #1d0f08; color: #fff3df; font-family: "Space Mono", monospace; }
+.pb { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #1d0f08; color: #fff3df; font-family: Archivo, "Helvetica Neue", Arial, sans-serif; }
 .pb > * { opacity: 0; transition: opacity .5s; }
 .pb.is-ready > * { opacity: 1; }
 .pb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
@@ -64,7 +64,7 @@
 .pb-head output { font-size: 16px; font-weight: 700; }
 .pb-bar { position: absolute; left: 0; right: 0; bottom: 78px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 clamp(16px, 4vw, 56px); }
 .pb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.pb-bar button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #fff3df; color: #2b1610; font: 700 14px/1 "Space Mono", monospace; cursor: pointer; box-shadow: 0 6px 16px rgba(43, 18, 6, .3); transition: background .2s, color .2s; }
+.pb-bar button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #fff3df; color: #2b1610; font: 700 15px/1 Archivo, "Helvetica Neue", Arial, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(43, 18, 6, .3); transition: background .2s, color .2s; }
 .pb-bar button:focus-visible { outline: 3px solid #2b1610; outline-offset: 3px; }
 .pb-chips button[aria-pressed="true"] { background: #2b1610; color: #fff3df; }
 .pb-chips button[aria-pressed="true"]::after { content: " ×"; }
@@ -72,7 +72,7 @@
 .pb-bar .pb-go:disabled { background: #fff3df; color: #7a5a48; cursor: default; }
 
 /* ============================== FASHION — Second Seam ============================== */
-.uz { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; background: #1f1d1b; color: #e4dccd; font-family: "IBM Plex Mono", monospace; }
+.uz { position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; background: #1f1d1b; color: #e4dccd; font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .uz > * { transition: opacity .5s; }
 .uz:not(.is-ready) > * { opacity: 0 !important; }
 /* both fronts of the coat and the zip: photographs, bent to the edge of the opening by variants.js */
@@ -96,7 +96,7 @@
 .uz-tag > div { display: grid; align-content: center; gap: 8px; padding: 16px 26px; }
 .uz-tag b { font: 400 clamp(44px, 7vh, 64px)/.9 "Instrument Serif", serif; }
 .uz-tag span { margin-bottom: 8px; font-size: 14px; }
-.uz-tag button { min-height: 44px; padding: 0 16px; border: 1px solid #1f1d1b; background: transparent; color: inherit; font: 500 14px/1 "IBM Plex Mono", monospace; cursor: pointer; }
+.uz-tag button { min-height: 44px; padding: 0 16px; border: 1px solid #1f1d1b; background: transparent; color: inherit; font: 500 15px/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; border-radius: 2px; }
 .uz-tag button:first-of-type { background: #1f1d1b; color: #f3ede0; }
 .uz-tag button:focus-visible { outline: 2px solid #b5532f; outline-offset: 3px; }
 .uz-pull { --pw: calc(301px * .58 * var(--zip, .3)); position: absolute; z-index: 2; left: calc(var(--pw) / -2); top: calc(var(--pw) * -.62); width: var(--pw); aspect-ratio: 301 / 1334; cursor: grab; touch-action: none; }

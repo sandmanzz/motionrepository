@@ -154,7 +154,7 @@
       concept: "Pick your smash: drag the helix, it snaps to one burger, add it to the bag",
       business: "Patty Club — order from the rail",
       theme: { bg: "#d7261e", fg: "#fff3df", muted: "#ffd9c9", rule: "#f08a7e", btnBg: "#fff3df", btnFg: "#2b1610",
-        display: "'Archivo Black', 'Arial Black', sans-serif", displayStyle: "normal", body: "'Space Mono', ui-monospace, monospace", vsBg: "rgba(43,22,16,.86)" },
+        display: "'Archivo Black', 'Arial Black', sans-serif", displayStyle: "normal", body: "Archivo, 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(43,22,16,.86)" },
       copy: { eyebrow: "", title: "", text: "", cta: "", stats: [] },
       extra: '<div class="chf-name" aria-hidden="true" data-front-name>Classic</div>' +
         '<div class="chf-bag">Bag <b data-bag>0</b></div>' +
@@ -190,7 +190,7 @@
       concept: "One coat, four owners: scroll turns the helix through its life",
       business: "Second Seam — provenance for every piece",
       theme: { bg: "#ece6da", fg: "#1f1d1b", muted: "#6f675c", rule: "#cbbfab", btnBg: "#1f1d1b", btnFg: "#ece6da",
-        display: "'Instrument Serif', Georgia, serif", displayStyle: "italic", body: "'IBM Plex Mono', ui-monospace, monospace", vsBg: "rgba(31,29,27,.84)" },
+        display: "'Instrument Serif', Georgia, serif", displayStyle: "italic", body: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", vsBg: "rgba(31,29,27,.84)" },
       copy: { eyebrow: "", title: "", text: "", cta: "", stats: [] },
       extra: '<div class="chk-story"><span class="chk-kicker">The Field Trench · Nº 0217</span><h2 data-owner-title>1987, Glasgow</h2>' +
         '<p data-owner-text></p><ol class="chk-steps" data-owner-steps><li></li><li></li><li></li><li></li></ol><a href="#" class="chk-cta">Be the fifth owner · €140</a></div>',

@@ -10,17 +10,17 @@ body[data-variant="original"] { height: 100%; background: #000; overflow: hidden
 .demo-ui .from { position: absolute; left: 28px; bottom: 24px; opacity: .6; }
 
 /* ============================== FOOD — Patty Club ============================== */
-.sw { --ink: #2b1610; --red: #c81f18; --cream: #fff3df; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: radial-gradient(70% 90% at 24% 6%, rgba(255, 249, 238, .95), rgba(255, 249, 238, 0) 70%), linear-gradient(#ecdac2, #e3cbad 58%, #d8b993 76%, #cfae86); color: var(--ink); font: 400 15px/1.5 "Space Mono", monospace; user-select: none; -webkit-user-select: none; }
+.sw { --ink: #2b1610; --red: #c81f18; --cream: #fff3df; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: radial-gradient(70% 90% at 24% 6%, rgba(255, 249, 238, .95), rgba(255, 249, 238, 0) 70%), linear-gradient(#ecdac2, #e3cbad 58%, #d8b993 76%, #cfae86); color: var(--ink); font: 400 16px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; }
 .sw > * { transition: opacity .5s; }
 .sw:not(.is-ready) > :not(.st-without) { opacity: 0; }
 .sw [hidden] { display: none; }
 .sw h1, .sw h2, .sw p, .sw ul { margin: 0; padding: 0; list-style: none; }
-.sw button { font: 700 15px/1.2 "Space Mono", monospace; color: inherit; cursor: pointer; }
+.sw button { font: 700 16px/1.2 Archivo, "Helvetica Neue", Arial, sans-serif; color: inherit; cursor: pointer; }
 .sw button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sw .sw-stage { position: absolute; inset: 0; background: none; cursor: default; touch-action: auto; pointer-events: none; }
 .sw .sw-logo { position: absolute; left: clamp(16px, 4vw, 64px); top: 26px; z-index: 4; font: 400 20px/1 "Archivo Black", sans-serif; text-transform: uppercase; color: var(--red); }
-.sw-logo span { margin-left: 10px; font: 400 14px/1 "Space Mono", monospace; text-transform: none; color: var(--ink); }
+.sw-logo span { margin-left: 10px; font: 400 15px/1 Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: none; color: var(--ink); }
 
 /* the lever itself is in the picture; this is the part you can press */
 .sw .sw-lever { position: absolute; left: -96px; top: -92px; z-index: 3; width: 192px; height: 230px; padding: 0; border: 0; border-radius: 20px; background: none; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
@@ -83,18 +83,18 @@ body[data-variant="original"] { height: 100%; background: #000; overflow: hidden
 }
 
 /* ============================== FASHION — Second Seam ============================== */
-.tw { --ink: #1f1d1b; --clay: #b5532f; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: radial-gradient(75% 95% at 22% 4%, rgba(255, 251, 243, .9), rgba(255, 251, 243, 0) 72%), linear-gradient(#e4dccd, #ddd2bf 62%, #cdbfa7 82%, #c4b499); color: var(--ink); font: 400 14px/1.5 "IBM Plex Mono", monospace; user-select: none; -webkit-user-select: none; }
+.tw { --ink: #1f1d1b; --clay: #b5532f; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: radial-gradient(75% 95% at 22% 4%, rgba(255, 251, 243, .9), rgba(255, 251, 243, 0) 72%), linear-gradient(#e4dccd, #ddd2bf 62%, #cdbfa7 82%, #c4b499); color: var(--ink); font: 400 15px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; }
 .tw > * { transition: opacity .5s; }
 .tw:not(.is-ready) > :not(.st-without) { opacity: 0; }
 .tw [hidden] { display: none; }
 .tw h1, .tw h2, .tw p, .tw ul, .tw ol { margin: 0; padding: 0; list-style: none; }
-.tw button { font: 500 14px/1.2 "IBM Plex Mono", monospace; color: inherit; cursor: pointer; }
+.tw button { font: 500 15px/1.2 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: inherit; cursor: pointer; }
 .tw button:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
 .tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* the words are painted on the wall: the skirt sweeps in front of them */
 .tw-copy { position: absolute; left: clamp(16px, 3.2vw, 48px); top: 24px; transition: opacity .4s; }
-.tw-logo { font-size: 14px; }
+.tw-logo { font: 400 24px/1 "Instrument Serif", serif; letter-spacing: -.02em; }
 .tw h1 { margin-top: 5vh; font: 400 clamp(96px, 13.4vw, 210px)/.8 "Instrument Serif", serif; letter-spacing: -.035em; }
 .tw h1 em { display: block; color: var(--clay); }
 .tw .tw-stage { position: absolute; inset: 0; background: none; outline: none; }
@@ -126,7 +126,7 @@ body[data-variant="original"] { height: 100%; background: #000; overflow: hidden
 .tw-help { font-size: 13px; }
 
 .tw-do { position: absolute; right: clamp(16px, 3.2vw, 48px); bottom: 32px; z-index: 3; display: flex; gap: 10px; transition: opacity .3s; }
-.tw-do button, .tw-pay button { min-height: 54px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 0; background: #eee6d7; }
+.tw-do button, .tw-pay button { min-height: 54px; padding: 0 24px; border: 1px solid var(--ink); border-radius: 2px; background: #eee6d7; }
 .tw .is-main, .tw .tw-pay button { background: var(--ink); color: #f3ede0; }
 .is-main b { margin-left: 10px; font-weight: 400; color: #e9a689; }
 @media (hover: hover) { .tw-do button:hover { background: var(--clay); border-color: var(--clay); color: #fff; } .tw-do button:hover b { color: #fff; } }

@@ -9,7 +9,7 @@ body[data-variant="original"] { background: #120d0c; }
 
 /* ================= FOOD — build the Double (Patty Club) ================= */
 body[data-variant="food"] { background: #f2b705; }
-.sif-head { position: fixed; z-index: 5; inset: 0 auto auto 0; display: flex; align-items: center; gap: 28px; padding: 24px clamp(20px, 4vw, 64px); color: #2b1610; font: 400 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.sif-head { position: fixed; z-index: 5; inset: 0 auto auto 0; display: flex; align-items: center; gap: 28px; padding: 24px clamp(20px, 4vw, 64px); color: #2b1610; font: 400 14px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
 .sif-head b { font: 400 20px "Archivo Black", sans-serif; letter-spacing: -.01em; color: #d7261e; }
 .sif { background: #f2b705; color: #2b1610; }
 /* the visor is the burger: at rest it stands sharp on the counter, while scrolling it melts into a warm field */
@@ -19,17 +19,17 @@ body[data-variant="food"] { background: #f2b705; }
 .sif-build { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .sif-text { display: block; }
 .sif-name { position: absolute; left: clamp(20px, 4vw, 64px); top: 50%; transform: translateY(-54%); width: min(38vw, 640px); text-align: left; }
-.sif-name small { display: block; margin-bottom: 16px; color: #d7261e; font: 700 14px "Space Mono", monospace; letter-spacing: .06em; text-transform: uppercase; opacity: 1; }
+.sif-name small { display: block; margin-bottom: 16px; color: #d7261e; font: 700 15px Archivo, "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: 1; }
 .sif-name small::before { content: "Layer "; }
 .sif-name small::after { content: " / 09"; }
 .sif-name h2 { margin: 0 0 20px; font: 400 clamp(44px, 6.6vw, 124px)/.88 "Archivo Black", sans-serif; font-style: normal; letter-spacing: -.04em; text-transform: uppercase; }
-.sif-name p { margin: 0; max-width: 30ch; font: 400 16px/1.5 "Space Mono", monospace; }
+.sif-name p { margin: 0; max-width: 30ch; font: 400 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .sif-done { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; height: 0; opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .4s cubic-bezier(.34, 1.56, .64, 1); }
 .sif--built .sif-done { height: auto; margin-top: 30px; opacity: 1; transform: none; pointer-events: auto; }
 .sif-name .sif-done p { font: 400 clamp(20px, 1.9vw, 30px) "Archivo Black", sans-serif; text-transform: uppercase; }
 .sif-done a { padding: 18px 28px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 17px "Archivo Black", sans-serif; text-decoration: none; text-transform: uppercase; }
 .sif:not(.sif--built) .sif-done { visibility: hidden; }
-.sif-hint { left: auto; right: clamp(20px, 4vw, 64px); transform: none; color: #2b1610; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.sif-hint { left: auto; right: clamp(20px, 4vw, 64px); transform: none; color: #2b1610; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
 .sif--built .sif-hint { opacity: 0; }
 @media (max-width: 900px) {
   .sif-name { top: 76px; transform: none; width: auto; right: 20px; }
@@ -44,7 +44,7 @@ body[data-variant="food"] { background: #f2b705; }
 
 /* ================= FASHION — one coat, five lives (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; }
-.sis-head { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 24px clamp(20px, 3vw, 48px); color: #1f1d1b; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
+.sis-head { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 24px clamp(20px, 3vw, 48px); color: #1f1d1b; font: 400 13px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
 .sis-head b { font: 400 26px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
 .sis { background: #e4dccd; color: #1f1d1b; }
 .sis .si-bg { background: radial-gradient(ellipse 44% 70% at 22% 24%, #f0e9dc, rgba(240, 233, 220, 0)), linear-gradient(110deg, #e6decf, #d8cdb9); }
@@ -59,15 +59,15 @@ body[data-variant="fashion"] { background: #e4dccd; }
 .sis-page { display: block; }
 .sis-entry { position: absolute; left: 53%; right: clamp(20px, 5vw, 96px); top: 50%; transform: translateY(-50%); max-width: 640px; padding: 46px 44px 42px; text-align: left; border-radius: 3px;
   background: linear-gradient(120deg, rgba(255, 253, 248, .7), rgba(255, 253, 248, 0) 60%), repeating-linear-gradient(transparent 0 31px, rgba(31, 29, 27, .07) 31px 32px) #f3ede2; box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 18px 30px 60px -18px rgba(60, 44, 28, .35); }
-.sis-entry p { margin: 0; font: 400 14px/1.6 "IBM Plex Mono", monospace; max-width: 40ch; }
+.sis-entry p { margin: 0; font: 400 15px/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; max-width: 40ch; }
 .sis-entry .sis-k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .sis-year { font: italic 400 clamp(84px, 11vw, 200px)/.9 "Instrument Serif", serif !important; color: #b5532f; margin: 10px 0 8px !important; letter-spacing: -.02em; }
 .sis-entry h2 { margin: 0 0 14px; font: 400 clamp(32px, 3.4vw, 56px)/1 "Instrument Serif", serif; font-style: normal; }
 .sis-stamp { position: absolute; right: 36px; top: 38px; padding: 8px 12px; border: 1px solid #b5532f; border-radius: 2px; color: #b5532f; font: 500 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .12em; transform: rotate(-4deg); }
-.sis-cta { display: none; margin-top: 24px; width: max-content; padding: 16px 26px; background: #1f1d1b; color: #f3ede2; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; pointer-events: auto; }
+.sis-cta { display: none; margin-top: 24px; width: max-content; padding: 16px 26px; background: #1f1d1b; color: #f3ede2; font: 500 15px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; border-radius: 2px; text-decoration: none; pointer-events: auto; }
 .sis--open-line .sis-cta { display: inline-block; }
 .sis--open-line .sis-year { color: #1f1d1b; }
-.sis-hint { left: auto; right: clamp(20px, 5vw, 96px); transform: none; color: #1f1d1b; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.sis-hint { left: auto; right: clamp(20px, 5vw, 96px); transform: none; color: #1f1d1b; font: 400 13px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
 @media (max-width: 767px) {
   .sis-head span { display: none; }
   .sis-coat { --ch: 47vh; left: 50%; top: 31vh; }

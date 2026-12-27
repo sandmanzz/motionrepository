@@ -4,19 +4,19 @@
 .pf {
   --pf-bg: #1a100c; --pf-ink: #fff3df; --pf-mute: #b89f86; --pf-red: #d7261e; --pf-mustard: #f2b705; --pf-paper: #fdf6e9;
   min-height: max(660px, 100vh); box-sizing: border-box; position: relative; background: var(--pf-bg); color: var(--pf-ink);
-  font-family: "Space Mono", ui-monospace, monospace;
+  font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
 }
 .pf-top { position: absolute; z-index: 3; inset: 0 0 auto; display: grid; grid-template-columns: 35% 1fr auto; align-items: center; padding: 22px 36px; font-size: 13px; }
 .pf-top b { font-family: "Archivo Black", sans-serif; font-weight: 400; font-size: 18px; text-transform: uppercase; }
 .pf-top span { padding-left: 28px; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
-.pf-top a { color: #2b1610; background: var(--pf-mustard); padding: 11px 18px; border-radius: 5px; text-decoration: none; font-weight: 700; }
+.pf-top a { color: #2b1610; background: var(--pf-mustard); padding: 14px 22px; border-radius: 999px; text-decoration: none; font: 400 15px/1 "Archivo Black", sans-serif; }
 .pf-main { display: grid; grid-template-columns: 35% 1fr; min-height: inherit; }
 .pf-main > :first-child { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 92px 34px 36px 36px; }
 .pf-title { margin: 0; font-family: "Archivo Black", sans-serif; font-weight: 400; text-transform: uppercase; font-size: min(5vw, 11vh); line-height: .9; letter-spacing: -.035em; }
 .pf-title em { font-style: normal; color: var(--pf-mustard); }
 .pf-sub { margin: 0 auto 0 0; color: var(--pf-mute); font-size: 14px; line-height: 1.6; max-width: 38ch; }
 
-.pf-ticket { position: relative; background: linear-gradient(100deg, #fffaf0, #f3e8d5); color: #2b1610; padding: 22px 24px 28px; width: 100%; max-width: 400px; box-sizing: border-box;
+.pf-ticket { font-family: "Space Mono", monospace; position: relative; background: linear-gradient(100deg, #fffaf0, #f3e8d5); color: #2b1610; padding: 22px 24px 28px; width: 100%; max-width: 400px; box-sizing: border-box;
   -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 16px 100% repeat-x; }
 .pf-ticket h2 { margin: 0 0 4px; font-size: 13px; letter-spacing: .06em; display: flex; justify-content: space-between; }
 .pf-ticket small { display: block; color: #8a6a52; font-size: 12px; border-bottom: 1px dashed #c8ad8b; padding-bottom: 10px; margin-bottom: 8px; }
@@ -39,7 +39,7 @@
 .pf-grill { position: absolute; inset: 0; --pp-bg: #120c09; cursor: crosshair; }
 .pf-grill::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 5, 3, .75), transparent 9%), linear-gradient(180deg, rgba(10, 5, 3, .6), transparent 16%), radial-gradient(90% 70% at 62% 112%, rgba(255, 116, 36, .2), transparent 65%); }
-.pf-panel { position: absolute; z-index: 3; right: 36px; bottom: 30px; font-size: 13px; text-shadow: 0 1px 8px #000; }
+.pf-panel { position: absolute; z-index: 3; right: 36px; bottom: 30px; padding: 11px 16px; border-radius: 999px; background: rgba(27, 14, 8, .86); font-size: 14px; font-weight: 500; }
 .pf-panel em { font-style: normal; color: var(--pf-mustard); }
 
 @media (min-width: 1600px) {
@@ -66,7 +66,7 @@
   --pk-bg: #f3eee6; --pk-ink: #1f1d1b; --pk-mute: #7b7064; --pk-line: #d9cfbf;
   min-height: max(640px, 100vh); box-sizing: border-box;
   display: grid; grid-template-columns: 1.25fr 1fr; background: var(--pk-bg); color: var(--pk-ink);
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 }
 .pk-stage { position: relative; display: grid; justify-items: center; align-content: start; padding: 0 0 24px; overflow: hidden; background: radial-gradient(80% 80% at 36% 16%, #efe8da, #ddd3c1 58%, #c8bba4); }
 /* a brass-black rail, a real hanger, and the jumper made of stitches */
@@ -90,7 +90,7 @@
 .pk-yarn { display: flex; gap: 10px; align-items: flex-end; font-size: 13px; color: var(--pk-mute); }
 .pk-yarn img { width: 44px; filter: drop-shadow(3px 5px 4px rgba(60, 40, 20, .28)); }
 .pk-yarn span { padding: 0 0 4px 10px; }
-.pk-buy { align-self: flex-start; display: inline-flex; gap: 18px; padding: 15px 22px; background: var(--pk-ink); color: var(--pk-bg); text-decoration: none; font-size: 14px; letter-spacing: .04em; }
+.pk-buy { align-self: flex-start; display: inline-flex; gap: 18px; padding: 15px 22px; background: var(--pk-ink); color: var(--pk-bg); text-decoration: none; font-size: 15px; font-weight: 500; border-radius: 2px; }
 
 @media (max-width: 900px) {
   .pk { grid-template-columns: 1fr; }

@@ -15,13 +15,13 @@ body[data-variant="original"] .dt-foot { margin-top: 40px; padding-bottom: 86px;
 /* ================= FOOD — scratch the wax (Patty Club) ================= */
 body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 .dtf-page { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(54vw, 116vh)); align-items: center; }
-.dtf-head { position: absolute; top: 0; left: 0; width: calc(100% - min(54vw, 116vh)); display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; box-sizing: border-box; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+.dtf-head { position: absolute; top: 0; left: 0; width: calc(100% - min(54vw, 116vh)); display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; box-sizing: border-box; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
 .dtf-head b { font: 400 20px "Archivo Black", sans-serif; color: #d7261e; letter-spacing: -.01em; }
 .dtf-side { display: grid; align-items: center; padding: 90px 40px 110px; }
 .dtf-copy, .dtf-won { grid-area: 1 / 1; transition: opacity .45s, transform .6s cubic-bezier(.2, .8, .2, 1); }
-.dtf-k { margin: 0 0 14px; font: 400 12px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #b81d16; }
+.dtf-k { margin: 0 0 14px; font: 400 13px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: #b81d16; }
 .dtf-side h1, .dtf-side h2 { margin: 0 0 22px; font: 400 clamp(46px, 5.9vw, 112px)/.9 "Archivo Black", sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
-.dtf-side p { max-width: 38ch; margin: 0 0 26px; font: 400 15px/1.6 "Space Mono", monospace; }
+.dtf-side p { max-width: 38ch; margin: 0 0 26px; font: 400 16px/1.6 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .dtf-meter { width: min(340px, 100%); height: 3px; background: rgba(43, 22, 16, .18); }
 .dtf-meter i { display: block; height: 100%; background: #d7261e; transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s; }
 .dtf-side .dtf-pct { margin: 14px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
@@ -34,7 +34,7 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 .dtf-won code { font: 700 26px/1 "Space Mono", monospace; letter-spacing: .06em; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
 .dtf-won a { display: inline-block; padding: 17px 26px; border-radius: 999px; background: #d7261e; color: #fff; font: 400 14px/1 "Archivo Black", sans-serif; text-transform: uppercase; text-decoration: none; transition: background-color .2s; }
 .dtf-won a:hover { background: #b81d16; }
-.dtf-again, .dts-again { padding: 6px 0; border: 0; background: none; color: inherit; font: 400 13px "Space Mono", monospace; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.dtf-again, .dts-again { padding: 6px 0; border: 0; background: none; color: inherit; font: 400 14px Archivo, "Helvetica Neue", Arial, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .dtf-won :focus-visible { outline: 2px solid #2b1610; outline-offset: 4px; }
 @media (max-width: 860px) {
   .dtf-page { grid-template-columns: 1fr; align-content: start; }
@@ -54,7 +54,7 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .dts-page { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 84px); align-items: center; padding: 0 clamp(20px, 5vw, 96px) 0 clamp(0px, 3vw, 80px); box-sizing: border-box; }
 .dts-page::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(75% 85% at 22% 16%, rgba(255, 251, 240, .42), rgba(255, 251, 240, 0) 62%), radial-gradient(130% 120% at 30% 20%, rgba(70, 48, 28, 0) 55%, rgba(70, 48, 28, .2)); }
-.dts-head { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
+.dts-head { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 22px 32px; font: 400 13px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; pointer-events: none; }
 .dts-head b { font: 400 28px "Instrument Serif", serif; text-transform: none; letter-spacing: 0; }
 .dts-head nav { display: flex; gap: 22px; }
 .dt.dts-card { --dt-bg: #e4dccd; width: min(50vw, 86.66svh); min-height: 0; aspect-ratio: 1040 / 1200; cursor: crosshair; touch-action: none; }
@@ -64,20 +64,20 @@ body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .dts-pin i { position: absolute; left: 0; top: -.5px; height: 1px; background: linear-gradient(90deg, transparent 34%, #f6f1e6 34%); transform-origin: 0 50%; }
 .dts-pin b { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: #f6f1e6; color: #8f3e21; box-shadow: 0 2px 8px rgba(20, 16, 12, .35); font: italic 400 18px/27px "Instrument Serif", serif; text-align: center; }
 .dts-info { position: relative; z-index: 3; max-width: 560px; padding: 62px 0 84px; }
-.dts-k { margin: 0 0 14px; font: 400 12px/1.5 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .04em; }
+.dts-k { margin: 0 0 14px; font: 400 13px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
 .dts-info h1 { margin: 0 0 16px; font: 400 clamp(48px, min(6vw, 9.6vh), 108px)/.9 "Instrument Serif", serif; letter-spacing: -.02em; }
-.dts-info > p { max-width: 46ch; margin: 0 0 20px; font: 400 14px/1.6 "IBM Plex Mono", monospace; }
+.dts-info > p { max-width: 46ch; margin: 0 0 20px; font: 400 15px/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .dts-list { margin: 0; padding: 0; list-style: none; counter-reset: r; border-top: 1px solid rgba(31, 29, 27, .4); }
-.dts-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: clamp(6px, 1vh, 12px) 0; border-bottom: 1px solid rgba(31, 29, 27, .4); font: 400 13px/1.45 "IBM Plex Mono", monospace; color: rgba(31, 29, 27, .6); transition: color .3s; }
+.dts-list li { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; padding: clamp(6px, 1vh, 12px) 0; border-bottom: 1px solid rgba(31, 29, 27, .4); font: 400 14px/1.45 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: rgba(31, 29, 27, .6); transition: color .3s; }
 .dts-list li::before { counter-increment: r; content: counter(r); grid-row: span 2; font: italic 400 24px/1 "Instrument Serif", serif; }
 .dts-list li b { font: 400 22px/1.1 "Instrument Serif", serif; }
 .dts-list li.is-seen { color: #1f1d1b; }
 .dts-list li.is-seen::before { color: #b5532f; }
 .dts-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; min-height: 48px; margin-bottom: 14px; }
-.dts-count { padding: 0; font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
-.dts-cta { padding: 15px 26px; border-radius: 24px; background: #1f1d1b; color: #f6f0e4; font: 400 13px/1.2 "IBM Plex Mono", monospace; text-decoration: none; visibility: hidden; opacity: 0; transition: opacity .4s, visibility .4s, background-color .2s; }
+.dts-count { padding: 0; font: 400 13px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+.dts-cta { padding: 15px 26px; border-radius: 2px; background: #1f1d1b; color: #f6f0e4; font: 500 15px/1.2 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-decoration: none; visibility: hidden; opacity: 0; transition: opacity .4s, visibility .4s, background-color .2s; }
 .dts-cta:hover { background: #8f3e21; }
-.dts-again { display: none; font-family: "IBM Plex Mono", monospace; }
+.dts-again { display: none; font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .is-all .dts-again { display: block; }
 .is-all .dts-count { display: none; }
 .dts-again:focus-visible, .dts-cta:focus-visible { outline: 2px solid #b5532f; outline-offset: 3px; }

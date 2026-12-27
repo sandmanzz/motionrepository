@@ -64,7 +64,7 @@ Rule: same silk, different garment. Every variant keeps the effect (a line drawn
 | The line is | an orange scribble from a **marker** | a glossy **ketchup line** squeezed by a **bottle that rides the tip** and leans against its direction | a **tape measure** with real centimetres, shaded and foreshortened by the body |
 | The route | loops left and right | snakes down the paper; every food lies on a bend, its name in the clear between two runs | its loose end hangs over the shoulder, six times round the form (front visible, back hidden), then out to the card |
 | What pops | an object between two words + a caption | the **food lands on the paper** (photos) and pushes its name aside; then the price | the **number** grows on a hairline that runs to the tape and pushes its unit aside; then **what will be altered** |
-| How it ends | the last service, then the whole kit in a row | the **receipt**: Total $20.00, then a Pay button | the **fit card** with all six numbers, then "Book the alteration" |
+| How it ends | the last service, then the whole kit in a row | the **receipt**: Total $20.00, then a full-screen photo of the booth, "That's your tray, table 7." and "Pay $20.00" | the **fit card** with all six numbers, then a full-screen photo of the hem being pinned and "Book the alteration · from £24" |
 
 **Pictures made from the line.** The ketchup and the tape are not strokes: they are pictures with the same coordinates as the path, uncovered by it. Ketchup: `stroke: url(#pattern)` where the pattern is the picture, so one dashed stroke per frame uncovers it. Tape: an `<image>` under a `<mask>`; every piece that lies on the front has its own mask line, so a turn behind the form uncovers nothing. If you change `KETCHUP` or `TAPE`, bake again:
 

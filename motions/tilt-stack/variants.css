@@ -42,20 +42,20 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 .tsf-intro { --p: min(560px, 42vw, 64vh); min-height: 100vh; box-sizing: border-box; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 4vw; padding: 24px 6vw; background: radial-gradient(ellipse 46% 60% at 73% 46%, #fffaf0, rgba(255, 250, 240, 0)); }
 .tsf-copy b { font: 400 18px "Archivo Black", sans-serif; color: #d7261e; text-transform: uppercase; }
 .tsf-copy h1 { margin: 18px 0 26px; font: 400 clamp(48px, 7.6vw, 136px)/.88 "Archivo Black", sans-serif; letter-spacing: -.035em; text-transform: uppercase; }
-.tsf-copy span { font: 400 14px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+.tsf-copy span { font: 400 15px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; }
 .tsf-parts { display: flex; flex-direction: column; align-items: center; gap: 1.7vh; }
 .tsf-parts img { display: block; width: var(--p); height: auto; }
 .tsf-parts img:nth-child(2), .tsf-parts img:nth-child(3) { width: calc(var(--p) * .92); }
 
 /* the sticky background is a menu board: one line per layer, it blurs as the burger is built */
 .tsf-board { align-items: stretch; padding: 0 6vw; }
-.tsf-board-title { margin: 0 0 2vh; font: 700 14px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #d7261e; }
+.tsf-board-title { margin: 0 0 2vh; font: 700 15px Archivo, "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; color: #d7261e; }
 .tsf-menu { list-style: none; margin: 0; padding: 0; }
 .tsf-menu li { display: flex; align-items: baseline; gap: 2vw; border-top: 1px solid rgba(43, 22, 16, .3); padding: 1.1vh 0;
   font: 400 clamp(30px, 6.4vw, 104px)/1 "Archivo Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
 .tsf-menu li:last-child { border-bottom: 1px solid rgba(43, 22, 16, .3); }
 .tsf-menu i { flex: 1; }
-.tsf-menu em { font: 700 clamp(14px, 1.6vw, 22px) "Space Mono", monospace; font-style: normal; color: #d7261e; }
+.tsf-menu em { font: 700 clamp(15px, 1.6vw, 22px) Archivo, "Helvetica Neue", Arial, sans-serif; font-style: normal; color: #d7261e; }
 
 /* burger layers: photos, not cards. Each one shades the layer below it. */
 .ts--food .tsf-layer { position: relative; width: calc(var(--tsf-w) * var(--w)); height: auto; max-width: none; max-height: none; padding: 0; border-radius: 0; background: none; display: block; }
@@ -78,11 +78,11 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
 
 /* last screen: the kitchen pass */
 .tsf-end { position: relative; height: 100vh; overflow: hidden; background: #1a0f0b; color: #fff3df; }
-.tsf-end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.tsf-end::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 42%, rgba(20, 9, 5, .86)); }
-.tsf-end div { position: absolute; z-index: 1; left: 6vw; right: 6vw; bottom: 118px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
-.tsf-end p { margin: 0; max-width: 13em; font: 400 clamp(30px, 4.2vw, 68px)/.95 "Archivo Black", sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
-.tsf-end a { flex: none; padding: 18px 28px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 17px "Archivo Black", sans-serif; text-decoration: none; text-transform: uppercase; }
+.tsf-end img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; }
+.tsf-end::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 9, 5, .72), transparent 58%); }
+.tsf-end div { position: absolute; z-index: 1; left: 5vw; bottom: 120px; display: grid; justify-items: start; gap: 28px; }
+.tsf-end p { margin: 0; max-width: 9.5em; font: 400 clamp(36px, 5vw, 98px)/.94 "Archivo Black", sans-serif; letter-spacing: -.04em; }
+.tsf-end a { flex: none; padding: 18px 28px; border-radius: 999px; background: #d7261e; color: #fff3df; font: 400 17px "Archivo Black", sans-serif; text-decoration: none; }
 
 @media (max-width: 1023px) {
   .tsf-intro { --p: min(74vw, 46vh); grid-template-columns: 1fr; align-content: center; gap: 4vh; padding: 20px 24px 90px; }
@@ -91,13 +91,15 @@ body[data-variant="food"] { background: #fff3df; color: #2b1610; }
   .ts--food .tsf-ticket { width: 240px; padding: 18px 16px 14px; font-size: 12px; gap: 6px; }
   .tsf-ticket h3 { font-size: 24px; }
   .tsf-ticket ul { display: none; }
-  .tsf-end div { flex-direction: column; align-items: flex-start; left: 24px; right: 24px; gap: 20px; }
+  .tsf-end { height: auto; padding-bottom: 130px; } .tsf-end::after { display: none; }
+  .tsf-end img { position: static; display: block; height: 58svh; object-position: 82% 50%; }
+  .tsf-end div { position: static; padding: 30px 24px 0; gap: 22px; }
 }
 
 /* ================= FASHION — patch the jacket (Second Seam) ================= */
 body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .ts--fashion { --ts-bg: #d9cfbd; --ts-ink: #1f1d1b; --tsx-jw: min(700px, 84vw, 70vh); }
-.tsx-kicker, .tsx-intro span { margin: 0; font: 400 13px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+.tsx-kicker, .tsx-intro span { margin: 0; font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
 
 /* first screen: the damage, close up */
 .tsx-intro { position: relative; height: 100vh; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; padding: 0 5vw;
@@ -111,7 +113,7 @@ body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 .ts--fashion .tsx-table { height: 100vh; }
 .tsx-word { margin: 0; font: italic 400 clamp(64px, 13vw, 230px)/.85 "Instrument Serif", serif; letter-spacing: -.02em; }
 .tsx-b { align-self: flex-end; }
-.tsx-note { position: absolute; right: 4vw; top: 5vh; margin: 0; max-width: 24ch; text-align: right; font: 400 12px/1.6 "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: #5e554a; }
+.tsx-note { position: absolute; right: 4vw; top: 5vh; margin: 0; max-width: 24ch; text-align: right; font: 400 13px/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #5e554a; }
 .tsx-table img { position: absolute; height: auto; filter: drop-shadow(8px 12px 9px rgba(60, 44, 28, .34)); }
 .tsx-t1 { left: 6vw; bottom: 7vh; width: min(15vw, 25vh); transform: rotate(-24deg); }
 .tsx-t2 { right: 8vw; top: 27vh; width: min(9vw, 14vh); transform: rotate(64deg); }
@@ -135,7 +137,7 @@ body[data-variant="fashion"] { background: #e4dccd; color: #1f1d1b; }
 /* last screen: the mended jacket back among the others */
 .tsx-end { position: relative; height: 100vh; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 9vh 24px 0; text-align: center; background: radial-gradient(ellipse 60% 60% at 50% 60%, #f0eade, #e4dccd 80%); }
 .tsx-end p { margin: 0; font: 400 clamp(36px, 5.2vw, 88px)/.95 "Instrument Serif", serif; letter-spacing: -.015em; max-width: 13em; }
-.tsx-end a { padding-bottom: 4px; border-bottom: 1px solid #b5532f; color: #b5532f; font: 400 14px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
+.tsx-end a { padding-bottom: 4px; border-bottom: 1px solid #b5532f; color: #b5532f; font: 400 15px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; text-decoration: none; }
 .tsx-rail { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; gap: 1.2vw; margin-top: 4vh; }
 .tsx-rail img { flex: none; width: min(17.5vw, 31vh); height: auto; filter: drop-shadow(8px 12px 12px rgba(60, 44, 28, .22)); }
 .tsx-rail .is-ours { width: min(28vw, 50vh); margin-top: -1vh; }

@@ -3,7 +3,7 @@
 .demo-end p { margin: 0; padding: 0 24px; font: 400 min(8.4vw, 17svh)/.95 "Inter Tight", sans-serif; letter-spacing: -.045em; text-align: center; }
 
 /* ================= FOOD — Patty Club "Hold the pickles" ================= */
-.pcf { --hb-bg: #fff3df; --hb-ink: #1d1410; --hb-font: "Archivo Black", sans-serif; --hb-ui: "Space Mono", monospace; }
+.pcf { --hb-bg: #fff3df; --hb-ink: #1d1410; --hb-font: "Archivo Black", sans-serif; --hb-ui: Archivo, "Helvetica Neue", Arial, sans-serif; }
 .pcf .hb-logo-mark { background: #d7261e; border-radius: 2px; }
 .pcf .hb-mark { color: #d7261e; letter-spacing: -.04em; text-transform: none; }
 .pcf .hb-row { bottom: calc(var(--hb-u) * 44); }
@@ -40,7 +40,8 @@
 .pcf-pile .pcf-layer { display: block; margin-top: calc(var(--w) * var(--hb-u) * -.068); }
 .pcf-pile .pcf-layer:first-child { margin-top: 0; }
 .pcf-pile .pcf-layer:nth-child(1) { width: 86%; margin-left: 9%; z-index: 3; } .pcf-pile .pcf-layer:nth-child(2) { width: 95%; margin-left: 1%; z-index: 2; } .pcf-pile .pcf-layer:nth-child(3) { z-index: 1; }
-.pcf-tag { position: relative; font: 400 clamp(10px, calc(var(--hb-u) * 17), 32px)/1.2 "Archivo Black", sans-serif; letter-spacing: -.02em; white-space: nowrap; text-transform: none; }
+.pcf .hb-loader, .ssr .hb-loader { font-size: max(12px, calc(var(--hb-u) * 12)); }
+.pcf-tag { position: relative; font: 400 clamp(12px, calc(var(--hb-u) * 17), 32px)/1.2 "Archivo Black", sans-serif; letter-spacing: -.02em; white-space: nowrap; text-transform: none; }
 .pcf-no .pcf-tag { color: #6b5a50; }
 .pcf-no .pcf-tag::after { content: ""; position: absolute; left: -4%; right: -4%; top: 54%; height: max(2px, calc(var(--hb-u) * 2)); background: #d7261e; }
 .pcf-end { position: relative; min-height: 100vh; min-height: 100svh; place-items: end start; border-top: 0; background: #150b08; overflow: hidden; }
@@ -49,7 +50,7 @@
 .pcf-end p { position: relative; text-align: left; z-index: 1; padding: 0 4vw max(96px, 12svh); color: #fff3df; font: 400 min(5.9vw, 13svh)/.94 "Archivo Black", sans-serif; letter-spacing: -.04em; }
 
 /* ================= FASHION — Second Seam "Rail day" ================= */
-.ssr { --hb-bg: #e4dccd; --hb-ink: #1f1d1b; --hb-font: "Instrument Serif", serif; --hb-ui: "IBM Plex Mono", monospace; --ssr-rail: calc(max(36px, var(--hb-u) * 38) + var(--hb-u) * 44); }
+.ssr { --hb-bg: #e4dccd; --hb-ink: #1f1d1b; --hb-font: "Instrument Serif", serif; --hb-ui: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; --ssr-rail: calc(max(36px, var(--hb-u) * 38) + var(--hb-u) * 44); }
 .ssr .hb-stage { background: linear-gradient(180deg, #ece5d8 0 9%, #e1d9ca 48%, #cfc5b2); }
 .ssr .hb-head { left: 0; right: 0; padding: 0 calc(var(--hb-u) * 32); background: #ece5d8; }
 .ssr-rail { position: absolute; left: 0; right: 0; top: var(--ssr-rail); height: 0; }
@@ -78,8 +79,8 @@
 .ssr-copy span { display: inline-block; }
 .ssr-copy h2 { font: italic 400 clamp(40px, calc(var(--hb-u) * 78), 170px)/.95 "Instrument Serif", serif; letter-spacing: -.02em; }
 .ssr-copy h2 span { padding: 0 .1em .06em 0; }
-.ssr-copy p { font: 400 clamp(11px, calc(var(--hb-u) * 13), 24px) "IBM Plex Mono", monospace; margin-top: .8em; }
-.ssr-ledger { position: absolute; right: calc(var(--hb-u) * 32); bottom: calc(var(--hb-u) * 28); margin: 0; padding: 0; list-style: none; font: 400 clamp(10px, calc(var(--hb-u) * 12.5), 23px)/1.75 "IBM Plex Mono", monospace; text-align: right; }
+.ssr-copy p { font: 400 clamp(12px, calc(var(--hb-u) * 13), 24px) "Instrument Sans", "Helvetica Neue", Arial, sans-serif; margin-top: .8em; }
+.ssr-ledger { position: absolute; right: calc(var(--hb-u) * 32); bottom: calc(var(--hb-u) * 28); margin: 0; padding: 0; list-style: none; font: 400 clamp(12px, calc(var(--hb-u) * 12.5), 23px)/1.75 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-align: right; }
 .ssr-ledger li { color: #7a7368; transition: color .3s; }
 .ssr-ledger li.is-done { color: #1f1d1b; }
 .ssr-ledger li.is-done::after { content: " ✓"; color: #b5532f; }

@@ -220,7 +220,7 @@
         : '<div class="fp-card fpx-note" data-fp-card><img class="fpx-pin" src="assets/button-' + s.button + '.webp" alt=""><b>' + s.k + '</b><p>' + s.text + '</p></div>';
     }).join("\n"),
     '  </div>',
-    '  <div class="fpx-end"><img src="assets/shirt.webp" alt="The finished linen shirt on a hanger"><p>Five fixes, one label. Back on the rail on Friday.</p></div>',
+    '  <div class="fpx-end"><img src="assets/shirt.webp" alt="The finished linen shirt on a hanger"><p>Five fixes, one label. Back on the rail on Friday.</p><a href="#rail">Reserve it · £38</a></div>',
     '</section>'
   ].join("\n");
 

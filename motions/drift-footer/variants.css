@@ -20,7 +20,7 @@
 .pg-cue::before { content: ""; position: absolute; right: 50%; top: 0; height: 52px; width: 1px; background: currentColor; }
 
 /* the street: the shop sits in the middle, the sky holds the headline */
-.pg-street { background: linear-gradient(180deg, #101623 0, #29344b 34%, #6b6573 62%, #15161c 62%); font-family: "Space Mono", ui-monospace, monospace; color: #fff3df; }
+.pg-street { background: linear-gradient(180deg, #101623 0, #29344b 34%, #6b6573 62%, #15161c 62%); font-family: Archivo, "Helvetica Neue", Arial, sans-serif; color: #fff3df; }
 .pg-street .pg-top b { font: 400 1.35em "Archivo Black", sans-serif; }
 .pg-street .pg-copy { right: var(--pg-pad); top: clamp(70px, 10.5svh, 116px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
 .pg-street h1 { font: 400 min(6.4vw, 12svh)/.9 "Archivo Black", sans-serif; letter-spacing: -.035em; white-space: nowrap; color: #f2b705; }
@@ -29,7 +29,7 @@
 .pg-street-pic img { display: block; width: 100%; height: 100%; }
 .pg-street-pic span { position: absolute; left: 50%; top: 49.4%; transform: translate(-50%, -50%); font: 400 2.6cqw/1 "Archivo Black", sans-serif; letter-spacing: .02em; color: #ffe9c4; text-shadow: 0 0 1.2cqw rgba(255, 190, 90, .55); }
 
-.pg-look { background: linear-gradient(90deg, #cdae8f, #cbaa89); color: #2a1a12; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+.pg-look { background: linear-gradient(90deg, #cdae8f, #cbaa89); color: #2a1a12; font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .pg-look .pg-top b { font: 400 1.9em "Instrument Serif", serif; }
 .pg-look-pic { position: absolute; right: 4vw; top: 0; height: 100%; width: min(64svh, 54vw); object-fit: cover; object-position: 50% 0; -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 16%, #000 86%, transparent); }
 .pg-look .pg-copy { bottom: clamp(140px, 21svh, 230px); }
@@ -37,7 +37,7 @@
 .pg-look p { margin-top: 1.9em; max-width: 40ch; font-size: clamp(13px, 1.05vw, 19px); line-height: 1.6; }
 
 /* ================= FOOD — the kitchen pass ================= */
-.fdp { --fd-bg: #24120c; --fd-ink: #fff3df; --fd-font: "Space Mono", ui-monospace, monospace; background: radial-gradient(60% 70% at 84% 46%, #4a2413, transparent 74%), var(--fd-bg); }
+.fdp { --fd-bg: #24120c; --fd-ink: #fff3df; --fd-font: Archivo, "Helvetica Neue", Arial, sans-serif; background: radial-gradient(60% 70% at 84% 46%, #4a2413, transparent 74%), var(--fd-bg); }
 .fdp-head { display: flex; align-items: flex-end; gap: calc(var(--fd-u) * 30); }
 .fdp-head h2 { margin: 0; font: 400 calc(var(--fd-u) * 104)/.86 "Archivo Black", sans-serif; letter-spacing: -.035em; white-space: nowrap; color: #f2b705; }
 .fdp-head p { margin: 0 0 .5em; width: 23ch; font-size: max(12px, calc(var(--fd-u) * 13)); line-height: 1.5; }
@@ -47,14 +47,14 @@
 .fdp .fdp-steel { z-index: 1; bottom: 0; height: calc(var(--fd-u) * 54); background: url("assets/steel.webp") 50% 50% / cover; box-shadow: inset 0 1px 0 rgba(255, 226, 190, .6), 0 calc(var(--fd-u) * 14) calc(var(--fd-u) * 24) rgba(0, 0, 0, .5); }
 
 /* a paper ticket held by the rail: its top is behind the steel, its lower edge is torn */
-.fdp-ticket { position: absolute; left: calc(var(--i) * var(--fd-u) * 176); top: calc(var(--fd-u) * 4); z-index: 3; width: calc(var(--fd-u) * 162); will-change: transform; }
+.fdp-ticket { font-family: "Space Mono", monospace; position: absolute; left: calc(var(--i) * var(--fd-u) * 176); top: calc(var(--fd-u) * 4); z-index: 3; width: calc(var(--fd-u) * 162); will-change: transform; }
 .fdp-ticket::before { content: ""; position: absolute; inset: calc(var(--fd-u) * 10) calc(var(--fd-u) * -10) calc(var(--fd-u) * -8) calc(var(--fd-u) * 6); background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
 .fdp-paper { position: relative; min-height: calc(var(--fd-u) * 178); padding: calc(var(--fd-u) * 24) calc(var(--fd-u) * 14) calc(var(--fd-u) * 26); color: #2b1610;
   background: linear-gradient(180deg, rgba(43, 22, 16, .34), rgba(43, 22, 16, 0) 13%, rgba(255, 255, 255, .5) 46%, rgba(43, 22, 16, .07) 78%, rgba(43, 22, 16, .16)), #f3ebdd;
   -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 50% 100% / 7px 100%; mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 50% 100% / 7px 100%; }
 .fdp-paper::before { content: attr(data-no); display: block; font-size: max(11px, calc(var(--fd-u) * 12)); line-height: 1.4; color: #b3231c; }
 .fdp-paper h5 { margin: calc(var(--fd-u) * 6) 0 calc(var(--fd-u) * 8); padding-bottom: calc(var(--fd-u) * 8); border-bottom: 1px dashed rgba(43, 22, 16, .45); font: 400 max(13px, calc(var(--fd-u) * 16))/1.1 "Archivo Black", sans-serif; letter-spacing: -.02em; }
-.fdp-paper p { margin: 0; font-size: max(10.5px, calc(var(--fd-u) * 11.5)); line-height: 1.5; letter-spacing: -.03em; }
+.fdp-paper p { margin: 0; font-size: max(11.5px, calc(var(--fd-u) * 12.6)); line-height: 1.5; letter-spacing: -.03em; }
 .fdp-paper a { color: #b3231c; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 /* the heat lamp hangs from above the footer; its light falls on the hero burger */
@@ -71,7 +71,7 @@
 .fdp-copy { color: rgba(255, 243, 223, .78); }
 
 /* ================= FASHION — the clothesline ================= */
-.fdl { --fd-bg: #ddd5c6; --fd-ink: #1f1d1b; --fd-font: "IBM Plex Mono", ui-monospace, monospace; background: radial-gradient(90% 100% at 22% 0, #ece6da, transparent 78%), linear-gradient(180deg, #ddd5c6, #cec4b2); }
+.fdl { --fd-bg: #ddd5c6; --fd-ink: #1f1d1b; --fd-font: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; background: radial-gradient(90% 100% at 22% 0, #ece6da, transparent 78%), linear-gradient(180deg, #ddd5c6, #cec4b2); }
 .fdl-head { display: flex; justify-content: space-between; align-items: flex-end; }
 .fdl-head h2 { margin: 0; font: italic 400 calc(var(--fd-u) * 80)/.86 "Instrument Serif", serif; letter-spacing: -.025em; white-space: nowrap; }
 .fdl-head p { margin: 0 0 .6em; width: 24ch; font-size: max(12px, calc(var(--fd-u) * 13)); line-height: 1.5; }

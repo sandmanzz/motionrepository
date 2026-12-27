@@ -78,7 +78,7 @@
     '    <div class="cl-buffer" aria-hidden="true"></div>',
     '  </div>',
     '</section>',
-    '<div class="clf-end"><p>Kitchen opens 17:00.<br>Delivery in 25 min.</p></div>'
+    '<section class="clf-end">' + img("end-doorstep", 2200, 1244, "A Patty Club rider in a red jacket hands a kraft bag over a doorstep at night") + '<div><h2>From the rail<br>to your door.</h2><p>The kitchen opens at 17:00. Delivery takes about 25 minutes.</p><a href="#join">Order for tonight</a></div></section>'
   ].join("\n");
 
   /* ---------------- FASHION — sew on the button ---------------- */
@@ -111,7 +111,7 @@
     '    <div class="cl-buffer" aria-hidden="true"></div>',
     '  </div>',
     '</section>',
-    '<div class="cls-end"><a href="#book">Book a fitting</a></div>'
+    '<section class="cls-end">' + img("end-atelier", 2200, 1244, "The Second Seam atelier in the morning: a mended denim jacket beside a sewing machine, coats on a rail") + '<div><h2>Bring the piece<br><em>you stopped wearing.</em></h2><p>The atelier is open Tuesday to Saturday, 10:00 to 18:00. A fitting takes twenty minutes.</p><a href="#book">Book a fitting</a></div></section>'
   ].join("\n");
 
   // pinked (zigzag) top edge for the fabric pieces, as a clip-path polygon

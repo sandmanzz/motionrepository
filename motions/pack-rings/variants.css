@@ -11,10 +11,10 @@ body[data-variant="original"] { background: #f5ebdd; color: #35221a; font-family
 .demo-cta i { font-style: normal; }
 
 /* ============================== FOOD — Patty Club ============================== */
-.bt { --ink: #1d1410; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #f2b705; color: var(--ink); font: 400 15px/1.45 "Space Mono", monospace; user-select: none; -webkit-user-select: none; }
+.bt { --ink: #1d1410; position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #f2b705; color: var(--ink); font: 400 16px/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; }
 .bt [hidden] { display: none; }
 .bt h1, .bt h2, .bt p, .bt ul { margin: 0; padding: 0; list-style: none; }
-.bt button { font: 700 15px/1.2 "Space Mono", monospace; color: inherit; cursor: pointer; }
+.bt button { font: 700 16px/1.2 Archivo, "Helvetica Neue", Arial, sans-serif; color: inherit; cursor: pointer; }
 .bt button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .bt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -28,7 +28,7 @@ body[data-variant="original"] { background: #f5ebdd; color: #35221a; font-family
 
 .bt-dish { position: relative; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 14px 18px -4px rgba(43, 8, 5, .5), 0 3px 5px rgba(43, 8, 5, .3); pointer-events: auto; cursor: pointer; transition: opacity .25s, scale .25s cubic-bezier(.3, 1.5, .5, 1); }
 .bt-dish img { display: block; width: 100%; height: 100%; pointer-events: none; }
-.bt-dish span { position: absolute; z-index: 1; left: 50%; bottom: -9%; translate: -50% 0; padding: .25em .6em; border-radius: 99px; background: var(--ink); color: #fff3df; font: 700 max(11px, calc(var(--pr-pack-w) * .105))/1.2 "Space Mono", monospace; pointer-events: none; }
+.bt-dish span { position: absolute; z-index: 1; left: 50%; bottom: -9%; translate: -50% 0; padding: .25em .6em; border-radius: 99px; background: var(--ink); color: #fff3df; font: 700 max(12px, calc(var(--pr-pack-w) * .105))/1.2 Archivo, "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
 .bt-dish.is-front { scale: 1.12; }
 .bt-dish.is-front::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid #f2b705; }
 .bt-dish.is-gone { opacity: 0; pointer-events: none; }
@@ -60,24 +60,24 @@ body[data-variant="original"] { background: #f5ebdd; color: #35221a; font-family
 .bt-tray .is-landing { opacity: 0; }
 .bt-tray p, .bt-order { margin: 12px 0 0; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 12px; }
 .bt-tray p { text-align: center; }
-.bt-order { width: 100%; border: 0; border-radius: 12px; background: #d7261e; }
+.bt-order { width: 100%; border: 0; border-radius: 999px; background: #d7261e; }
 .bt .bt-order { color: #fff3df; }
 .bt.is-sending .bt-seat, .bt.is-sending .bt-tray { opacity: 0; pointer-events: none; }
 .bt.is-sending .bt-table { cursor: default; }
 
-.bt-ticket { position: absolute; left: 50%; top: calc(64px + var(--bt-r) * .3); z-index: 4; translate: -50% 0; box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: 24px 24px 28px; background: #fffaf0; box-shadow: 0 24px 50px rgba(43, 8, 5, .4); animation: bt-print .5s cubic-bezier(.2, .8, .3, 1) both; }
+.bt-ticket { font-family: "Space Mono", monospace; position: absolute; left: 50%; top: calc(64px + var(--bt-r) * .3); z-index: 4; translate: -50% 0; box-sizing: border-box; width: min(360px, calc(100vw - 32px)); padding: 24px 24px 28px; background: #fffaf0; box-shadow: 0 24px 50px rgba(43, 8, 5, .4); animation: bt-print .5s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes bt-print { from { transform: translateY(-40px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(-20px -70px -90px -70px); } }
 .bt-ticket h2 { font: 400 30px/1 "Archivo Black", sans-serif; text-transform: uppercase; outline: none; }
 .bt-ticket ul { margin: 16px 0 10px; padding: 10px 0; border-block: 1px solid rgba(29, 20, 16, .3); }
 .bt-ticket li, .bt-total { display: flex; justify-content: space-between; padding: 3px 0; }
 .bt-ticket .bt-total { margin-bottom: 12px; font-size: 19px; font-weight: 700; }
-.bt-ticket button { width: 100%; min-height: 48px; margin-top: 18px; border: 0; background: var(--ink); color: #fff3df; }
+.bt-ticket button { width: 100%; min-height: 48px; margin-top: 18px; border: 0; background: var(--ink); color: #fff3df; border-radius: 999px; }
 
 /* ============================== FASHION — Second Seam ============================== */
-.wc { --ink: #1f1d1b; --d: min(100vh - 100px, 49vw); --d: min(100svh - 100px, 49vw); position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #e4dccd; color: var(--ink); font: 400 14px/1.5 "IBM Plex Mono", monospace; }
+.wc { --ink: #1f1d1b; --d: min(100vh - 100px, 49vw); --d: min(100svh - 100px, 49vw); position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #e4dccd; color: var(--ink); font: 400 15px/1.5 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .wc [hidden] { display: none; }
 .wc h1, .wc h2, .wc p, .wc ul { margin: 0; padding: 0; list-style: none; }
-.wc button { min-height: 48px; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: 99px; background: transparent; color: inherit; font: 500 14px/1.2 "IBM Plex Mono", monospace; cursor: pointer; }
+.wc button { min-height: 48px; padding: 0 22px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; color: inherit; font: 500 15px/1.2 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
 .wc button:focus-visible, .wc-dial:focus-visible { outline: 3px solid #b5532f; outline-offset: 4px; }
 .wc-head { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 20px clamp(16px, 3vw, 44px); }
 .wc-logo { font: 400 26px/1 "Instrument Serif", serif; }
@@ -133,7 +133,7 @@ body[data-variant="original"] { background: #f5ebdd; color: #35221a; font-family
 .wc-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .wc-dial path { stroke: var(--ink); stroke-width: 1.5; }
 .wc-dial .is-big { stroke: #b5532f; stroke-width: 4; }
-.wc-dial text { font: 500 15px "IBM Plex Mono", monospace; text-anchor: middle; fill: var(--ink); }
+.wc-dial text { font: 500 16px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: var(--ink); }
 .wc-knob, .wc-bezel { position: absolute; inset: 22%; border-radius: 50%; background: url(assets/knob.webp) 0 0 / 100% 100%; }
 .wc-bezel { background-image: url(assets/knob-ring.webp); box-shadow: 6px 11px 18px rgba(60, 46, 28, .45), 1px 2px 4px rgba(60, 46, 28, .4); }   /* its reflections stay while the knob turns */
 .wc-read { flex: 1; min-width: 0; }

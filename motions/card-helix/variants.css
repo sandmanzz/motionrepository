@@ -12,11 +12,11 @@ body[data-variant="food"] .demo-extra { position: absolute; inset: 0; pointer-ev
 /* the chosen burger, set in the free corner under the left-hand card: short and long names share, one width */
 .chf-name { position: absolute; left: 40px; bottom: 84px; z-index: 2; white-space: nowrap; color: #fff3df;
   font: 400 min(15vh, calc((50vw - 20.6vh - 64px) / (var(--n, 7) * .64)))/.9 "Archivo Black", sans-serif; letter-spacing: -.05em; }
-.chf-bag { position: absolute; right: 40px; top: 32px; z-index: 2; display: flex; align-items: center; gap: 12px; color: #fff3df; font: 400 14px "Space Mono", monospace; }
+.chf-bag { position: absolute; right: 40px; top: 32px; z-index: 2; display: flex; align-items: center; gap: 12px; color: #fff3df; font: 400 15px Archivo, "Helvetica Neue", Arial, sans-serif; }
 .chf-bag b { display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 50%; background: #fff3df; color: #2b1610; font: 400 14px "Archivo Black", sans-serif; }
 .chf-bag.is-bump b { animation: chf-bump .35s ease-out; }
 @keyframes chf-bump { 40% { transform: scale(1.2); } }
-.chf-hint { position: absolute; left: 40px; bottom: 48px; z-index: 2; color: #ffe1cf; font: 400 14px "Space Mono", monospace; }
+.chf-hint { position: absolute; left: 40px; bottom: 48px; z-index: 2; color: #ffe1cf; font: 400 15px Archivo, "Helvetica Neue", Arial, sans-serif; }
 .chf-add { position: absolute; right: 40px; bottom: 32px; z-index: 2; display: flex; gap: 16px; border: 0; border-radius: 999px; padding: 19px 26px; background: #fff3df; color: #2b1610; pointer-events: auto; font: 400 15px/1 "Archivo Black", sans-serif; cursor: pointer; transition: background .2s; }
 .chf-add b { font-weight: 400; color: #d7261e; }
 .chf-add:hover { background: #fff; }
@@ -29,13 +29,13 @@ body[data-variant="fashion"] .demo-extra { position: sticky; top: 0; z-index: 2;
 body[data-variant="fashion"] .demo-helix { position: sticky; top: 0; height: 100vh; width: 58vw; margin: -100vh 0 0 42vw; }
 body[data-variant="fashion"] .ch { touch-action: auto; cursor: default; }   /* scroll drives it: a finger on the cards must scroll the page */
 .chk-story { max-width: min(480px, 34vw); }
-.chk-kicker { font: 400 13px "IBM Plex Mono", monospace; color: #6f675c; }
+.chk-kicker { font: 400 14px "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #6f675c; }
 .chk-story h2 { margin: .25em 0 .3em; font: italic 400 clamp(44px, 5.2vw, 92px)/.95 "Instrument Serif", serif; letter-spacing: -.015em; }
-.chk-story p { margin: 0; min-height: 6.4em; font: 400 15px/1.6 "IBM Plex Mono", monospace; color: #3d3833; }
+.chk-story p { margin: 0; min-height: 6.4em; font: 400 16px/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #3d3833; }
 .chk-steps { display: flex; gap: 6px; margin: 24px 0 32px; padding: 0; list-style: none; }
 .chk-steps li { flex: 1; height: 2px; background: rgba(31, 29, 27, .18); transition: background .4s; }
 .chk-steps li.is-done { background: #b5532f; }
-.chk-cta { display: inline-block; padding: 17px 24px; background: #1f1d1b; color: #ece6da; text-decoration: none; font: 500 14px/1 "IBM Plex Mono", monospace; }
+.chk-cta { display: inline-block; padding: 17px 24px; background: #1f1d1b; color: #ece6da; text-decoration: none; font: 500 15px/1 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; border-radius: 2px; }
 .chk-cta:hover { background: #b5532f; }
 
 @media (max-width: 1100px) {
