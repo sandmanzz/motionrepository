@@ -1,0 +1,59 @@
+.sh { --green: #0d3b2e; --pink: #ffc4dc; --paper: #dfe6dc; --ink: #10231c; --m: clamp(16px, 2.2vw, 40px); position: relative; overflow: clip; background: #b9c6ba; color: var(--ink); font: 500 18px/1.4 "Familjen Grotesk", system-ui, sans-serif; }
+.sh *, .sh *::before { box-sizing: border-box; margin: 0; }
+.sh a { color: inherit; text-decoration: none; }
+.sh a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.sh h2, .sh h3 { font-weight: 600; letter-spacing: -.035em; line-height: .98; text-wrap: balance; }
+
+.sh__sheet { position: relative; transform-origin: 0 0; will-change: transform; padding: var(--m); background: var(--paper); }
+.sh__hero { min-height: 100svh; display: flex; flex-direction: column; background: var(--green); color: var(--pink); }
+.sh__bar { display: flex; gap: 28px; align-items: baseline; font-size: 17px; }
+.sh__bar strong { margin-right: auto; font-weight: 700; }
+.sh__bar a { padding: 6px 0; }
+.sh__bar a:hover, .sh__visit p a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sh__count { margin-top: 1vh; font-size: clamp(44px, 6.4vw, 118px); font-weight: 500; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; transition: opacity .35s; }
+.sh__count.is-done { opacity: 0; }
+.sh__word { display: block; line-height: 0; }
+.sh__hero .sh__word { margin-top: auto; }
+.sh__word svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sh__lead { position: absolute; left: var(--m); top: calc(var(--m) + 64px); max-width: 15em; font-size: clamp(26px, 2.9vw, 50px); font-weight: 500; letter-spacing: -.03em; line-height: 1.06; }
+[data-sh-late] { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .8s cubic-bezier(.16, 1, .3, 1); }
+.sh.is-cut [data-sh-late] { opacity: 1; transform: none; }
+
+.sh__say { min-height: 92svh; display: grid; grid-template-columns: 1fr 1fr; gap: var(--m); align-content: space-between; background: var(--pink); }
+.sh__say h2 { grid-column: 1 / -1; font-size: clamp(52px, 10.4vw, 200px); max-width: 8.4em; }
+.sh__say p { grid-column: 2; max-width: 24em; font-size: clamp(20px, 1.9vw, 32px); line-height: 1.24; letter-spacing: -.015em; }
+
+.sh__job { padding-bottom: calc(var(--m) * 2); }
+.sh__job--b { background: #cfd9ea; }
+.sh__job header { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-bottom: calc(var(--m) * .8); }
+.sh__job h3 { font-size: clamp(38px, 5vw, 92px); }
+.sh__job header p { font-size: clamp(16px, 1.4vw, 22px); text-align: right; }
+.sh__cut { position: relative; height: 92svh; padding: clamp(34px, 4vw, 66px); }
+.sh__cut > div { width: 100%; height: 100%; overflow: hidden; }
+.sh__cut img { width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+.sh__cut svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sh__cut path { fill: none; stroke: var(--ink); stroke-width: 1.25; }
+.sh__cut text { font: 600 11px "Familjen Grotesk", sans-serif; fill: var(--ink); }
+
+.sh__end { height: 190svh; padding: 0; }
+.sh__stay { position: sticky; top: 0; min-height: 100svh; padding: var(--m); display: flex; flex-direction: column; justify-content: space-between; gap: 4vh; }
+.sh__end { background: var(--green); color: var(--pink); }
+.sh__visit { position: relative; }
+.sh__visit h2 { font-size: clamp(42px, 6.6vw, 126px); max-width: 9.2em; }
+.sh__visit p { margin: 28px 0 22px; font-size: clamp(18px, 1.5vw, 24px); max-width: 24em; }
+.sh__go { display: inline-block; padding: 15px 24px; background: var(--pink); color: var(--green) !important; font-weight: 600; transition: background .2s; }
+.sh__go:hover { background: #fff; }
+.sh__visit img { position: absolute; right: 2vw; top: 0; width: clamp(200px, 25vw, 460px); will-change: transform; }
+
+@media (max-width: 800px) {
+  .sh__say { grid-template-columns: 1fr; min-height: 84svh; }
+  .sh__say h2 { font-size: 17.5vw; }
+  .sh__say p { grid-column: 1; }
+  .sh__job header { flex-direction: column; gap: 8px; }
+  .sh__job header p { text-align: left; }
+  .sh__cut { height: 66svh; padding: 30px; }
+  .sh__cut text { display: none; }
+  .sh__visit h2 { font-size: 12.4vw; }
+  .sh__visit img { position: static; display: block; width: min(46vw, 24svh); margin: 8px 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .sh__sheet, .sh__cut img { will-change: auto; } [data-sh-late], .sh__count { transition: none; } }

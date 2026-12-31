@@ -1,0 +1,47 @@
+/* Pocket Drop. Prefix: pd. */
+.pd { --pd-ink: #16150f; --pd-soft: #f5f3ee; position: relative; overflow: clip; background: var(--pd-soft); color: var(--pd-ink); font-family: "Onest", system-ui, sans-serif; }
+.pd *, .pd *::before, .pd *::after { box-sizing: border-box; }
+.pd__bar { position: absolute; z-index: 3; top: 24px; left: 4vw; right: 4vw; display: flex; gap: 26px; font-size: 15px; font-weight: 500; }
+.pd__bar strong { margin-right: auto; font-weight: 600; }
+.pd__bar a { color: inherit; text-decoration: none; }
+.pd__bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.pd__top { display: grid; place-items: center; min-height: 100vh; min-height: 100svh; padding: 90px 4vw 60px; }
+.pd__say { max-width: 18.5em; margin: 0; font-size: clamp(30px, 4.5vw, 74px); font-weight: 500; line-height: 1.24; letter-spacing: -.035em; text-align: center; text-wrap: balance; }
+.pd__say span { transition: color .5s, opacity .5s; }
+.pd__say i { display: inline-block; width: 1.12em; height: 1em; vertical-align: -.16em; }
+
+.pd__case { display: grid; justify-items: center; padding: 36vh 4vw 16vh; }
+.pd__tray { width: min(1240px, 100%); padding: 22px; border-radius: 34px; background: #161512; color: #f5f3ee; box-shadow: 0 60px 90px -50px #0009; }
+.pd__head { display: flex; gap: 26px; align-items: baseline; padding: 4px 8px 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.pd__head strong { margin-right: auto; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.pd__head b { font-weight: 600; }
+.pd__rule { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 18px; padding: 0; list-style: none; font-size: 13px; color: #b9b5a8; background: repeating-linear-gradient(90deg, #514e45 0 1px, transparent 1px calc(100% / 24)) 0 100% / 100% 7px no-repeat; }
+.pd__rule li { padding: 0 0 14px 8px; border-left: 1px solid #7a766a; }
+.pd__slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pd__slots li { display: grid; gap: 12px; padding-bottom: 8px; font-size: 15px; text-align: center; }
+.pd__slots li > i { display: block; aspect-ratio: 1; border-radius: 27%; background: #0c0b09; box-shadow: inset 0 2px 10px #000, inset 0 -1px 0 #ffffff14; }
+.pd__slots li span { opacity: .35; transition: opacity .4s; }
+.pd__slots li.is-in span { opacity: 1; }
+.pd__after { width: min(560px, 100%); margin: 9vh 0 0; font-size: 21px; line-height: 1.45; text-align: center; text-wrap: balance; }
+
+/* a tile is laid out at the size of its slot and scaled down into the sentence */
+.pd__fly { position: absolute; inset: 0; pointer-events: none; }
+.pd__tile { position: absolute; left: 0; top: 0; width: var(--pd-size); height: var(--pd-size); margin: calc(var(--pd-size) / -2) 0 0 calc(var(--pd-size) / -2); will-change: transform; }
+.pd__skin { position: absolute; inset: 0; border-radius: 27%; background: linear-gradient(160deg, var(--a), var(--b)); display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 calc(var(--pd-size) * .035) calc(var(--pd-size) * .07) #ffffffb0, inset 0 calc(var(--pd-size) * -.05) calc(var(--pd-size) * .11) #00000052; }
+.pd__skin::after { content: ""; position: absolute; left: 9%; right: 9%; top: 4%; height: 34%; border-radius: 40% 40% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(180deg, #ffffff80, #ffffff00); mix-blend-mode: soft-light; }
+.pd__skin img { width: calc(var(--fit) * 100%); height: calc(var(--fit) * 100%); object-fit: contain; filter: drop-shadow(0 calc(var(--pd-size) * .03) calc(var(--pd-size) * .03) #0007); }
+.pd__drop { position: absolute; inset: 14% 6% -10%; border-radius: 40%; background: #000; filter: blur(calc(var(--pd-size) * .1)); opacity: 0; }
+
+@media (max-width: 800px) {
+  .pd__bar { left: 20px; right: 20px; gap: 18px; }
+  .pd__bar a:nth-of-type(2) { display: none; }
+  .pd__top { padding: 80px 20px 40px; }
+  .pd__say { font-size: 8.6vw; text-align: left; text-wrap: pretty; line-height: 1.26; }
+  .pd__case { padding: 26vh 14px 14vh; }
+  .pd__tray { padding: 16px; border-radius: 26px; }
+  .pd__head { gap: 14px; font-size: 14px; }
+  .pd__head strong { font-size: 17px; }
+  .pd__slots { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pd__after { font-size: 18px; }
+}

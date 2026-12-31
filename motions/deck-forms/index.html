@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deck Forms — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #f2f2f4; }
+    .demo-end { padding: 14vh clamp(20px, 4vw, 56px) 12vh; font: 500 clamp(32px, 5vw, 76px)/1.02 "Schibsted Grotesk", sans-serif; letter-spacing: -.045em; color: #17171a; }
+  </style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="df" data-motion>
+    <div class="df__stage">
+      <canvas class="df__canvas" data-df-canvas aria-hidden="true"></canvas>
+
+      <header class="df__bar"><strong>Twelvefold</strong><span>Twelve prints a year, one flat box</span></header>
+
+      <!-- form 1: the ring -->
+      <div class="df__hero" data-df-hero>
+        <h1><span>A year of prints</span> <span>that never lies flat</span></h1>
+        <p>Scroll to deal them out</p>
+      </div>
+
+      <!-- form 2: the wall -->
+      <div class="df__wall" data-df-wall>
+        <h2>Hang the whole year at once</h2>
+        <p>Every month one photographer picks one picture. We print it on 310 gram cotton and post it flat, never rolled.</p>
+        <a href="#order">Start with January</a>
+      </div>
+
+      <!-- form 3: the carousel; one line per print, filled by motion.js -->
+      <ol class="df__list" data-df-list></ol>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <p class="demo-end" id="order">January ships on the second.</p>
+
+  <script src="motion.js"></script>
+  <script>
+    DeckForms.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { title: "January", by: "Listen", src: "assets/headphones.webp", bg: "#c5301d", ink: "#fff3ea", cut: .8 },
+        { title: "February", by: "Leather", src: "assets/leather.webp", ink: "#ffffff" },
+        { title: "March", by: "Daylight", src: "assets/scarf.webp", bg: "#f7f4ec", ink: "#1b1a17", cut: .82 },
+        { title: "April", by: "Slow road", src: "assets/valley.webp", ink: "#fff6ec" },
+        { title: "May", by: "Look here", src: "assets/camera.webp", bg: "#2f74b8", ink: "#f4f8ff", cut: .84 },
+        { title: "June", by: "Pine house", src: "assets/villa.webp", ink: "#ffffff" },
+        { title: "July", by: "Carry on", src: "assets/bag.webp", bg: "#e9e6df", ink: "#17171a", cut: .78 },
+        { title: "August", by: "Run hot", src: "assets/sneaker.webp", ink: "#ffd9bd" },
+        { title: "September", by: "Dogtooth", src: "assets/coat.webp", bg: "#d8b98e", ink: "#1e1711", cut: .86 },
+        { title: "October", by: "Wool", src: "assets/knit.webp", ink: "#3a2f22" },
+        { title: "November", by: "On time", src: "assets/watch.webp", bg: "#1b1c1f", ink: "#ff7a3c", cut: .8 },
+        { title: "December", by: "Glass hall", src: "assets/hall.webp", ink: "#ffffff" }
+      ]
+    });
+  </script>
+</body>
+</html>

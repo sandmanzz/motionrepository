@@ -83,6 +83,28 @@ To take a motion into a project, copy `motions/<id>/` and follow the README insi
 | `hop-block` | Hop Block (+ Food, Fashion variants) | grids.obys.agency |
 | `o-portal` | O Portal (+ Food, Fashion variants) | monks.com |
 | `split-gate` | Split Gate (+ Food, Fashion variants) | monument.tv |
+| `type-tunnel` | Type Tunnel | contentarchitecture.dev |
+| `sign-field` | Sign Field | booleansequence.niceunderground.xyz |
+| `deck-forms` | Deck Forms | premotio.com |
+| `globe-floor` | Globe Floor | labs.griflan.com |
+| `glyph-slabs` | Glyph Slabs | crl-2026.webflow.io |
+| `tube-fan` | Tube Fan | arcmarumo.com |
+| `cell-split` | Cell Split | polpharmabiologics.com |
+| `stair-wipe` | Stair Wipe | productionportugal.com |
+| `spin-wheels` | Spin Wheels | fineacts.co |
+| `tile-bloom` | Tile Bloom | loopsii.com |
+| `disc-rail` | Disc Rail | a24.raviklaassens.com |
+| `slat-flip` | Slat Flip | siena.film |
+| `word-halo` | Word Halo | chawanset.com |
+| `pocket-drop` | Pocket Drop | butter.video |
+| `wave-wall` | Wave Wall | jesperlandberg.com |
+| `pixel-seam` | Pixel Seam | niice.nl |
+| `foil-deck` | Foil Deck | playback.design |
+| `photo-swarm` | Photo Swarm | opportunity.waltonfamilyfoundation.org |
+| `tape-seam` | Tape Seam | sweet-tape.com |
+| `wind-cloth` | Wind Cloth | lettra.dev |
+| `lamplighter` | Lamplighter | vertigomkt.com |
+| `shears` | Shears | thelinestudio.com |
 
 ## Concept variants
 Some motions ship extra concepts for other businesses, switched with a floating, draggable switcher inside the demo (or `?v=<id>`; the viewer lists them). The motion stays the same; the form changes: layout, what the effect acts on, what the user does and how it ends. Pictures of real things are photos, never drawings. Method and brands: `PATTERNS.md` §3F.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lamplighter — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Brygada+1918:wght@500;600&family=Figtree:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #070d1e; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <main class="lm" data-motion>
+    <canvas class="lm__view" data-lm-view role="img" aria-label="A row of brick houses at night, their windows lighting up one by one"></canvas>
+    <header class="lm__bar"><strong>Lamplighter Row</strong><a href="#doors">Doors</a><a href="mailto:hello@example.com">Ask a neighbour</a></header>
+    <p class="lm__count" data-lm-count aria-hidden="true"><b>1</b><span>window lit</span></p>
+    <h1 class="lm__title" data-lm-title>Five doors open at dusk.</h1>
+    <div class="lm__sign" data-lm-sign aria-live="polite"><strong></strong><span></span></div>
+    <nav class="lm__doors" id="doors" data-lm-doors aria-label="Open houses"></nav>
+  </main>
+  <!-- ====== MOTION: stop copying here ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    // windows and houses in pixels of a 2000 × 857 picture
+    Lamplighter.mount(document.querySelector("[data-motion]"), {
+      street: "assets/street.webp",
+      sky: "assets/sky.webp",
+      size: [2000, 857],
+      roof: 118,
+      houses: [
+        { name: "Piano", title: "Piano, until nine", text: "No. 1. Requests welcome, applause optional.", x: [0, 380], windows: [[78, 226, 156, 374], [240, 226, 318, 374], [90, 458, 168, 628], [288, 473, 350, 514]] },
+        { name: "Soup", title: "Soup and a projector", text: "No. 2. Bring a bowl. The film is chosen by the cat.", x: [380, 700], windows: [[446, 226, 525, 374], [580, 226, 656, 374], [448, 470, 524, 630], [580, 470, 656, 620]] },
+        { name: "Diner", title: "The diner, all night", text: "No. 3. Pancakes from ten, in the order you arrive.", x: [700, 1310], windows: [[794, 220, 882, 364], [966, 220, 1052, 364], [1134, 220, 1220, 364], [738, 536, 942, 696], [952, 534, 1062, 553], [1072, 536, 1282, 696]] },
+        { name: "Life drawing", title: "Life drawing, bring a pencil", text: "No. 4. First floor. Please ring twice.", x: [1310, 1730], windows: [[1386, 224, 1476, 376], [1568, 224, 1656, 376], [1432, 458, 1520, 628], [1618, 478, 1686, 520]] },
+        { name: "Chess", title: "Chess against Vera", text: "No. 5. She is ninety-one and has not lost since May.", x: [1730, 2000], windows: [[1792, 230, 1876, 374], [1948, 230, 2000, 374], [1838, 460, 1918, 632]] }
+      ]
+    });
+  </script>
+</body>
+</html>

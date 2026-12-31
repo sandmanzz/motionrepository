@@ -16,7 +16,7 @@ Read order before your first task: **this file → [README.md](README.md) → [P
 - **Language:**
   - All repo content is **English only**: docs, code comments, demo copy, registry, alt text, `<html lang="en">`. No Indonesian in files.
   - The owner writes in **Indonesian**, so reply to them in Indonesian.
-- **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F. Every motion now ships an Original, a Food and a Fashion version, and a new motion is expected to get them too (§3b).
+- **Concept variants** (Food / Fashion / …): same silk, different garment. Keep the effect, change the *form* (layout, what the effect acts on, what the interaction means, how it ends). A recolour/re-font/re-icon of the same layout is rejected. See PATTERNS.md §3F. The first 35 motions ship an Original, a Food and a Fashion version. The twenty-two added from 2026-12-28 to 2026-12-30 are Original only, because the owner asked for that; for a new motion, follow what the request says (§3b).
 - **No vector pictures.** Anything that is a real thing (food, clothes, furniture, tools, places) is a photo at luxury production level, in Originals too. Drawing is allowed only where it *is* the effect (glyphs, dither, particles, ink, lines) or is interface (icons, rules, paper). Judge every version by eye as a creative director before showing it.
 - Replace the original brand, logos, photos and copy with our own: neutral demo copy, library photos, or Higgsfield images (see §6).
 
@@ -182,11 +182,14 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 
 ---
 
-## 10. Current state (2026-12-28)
+## 10. Current state (2026-12-30)
 
-- 35 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
-- **All 35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). In December 2026 every vector picture in them was replaced by a photo, Originals included; a second pass then removed the last rendered or wireframe objects from the 70 Food and Fashion versions. What is still drawn there on purpose: type, icons and arrows, dial ticks, printed paper, shadows, and lines that are the effect itself (route, thread, stitches, sauce, chalk, glyphs, dots).
-- The newest motions are `split-gate`, `o-portal` and `hop-block`.
+- 57 motions in `motions/` (+ `_template`), 1 project (`projects/arunika-park`), 1 study (`studies/santioni-spirits.md`). The authoritative list is the README "Current contents" table and PATTERNS.md §1; both must list every folder.
+- **35 motions have variants**: Original, Food and Fashion (`hold-orb` also has two extra shapes). In December 2026 every vector picture in them was replaced by a photo, Originals included; a second pass then removed the last rendered or wireframe objects from the 70 Food and Fashion versions. What is still drawn there on purpose: type, icons and arrows, dial ticks, printed paper, shadows, and lines that are the effect itself (route, thread, stitches, sauce, chalk, glyphs, dots).
+- **Ten new motions from Awwwards sites, 2026-12-28, Original only at the owner's request:** `type-tunnel`, `sign-field`, `deck-forms`, `globe-floor`, `glyph-slabs`, `tube-fan`, `cell-split`, `stair-wipe`, `spin-wheels`, `tile-bloom`. They have no switcher and no `variants` in the registry. They reuse library photos; no credits were spent.
+- **Ten more, 2026-12-29, on the same terms:** `disc-rail`, `slat-flip`, `word-halo`, `pocket-drop`, `wave-wall`, `pixel-seam`, `foil-deck`, `photo-swarm`, `tape-seam`, `wind-cloth`. Original only, library photos, no credits spent. Good candidates that were filmed but not built: konrad.design, laboiteaslides.fr, erachocolate.com, monolith.odama.io, jjettas.com, agrumeafarm.it, quynh.moe, santalarch.com.
+- **Two more, 2026-12-30, on the same terms:** `lamplighter` (vertigomkt.com) and `shears` (thelinestudio.com).
+- `.claude/launch.json`: `stock-motion-alt` now uses port 4175, because 4173 and 4174 were taken by servers of other projects on this machine.
 - `docs/` holds the cross-motion knowledge: `fundamentals.md` (machinery) and `recipes.md` (request → blocks). Per-motion numbers stay in each motion's README.
 - The 70 Food and Fashion versions share one interface system since the last round: brand fonts for interface text, monospace only on printed things, one button shape per brand (PATTERNS.md §3F, last lines). Six new closing photos are in `_raw/closings/`.
 - Higgsfield: 12 of the 20 credits granted for that interface round are spent. The other 8 belonged to that request, so ask before using them.
@@ -194,7 +197,9 @@ PATTERNS.md §4 has the full list. The ones that cost the most time:
 - Run `git status` and `git log origin/main..main` to see what is committed and pushed.
 
 ### Tested in the last round
-All 70 Food and Fashion versions were opened in Chromium at 1280×720 and at 375×812, looked at, checked for sideways scrolling (0 px at 2000×1000 for all) and loaded in the viewer (70 of 70). All 35 Originals were opened again after the font links changed: no errors, same fonts. **Not tested by anyone:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
+The twenty-two new motions were played from start to end in headless Chromium at 1440×820 and 375×812, compared with film strips of the original sites, at 2000 and 800 px wide, and run with reduced motion, with WebGL switched off where they use it, and through `destroy()`. No console errors, no sideways scrolling, about 60 fps in the test browser.
+
+The round before that: all 70 Food and Fashion versions were opened in Chromium at 1280×720 and at 375×812, looked at, checked for sideways scrolling (0 px at 2000×1000 for all) and loaded in the viewer (70 of 70). All 35 Originals were opened again after the font links changed: no errors, same fonts. **Not tested by anyone, for all 57 motions:** Safari, Firefox, real phones, screen readers. Only the owner can judge how smooth it feels.
 
 ### Known issues, none of them blocking
 - `ascii-form`, Fashion: the back of the finished jumper is the front photo mirrored, and edge-on it looks like a pillow, because there is one photo of it.
@@ -208,5 +213,5 @@ All 70 Food and Fashion versions were opened in Chromium at 1280×720 and at 375
 ### Sensible next steps
 1. The owner looks through the new variants in a real browser and on a phone, and says which feel wrong.
 2. If the owner wants it: a photo of the back of the Aran jumper, for `ascii-form` Fashion.
-3. Add the five motions that [docs/recipes.md](docs/recipes.md) does not mention yet: `ascii-form`, `word-blocks`, `hop-block`, `o-portal`, `split-gate`.
-4. A new reference site: follow §4, then add its two variants (§3b).
+3. Decide whether some of the twenty-two new motions should get Food and Fashion versions.
+4. A new reference site: follow §4, then add its two variants if the owner wants them (§3b).

@@ -1,0 +1,45 @@
+/* Photo Swarm. Prefix: ps. */
+.ps { --ps-paper: #f1eee6; --ps-ink: #1b2a24; --ps-mark: #f6b81f; position: relative; background: var(--ps-paper); color: var(--ps-ink); font-family: "Figtree", system-ui, sans-serif; }
+.ps * { box-sizing: border-box; }
+.ps__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.ps h1, .ps h2 { margin: 0; font-family: "Young Serif", serif; font-weight: 400; letter-spacing: -.02em; }
+.ps__title { position: absolute; left: 4vw; right: 4vw; top: 50%; text-align: center; font-size: min(12.6vw, 27vh); line-height: .95; transform: translateY(-50%); will-change: transform; }
+.ps__field { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.ps__field > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.ps__field img { display: block; border-radius: 6px; object-fit: cover; }
+.ps__field i { border-radius: 3px; }
+.ps__ask { position: absolute; left: 50%; top: 50%; width: min(34vw, 62vh); text-align: center; transform: translate(-50%, -50%); }
+.ps__ask h2 { font-size: min(3.7vw, 6.8vh); line-height: 1.08; text-wrap: balance; }
+.ps__ask p { width: 17em; margin: 20px auto 0; font-size: 18px; line-height: 1.4; text-wrap: balance; }
+
+.ps__big { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
+.ps__big img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.ps__big::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0d1512e0, #0d151299 46%, #0d151200 78%); opacity: var(--ps-veil, 0); }
+.ps__stat { position: absolute; left: 4vw; bottom: 9vh; display: flex; gap: 4vw; align-items: center; color: #fdf8ec; }
+.ps__ring { position: relative; flex: none; width: min(27vw, 50vh); aspect-ratio: 1; display: grid; place-items: center; }
+.ps__ring svg { position: absolute; inset: 0; fill: none; stroke: #ffffff40; stroke-width: 3; }
+.ps__ring circle + circle { stroke: var(--ps-mark); stroke-width: 11; }
+.ps__ring strong { font: 400 min(9vw, 17vh)/1 "Young Serif", serif; letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
+.ps__stat h2 { width: 8.6em; font-size: min(4.4vw, 8vh); line-height: 1.04; }
+.ps__stat p { margin: 16px 0 24px; font-size: 19px; }
+.ps__stat a { display: inline-block; padding: 14px 22px; border-radius: 99px; background: var(--ps-mark); color: #1b2a24; font-size: 17px; font-weight: 600; text-decoration: none; }
+.ps__stat a:hover { background: #ffd05a; }
+.ps a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.ps__bar { position: absolute; top: 24px; left: 4vw; right: 4vw; display: flex; gap: 24px; font-size: 16px; font-weight: 500; transition: color .3s; }
+.ps__bar.is-light { color: #fdf8ec; }
+.ps__bar strong { margin-right: auto; font-weight: 600; }
+.ps__bar a { color: inherit; text-decoration: none; }
+.ps__bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 800px) {
+  .ps__title { font-size: 21vw; left: 20px; right: 20px; }
+  .ps__ask { width: 62vw; }
+  .ps__ask h2 { font-size: 7.6vw; }
+  .ps__ask p { font-size: 16px; width: auto; }
+  .ps__bar { left: 20px; right: 20px; gap: 18px; }
+  .ps__stat { left: 20px; right: 20px; bottom: 44px; flex-direction: column; align-items: start; gap: 24px; }
+  .ps__ring { width: 52vw; }
+  .ps__ring strong { font-size: 17vw; }
+  .ps__stat h2 { font-size: 10.4vw; }
+  .ps__big::after { background: linear-gradient(0deg, #0d1512f2 30%, #0d151200 92%); }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wave Wall — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Climate+Crisis&family=Fraunces:ital,opsz,wght@1,9..144,400&family=Schibsted+Grotesk:wght@400;500;600&family=Six+Caps&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; height: 100%; background: #050505; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="ww" data-motion tabindex="0" role="group" aria-roledescription="carousel" aria-label="On the wall tonight">
+    <canvas class="ww__wall" data-ww-canvas aria-hidden="true"></canvas>
+    <header class="ww__bar"><strong>Afterhours</strong><a href="#visit">Visit</a><a href="#nights">Nights</a></header>
+    <div class="ww__card" data-ww-card aria-live="polite"><h2></h2><p></p></div>
+    <div class="ww__keys"><button type="button" data-ww-prev>Previous</button><button type="button" data-ww-next>Next</button></div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    var serif = "italic 400 {s}px Fraunces, serif", tall = "400 {s}px 'Six Caps', sans-serif", wide = "700 {s}px Unbounded, sans-serif", ice = "400 {s}px 'Climate Crisis', sans-serif";
+    WaveWall.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { title: "Glass House", by: "Ines Castellan, room 1. Shot from the neighbour's roof, with permission.", src: "assets/villa.webp", font: serif, size: .27, ink: "#fff0d0", at: [.5, .3], text: "Glass House" },
+        { title: "Low Cloud", by: "Per Dahl, room 1. He went up eleven mornings. This is the ninth.", src: "assets/valley.webp", font: wide, size: .15, ink: "#ffd9c2", at: [.5, .22], text: "LOW CLOUD" },
+        { title: "Blue Room", by: "Yuna Park, room 2. The figure is the guard, who asked to stay in.", src: "assets/ledwall.webp", font: tall, size: .86, ink: "#e4f3ff", at: [.2, .5], text: "BLUE" },
+        { title: "Paper Sky", by: "Atelier Sol, room 3. Four hundred lanterns and one ladder.", src: "assets/crowd.webp", font: ice, size: .17, ink: "#fff7df", at: [.5, .84], text: "PAPER SKY" },
+        { title: "Soft Clay", by: "Mara Okonjo, room 3. Please do not touch, she says, laughing.", src: "assets/ceramics.webp", font: tall, size: .62, ink: "#ffffff", at: [.17, .5], text: "CLAY" },
+        { title: "Last Drop", by: "Tomas Lindqvist, room 4. The city's shift workers, one door at a time.", src: "assets/doorstep.webp", font: tall, size: .5, ink: "#ffb765", at: [.2, .6], focus: .75, text: "LAST DROP" },
+        { title: "The Long Table", by: "Hana Weiss, room 4. Everyone in it mended something that night.", src: "assets/menders.webp", font: serif, size: .23, ink: "#ffe2b8", at: [.5, .2], text: "The Long Table" },
+        { title: "Slide Forty", by: "Room 5. A conference, photographed by somebody who wanted to leave.", src: "assets/keynote.webp", font: wide, size: .15, ink: "#ffffff", at: [.5, .82], text: "SLIDE 40" }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foil Deck — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Texturina:opsz,wght@12..72,500;12..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; height: 100%; background: #dcd5c7; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="fd" data-motion>
+    <canvas class="fd__deck" data-fd-canvas aria-hidden="true"></canvas>
+    <header class="fd__bar"><strong>Small Omens</strong><a href="#deck">The deck</a><a href="#shop">Shop</a></header>
+    <div class="fd__say" data-fd-say aria-live="polite"><h2></h2><p></p></div>
+    <button class="fd__draw" type="button" data-fd-draw>Draw another</button>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    FoilDeck.mount(document.querySelector("[data-motion]"), {
+      font: "Texturina",
+      cards: [
+        { title: "The Cat", no: "III", text: "Someone is ignoring you out of love.", more: "Sit still. They will come over in their own time, and then you must not move for an hour.", src: "assets/cat.webp", window: "arch", base: ["#1b2350", "#0a0e26"] },
+        { title: "The Door", no: "VII", text: "It will be opened by the person you were about to call.", more: "Put the phone down. Fix your hair a little.", src: "assets/door.webp", window: "arch", base: ["#4a1420", "#1d070d"] },
+        { title: "The Shears", no: "IX", text: "Cancel one thing today.", more: "You already know which. It was in your mind before you finished this sentence.", src: "assets/shears.webp", cut: true, window: "round", base: ["#123f39", "#051b19"] },
+        { title: "The Valley", no: "XII", text: "Take the long way home.", more: "Nothing happens on it. That is the omen.", src: "assets/valley.webp", window: "arch", base: ["#3a2350", "#160c24"] },
+        { title: "The Lamp", no: "XV", text: "You will find it where you already looked.", more: "Behind the second thing from the left. Do not ask us how.", src: "assets/lamp.webp", cut: true, window: "round", base: ["#4d2a10", "#1d0e04"] },
+        { title: "The Yarn", no: "XVIII", text: "One more row, and then bed.", more: "It will not be one row.", src: "assets/yarn.webp", cut: true, window: "round", base: ["#14324d", "#06131f"] },
+        { title: "The Star", no: "XXI", text: "Wish for something small enough to carry.", more: "It arrives sooner that way, and there is less to assemble.", src: "assets/star.webp", cut: true, window: "round", base: ["#24242c", "#0b0b10"] }
+      ]
+    });
+  </script>
+</body>
+</html>

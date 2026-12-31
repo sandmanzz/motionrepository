@@ -1,0 +1,66 @@
+/* Tape Seam. Prefix: ts. */
+.ts { --ts-cream: #fbf3e2; --ts-ink: #16120d; position: relative; overflow: clip; background: var(--ts-cream); color: var(--ts-ink); font-family: "Outfit", system-ui, sans-serif; }
+.ts * { box-sizing: border-box; }
+.ts h1, .ts h2 { margin: 0; font-family: "Dela Gothic One", sans-serif; font-weight: 400; line-height: 1; letter-spacing: -.03em; text-transform: uppercase; }
+.ts a { color: inherit; text-decoration: none; }
+.ts a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* letters come up out of the line, each a little crooked */
+.ts__word { display: inline-block; white-space: nowrap; }
+.ts__pop { display: inline-block; overflow: clip; overflow-clip-margin: .02em; padding: .04em .015em 0; margin: -.04em -.015em 0; vertical-align: top; }
+.ts__pop > span { display: inline-block; transform: translateY(115%) rotate(var(--a)); transition: transform .85s cubic-bezier(.2, 1.5, .35, 1) calc(var(--n) * 38ms); }
+.is-up .ts__pop > span { transform: rotate(var(--a)); }
+
+.ts__hero { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 600px; background: var(--ts-cream); }
+.ts__bar { position: absolute; z-index: 3; top: 24px; left: 3.4vw; right: 3.4vw; display: flex; gap: 24px; font-size: 16px; font-weight: 500; }
+.ts__bar strong { margin-right: auto; font-weight: 600; }
+.ts__bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ts__hero h1 { position: absolute; z-index: 1; left: 0; right: 0; top: 13vh; text-align: center; font-size: min(14.6vw, 36vh); white-space: nowrap; }
+.ts__hero > p { position: absolute; z-index: 2; left: 3.4vw; bottom: 24vh; width: 330px; margin: 0; font-size: 21px; line-height: 1.4; }
+
+/* a photo on the wall, hung from one strip of tape */
+.ts__poster { position: relative; margin: 0; transform: perspective(900px) rotate(var(--r)) rotateX(calc(var(--open, 0) * -82deg)); transform-origin: 50% 0; will-change: transform; }
+.ts__poster img { display: block; width: 100%; border: 9px solid #fffdf7; box-shadow: 0 calc(2px + var(--open, 0) * 50px) calc(8px + var(--open, 0) * 40px) #3a260f55; }
+.ts__poster i { position: absolute; left: 50%; top: -20px; width: 128px; height: 40px; background: linear-gradient(180deg, #ffffff42, #ffffff00 22% 78%, #00000014), var(--c); opacity: .9; transform: translateX(-50%) rotate(-3deg); clip-path: polygon(0 0, 100% 0, 97.5% 12%, 100% 25%, 97.5% 37%, 100% 50%, 97.5% 62%, 100% 75%, 97.5% 87%, 100% 100%, 0 100%, 2.5% 87%, 0 75%, 2.5% 62%, 0 50%, 2.5% 37%, 0 25%, 2.5% 12%); }
+.ts__poster figcaption { padding-top: 12px; font-size: 17px; line-height: 1.35; }
+.ts__a { position: absolute; z-index: 2; left: 41%; top: 40vh; width: min(19vw, 34vh); }
+.ts__b { position: absolute; z-index: 2; left: 66%; top: 46vh; width: min(18vw, 32vh); }
+
+/* the seam covers the joint; the svg is drawn by the script */
+.ts__seam { position: relative; z-index: 3; height: 0; pointer-events: none; }
+.ts__seam svg { position: absolute; left: 0; display: block; overflow: visible; }
+.ts__seam text { font-family: "Dela Gothic One", sans-serif; text-transform: uppercase; letter-spacing: -.01em; }
+
+.ts__wall { position: relative; background: #c99a62 url("assets/kraft.webp") 0 0 / 1800px auto; padding: 34vh 3.4vw 36vh; }
+.ts__wall h2, .ts__end h2 { font-size: min(9.4vw, 150px); }
+.ts__board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.4vw; align-items: start; margin-top: 11vh; }
+.ts__board figure:nth-child(even) { margin-top: 13vh; }
+
+.ts__end { display: grid; justify-items: center; gap: 34px; padding: 40vh 3.4vw 17vh; background: #ffc21a; text-align: center; }
+.ts__end p { width: min(540px, 100%); margin: 0; font-size: 21px; line-height: 1.42; text-wrap: balance; }
+.ts__end a { padding: 18px 30px; background: var(--ts-ink); color: #fff6e4; font-size: 18px; font-weight: 600; transition: background .2s, rotate .3s cubic-bezier(.2, 1.6, .4, 1); }
+.ts__end a:hover { background: #1f4bd8; rotate: -2deg; }
+
+/* opening: rings of colour that grow out of the floor */
+.ts__load { position: fixed; z-index: 10; inset: 0; overflow: hidden; display: none; }
+.ts__load.is-on { display: block; }
+.ts__load i { position: absolute; inset: 0; }
+.ts__load b { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: #fff6e4; font: 400 min(7vw, 90px)/1 "Dela Gothic One", sans-serif; text-transform: uppercase; }
+
+@media (max-width: 800px) {
+  .ts__bar { left: 20px; right: 20px; gap: 18px; }
+  .ts__hero h1 { top: 12vh; font-size: 21.5vw; white-space: normal; line-height: .96; }
+  .ts__hero > p { left: 20px; right: 20px; bottom: 17vh; width: auto; font-size: 18px; }
+  .ts__a { left: 9%; top: 43vh; width: min(38vw, 26vh); }
+  .ts__b { left: 53%; top: 45vh; width: min(37vw, 25vh); }
+  .ts__poster i { width: 84px; height: 30px; top: -15px; }
+  .ts__poster img { border-width: 6px; }
+  .ts__wall { padding: 24vh 20px 26vh; }
+  .ts__wall h2, .ts__end h2 { font-size: 15.4vw; }
+  .ts__board { grid-template-columns: 1fr 1fr; gap: 44px 22px; margin-top: 8vh; }
+  .ts__board figure:nth-child(even) { margin-top: 7vh; }
+  .ts__poster figcaption { font-size: 15px; }
+  .ts__end { padding: 27vh 20px 13vh; }
+  .ts__end p { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .ts__pop > span { transition: none; } }

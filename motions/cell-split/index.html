@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cell Split — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Albert+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #f5eee3; }
+    .demo-end { display: grid; place-items: center; min-height: 86vh; padding: 0 20px; text-align: center; font: 400 clamp(38px, 6vw, 92px)/1.02 "Gilda Display", serif; letter-spacing: -.03em; color: #24120a; }
+  </style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="cs" data-motion>
+    <div class="cs__stage">
+      <div class="cs__intro" data-cs-intro>
+        <h2>One good shot, split in two</h2>
+        <p>Halves is a coffee bar for people who share a table and never agree on the roast.</p>
+      </div>
+
+      <canvas class="cs__canvas" data-cs-canvas aria-hidden="true"></canvas>
+      <img class="cs__product" data-cs-product src="assets/pouch.webp" alt="Brown pouch of Crema coffee">
+
+      <h3 class="cs__copy" data-cs-copy>The same beans, pulled light and pulled dark. You keep the half you like.</h3>
+      <dl class="cs__facts" data-cs-facts>
+        <div><dt>Farms this season</dt><dd>14</dd></div>
+        <div><dt>Roasted in pairs</dt><dd>8 minutes, 11 minutes</dd></div>
+        <div><dt>Rest before posting</dt><dd>9 days</dd></div>
+      </dl>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <div class="demo-end">Crema, 250 grams. Bring a friend.</div>
+
+  <script src="motion.js"></script>
+  <script>CellSplit.mount(document.querySelector("[data-motion]"));</script>
+</body>
+</html>

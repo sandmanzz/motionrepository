@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pixel Seam — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #f3ece0; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <!-- data-px-seam: the top edge of this section crumbles upward, in its own colour or in the colours of its photo -->
+  <main class="px" data-motion>
+    <section class="px__hero" data-px-mosaic>
+      <img src="assets/atelier.webp" alt="A workshop full of half-finished furniture">
+      <header class="px__bar"><strong>Loose Brick</strong><a href="#work">Work</a><a href="#visit">Visit</a></header>
+      <h1>We take houses apart, politely.</h1>
+    </section>
+
+    <section class="px__say" data-px-seam style="--px-ground:#c9402a;--px-ink:#fff1e2">
+      <h2 data-px-type>Most of a good renovation is finding out what the last person was hiding.</h2>
+      <p data-px-type>We open walls carefully, photograph everything, and put back only what deserves it. You get a drawing, a date and one phone number.</p>
+    </section>
+
+    <section class="px__list" data-px-seam style="--px-ground:#f3ece0;--px-ink:#1d1712" id="work">
+      <ul data-px-bars>
+        <li data-color="#f2a7bd"><h3>Kitchens</h3><p>Out on Monday, soup by the third Friday.</p></li>
+        <li data-color="#d99a1c"><h3>Staircases</h3><p>Straightened, or left crooked on purpose.</p></li>
+        <li data-color="#b8a4e3"><h3>Roofs</h3><p>We look up first. It saves everyone money.</p></li>
+        <li data-color="#9db08c"><h3>Gardens</h3><p>Where the old kitchen goes to be a bench.</p></li>
+        <li data-color="#3f6fd8"><h3>Odd rooms</h3><p>Every house has one. We like that one best.</p></li>
+      </ul>
+    </section>
+
+    <section class="px__photo" data-px-seam style="--px-ink:#fff6ea">
+      <img src="assets/villa.webp" alt="A finished stone and timber house at dusk">
+      <dl>
+        <div><dt>houses since 1994</dt><dd data-px-count="412"></dd></div>
+        <div><dt>love letters found in walls</dt><dd data-px-count="37"></dd></div>
+        <div><dt>straight walls</dt><dd data-px-count="0"></dd></div>
+      </dl>
+    </section>
+
+    <section class="px__end" data-px-seam style="--px-ground:#17302b;--px-ink:#f3ece0" id="visit">
+      <img src="assets/plans.webp" alt="Three people talking in front of a wall of drawings and samples">
+      <div><h2 data-px-type>Bring the plans, or a photo of the crack.</h2><p data-px-type>The door is open on Thursdays. So is one of the walls.</p><a href="#book">Book a Thursday</a></div>
+    </section>
+  </main>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    PixelSeam.mount(document.querySelector("[data-motion]"), {});
+  </script>
+</body>
+</html>

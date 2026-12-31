@@ -1,0 +1,32 @@
+/* Tube Fan. Prefix .tf */
+.tf {
+  --tf-ink: #e6e9e2;
+  --tf-soft: #a4aaa2;
+  --tf-mono: "Martian Mono", ui-monospace, Menlo, monospace;
+  position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #050606; color: var(--tf-ink);
+  font: 400 14px/1.6 var(--tf-mono); outline: none; user-select: none; -webkit-user-select: none;
+}
+.tf *, .tf *::before { box-sizing: border-box; }
+.tf__screen { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.tf.is-dragging .tf__screen { cursor: grabbing; }
+
+.tf__card { position: absolute; left: 50%; bottom: clamp(56px, 9.4vh, 86px); width: min(440px, 76vw); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 0 12px rgba(200, 225, 255, .35); transition: opacity .18s; }
+.tf__card.is-off { opacity: 0; }
+.tf__card h2, .tf__card p { margin: 0; }
+.tf__card h2 { font: 500 16px/1.4 var(--tf-mono); }
+.tf__card p { margin-top: 5px; color: var(--tf-soft); font-size: 13px; }
+
+.tf__keys { position: absolute; inset: auto clamp(34px, 6.6vw, 104px) clamp(48px, 8.4vh, 78px); display: flex; justify-content: space-between; pointer-events: none; }
+.tf__keys button { pointer-events: auto; padding: 10px 0; border: 0; background: none; color: var(--tf-ink); font: 400 14px/1.4 var(--tf-mono); cursor: pointer; text-shadow: 0 0 12px rgba(200, 225, 255, .35); }
+.tf__keys button:hover { color: #ffcf6b; }
+.tf__keys button:focus-visible { outline: 2px solid #ffcf6b; outline-offset: 4px; }
+.tf:focus-visible .tf__card h2 { text-decoration: underline; text-underline-offset: .3em; }
+
+@media (max-width: 800px) {
+  .tf__card { bottom: 118px; width: 80vw; }
+  .tf__keys { inset: auto 34px 54px; }
+}
+
+/* without WebGL2: a plain row of the pictures */
+.tf__flat { position: absolute; inset: 14% 0 34%; display: flex; gap: 20px; padding: 0 8vw; overflow-x: auto; }
+.tf__flat img { height: 100%; }

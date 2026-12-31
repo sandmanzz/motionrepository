@@ -1,0 +1,28 @@
+/* Wave Wall. Prefix: ww. */
+.ww { --ww-ink: #f3f0ea; position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #050505; color: var(--ww-ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ww.is-held { cursor: grabbing; }
+.ww:focus-visible { outline: 2px solid var(--ww-ink); outline-offset: -8px; }
+.ww__wall { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ww__bar { position: absolute; top: 26px; left: 3vw; right: 3vw; display: flex; gap: 24px; font-size: 15px; font-weight: 500; }
+.ww__bar strong { margin-right: auto; font-weight: 600; }
+.ww a, .ww button { color: inherit; font: inherit; text-decoration: none; }
+.ww a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ww__card { position: absolute; left: 3vw; bottom: 30px; width: 340px; transition: opacity .25s, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.ww__card.is-off { opacity: 0; transform: translateY(8px); }
+.ww__card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+.ww__card p { margin: 0; font-size: 15px; line-height: 1.45; color: #c9c4ba; text-wrap: pretty; }
+.ww__keys { position: absolute; right: 3vw; bottom: 30px; display: flex; gap: 10px; }
+.ww__keys button { padding: 11px 18px; border: 1px solid #ffffff52; border-radius: 99px; background: #0006; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .2s, color .2s; }
+.ww__keys button:hover { background: var(--ww-ink); color: #111; }
+.ww button:focus-visible, .ww a:focus-visible { outline: 2px solid var(--ww-ink); outline-offset: 3px; }
+/* without WebGL2: a plain row that scrolls */
+.ww__flat { position: absolute; inset: 16% 0 24%; display: flex; gap: 14px; padding: 0 3vw; overflow-x: auto; }
+.ww__flat img { height: 100%; border-radius: 14px; }
+
+@media (max-width: 800px) {
+  .ww__bar, .ww__card { left: 20px; right: 20px; }
+  .ww__bar { gap: 18px; }
+  .ww__card { bottom: 96px; width: auto; min-height: 96px; }
+  .ww__keys { left: 20px; right: 20px; bottom: 26px; }
+  .ww__keys button { flex: 1; }
+}

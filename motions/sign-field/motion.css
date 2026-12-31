@@ -1,0 +1,50 @@
+/* Sign Field. Prefix .sf. --sf-ink and --sf-ground are set by motion.js from the current mode. */
+.sf {
+  --sf-ink: #d8ff36;
+  --sf-ground: #0b0c10;
+  --sf-pad: clamp(20px, 3.4vw, 48px);
+  --sf-sans: Anybody, "Arial Black", sans-serif;
+  position: relative; background: var(--sf-ground); color: var(--sf-ink);
+  font: 600 16px/1.35 var(--sf-sans); font-stretch: 112%;
+}
+.sf *, .sf *::before { box-sizing: border-box; }
+.sf p, .sf h1 { margin: 0; }
+.sf__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sf__photo, .sf__field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sf__photo { object-fit: cover; }
+.sf__field { touch-action: pan-y; cursor: crosshair; }
+
+/* everything on top lets clicks through to the field, except the buttons */
+.sf__ui { position: absolute; inset: 0; pointer-events: none; transition: color .3s; }
+.sf__brand { position: absolute; left: var(--sf-pad); top: 30px; font: 800 17px/1.4 var(--sf-sans); font-stretch: 135%; }
+.sf__note { position: absolute; right: var(--sf-pad); top: 27%; width: 17.5em; font-size: 18px; }
+.sf__title { position: absolute; left: var(--sf-pad); right: var(--sf-pad); top: 39%; font: 800 clamp(64px, 17.2vw, 290px)/.94 var(--sf-sans); font-stretch: 150%; letter-spacing: -.055em; }
+.sf__title > span { display: block; width: max-content; max-width: none; }
+.sf__title > span + span { margin-left: auto; padding-right: .06em; }
+.sf__title i { display: inline-block; overflow-y: clip; font-style: normal; vertical-align: top; }
+.sf__title i > i { display: block; will-change: transform; }
+.sf__date { position: absolute; left: var(--sf-pad); bottom: 30px; font-size: 17px; }
+.sf__tip { position: absolute; right: var(--sf-pad); bottom: 30px; font-size: 17px; }
+
+.sf__modes { position: absolute; right: var(--sf-pad); top: 24px; display: flex; pointer-events: auto; background: var(--sf-ground); }
+.sf__modes button {
+  min-width: 58px; height: 40px; padding: 0 12px; margin-left: -2px; border: 2px solid var(--sf-ink);
+  background: var(--sf-ground); color: var(--sf-ink); font: 700 15px/1 "JetBrains Mono", ui-monospace, monospace; cursor: pointer;
+}
+.sf__modes button:last-child { min-width: 78px; font: 600 14px/1 var(--sf-sans); }
+.sf__modes button[aria-pressed="true"], .sf__modes button:hover { background: var(--sf-ink); color: var(--sf-ground); }
+.sf__modes button:focus-visible { outline: 2px solid var(--sf-ink); outline-offset: 3px; }
+
+/* loader: counter, then the panel shuts to a line, the line to a point */
+.sf__loader { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.sf__loader i { position: absolute; inset: 0; background: var(--sf-ground); }
+.sf__loader b { position: relative; font: 800 clamp(90px, 21vw, 330px)/.8 var(--sf-sans); font-stretch: 150%; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 700px) {
+  .sf__brand { top: 22px; }
+  .sf__modes { top: 62px; left: var(--sf-pad); right: auto; }
+  .sf__note { top: 128px; left: var(--sf-pad); right: auto; font-size: 17px; }
+  .sf__title { top: 43%; font-size: 18.4vw; }
+  .sf__tip { bottom: 58px; left: var(--sf-pad); right: auto; }
+  .sf__date { bottom: 24px; }
+}

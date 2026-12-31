@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disc Rail — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Gloock&family=Instrument+Sans:wght@400;500;600&family=Syne:wght@800&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #efefed; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="dr" data-motion>
+    <div class="dr__stage">
+      <header class="dr__bar"><strong>Low Tide</strong><a href="#discs">Discs</a><a href="#shop">Record shop</a></header>
+      <div class="dr__info" data-dr-info aria-live="polite"></div>
+      <div class="dr__rail" data-dr-rail></div>
+      <svg class="dr__pen" data-dr-pen aria-hidden="true"><path/><path/></svg>
+      <div class="dr__words" data-dr-words></div>
+      <p class="dr__count" data-dr-count aria-hidden="true"></p>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    DiscRail.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { title: "Low Cloud", font: "Gloock", size: 58, y: 118, ink: "#ffe9d2", src: "assets/valley.webp", rows: [["Played by", "Nadia Prins, Aldo Reyes"], ["Recorded", "On a ridge, 5 a.m."], ["Length", "41 min"]], notes: ["You can hear the wind turn over.", "The cow at 12:40 stays in."] },
+        { title: "PAPER SKY", font: "Bowlby One", size: 47, y: 330, ink: "#fff4d8", src: "assets/crowd.webp", rows: [["Played by", "Marching Band No. 9"], ["Recorded", "In a stairwell"], ["Length", "33 min"]], notes: ["Eleven horns and one door.", "Best heard with shoes on."] },
+        { title: "Glasshouse", font: "Syne", weight: 800, size: 39, y: 326, ink: "#cfe4ff", src: "assets/villa.webp", rows: [["Played by", "Ilse Okafor"], ["Recorded", "One take, lights off"], ["Length", "52 min"]], notes: ["A piano with the lid shut.", "Turn it down, then down again."] },
+        { title: "Soft Clay", font: "Gloock", size: 58, y: 116, ink: "#7a1230", src: "assets/ceramics.webp", rows: [["Played by", "The Wobble Trio"], ["Recorded", "On things she made"], ["Length", "28 min"]], notes: ["Every drum here is a vase.", "Three did not survive side B."] },
+        { title: "Late Shift", font: "UnifrakturCook", weight: 700, size: 66, y: 120, ink: "#ffb347", src: "assets/doorstep.webp", rows: [["Played by", "Tomas Lindqvist"], ["Recorded", "Between two deliveries"], ["Length", "37 min"]], notes: ["Rain, a scooter, a tenor sax.", "It ends when he gets home."] },
+        { title: "CAT NAP", font: "Bowlby One", size: 54, y: 336, ink: "#fff", src: "assets/cat.webp", rows: [["Played by", "Mochi"], ["Recorded", "All of a Sunday"], ["Length", "74 min"]], notes: ["Mostly purring, some opinions.", "Our best seller. We know."] },
+        { title: "Blue Room", font: "Syne", weight: 800, size: 52, y: 122, ink: "#e9f7ff", src: "assets/ledwall.webp", rows: [["Played by", "Yuna Park"], ["Recorded", "Inside the screen"], ["Length", "46 min"]], notes: ["One chord, forty-six minutes.", "It does change. Wait for it."] }
+      ]
+    });
+  </script>
+</body>
+</html>

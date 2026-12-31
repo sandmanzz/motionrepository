@@ -6,6 +6,412 @@
  */
 window.STOCK_MOTIONS = [
   {
+    id: "shears",
+    title: "Shears",
+    summary: "A line runs across the page, swells into a strip of cloth and is cut into a name while a counter counts the cuts. Sections swing in crooked, like pattern sheets put on a table, and at the end the name is sewn up again.",
+    category: "Scroll",
+    tags: ["loader", "logo", "typography", "letters", "cut", "counter", "tilt", "sections", "pattern", "tailor"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "SVG"],
+    source: { name: "The Line", url: "https://www.thelinestudio.com/" },
+    added: "2026-12-30",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Line .95 s (expo.out), cloth .38 s, 26 cuts in .9 s from left to right with 16% disorder.",
+      "Sheets: 11° in, over .88 of a screen (cubic.out); 7° out during the last .9; hinge and direction alternate.",
+      "Letter block 74 × 100, stem 26, uncut middle 42 to 58; letters stretch 1.2 × on wide and 2.5 × on narrow screens."
+    ]
+  },
+  {
+    id: "lamplighter",
+    title: "Lamplighter",
+    summary: "One window in a dark street is lit. Sparks pour out of it, circle the houses, behind the roofs and back in front, and switch the windows on one by one. Point at a house and its sign goes up in two beams.",
+    category: "Loader",
+    tags: ["loader", "sparks", "particles", "night", "city", "windows", "light", "webgl", "photo", "beams"],
+    trigger: "Load + hover + click",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Vértigo Marketing", url: "https://vertigomkt.com/" },
+    added: "2026-12-30",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "3,400 sparks (1,700 on phones), 2.6 s of pouring, 3.1 s each in the air; one spiral of 8.2 rad, tilted to .27.",
+      "Unlit street = blue channel · .8 + min(r, g) · .25, tinted (.06, .105, .26); lamp light hardly shows in blue.",
+      "Window glow falls off as exp(−d / .62 size) + a wide .13 tail; shop windows also light the wet road below them.",
+      "Hop to a chosen house 1.15 s; other houses drop to 13%."
+    ]
+  },
+  {
+    id: "wind-cloth",
+    title: "Wind Cloth",
+    summary: "Pieces of real cloth blow across a mountain valley as you scroll, each with a line of type printed on it, and end up side by side on the washing line. Scrolling is the wind.",
+    category: "Scroll",
+    tags: ["cloth", "wind", "fabric", "webgl", "typography", "simulation", "landscape", "waves", "laundry", "3d"],
+    trigger: "Scroll",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Lettra", url: "https://lettra.dev/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "73 × 57 points, four waves; surface direction from two neighbouring points in the vertex shader.",
+      "Waves .15 high at rest, + .13 in flight, + .1 · gust; scroll speed feeds the gust (rises 5 /s, falls 1.4 /s).",
+      "One stage height per cloth, 42% of it at rest, 1.7 for the washing line."
+    ]
+  },
+  {
+    id: "tape-seam",
+    title: "Tape Seam",
+    summary: "Two sections held together by a wavy strip of tape with running type on it. The page opens with rings of colour that grow out of the floor, and posters drop flat against a paper wall.",
+    category: "Scroll",
+    tags: ["tape", "wave", "marquee", "text path", "divider", "loader", "rings", "poster", "paper", "letters"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "SVG"],
+    source: { name: "Sweet Tape", url: "https://sweet-tape.com/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Seam: y = A · sin(kx + φ) as 24 cubic pieces; tape 13.5% of the page width, wave 8.5%.",
+      "Type runs .55 page widths per screen of scroll + 26 px/s; the wave moves at its own speed.",
+      "Opening: name .62 s, six rings .9 s each, 75 ms apart; the page is the last ring."
+    ]
+  },
+  {
+    id: "photo-swarm",
+    title: "Photo Swarm",
+    summary: "Loose photos drift past, swing in one after another to form a ring around a question, and scatter again. One stays, fills the screen and answers with a number.",
+    category: "Scroll",
+    tags: ["photos", "ring", "scatter", "question", "survey", "statistics", "parallax", "fullscreen", "story", "circle"],
+    trigger: "Scroll",
+    stack: ["Vanilla JS", "CSS transforms", "SVG"],
+    source: { name: "Opportunity, Walton Family Foundation", url: "https://opportunity.waltonfamilyfoundation.org/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Three places per piece: drift (seed, speed by depth), ring (angle), gone (ring × 2.5).",
+      "Curve: quadratic, control point 1.15 rad behind on a 1.75× ring; pieces start .62 of the gather length apart in all.",
+      "Scroll 1.3 drift + 1.3 gather + .75 rest + 1.1 grow + 1 number, in stage heights."
+    ]
+  },
+  {
+    id: "foil-deck",
+    title: "Foil Deck",
+    summary: "A small deck of dark cards whose lines are printed in holographic foil. Tilt them and the colours run; draw one and the top card swings round to the back.",
+    category: "Interaction",
+    tags: ["cards", "foil", "holographic", "webgl", "tilt", "deck", "tarot", "shader", "flip", "random"],
+    trigger: "Load + cursor + click",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Playback 2026", url: "https://playback.design/2026" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Foil mask: red = foil here, green / red = phase, so every line catches the light at its own moment.",
+      "Hue = place · 1.15 + tilt · (1.9, 1.5) + phase; rainbow mixed 62% into warm white; band brightness ^2.2.",
+      "Rise .085 s apart, flip after 1.05 s, one draw 1.15 s; pointer tilt up to .3 rad."
+    ]
+  },
+  {
+    id: "pixel-seam",
+    title: "Pixel Seam",
+    summary: "Sections do not end in a line, they fall apart into square cells that keep changing while the seam crosses the screen. The same cells build the first photo and eat the coloured bars off the list.",
+    category: "Scroll",
+    tags: ["pixels", "section", "transition", "mosaic", "halftone", "typography", "counter", "bars", "grid", "divider"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "Canvas 2D"],
+    source: { name: "Niice", url: "https://niice.nl/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "One grid for all: 48 cells across, 18 on phones; seams 4 rows high.",
+      "A cell is on when its fixed random number < 1.12 − 1.2 · row/rows + .75 · (progress − .5); 30% of cells redraw their number.",
+      "Type: block grows in 9 steps, words appear, block leaves in 9 steps, .78 s, 95 ms per line."
+    ]
+  },
+  {
+    id: "wave-wall",
+    title: "Wave Wall",
+    summary: "Pictures on one endless strip run past in a dark room and bend in a slow wave, lit by a single lamp. Wheel, drag, arrow keys or click to bring one into the light.",
+    category: "Interaction",
+    tags: ["gallery", "wave", "webgl", "3d", "carousel", "dark", "spotlight", "reflection", "grid", "loop"],
+    trigger: "Load + wheel + drag",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Jesper Landberg", url: "https://jesperlandberg.com/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "z = .3 · cos(1.55 x + φ) + .1 · sin(.78 x): the wave stands in the room, pictures travel through it; speed adds up to .16.",
+      "Lamp: exp(−|1.02 x|^2.6), less where the surface turns away.",
+      "Follow rate 6 /s, snap .22 s after the last wheel event, drift .07 pictures per second until touched."
+    ]
+  },
+  {
+    id: "pocket-drop",
+    title: "Pocket Drop",
+    summary: "Small pictures sit inside a sentence. Scroll and they fall out of it, tumble down the page and land in a tray, where they are counted and weighed.",
+    category: "Scroll",
+    tags: ["sentence", "icons", "tiles", "fall", "tumble", "tray", "typography", "packing", "counter", "inline"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "CSS transforms"],
+    source: { name: "Butter", url: "https://www.butter.video/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Tile path: line from seat to slot + sideways swing sin(πt) · .1 W, up to 26° + 15° of tumble, last 16% is a squash bounce.",
+      "Fall .62 stage heights, .05 later per tile; the last one lands when the tray is in the middle of the screen."
+    ]
+  },
+  {
+    id: "word-halo",
+    title: "Word Halo",
+    summary: "Words travel round a product like a ring round a planet, pale and mirrored behind it, sharp in front. Ours are noises, and each one is turned down while you watch.",
+    category: "Scroll",
+    tags: ["typography", "orbit", "ring", "3d", "product", "headphones", "shadow", "counter", "light", "letters"],
+    trigger: "Scroll",
+    stack: ["Vanilla JS", "CSS 3D"],
+    source: { name: "Chawan", url: "https://chawanset.com/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Each letter: rotateY(angle) translateZ(R); type size is solved so that all words close the circle.",
+      "R = min(.36 W, .78 H); ring leans 5°. Scroll .85 stage heights per word, half of it at rest.",
+      "Two copies of the ring, split at cos(angle) = 0: one under the photo, one over it."
+    ]
+  },
+  {
+    id: "slat-flip",
+    title: "Slat Flip",
+    summary: "The page turns over like a shutter: thin lines, then slats that widen until the next scene has closed over the last. Pictures and type break into strips on the way.",
+    category: "Scroll",
+    tags: ["shutter", "slats", "blinds", "transition", "loader", "typography", "hotel", "clip-path", "strips", "fullscreen"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "CSS clip-path"],
+    source: { name: "Siena Film Foundation", url: "https://siena.film/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Slats 66 px wide (8 to 34 of them), one clip-path polygon per scene.",
+      "Opening 1.05 s, easeInOutCubic; then 1.15 stage heights per scene, 34% of it at rest.",
+      "The picture slides 1.5 slats behind the slats; slats hang left, right or in the middle by turns."
+    ]
+  },
+  {
+    id: "disc-rail",
+    title: "Disc Rail",
+    summary: "Printed discs travel past on a slanted rail, turning as they go. Stop at one and its facts roll in, and a pen draws two quick loops around it.",
+    category: "Scroll",
+    tags: ["disc", "music", "carousel", "3d", "rail", "scribble", "pen", "counter", "loader", "label"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "CSS 3D", "SVG"],
+    source: { name: "A24 — Films, by Ravi Klaassens", url: "https://a24.raviklaassens.com/" },
+    added: "2026-12-29",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Disc u sits at u · (dx, dy, dz); one tilt for all, 46° about the diagonal; 95° of spin per place.",
+      "Dwell: 40% of each disc's scroll stands still, smoothstep between, so nothing has to snap.",
+      "Pen: 1.72 + .62 laps of a noisy ellipse, drawn in 1.15 s, taken back in .28 s.",
+      "Intro: edge-on to tilted in 1.1 s (expo.out), counter to 100 in 1.65 s."
+    ]
+  },
+  {
+    id: "tile-bloom",
+    title: "Tile Bloom",
+    summary: "A loader whose guide lines become the page: the square stretches into a wide frame, the panel lifts, and tiles of real cloth bloom from the middle outwards. The round one, a button, later drops out, rolls down the page and lands as the letter o.",
+    category: "Loader",
+    tags: ["loader", "mosaic", "tiles", "grid", "counter", "shapes", "textile", "button", "letter", "reveal"],
+    trigger: "Load + scroll",
+    stack: ["Vanilla JS", "CSS masks"],
+    source: { name: "Loopsii", url: "https://loopsii.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Count 1.5 s, square stretches in .95 s, panel lifts in .85 s, tiles .75 s each, delay = distance from the centre × 52 ms.",
+      "One rectangle drives lines, corner dots, labels and the mosaic's clip, all the way to the full page width on scroll.",
+      "Rows drift −.34, .26, −.18 px per scrolled px.",
+      "Opened halfway down the page: the loader is skipped."
+    ]
+  },
+  {
+    id: "spin-wheels",
+    title: "Spin Wheels",
+    summary: "Two wheels and one button. Each wheel throws three to five turns past a clicking flap and stops on something new, and where they meet is your lunch, with its price. Every wheel can also be turned by hand.",
+    category: "Interaction",
+    tags: ["wheel", "spin", "random", "picker", "food", "drag", "inertia", "game", "button", "order"],
+    trigger: "Click + drag",
+    stack: ["Vanilla JS", "CSS transforms"],
+    source: { name: "Fine Acts", url: "https://fineacts.co/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Spin: 3–5 full turns + a random other item, 2–2.5 s, power4.out, never the same item twice in a row.",
+      "Item i is chosen when angle = −i · 360/n; the link is updated after both wheels stop.",
+      "Flap: every passing peg adds 24°, decays with e^(−13·dt).",
+      "Phone: the wheels stack and meet at 6 and 12 o'clock."
+    ]
+  },
+  {
+    id: "stair-wipe",
+    title: "Stair Wipe",
+    summary: "Bars of colour as wide as each line of type climb in like stairs and turn into a giant headline. The same stairs change the pictures behind the project list and blow one of them up to the full screen.",
+    category: "Scroll",
+    tags: ["typography", "wipe", "stairs", "reveal", "slideshow", "clip-path", "headline", "film", "list", "sticky"],
+    trigger: "Load + hover + scroll",
+    stack: ["Vanilla JS", "CSS clip-path"],
+    source: { name: "PSP Production", url: "https://productionportugal.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Fill scaleX 0 → 1 from the right, .46 s, cubic-bezier(.76,0,.24,1); reveal 1 → 0 to the left, .4 s, cubic-bezier(.16,1,.3,1); next line .065 s later.",
+      "wipe(line, t) takes any clock: the list runs on time, the headline on scroll.",
+      "Picture change: polygon of five bands, each .065 s later, .62 s.",
+      "Leaving: every line has its own speed, 1.5 minus .13 per line."
+    ]
+  },
+  {
+    id: "cell-split",
+    title: "Cell Split",
+    summary: "A rounded diamond rises and opens into a warm liquid. One glass bubble divides into two, light and dark, smaller ones drift in, and the camera falls through one of them to the product, framed in glass.",
+    category: "Scroll",
+    tags: ["glass", "bubbles", "cells", "shader", "diamond", "transition", "product", "coffee", "liquid", "sticky"],
+    trigger: "Scroll",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Polpharma Biologics", url: "https://www.polpharmabiologics.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "score(t) returns the whole choreography: gate, bubbles [x, y, radius, tint], camera, product, frame.",
+      "Glass = the background sampled upside down towards the rim, tinted, plus two rim lights.",
+      "5.2 stage heights: diamond 6–24%, split 25–64%, bubbles from 50%, dive 68–84%, product by 93%.",
+      "The original is a rendered film; this is one shader that follows every pixel of scroll."
+    ]
+  },
+  {
+    id: "tube-fan",
+    title: "Tube Fan",
+    summary: "Film posters in plastic sleeves, held like a hand of cards inside an old television. The middle one is lit, its neighbours lean away in the dark. Drag, wheel or arrows deal the next one, and the picture tears for a moment as the channel changes.",
+    category: "Interaction",
+    tags: ["crt", "television", "posters", "fan", "carousel", "shader", "scanlines", "film", "drag", "retro"],
+    trigger: "Auto + drag + wheel + keys",
+    stack: ["WebGL2", "Canvas 2D", "Vanilla JS"],
+    source: { name: "Arc Marumo", url: "https://www.arcmarumo.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Cards turn round one pivot 1.86 stage heights below: angle = offset × .238 rad.",
+      "Pass 1 draws the fan to a texture; pass 2 bends it over curved glass, adds scan lines, shadow mask, glow, noise and a window reflection.",
+      "Corner text is in the first texture, so it bends too. Switch-on: a bright line opens into the picture in 1.25 s.",
+      "Plastic = noise-bent light streaks that move with the card's angle."
+    ]
+  },
+  {
+    id: "glyph-slabs",
+    title: "Glyph Slabs",
+    summary: "A small stencil wordmark fills up like a loading bar, tumbles towards you, and its letters become walls as wide as the screen. You scroll past them one by one, and a photo of a house shows through every opening.",
+    category: "Scroll",
+    tags: ["typography", "logo", "stencil", "loader", "architecture", "mask", "letters", "photo", "sticky"],
+    trigger: "Load + scroll",
+    stack: ["Canvas 2D", "Vanilla JS"],
+    source: { name: "CRL, Creative Reference Library", url: "https://crl-2026.webflow.io/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Each letter has two places: in the row (.12 stage heights) and in the stack (quarter turn, stretched to the stage).",
+      "Fill 1500 ms, gather 1 s, stack 1.5 s, both expo.inOut, letters 50 ms apart.",
+      "1.25 stage heights of scroll per letter; photos are drawn behind the letter path on the same canvas."
+    ]
+  },
+  {
+    id: "globe-floor",
+    title: "Globe Floor",
+    summary: "A small wire globe turns in the dark, then grows until its top is the floor of the page, with sets of photos lying on it. Drag, wheel or arrow keys roll it in any direction, without an end.",
+    category: "Interaction",
+    tags: ["globe", "sphere", "grid", "gallery", "infinite", "drag", "inertia", "shader", "wireframe", "images"],
+    trigger: "Load + drag + wheel",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Griflan Labs", url: "https://labs.griflan.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "Orthographic ball in one fragment shader: z = √(1−x²−y²), tipped back .24 → .63 rad, cell .108 × .088 rad.",
+      "Radius .115 → about 1.02 stage widths: hold 900 ms, grow 2300 ms.",
+      "Pictures sit in 3 × 2 sets inside 4 × 4 cells; lines, pictures and picking read the same cell address.",
+      "Dragging keeps the grabbed cell under the pointer, then inertia."
+    ]
+  },
+  {
+    id: "deck-forms",
+    title: "Deck Forms",
+    summary: "Forty soft cards that keep changing shape: a ribbon rolls up into a standing ring, scrolling deals it out into a leaning wall, then twelve cards peel off into a small carousel that a list of months turns.",
+    category: "Scroll",
+    tags: ["cards", "3d", "ring", "wall", "carousel", "webgl", "bend", "morph", "gallery", "prints"],
+    trigger: "Load + scroll + click",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Premotio", url: "https://premotio.com/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "A form is a function card → pose; changing form blends two poses (lerp + slerp) on staggered clocks with a lift mid-flight.",
+      "Wall between 10% and 40% of the scroll, carousel between 60% and 86%; 4.6 stage heights in all.",
+      "Soft haze towards the edges with a small offset per colour channel; faces are composed on a canvas from photo + type.",
+      "No WebGL2: the same poses drawn flat on a 2D canvas through each card's turned axes."
+    ]
+  },
+  {
+    id: "sign-field",
+    title: "Sign Field",
+    summary: "A full screen of two signs that keeps changing its mind. The pointer flips the cells around it, a click sends a wave through them, three moods sweep across, and scrolling zooms in until every cell opens onto a photo.",
+    category: "Interaction",
+    tags: ["grid", "noise", "typography", "glyphs", "ripple", "cursor", "binary", "festival", "zoom", "canvas", "loader"],
+    trigger: "Load + cursor + click + scroll",
+    stack: ["Canvas 2D", "Vanilla JS"],
+    source: { name: "booleanSequence", url: "https://booleansequence.niceunderground.xyz/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js", "assets/*"],
+    notes: [
+      "3D noise per cell, above .5 = first sign on a filled tile; scale .0065 / .016 / .0024 per mode; cell 22, 28 or 32 px.",
+      "Flips add up: lens 3.6 cells, click wave .9 px/ms for 2200 ms (six at most), mode sweep 1150 ms.",
+      "Intro: 150× zoom to 1× in 1.8 s (expo.out) after a counter that runs to 72 in 1.1 s and to 100 in .7 s.",
+      "Only cells whose state changed are drawn. The photo at the end is our addition."
+    ]
+  },
+  {
+    id: "type-tunnel",
+    title: "Type Tunnel",
+    summary: "A spiral of type like the inside of a tunnel. Scroll, or hold and let go, and you fall through it: a hole opens at the far end and becomes the next section, where a timesheet prints row by row while a counter climbs.",
+    category: "Scroll",
+    tags: ["typography", "tunnel", "spiral", "shader", "zoom", "portal", "hold", "counter", "receipt", "saas"],
+    trigger: "Scroll, press and hold",
+    stack: ["WebGL2", "Vanilla JS"],
+    source: { name: "Content Architecture", url: "https://www.contentarchitecture.dev/" },
+    added: "2026-12-28",
+    status: "ready",
+    files: ["index.html", "motion.css", "motion.js"],
+    notes: [
+      "Log-polar spiral: q = log(r)/.158 − zoom − angle, ring = floor(q); 102 characters a turn, glyph atlas 44×72 px sampled with textureLod.",
+      "Hole radius = far · open^1.45, opened over the last 58% of the dive; rings travel with its rim.",
+      "Scroll 1.55 (dive) + 2.1 (print) stage heights. Hold 1100 ms and let go: dives by itself in 2100 ms.",
+      "No WebGL2: the same spiral drawn once on a 2D canvas, the panel wipes away."
+    ]
+  },
+  {
     id: "split-gate",
     title: "Split Gate",
     summary: "Full-screen scenes that tear open into each other. A landscape rises over the headline along a ragged edge while its sky, mountains, hills and foreground climb at different speeds; then it splits at its horizontal rule, the halves slide apart and the next chapter opens from that line, its words arriving from the middle outwards.",

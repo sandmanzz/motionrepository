@@ -1,0 +1,47 @@
+/* Glyph Slabs. Prefix .gs */
+.gs {
+  --gs-ground: #b7b2a6;
+  --gs-slab: #0e0e0c;
+  --gs-pad: clamp(18px, 1.7vw, 28px);
+  position: relative; background: var(--gs-ground);
+  font: 500 16px/1.32 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+.gs *, .gs *::before { box-sizing: border-box; }
+.gs p, .gs h2 { margin: 0; }
+.gs__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--gs-ground); }
+.gs__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* every line of type sits on its own small slab, so it reads on the walls, the ground and the photos */
+.gs__type { position: absolute; inset: 0; color: #f3f0e8; }
+.gs__type a { color: inherit; text-decoration: none; }
+.gs__type a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.gs__type a:focus-visible { outline: 2px solid; outline-offset: 4px; }
+.gs__brand, .gs__what, .gs__nav { position: absolute; top: 18px; padding: 6px 9px; background: var(--gs-slab); opacity: 0; }
+.gs__brand { left: var(--gs-pad); font-weight: 600; font-size: 21px; line-height: 1; letter-spacing: -.02em; }
+.gs__what { left: calc(var(--gs-pad) + 70px); }
+.gs__nav { right: var(--gs-pad); display: flex; gap: 26px; }
+
+.gs article { position: absolute; inset: 0; visibility: hidden; }
+.gs h2, .gs b { position: absolute; top: 50%; font: 600 clamp(38px, 5.4vw, 88px)/1 "Hanken Grotesk", sans-serif; letter-spacing: -.05em; white-space: nowrap; }
+.gs h2 { left: var(--gs-pad); }
+.gs h2 + b { left: 45.5%; }
+.gs b + b { right: var(--gs-pad); }
+.gs article p { position: absolute; left: 45.5%; width: min(25em, 34%); font-size: 17px; }
+.gs article p:first-of-type { top: 15%; }
+.gs article p:last-of-type { top: 77%; }
+.gs__line { display: block; overflow: hidden; }
+.gs__line { width: max-content; white-space: nowrap; }
+.gs__line > span { display: block; padding: .06em .5em .1em; background: var(--gs-slab); will-change: transform; }
+.gs h2 .gs__line > span, .gs b .gs__line > span { padding: .04em .14em .12em; }
+
+@media (max-width: 800px) {
+  .gs__what { display: none; }
+  .gs__nav { gap: 18px; }
+  .gs h2, .gs b { font-size: 13vw; }
+  .gs h2 { top: 42%; }
+  .gs h2 + b { left: var(--gs-pad); top: 50%; }
+  .gs b + b { top: 58%; }
+  .gs article p { left: 33%; right: var(--gs-pad); width: auto; font-size: 16px; }
+  .gs article p:first-of-type { top: 12%; }
+  .gs article p:last-of-type { top: 74%; }
+}

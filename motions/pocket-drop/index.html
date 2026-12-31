@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Drop — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #f5f3ee; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <!-- <i data-pd-item="n"> marks where tile n sits in the sentence -->
+  <section class="pd" data-motion>
+    <header class="pd__bar"><strong>Two Nights</strong><a href="#lists">Lists</a><a href="#bags">Bags</a><a href="#start">Start packing</a></header>
+    <div class="pd__top">
+      <h1 class="pd__say" data-pd-say>Take the camera <i data-pd-item="0"></i> and leave the laptop. Put on the watch <i data-pd-item="1"></i> so you can ignore it. Sunglasses <i data-pd-item="2"></i> for Saturday, a scarf <i data-pd-item="3"></i> for Sunday, a cap <i data-pd-item="4"></i> for your hair on both, and one bag <i data-pd-item="5"></i> for all of it.</h1>
+    </div>
+    <div class="pd__case">
+      <div class="pd__tray" data-pd-tray>
+        <div class="pd__head"><strong>Weekend, packed</strong><span><b data-pd-count>0</b> of 6</span><span><b data-pd-weight>0.0</b> kg</span></div>
+        <ol class="pd__rule" aria-hidden="true"><li>Fri</li><li>Sat</li><li>Sun</li></ol>
+        <ul class="pd__slots" data-pd-slots></ul>
+      </div>
+      <p class="pd__after">Write one sentence about where you are going. We turn it into a list, and the list into a bag at your door by Thursday.</p>
+    </div>
+    <div class="pd__fly" data-pd-fly aria-hidden="true"></div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    PocketDrop.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { name: "Camera", kg: .6, src: "assets/camera.webp", tile: ["#cfe6f5", "#8fbfe0"], fit: .8 },
+        { name: "Watch", kg: .1, src: "assets/watch.webp", tile: ["#3a3d42", "#121315"], fit: .8 },
+        { name: "Sunglasses", kg: .1, src: "assets/sunglasses.webp", tile: ["#ffd84d", "#f2a900"], fit: .8 },
+        { name: "Scarf", kg: .2, src: "assets/scarf.webp", tile: ["#2f5bea", "#122a9c"], fit: .8 },
+        { name: "Cap", kg: .1, src: "assets/cap.webp", tile: ["#ff8d74", "#e8412b"], fit: .8 },
+        { name: "Bag", kg: .9, src: "assets/bag.webp", tile: ["#f2e7d6", "#d5bd98"], fit: .78 }
+      ]
+    });
+  </script>
+</body>
+</html>

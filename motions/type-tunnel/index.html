@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Type Tunnel — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #eceee3; }
+    .demo-end { font: 500 clamp(30px, 4.4vw, 64px)/1.05 Geist, sans-serif; letter-spacing: -.035em; color: #15211b; padding: 14vh clamp(20px, 5.5vw, 80px) 16vh; max-width: 17em; }
+    .demo-end a { color: inherit; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+  </style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="tt" data-motion>
+    <div class="tt__stage">
+
+      <!-- what waits behind the tunnel -->
+      <div class="tt__next">
+        <div class="tt__copy">
+          <h2>Admin alone costs you a week. Every month.</h2>
+          <p>Nobody quotes for it and nobody bills it. It just eats the days before the work you were hired for can start.</p>
+          <div class="tt__count"><b data-tt-count>~00</b><span>Hours lost per month</span></div>
+        </div>
+        <div class="tt__print" data-tt-print>
+          <div class="tt__roll" data-tt-roll>
+            <p class="tt__head"><span>Timesheet</span><span>Never billed</span></p>
+          </div>
+          <i class="tt__slot"><i data-tt-pen></i></i>
+        </div>
+      </div>
+
+      <canvas class="tt__tunnel" data-tt-canvas aria-hidden="true"></canvas>
+
+      <!-- the first panel; it slides away as you scroll -->
+      <div class="tt__panel" data-tt-panel>
+        <strong class="tt__brand">Halfday</strong>
+        <div>
+          <p class="tt__eyebrow">The back office for small studios</p>
+          <h1>Get out of your own inbox.</h1>
+          <p>Invoices, chasers, contracts and receipts, handled by two people you will know by name.</p>
+          <button type="button" data-tt-dive>Go through</button>
+        </div>
+        <p class="tt__hint">Scroll, or press and hold the tunnel</p>
+      </div>
+
+      <span class="tt__hold" data-tt-hold aria-hidden="true"><i></i><em>Press and hold</em></span>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <p class="demo-end">Give us the 41 hours. <a href="#top">Keep the week.</a></p>
+
+  <script src="motion.js"></script>
+  <script>
+    TypeTunnel.mount(document.querySelector("[data-motion]"), {
+      phrase: "ONE MORE EMAIL ABOUT THE INVOICE   ",
+      list: [
+        { title: "Week 01", rows: [["Chase three late invoices", 4], ["Find the receipt for the train", 2], ["Re-send the contract, again", 1]] },
+        { title: "Week 02", rows: [["Quote for work you will not win", 5], ["Explain the quote", 3], ["Update the shared calendar", 1]] },
+        { title: "Week 03", rows: [["Tax codes", 4], ["Tax codes, corrected", 3], ["Insurance renewal call", 2], ["Onboard a freelancer", 3]] },
+        { title: "Week 04", rows: [["Month-end spreadsheet", 6], ["Fix last month's spreadsheet", 4], ["Chase the same three invoices", 3]] }
+      ]
+    });
+    document.querySelector(".demo-end a").addEventListener("click", function (e) { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
+  </script>
+</body>
+</html>

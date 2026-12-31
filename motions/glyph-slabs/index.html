@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glyph Slabs — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #b7b2a6; }
+    .demo-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding: 16vh clamp(20px, 3vw, 44px) 40px; font: 600 clamp(34px, 5.2vw, 82px)/1 "Hanken Grotesk", sans-serif; letter-spacing: -.045em; color: #0e0e0c; }
+    .demo-end p { margin: 0; max-width: 11em; } .demo-end a { color: inherit; font-size: 18px; letter-spacing: 0; align-self: flex-end; }
+  </style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="gs" data-motion aria-label="HUT, houses under trees">
+    <div class="gs__stage">
+      <canvas class="gs__canvas" data-gs-canvas aria-hidden="true"></canvas>
+      <div class="gs__type" data-gs-type>
+        <p class="gs__brand">HUT</p>
+        <p class="gs__what">Houses under trees</p>
+        <nav class="gs__nav" aria-label="Main"><a href="#houses">Houses</a><a href="#method">Method</a><a href="#visit">Visit</a></nav>
+        <!-- one group per letter: three big words on the line, one note above, one below -->
+        <article data-gs-room>
+          <h2>Pine House</h2><b>1,140 m</b><b>2024</b>
+          <p>The road stops 300 metres short of it. Everything after that came up by cable: stone from the slope, glass from Bolzano, one very patient bath.</p>
+          <p>Four rooms face the valley. The fifth faces the rock, because the client writes there and asked for no view at all.</p>
+        </article>
+        <article data-gs-room>
+          <h2>North Light</h2><b>62 sq m</b><b>2025</b>
+          <p>A workshop for a tailor who only trusts daylight. The window is as wide as the cutting table and starts exactly at its height.</p>
+          <p>The plaster is left bare so that a mark on the wall is just another chalk line.</p>
+        </article>
+        <article data-gs-room>
+          <h2>Plot 9</h2><b>Unbuilt</b><b>2027</b>
+          <p>We camp on a site for a full week before the first drawing. This one had fog until eleven every morning.</p>
+          <p>So the house will wake up late: bedrooms low in the mist, kitchen above it.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <div class="demo-end" id="visit"><p>Come and stand under one.</p><a href="#top">Book a visit</a></div>
+
+  <script src="motion.js"></script>
+  <script>
+    // Letters are stencil paths in a 100 x 100 box, so they can be stretched into walls.
+    GlyphSlabs.mount(document.querySelector("[data-motion]"), {
+      rooms: [
+        { path: "M0 0H31V46H0ZM0 50H31V100H0ZM69 0H100V50H69ZM69 54H100V100H69ZM34.5 36H65.5V63H34.5Z", photo: "assets/house.webp" },
+        { path: "M0 0H31V56Q31 74 48 74V100Q0 100 0 58ZM69 0H100V34H69ZM69 38H100V58Q100 100 52 100V74Q69 74 69 56Z", photo: "assets/workshop.webp" },
+        { path: "M0 0H48V30H0ZM52 0H100V30H52ZM34 34H66V68H34ZM34 72H66V100H34Z", photo: "assets/plot.webp" }
+      ]
+    });
+  </script>
+</body>
+</html>

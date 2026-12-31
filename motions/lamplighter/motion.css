@@ -1,0 +1,49 @@
+.lm { --cream: #fff3dc; --lamp: #ffc36b; --m: clamp(16px, 2.4vw, 44px); position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #070d1e; color: var(--cream); font: 500 16px/1.4 "Figtree", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+.lm *, .lm *::before { box-sizing: border-box; margin: 0; }
+.lm a { color: inherit; text-decoration: none; }
+.lm__view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lm__view.is-over { cursor: pointer; }
+.lm__bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; gap: 28px; align-items: baseline; padding: calc(var(--m) * .7) var(--m); }
+.lm__bar strong { margin-right: auto; font: 600 21px/1 "Brygada 1918", Georgia, serif; }
+.lm__bar a { padding: 8px 0; }
+.lm__bar a:hover { color: var(--lamp); }
+.lm a:focus-visible, .lm button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 4px; }
+
+.lm__title, .lm__count { position: absolute; z-index: 1; left: 0; right: 0; top: 9.5svh; text-align: center; font-family: "Brygada 1918", Georgia, serif; pointer-events: none; transition: opacity .5s, transform .8s cubic-bezier(.16, 1, .3, 1); }
+.lm__title { font-size: clamp(40px, min(6.2vw, 11.5svh), 104px); font-weight: 500; line-height: .98; letter-spacing: -.035em; opacity: 0; transform: translateY(18px); text-wrap: balance; }
+.lm.is-lit .lm__title { opacity: 1; transform: none; }
+.lm.is-lit.has-sign .lm__title { opacity: 0; transform: translateY(-14px); }
+.lm__count { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; }
+.lm__count b { font: 500 clamp(44px, 9svh, 88px)/1 "Brygada 1918", Georgia, serif; font-variant-numeric: tabular-nums lining-nums; }
+.lm.is-lit .lm__count { opacity: 0; transform: translateY(-14px); }
+
+/* the sign stands in the light above its house; --x is set by the script */
+.lm__sign { position: absolute; z-index: 1; left: 0; top: 10svh; width: max-content; max-width: min(92vw, 620px); text-align: center; transform: translate3d(calc(var(--x, 50vw) - 50%), 10px, 0); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.lm__sign.is-up { opacity: 1; transform: translate3d(calc(var(--x, 50vw) - 50%), 0, 0); transition: opacity .5s .35s, transform .8s .35s cubic-bezier(.16, 1, .3, 1); }
+.lm__sign strong { display: block; font: 600 clamp(29px, min(3.7vw, 6.4svh), 60px)/1.02 "Brygada 1918", Georgia, serif; letter-spacing: -.025em; color: #fff0cf; text-shadow: 0 0 5px rgba(40, 18, 2, .55), 0 0 30px rgba(255, 160, 60, .6); text-wrap: balance; }
+.lm__sign span { display: block; margin-top: 7px; font-size: clamp(15px, 1.2vw, 18px); text-shadow: 0 0 12px #070d1e; }
+
+.lm__doors { position: absolute; z-index: 2; left: 50%; bottom: calc(var(--m) * .6); transform: translateX(-50%); display: flex; padding: 5px; background: rgba(9, 14, 30, .82); border-radius: 999px; opacity: 0; transition: opacity .6s .2s; }
+.lm.is-lit .lm__doors { opacity: 1; }
+.lm__doors button { border: 0; background: none; color: inherit; font: 600 16px/1 "Figtree", sans-serif; padding: 13px 18px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .25s, color .25s; }
+.lm__doors button:hover { color: var(--lamp); }
+.lm__doors button[aria-pressed="true"] { background: var(--lamp); color: #1c1204; }
+.lm__doors button[data-off] { color: #a9b4d2; }
+
+/* no WebGL2: the photo itself, turned down and up again */
+.lm__flat { position: absolute; left: 50%; bottom: -6svh; width: max(100vw, 150svh); transform: translateX(-50%); filter: brightness(.3) saturate(.5); transition: filter 1.6s; }
+.lm.is-lit .lm__flat { filter: brightness(.82); }
+.lm.is-lit.is-out .lm__flat { filter: brightness(.3) saturate(.5); }
+
+@media (max-width: 800px) {
+  .lm__bar { gap: 18px; padding-top: 14px; }
+  .lm__bar a[href^="#"] { display: none; }
+  .lm__bar strong, .lm__bar a { white-space: nowrap; }
+  .lm__title, .lm__count, .lm__sign { top: 11svh; }
+  .lm__title { font-size: 13.4vw; padding: 0 5vw; }
+  .lm__sign { max-width: 88vw; }
+  .lm__sign strong { font-size: 10vw; }
+  .lm__doors { left: 0; right: 0; bottom: 14px; transform: none; border-radius: 0; background: none; padding: 0 12px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .lm__doors button { background: rgba(9, 14, 30, .86); padding: 15px 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .lm *, .lm__sign.is-up { transition: none; } }

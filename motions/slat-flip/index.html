@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slat Flip — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #0b0a09; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <!-- one .sl__scene per hour; the first two are the plain pages of the opening -->
+  <section class="sl" data-motion>
+    <div class="sl__stage">
+      <div class="sl__scene" data-sl-scene="blank" style="--sl-ground:#f6f0e4;--sl-ink:#0b0a09"><div class="sl__in"></div></div>
+      <div class="sl__scene" data-sl-scene="mark" style="--sl-ground:#0b0a09;--sl-ink:#f6f0e4"><div class="sl__in">
+        <h1 class="sl__mark">Half Shade</h1><p class="sl__sub">Eleven rooms with shutters</p>
+      </div></div>
+      <div class="sl__scene" data-sl-scene style="--sl-ink:#fff3e2"><div class="sl__in">
+        <img src="assets/valley.webp" alt="Valley under morning cloud seen from the hotel">
+        <h2 class="sl__hour">6:10</h2><p class="sl__text">Open them early. The valley keeps its cloud for about twenty minutes and does not repeat itself.</p>
+      </div></div>
+      <div class="sl__scene" data-sl-scene style="--sl-ink:#33251a"><div class="sl__in">
+        <img src="assets/curtain.webp" alt="Sun on a linen curtain">
+        <h2 class="sl__hour">1:40</h2><p class="sl__text">Close them after lunch. The room drops six degrees and nobody will knock until four.</p>
+      </div></div>
+      <div class="sl__scene" data-sl-scene style="--sl-ink:#ffe3b3"><div class="sl__in">
+        <img src="assets/villa.webp" alt="The hotel at dusk with every light on">
+        <h2 class="sl__hour">7:55</h2><p class="sl__text">Half open for the evening. From the pool the house looks like something with its eyes nearly shut.</p>
+      </div></div>
+      <div class="sl__scene" data-sl-scene style="--sl-ink:#ffcf8a"><div class="sl__in">
+        <img src="assets/doorstep.webp" alt="A late guest at the front door in the rain">
+        <h2 class="sl__hour">11:20</h2><p class="sl__text">Someone always arrives late. We leave a lamp on. <a href="#rooms">See the rooms</a></p>
+      </div></div>
+      <div class="sl__shade" data-sl-shade aria-hidden="true"></div>
+      <nav class="sl__bar"><strong>Half Shade</strong><a href="#rooms">Rooms</a><a href="#table">Table</a><a href="#reach">Getting here</a></nav>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    SlatFlip.mount(document.querySelector("[data-motion]"), {});
+  </script>
+</body>
+</html>

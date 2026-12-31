@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tape Seam — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #fbf3e2; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <!-- .ts__seam sits between two sections: data-text runs along the tape, data-color is the tape;
+       data-paper + data-paper-size: the photo and size the next section uses as its background -->
+  <main class="ts" data-motion>
+    <section class="ts__hero" data-ts-hero>
+      <header class="ts__bar"><strong>Paste Up</strong><a href="#walls">Walls</a><a href="#join">Join in</a></header>
+      <h1 data-ts-pop>Paste Up</h1>
+      <p>One weekend a year the city lets us have eleven walls. Bring a poster, borrow a brush.</p>
+      <figure class="ts__poster ts__a" style="--r:-7deg" data-ts-poster><img src="assets/crowd.webp" alt="Crowd under paper lanterns"><i style="--c:#ffd21f"></i></figure>
+      <figure class="ts__poster ts__b" style="--r:6deg" data-ts-poster><img src="assets/cat.webp" alt="A white cat looking at you"><i style="--c:#38b6ff"></i></figure>
+    </section>
+
+    <div class="ts__seam" data-ts-seam data-color="#ff4b33" data-ink="#fff6e4" data-back="#ffc21a" data-paper="assets/kraft.webp" data-paper-size="1800 804" data-text="Wet paint, wet paste, wet dog on Sunday"></div>
+
+    <section class="ts__wall" id="walls">
+      <h2 data-ts-pop>Last year's wall</h2>
+      <div class="ts__board">
+        <figure class="ts__poster" style="--r:-4deg" data-ts-poster><img src="assets/ceramics.webp" alt="A potter laughing between painted vases"><i style="--c:#38b6ff"></i><figcaption>Mara, wall 3. She brought her own ladder.</figcaption></figure>
+        <figure class="ts__poster" style="--r:3deg" data-ts-poster><img src="assets/valley.webp" alt="Alpine valley at sunrise"><i style="--c:#ff4b33"></i><figcaption>Per, wall 5. Forty sheets, one of them upside down.</figcaption></figure>
+        <figure class="ts__poster" style="--r:-2.5deg" data-ts-poster><img src="assets/leather.webp" alt="Leather stitched by hand"><i style="--c:#b6e03a"></i><figcaption>Ilse, wall 8. Still up. Nobody dares.</figcaption></figure>
+        <figure class="ts__poster" style="--r:5deg" data-ts-poster><img src="assets/sneaker.webp" alt="A pair of trainers"><i style="--c:#ffd21f"></i><figcaption>Anonymous, wall 9. Size 43, if they are yours.</figcaption></figure>
+      </div>
+    </section>
+
+    <div class="ts__seam" data-ts-seam data-color="#1f4bd8" data-ink="#fff6e4" data-back="#ff8bb3" data-text="Eleven walls, one weekend, bring a bucket" data-flip></div>
+
+    <section class="ts__end" id="join">
+      <h2 data-ts-pop>Take a wall</h2>
+      <p>The second weekend of May, from first light until the paste runs out. We have brushes. We never have enough buckets.</p>
+      <a href="#wall">Claim a square metre</a>
+    </section>
+
+    <div class="ts__load" data-ts-load aria-hidden="true"><b>Paste Up</b></div>
+  </main>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    TapeSeam.mount(document.querySelector("[data-motion]"), {});
+  </script>
+</body>
+</html>

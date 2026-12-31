@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Globe Floor — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; height: 100%; background: #14161c; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="gf" data-motion tabindex="0" aria-label="Picture floor. Drag, scroll or use the arrow keys to move.">
+    <canvas class="gf__canvas" data-gf-canvas aria-hidden="true"></canvas>
+
+    <header class="gf__head" data-gf-head>
+      <p>Pictures that get used</p>
+      <strong class="gf__brand" data-gf-brand>Commonplace</strong>
+      <p>Shot by 340 people in 61 cities</p>
+      <a class="gf__cta" href="#licence">License a picture</a>
+    </header>
+
+    <p class="gf__label" data-gf-label aria-hidden="true"></p>
+    <div class="gf__news" data-gf-news><p><span>New this week: night markets in Osaka, 214 pictures</span><span>Studio portraits by Adaeze Obi</span><span>Every licence now covers print</span></p></div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    GlobeFloor.mount(document.querySelector("[data-motion]"), {
+      atlas: "assets/atlas.webp", cols: 6, rows: 4,
+      sets: ["Made by hand", "On the move", "After hours", "Small comforts"],
+      onPick: function (set) { console.info("Open set:", set.name); }
+    });
+  </script>
+</body>
+</html>

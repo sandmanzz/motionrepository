@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wind Cloth — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #57698f; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="wc" data-motion>
+    <div class="wc__stage">
+      <img class="wc__sky" data-wc-sky src="assets/valley.webp" alt="Mountain valley with morning cloud">
+      <h1 class="wc__title" data-wc-title>Line Dry</h1>
+      <p class="wc__lead" data-wc-lead>A laundry at 1,900 metres. You send it up on Monday, the wind does Tuesday.</p>
+      <canvas class="wc__wind" data-wc-canvas aria-hidden="true"></canvas>
+      <div class="wc__tag" data-wc-tag aria-live="polite"><h2></h2><p></p></div>
+      <div class="wc__end" data-wc-end><h2>All in. Bring it home.</h2><a href="#send">Send us your washing</a></div>
+      <header class="wc__bar"><strong>Line Dry</strong><a href="#prices">Prices</a><a href="#wind">Wind today</a></header>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    WindCloth.mount(document.querySelector("[data-motion]"), {
+      font: "Caprasimo",
+      cloths: [
+        { text: "Some things dry better slowly", ink: "#c33a1f", src: "assets/cotton.webp", scale: 1.5, title: "Bed sheets", note: "Nine euro a pair. Allow one good breeze." },
+        { text: "Your gran was right about wind", ink: "#fff3dc", src: "assets/tartan.webp", scale: 1.3, title: "Blankets", note: "Fourteen euro. Shaken by two people, as is proper." },
+        { text: "No dryer has ever seen this view", ink: "#23407c", src: "assets/wool.webp", scale: 1.1, title: "Jumpers", note: "Six euro. Dried flat in the end, but they enjoy the view." },
+        { text: "Smells like up here", ink: "#fff6ea", src: "assets/satin.webp", scale: 1, gloss: 1, title: "The good dress", note: "Eighteen euro. Hung in the shade, spoken to kindly." },
+        { text: "One sock always leaves", ink: "#e23d20", src: "assets/hound.webp", scale: 1.4, label: true, title: "Odds and ends", note: "By the bag, eleven euro. We are sorry about the sock." }
+      ],
+      extra: "assets/cotton.webp"
+    });
+  </script>
+</body>
+</html>

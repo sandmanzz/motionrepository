@@ -1,0 +1,57 @@
+/* Spin Wheels. Prefix .sp. --sp-d is the wheel diameter; everything on a wheel is sized from it. */
+.sp {
+  --sp-ground: #f7a8c4;
+  --sp-ink: #2a0712;
+  --sp-main: #7c0f2c;
+  --sp-side: #fff0dc;
+  --sp-d: min(43vw, 76vh, 760px);
+  position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; background: var(--sp-ground); color: var(--sp-ink);
+  font: 500 17px/1.35 "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+}
+.sp *, .sp *::before, .sp *::after { box-sizing: border-box; }
+.sp h2, .sp p { margin: 0; }
+.sp__bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; padding: 20px clamp(18px, 2.2vw, 34px); }
+.sp__bar strong, .sp__title { font-family: "Bowlby One", Impact, sans-serif; font-weight: 400; letter-spacing: -.02em; }
+.sp__bar strong { font-size: 22px; line-height: 1; }
+.sp__title { position: absolute; z-index: 1; left: 0; right: 0; top: 2.4vh; font-size: clamp(26px, 3vw, 46px); line-height: 1; text-align: center; }
+
+/* wheels: [data-sp-wheel="main"] meets its partner at 3 o'clock, "side" at 9 o'clock */
+.sp__wheel { position: absolute; top: 50%; width: var(--sp-d); height: var(--sp-d); margin-top: calc(var(--sp-d) * -.5); border-radius: 50%; color: var(--sp-side); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; will-change: transform; }
+.sp__wheel.is-held { cursor: grabbing; }
+.sp__wheel[data-sp-wheel="main"] { right: calc(50% + 5.6vw); }
+.sp__wheel[data-sp-wheel="side"] { left: calc(50% + 5.6vw); color: var(--sp-ink); }
+.sp__disc { position: absolute; inset: 0; border-radius: 50%; background: var(--sp-main); will-change: transform; }
+.sp__wheel[data-sp-wheel="side"] .sp__disc { background: var(--sp-side); }
+.sp__peg { position: absolute; left: 50%; top: 50%; width: calc(var(--sp-d) * .015); height: calc(var(--sp-d) * .015); margin: calc(var(--sp-d) * -.0075); border-radius: 50%; background: currentColor; opacity: .55; }
+.sp__item { position: absolute; left: 50%; top: 50%; width: calc(var(--sp-d) * .3); height: calc(var(--sp-d) * .3); margin: calc(var(--sp-d) * -.15); padding: 0; border: 0; border-radius: 50%; background: none; cursor: inherit; will-change: transform; }
+.sp__item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 .5em .5em rgba(30, 0, 8, .3)); }
+.sp__hub { position: absolute; left: 50%; top: 50%; width: calc(var(--sp-d) * .25); transform: translate(-50%, -50%); text-align: center; font: 400 calc(var(--sp-d) * .054)/1.02 "Bowlby One", Impact, sans-serif; letter-spacing: -.02em; pointer-events: none; }
+.sp__tick { position: absolute; z-index: 2; left: 50%; top: 50%; width: calc(var(--sp-d) * .075); height: calc(var(--sp-d) * .034); margin: calc(var(--sp-d) * -.017) 0 0; transform-origin: 100% 50%; background: var(--sp-ink); clip-path: polygon(0 50%, 100% 0, 100% 100%); will-change: transform; }
+
+.sp__spin { position: absolute; z-index: 3; left: 50%; top: 50%; width: min(9.6vw, 170px); aspect-ratio: 1; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: var(--sp-ink); color: var(--sp-ground); font: 400 clamp(20px, 2vw, 34px)/1 "Bowlby One", Impact, sans-serif; letter-spacing: -.02em; cursor: pointer; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), background-color .2s; }
+.sp__spin:hover { transform: translate(-50%, -50%) scale(1.06); }
+.sp__spin:active { transform: translate(-50%, -50%) scale(.92); }
+.sp__spin[aria-disabled="true"] { background: var(--sp-main); }
+.sp button:focus-visible, .sp a:focus-visible { outline: 3px solid var(--sp-ink); outline-offset: 4px; }
+
+.sp__result { position: absolute; z-index: 3; left: 0; right: 0; bottom: 2.6vh; display: flex; justify-content: center; align-items: center; gap: 22px; }
+.sp__result p { font-size: 20px; font-weight: 600; }
+.sp__result a { padding: 13px 20px; border-radius: 99px; background: var(--sp-ink); color: #fff; font-weight: 600; text-decoration: none; }
+.sp__result a:hover { background: var(--sp-main); }
+.sp__result > * { transition: opacity .25s, transform .5s cubic-bezier(.2, 1, .3, 1); }
+.sp__result.is-off > * { opacity: 0; transform: translateY(12px); transition-duration: .15s; }
+.sp__result.is-off a { pointer-events: none; }
+
+/* phone: one wheel above, one below; they meet at 6 and 12 o'clock */
+@media (max-width: 800px) {
+  .sp { --sp-d: min(104vw, 56vh); }
+  .sp__title { display: none; }
+  .sp__bar { color: var(--sp-side); }
+  .sp__wheel[data-sp-wheel="main"], .sp__wheel[data-sp-wheel="side"] { left: 50%; right: auto; margin-left: calc(var(--sp-d) * -.5); margin-top: 0; }
+  .sp__wheel[data-sp-wheel="main"] { top: auto; bottom: calc(50% + 78px); }
+  .sp__wheel[data-sp-wheel="side"] { top: calc(50% + 14px); }
+  .sp__spin { top: calc(50% - 32px); width: 104px; font-size: 24px; }
+  .sp__result { bottom: 18px; padding: 0 18px; }
+  .sp__result p { display: none; }
+  .sp__result a { padding: 15px 26px; box-shadow: 0 0 0 5px var(--sp-side); }
+}

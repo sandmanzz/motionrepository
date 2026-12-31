@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word Halo — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #1b2a2d; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="wh" data-motion>
+    <div class="wh__stage">
+      <div class="wh__wall" aria-hidden="true"><i class="wh__sun" data-wh-sun></i><i class="wh__floor"></i><i class="wh__pool" data-wh-pool></i></div>
+      <h1 class="wh__title" data-wh-title>Hush</h1>
+      <div class="wh__world" data-wh-world>
+        <img class="wh__cast" data-wh-cast src="assets/headphones.webp" alt="">
+        <i class="wh__foot" aria-hidden="true"></i>
+        <img class="wh__thing" data-wh-thing src="assets/headphones.webp" alt="Tan leather headphones with brushed steel cups">
+        <div class="wh__ring" data-wh-ring aria-hidden="true"></div>
+      </div>
+      <p class="wh__lead" data-wh-lead>Headphones for people who like the world, only a little further away.</p>
+      <div class="wh__meter" data-wh-meter aria-live="polite"><strong data-wh-number>84</strong><span>decibels</span><p data-wh-note></p></div>
+      <div class="wh__end" data-wh-end><h2>There. Nothing.</h2><a href="#order">Order a pair, $240</a></div>
+      <header class="wh__bar"><strong>Hush</strong><a href="#sound">Sound</a><a href="#leather">Leather</a><a href="#order">Order</a></header>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    WordHalo.mount(document.querySelector("[data-motion]"), {
+      words: [
+        { text: "Trains", from: 84, to: 31, note: "The 8:12 still leaves. You see it go." },
+        { text: "Neighbours", from: 71, to: 22, note: "They are learning the drums. Good for them." },
+        { text: "Leaf blowers", from: 96, to: 34, note: "Every Sunday, all summer, somewhere else." },
+        { text: "The office", from: 68, to: 19, note: "Lips move. You nod. It works." },
+        { text: "Karaoke", from: 102, to: 38, note: "Your friends are having a lovely time." }
+      ]
+    });
+  </script>
+</body>
+</html>

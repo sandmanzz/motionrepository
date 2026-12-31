@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stair Wipe — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@500;600;800&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #10105c; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="sw" data-motion>
+    <div class="sw__stage">
+
+      <!-- 1. pictures with their list; every line is wiped in, every picture change climbs in steps -->
+      <div class="sw__hero" data-sw-hero>
+        <div class="sw__pics" data-sw-pics></div>
+        <ul class="sw__list" data-sw-list></ul>
+      </div>
+
+      <!-- 2. the colour page with the big headline: one line element per line of type -->
+      <div class="sw__page" data-sw-page>
+        <i class="sw__blob"></i><i class="sw__blob"></i>
+        <p class="sw__lead" data-sw-lead>We hold the permits, the boats and the weather radio. You bring the story and a dry pair of socks.</p>
+        <div class="sw__shot" data-sw-shot></div>
+        <h2 class="sw__head" aria-label="The second crew your film needs on the far side of the island">
+          <span data-sw-line>The second crew</span>
+          <span data-sw-line>your film needs</span>
+          <span data-sw-line><em>on the far side</em></span>
+          <span data-sw-line>of the island</span>
+        </h2>
+      </div>
+
+      <!-- 3. the last words, on the picture that grew -->
+      <div class="sw__end" data-sw-end><p data-sw-line>Call sheet goes out</p><p data-sw-line>at four.</p></div>
+
+      <header class="sw__bar"><strong>Second Unit</strong><a href="#crew">Crew</a><a href="#places">Places</a><a href="#call">Call us</a></header>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    StairWipe.mount(document.querySelector("[data-motion]"), {
+      items: [
+        { title: "Fog Season", place: "Dieng", src: "assets/valley.webp" },
+        { title: "Glass on Stone", place: "Ubud", src: "assets/villa.webp" },
+        { title: "Paper Sky", place: "Bandung", src: "assets/lanterns.webp" },
+        { title: "Wrong Vase", place: "Yogyakarta", src: "assets/ceramics.webp" },
+        { title: "Tidal Room", place: "Surabaya", src: "assets/ledwall.webp" },
+        { title: "Last Drop-off", place: "Malang", src: "assets/doorstep.webp" }
+      ]
+    });
+  </script>
+</body>
+</html>

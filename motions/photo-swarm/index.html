@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo Swarm — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #f1eee6; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="ps" data-motion>
+    <div class="ps__stage">
+      <h1 class="ps__title" data-ps-title>One Free Hour</h1>
+      <div class="ps__field" data-ps-field aria-hidden="true"></div>
+      <div class="ps__ask" data-ps-ask><h2>An hour just opened up. What do you do with it?</h2><p>We asked 2,140 people and told them not to be sensible.</p></div>
+      <div class="ps__big" data-ps-big><img src="assets/big.webp" alt="Friends around a table, mending clothes together"></div>
+      <div class="ps__stat" data-ps-stat>
+        <div class="ps__ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="92" data-ps-arc transform="rotate(-90 100 100)"/></svg><strong><b data-ps-number>67</b>%</strong></div>
+        <div><h2>would give it to somebody else.</h2><p>Nobody said email.</p><a href="#answers">Read all the answers</a></div>
+      </div>
+      <header class="ps__bar" data-ps-bar><strong>One Free Hour</strong><a href="#answers">Answers</a><a href="#about">About</a></header>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    PhotoSwarm.mount(document.querySelector("[data-motion]"), {
+      photos: ["mend", "cat", "grill", "team1", "valley", "knit", "crowd", "sneaker", "ceramics", "cook", "booth", "truck", "still", "sewer", "menders", "villa"].map(function (n) { return "assets/" + n + ".webp"; }),
+      chips: ["#ef5a3c", "#f6b81f", "#1f7a5c", "#8fb7ee", "#ef5a3c", "#1f7a5c", "#f6b81f", "#f3a6bd", "#8fb7ee", "#ef5a3c", "#1f7a5c", "#f6b81f"],
+      percent: 67
+    });
+  </script>
+</body>
+</html>

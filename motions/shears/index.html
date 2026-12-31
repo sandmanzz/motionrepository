@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shears — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #0d3b2e; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <!-- data-sh-sheet: a section that swings in and out; data-sh-word: the name, "cut" opens it on load, "mend" closes it on scroll -->
+  <main class="sh" data-motion>
+    <section class="sh__sheet sh__hero" data-sh-sheet>
+      <header class="sh__bar"><strong>Shears</strong><a href="#work">Work</a><a href="#visit">Visit</a></header>
+      <p class="sh__count" data-sh-count aria-hidden="true">00/25 cuts</p>
+      <h1 class="sh__word" data-sh-word="cut" aria-label="Shears"></h1>
+      <p class="sh__lead" data-sh-late>A tailor on the second floor. Everything starts as one piece.</p>
+    </section>
+
+    <section class="sh__sheet sh__say" data-sh-sheet>
+      <h2>Cut once, worn for thirty years.</h2>
+      <p>We make coats, take in trousers and argue about pockets. Bring the thing you never wear and say why.</p>
+    </section>
+
+    <section class="sh__sheet sh__job" data-sh-sheet id="work">
+      <header><h3>The long coat</h3><p>Two fittings, one hem, no hurry</p></header>
+      <figure class="sh__cut" data-sh-cut><img src="assets/hem.webp" alt="A tailor on their knees, pinning the hem of a checked coat"></figure>
+    </section>
+
+    <section class="sh__sheet sh__job sh__job--b" data-sh-sheet>
+      <header><h3>Denim, again</h3><p>Fourth pair of knees since 2019</p></header>
+      <figure class="sh__cut" data-sh-cut><img src="assets/atelier.webp" alt="Jeans and a sewing machine on a workbench by a tall window"></figure>
+    </section>
+
+    <section class="sh__sheet sh__job" data-sh-sheet>
+      <header><h3>Thursday table</h3><p>Seven chairs, tea, your own thread</p></header>
+      <figure class="sh__cut" data-sh-cut><img src="assets/menders.webp" alt="Seven people mending clothes around one table under a lamp"></figure>
+    </section>
+
+    <section class="sh__sheet sh__end" data-sh-sheet id="visit">
+      <div class="sh__stay">
+      <div class="sh__visit">
+        <h2>Keep the offcuts. We sew them back in.</h2>
+        <p>14 Tanner Lane, second floor. Tuesday to Saturday, ten to six.</p>
+        <a class="sh__go" href="mailto:hello@example.com">Book a fitting</a>
+        <img src="assets/shears.webp" alt="Tailor's shears" data-sh-prop>
+      </div>
+      <div class="sh__word" data-sh-word="mend" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+  <!-- ====== MOTION: stop copying here ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    Shears.mount(document.querySelector("[data-motion]"), { word: "SHEARS" });
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Word Halo. Prefix: wh. */
+.wh { --wh-wall: #26393d; --wh-dark: #152123; --wh-sun: #cdbb97; --wh-ink: #f7f1e6; position: relative; background: var(--wh-dark); color: var(--wh-ink); font-family: "Familjen Grotesk", system-ui, sans-serif; }
+.wh *, .wh *::before { box-sizing: border-box; }
+.wh__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* the room: wall, floor, and light from a window we never see */
+.wh__wall { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 80% at 34% 26%, #2f464a, var(--wh-wall) 40%, var(--wh-dark) 100%); }
+.wh__wall i { position: absolute; display: block; }
+.wh__wall i::before { content: ""; position: absolute; inset: 0; }
+.wh__sun { left: 44%; top: 6%; width: 62%; height: 66%; filter: blur(9px); opacity: .62; will-change: transform; }
+.wh__sun::before { background: linear-gradient(90deg, transparent 47.5%, var(--wh-wall) 48.5% 51.5%, transparent 52.5%), linear-gradient(0deg, transparent 47%, var(--wh-wall) 48.5% 51.5%, transparent 53%), var(--wh-sun); clip-path: polygon(0 30%, 100% 0, 100% 78%, 0 100%); }
+.wh__floor { left: 0; right: 0; top: 72%; bottom: 0; background: linear-gradient(180deg, #0f191b 0, #1d2c2f 7%, #223337 60%, #1a282b); }
+.wh__pool { left: 26%; top: 74%; width: 74%; height: 34%; filter: blur(8px); opacity: .5; will-change: transform; }
+.wh__pool::before { background: linear-gradient(90deg, transparent 47%, #1c2b2e 48.5% 51.5%, transparent 53%), var(--wh-sun); clip-path: polygon(24% 0, 100% 0, 78% 100%, -4% 100%); }
+
+.wh__title { position: absolute; left: 0; right: 0; top: 7vh; margin: 0; display: flex; justify-content: center; font-size: min(38vw, 74vh); font-weight: 700; line-height: .82; letter-spacing: -.045em; }
+.wh__title > span { display: block; overflow: hidden; padding: .02em .05em .1em 0; margin-right: -.05em; }
+.wh__title > span > span { display: block; will-change: transform; }
+
+.wh__world { position: absolute; inset: 0; perspective: 1250px; perspective-origin: 50% 42%; }
+.wh__world > * { position: absolute; }
+.wh__thing, .wh__cast { left: 50%; bottom: 15vh; height: min(58vh, 74vw); width: auto; transform: translate3d(-50%, 0, 0); }
+.wh__cast { transform-origin: 50% 100%; filter: brightness(0) blur(7px); opacity: .5; }
+.wh__foot { left: 50%; bottom: 13.6vh; width: min(44vh, 56vw); height: 5vh; margin-left: calc(min(44vh, 56vw) / -2); border-radius: 50%; background: #060b0c; filter: blur(12px); opacity: .75; }
+/* two copies of the ring share one angle: the far half is painted under the product, the near half over it */
+.wh__ring { left: 50%; top: var(--wh-ring-y); width: 0; height: 0; transform-style: preserve-3d; font-weight: 700; font-size: var(--wh-type); line-height: 1; text-transform: uppercase; }
+.wh__ring span { position: absolute; left: 0; top: 0; white-space: pre; will-change: opacity; }
+
+.wh__lead { position: absolute; left: 3.2vw; bottom: 5.4vh; width: 300px; margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+.wh__meter { position: absolute; left: 3.2vw; bottom: 5.4vh; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; width: 340px; }
+.wh__meter strong { min-width: 1.6ch; font-size: 88px; font-weight: 600; line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.wh__meter span { font-size: 16px; font-weight: 500; }
+.wh__meter p { grid-column: 1 / -1; margin: 16px 0 0; font-size: 20px; font-weight: 500; line-height: 1.3; text-wrap: balance; }
+.wh__end { position: absolute; left: 3.2vw; right: 3.2vw; bottom: 5.4vh; display: flex; justify-content: space-between; align-items: end; }
+.wh__end h2 { margin: 0; font-size: min(6.4vw, 92px); font-weight: 700; line-height: .95; letter-spacing: -.035em; }
+.wh__end a { padding: 15px 24px; border-radius: 6px; background: var(--wh-ink); color: #15201f; font-size: 17px; font-weight: 600; text-decoration: none; transition: background .2s; }
+.wh__end a:hover { background: #e2a469; }
+.wh a:focus-visible { outline: 2px solid var(--wh-ink); outline-offset: 4px; }
+.wh__bar { position: absolute; top: 22px; left: 3.2vw; right: 3.2vw; display: flex; gap: 24px; font-size: 15px; font-weight: 500; }
+.wh__bar strong { margin-right: auto; font-weight: 700; }
+.wh__bar a { color: inherit; text-decoration: none; }
+.wh__bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 800px) {
+  .wh__title { top: 13vh; font-size: 40vw; }
+  .wh__thing, .wh__cast { bottom: 27vh; height: min(44vh, 84vw); }
+  .wh__foot { bottom: 25.6vh; }
+  .wh__floor { top: 64%; }
+  .wh__pool { top: 66%; left: 6%; width: 110%; height: 42%; }
+  .wh__sun { left: 28%; width: 90%; height: 58%; }
+  .wh__lead, .wh__meter { left: 20px; right: 20px; bottom: 34px; width: auto; min-height: 128px; }
+  .wh__lead { min-height: 0; font-size: 19px; max-width: 300px; }
+  .wh__meter strong { font-size: 68px; }
+  .wh__meter p { font-size: 18px; }
+  .wh__end { left: 20px; right: 20px; bottom: 34px; flex-direction: column; align-items: start; gap: 20px; }
+  .wh__end h2 { font-size: 46px; }
+  .wh__bar { left: 20px; right: 20px; gap: 18px; }
+}

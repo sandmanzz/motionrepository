@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tile Bloom — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #f4f0e7; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="tb" data-motion>
+    <div class="tb__hero" data-tb-hero>
+      <header class="tb__bar"><strong>Offcut</strong><a href="#cloth">Cloth</a><a href="#mills">Mills</a><a href="#bag">Bag</a></header>
+      <h2 class="tb__title" aria-label="Leftover cloth for one good sleeve">
+        <span class="tb__line"><span>Leftover cloth</span></span>
+        <span class="tb__line"><span data-tb-words>for one good sleeve</span></span>
+      </h2>
+      <p class="tb__lead"><span class="tb__line"><span>Forty mills send us the last two</span></span> <span class="tb__line"><span>metres of the roll. We cut it square.</span></span></p>
+
+      <div class="tb__mosaic" data-tb-mosaic aria-hidden="true"></div>
+
+      <!-- the loader: a panel, the guide lines that stay, and the count -->
+      <div class="tb__panel" data-tb-panel></div>
+      <div class="tb__guides" data-tb-guides aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b><span>Denim</span><span>Wool</span><span>Cord</span><span>Linen</span></div>
+      <div class="tb__count" data-tb-count role="status" aria-label="Loading">000 %</div>
+    </div>
+
+    <img class="tb__button" data-tb-button src="assets/button.webp" alt="">
+
+    <div class="tb__about">
+      <p class="tb__hand">how it works</p>
+      <p class="tb__text">Squares start at 20 centimetres. When a cloth is gone it is gone, so each one is sold with its number and the name of the loom.</p>
+    </div>
+    <p class="tb__end" aria-label="Nothing left over"><span aria-hidden="true">N<i data-tb-slot></i>thing<br>left over</span></p>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    TileBloom.mount(document.querySelector("[data-motion]"), {
+      tiles: ["denim", "tartan", "houndstooth", "denim", "tartan", "linen", "cord", "wool", "rust", "knit", "leather", "satin", "darn", "brick"].map(function (n) { return "assets/" + n + ".webp"; }),
+      words: ["for one good sleeve", "for two cushions", "for a patched knee", "for most of a coat"]
+    });
+  </script>
+</body>
+</html>

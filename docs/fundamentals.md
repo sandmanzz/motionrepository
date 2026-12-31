@@ -203,6 +203,13 @@ All shaders here are hand-written GLSL ES 3.00 strings with a tiny `program()` h
 | **Image → engraving** | Luminance levels → 2–3 flat tones + hatching lines whose width follows darkness + Sobel outline | ink-comic |
 | **Shape mask + threshold** | Render text/logo to a 2D canvas, upload as texture, blur, threshold at .5 with `fwidth` AA → liquid edges | ink-logo, iso-studio (SVG version) |
 | **Cover fit in shader** | Scale UVs by `max(viewAspect/imgAspect, 1)` per axis around .5 | dither-trail |
+| **Log-polar spiral** | `q = log(r)/STEP − zoom − angle`; `floor(q)` is the ring, `angle + ring` the place along one endless line | type-tunnel |
+| **Sphere without a mesh** | `z = √(1 − x² − y²)`, rotate the point, read longitude and latitude; inverse of the same maths for picking | globe-floor |
+| **Barrel distortion** | `p · (1 + k · p.yx²)` with a different `k` per axis (.052, .085 on wide screens), rounded-box SDF for the edge | tube-fan |
+| **Fake refraction** | Evaluate the background function at a point pushed towards the inside of the shape by `(1 − z)` | cell-split |
+| **Foil** | `hue = dot(uv, d) + dot(tilt, k) + phase`, cosine rainbow, brightness `.56 + .8·band^2.2` | foil-deck |
+| **Normals of a moving surface** | Evaluate the displacement at `q`, `q + dx`, `q + dy` in the vertex shader and cross the differences | wind-cloth |
+| **Streaks without history** | Evaluate the path at `u` and `u − .011`, stretch a quad between both points; no trail buffer | lamplighter |
 
 Pitfalls: pass texel size as a uniform; `gl_PointSize` < 1 px is clamped (draw ≥ 1.5 px, scale colour by `(size/1.5)²`); check triangle winding for double-sided cards; free textures/FBOs/programs in `destroy()` (or `WEBGL_lose_context`); always provide a no-GL class (`*-nogl`) with a static fallback.
 

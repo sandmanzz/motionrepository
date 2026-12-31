@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spin Wheels — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Instrument+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; background: #f7a8c4; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="sp" data-motion aria-label="Lunch picker">
+    <header class="sp__bar"><strong>Toss Up</strong><span>Open until ten</span></header>
+    <h2 class="sp__title">Let lunch decide</h2>
+
+    <div class="sp__wheel" data-sp-wheel="main"></div>
+    <div class="sp__wheel" data-sp-wheel="side"></div>
+
+    <button class="sp__spin" type="button" data-sp-spin>Spin</button>
+
+    <div class="sp__result" data-sp-result>
+      <p data-sp-text aria-live="polite"></p>
+      <a href="#order" data-sp-link></a>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    SpinWheels.mount(document.querySelector("[data-motion]"), {
+      main: [
+        { name: "Double smash", price: 9.5, src: "assets/burger-double.webp" },
+        { name: "Fried chicken", price: 9, src: "assets/burger-chicken.webp" },
+        { name: "Patty melt", price: 10, src: "assets/burger-melt.webp" },
+        { name: "Hot honey", price: 10.5, src: "assets/burger-honey.webp" },
+        { name: "Garden", price: 8.5, src: "assets/burger-garden.webp" }
+      ],
+      side: [
+        { name: "Onion rings", price: 4, src: "assets/side-rings.webp" },
+        { name: "Chilli fries", price: 5, src: "assets/side-chilli-fries.webp" },
+        { name: "Slaw", price: 3, src: "assets/side-slaw.webp" },
+        { name: "Tots", price: 4, src: "assets/side-tots.webp" },
+        { name: "Pickles", price: 2.5, src: "assets/side-pickles.webp" }
+      ],
+      result: function (a, b) { return { text: a.name + " with " + b.name.toLowerCase(), link: "Order for $" + (a.price + b.price).toFixed(2), href: "#order" }; }
+    });
+  </script>
+</body>
+</html>

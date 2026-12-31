@@ -1,0 +1,50 @@
+/* Deck Forms. Prefix .df */
+.df {
+  --df-bg: #f2f2f4;
+  --df-ink: #17171a;
+  --df-soft: #5c5c64;
+  --df-pad: clamp(20px, 3.4vw, 52px);
+  --df-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  position: relative; background: var(--df-bg); color: var(--df-ink); font: 400 17px/1.5 var(--df-sans);
+}
+.df *, .df *::before { box-sizing: border-box; }
+.df h1, .df h2, .df p, .df ol { margin: 0; }
+.df__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--df-bg); }
+.df__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.df__bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; padding: 24px var(--df-pad); font-size: 16px; pointer-events: none; color: #fff; mix-blend-mode: difference; }
+.df__bar strong { font-weight: 700; letter-spacing: -.03em; font-size: 19px; }
+
+.df__hero, .df__wall, .df__list { will-change: opacity, transform; }
+.df__hero { position: absolute; inset: 0; pointer-events: none; }
+.df__hero h1 { position: absolute; inset: clamp(70px, 11vh, 104px) var(--df-pad) auto; display: flex; justify-content: space-between; gap: 40px; font: 500 clamp(36px, 5vw, 80px)/.98 var(--df-sans); letter-spacing: -.05em; }
+.df__hero h1 span { max-width: 5.4em; }
+.df__hero h1 span + span { text-align: right; }
+.df__hero p { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; color: var(--df-soft); }
+
+.df__wall { position: absolute; left: 57%; right: var(--df-pad); top: 50%; }
+.df__wall h2 { max-width: 7em; font: 500 clamp(40px, 5.2vw, 84px)/.98 var(--df-sans); letter-spacing: -.05em; text-wrap: balance; }
+.df__wall p { max-width: 25em; margin: 24px 0 30px; color: var(--df-soft); font-size: 18px; }
+.df__wall a { display: inline-block; padding: 15px 24px; border-radius: 40px; background: var(--df-ink); color: var(--df-bg); font-weight: 500; font-size: 16px; line-height: 1.2; text-decoration: none; transition: background .25s; }
+.df__wall a:hover { background: #c5301d; }
+.df__wall a:focus-visible, .df__list button:focus-visible { outline: 2px solid var(--df-ink); outline-offset: 3px; }
+
+.df__list { position: absolute; left: var(--df-pad); top: 53%; width: min(40%, 560px); padding: 0; list-style: none; }
+.df__list button { display: flex; width: 100%; gap: 16px; align-items: baseline; padding: 0; border: 0; background: none; color: #b0b0b8; font: 500 clamp(26px, min(3vw, 5.5vh), 46px)/1.2 var(--df-sans); letter-spacing: -.045em; text-align: left; cursor: pointer; transition: color .35s; }
+.df__list button span { font-size: 17px; letter-spacing: -.01em; opacity: 0; transform: translateX(-10px); transition: opacity .35s, transform .35s; }
+.df__list button:hover { color: var(--df-soft); }
+.df__list [aria-current="true"] { color: var(--df-ink); }
+.df__list [aria-current="true"] span { opacity: 1; transform: none; }
+
+@media (max-width: 800px) {
+  .df { font-size: 16px; }
+  .df__bar span { display: none; }
+  .df__hero h1 { display: block; top: 76px; font-size: 12.4vw; }
+  .df__hero h1 span { display: block; max-width: none; }
+  .df__hero h1 span + span { text-align: left; }
+  .df__wall { left: var(--df-pad); top: 77%; }
+  .df__wall h2 { font-size: 10.6vw; }
+  .df__wall p { margin: 14px 0 18px; font-size: 16px; }
+  .df__list { top: 74%; width: auto; right: var(--df-pad); columns: 2; column-gap: 24px; }
+  .df__list button { font-size: 25px; line-height: 1.36; }
+  .df__list button span { display: none; }
+}

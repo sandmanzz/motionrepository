@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign Field — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,400..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>
+    html, body { margin: 0; background: #0b0c10; }
+    .talks { padding: 12vh clamp(20px, 4vw, 56px) 14vh; background: #0b0c10; color: #f3f1ea; font: 500 17px/1.45 Anybody, sans-serif; font-stretch: 110%; }
+    .talks h2 { margin: 0 0 7vh; font: 800 clamp(34px, 5.6vw, 84px)/.98 Anybody, sans-serif; font-stretch: 140%; letter-spacing: -.04em; max-width: 11em; }
+    .talks ul { list-style: none; margin: 0; padding: 0; }
+    .talks li { display: grid; grid-template-columns: 7em 1.4fr 1fr; gap: 12px 24px; align-items: baseline; padding: 20px 0; border-top: 1px solid #34363f; }
+    .talks b { font-weight: 700; font-size: clamp(20px, 2vw, 28px); line-height: 1.15; }
+    .talks span { color: #b3b2ad; }
+    @media (max-width: 700px) { .talks li { grid-template-columns: 1fr; gap: 4px; } }
+  </style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="sf" data-motion>
+    <div class="sf__stage">
+      <img class="sf__photo" src="assets/crowd.webp" alt="Visitors talking under a ceiling of coloured paper lanterns" data-sf-photo>
+      <canvas class="sf__field" data-sf-canvas aria-hidden="true"></canvas>
+
+      <div class="sf__ui" data-sf-ui>
+        <strong class="sf__brand" data-sf-block>Either Or</strong>
+        <div class="sf__modes" data-sf-modes role="group" aria-label="Signs"></div>
+        <p class="sf__note" data-sf-block>Two days about hard choices. Every answer is one of two signs.</p>
+        <h1 class="sf__title" aria-label="Either Or">
+          <span data-sf-line data-sf-block>Either</span>
+          <span data-sf-line data-sf-block>Or</span>
+        </h1>
+        <p class="sf__date" data-sf-block>Rotterdam, 12 and 13 June</p>
+        <p class="sf__tip" data-sf-block>Press the field to change its mind</p>
+      </div>
+
+      <div class="sf__loader" data-sf-loader aria-hidden="true"><i></i><b>000</b></div>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <section class="talks">
+    <h2>Eight speakers. Each one has to pick.</h2>
+    <ul>
+      <li><span>Thu 10:00</span><b>Ship it or fix it</b><span>Marit Oosthuizen, product lead</span></li>
+      <li><span>Thu 11:30</span><b>Hire a friend or a stranger</b><span>Dele Adeyemi, studio founder</span></li>
+      <li><span>Fri 10:00</span><b>Say no or say later</b><span>Ines Fonseca, producer</span></li>
+      <li><span>Fri 14:00</span><b>Grow or stay nine people</b><span>Tomasz Wrona, ceramicist</span></li>
+    </ul>
+  </section>
+
+  <script src="motion.js"></script>
+  <script>
+    SignField.mount(document.querySelector("[data-motion]"), {
+      modes: [
+        { signs: ["X", "O"], ink: "#d8ff36", ground: "#0b0c10", scale: .0065 },
+        { signs: ["/", "\\"], ink: "#f3f1ea", ground: "#0b0c10", scale: .016 },
+        { signs: ["?", "!"], ink: "#f0401c", ground: "#f3f1ea", scale: .0024 }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tube Fan — Stock Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=League+Gothic&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="motion.css">
+  <style>html, body { margin: 0; height: 100%; background: #050606; }</style>
+</head>
+<body>
+
+  <!-- ====== MOTION: start copying here ====== -->
+  <section class="tf" data-motion tabindex="0" role="group" aria-roledescription="carousel" aria-label="Films this season">
+    <canvas class="tf__screen" data-tf-canvas aria-hidden="true"></canvas>
+    <div class="tf__card" data-tf-card aria-live="polite"><h2></h2><p></p></div>
+    <div class="tf__keys">
+      <button type="button" data-tf-prev>Previous</button>
+      <button type="button" data-tf-next>Next</button>
+    </div>
+  </section>
+  <!-- ====== MOTION: end of copy ====== -->
+
+  <script src="motion.js"></script>
+  <script>
+    var bodoni = "600 {s}px 'Bodoni Moda', serif", gothic = "400 {s}px 'League Gothic', sans-serif";
+    TubeFan.mount(document.querySelector("[data-motion]"), {
+      hud: ["Late Reel", "Channel 9", "Season 4", "Doors 23:30"],
+      items: [
+        { title: "Every Light On", note: "A house with nobody in it runs up an electricity bill. 94 minutes.", src: "assets/villa.webp", font: bodoni, ink: "#ffd98a", tint: "#33406e", top: ["EVERY", "LIGHT"], bottom: ["ON"] },
+        { title: "Wet Leather", note: "She has worn the coat for eleven years. Tonight it wants something back.", src: "assets/leather.webp", font: gothic, ink: "#ff4b2e", tint: "#a7a9b4", top: ["WET"], bottom: ["LEATHER"] },
+        { title: "Nine Lives, One Sofa", note: "Slow cinema. Very slow. The cat was not directed.", src: "assets/cat.webp", font: bodoni, ink: "#7d1a10", tint: "#e6b9a6", top: ["NINE LIVES"], bottom: ["ONE", "SOFA"] },
+        { title: "The Last Walker", note: "A man crosses a desert to return a library book.", src: "assets/walker.webp", font: gothic, ink: "#1d1408", tint: "#e7c67c", top: ["THE LAST", "WALKER"], bottom: [] },
+        { title: "Doorstep", note: "One delivery, one take, 71 minutes without a cut.", src: "assets/door.webp", font: gothic, ink: "#ffc13d", tint: "#d07a4a", top: ["DOOR"], bottom: ["STEP"] },
+        { title: "Signal", note: "The picture keeps moving after the projector is switched off.", src: "assets/signal.webp", font: bodoni, ink: "#eaf6ff", tint: "#6f9cff", top: ["SIG"], bottom: ["NAL"] },
+        { title: "Borrowed Blazer", note: "Two strangers share one jacket and one very long night bus.", src: "assets/slip.webp", font: bodoni, ink: "#f7efe6", tint: "#d8b3ad", top: ["BORROWED"], bottom: ["BLAZER"] },
+        { title: "Cold Valley", note: "Fog comes in at five. The village stops counting its people.", src: "assets/valley.webp", font: gothic, ink: "#ffe3d2", tint: "#e08f8f", top: ["COLD"], bottom: ["VALLEY"] }
+      ]
+    });
+  </script>
+</body>
+</html>
